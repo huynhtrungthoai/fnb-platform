@@ -32,5 +32,6 @@
   "MEDIA_UNSUPPORTED": "Choose a JPEG, PNG or WebP image.",
   "MEDIA_TOO_LARGE": "The image is too large. Choose one under 10 MB.",
   "CATEGORY_NOT_EMPTY": "This category still has products or sub-categories. Move or delete them first.",
-  "SKU_TAKEN": "This product or variant code is already used by another product."
+  "SKU_TAKEN": "This product or variant code is already used by another product.",
+  "MODIFIER_GROUP_IN_USE": "This option group is still offered by products. Remove it from them first."
 }

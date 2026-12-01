@@ -22,7 +22,8 @@
     "approval": "Duyệt tại chỗ",
     "media": "Ảnh",
     "category": "Nhóm món",
-    "product": "Món"
+    "product": "Món",
+    "modifier_group": "Nhóm tuỳ chọn"
   },
   "columns": {
     "time": "Thời gian",
@@ -102,7 +103,13 @@
       "duplicate": "Nhân bản món",
       "deactivate": "Ngừng bán món",
       "activate": "Bán lại món",
-      "delete": "Xoá món"
+      "delete": "Xoá món",
+      "set_modifier_groups": "Gán nhóm tuỳ chọn cho món"
+    },
+    "modifier_group": {
+      "create": "Tạo nhóm tuỳ chọn",
+      "update": "Sửa nhóm tuỳ chọn",
+      "delete": "Xoá nhóm tuỳ chọn"
     }
   },
   "staffTab": "Nhật ký",

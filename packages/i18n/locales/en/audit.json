@@ -22,7 +22,8 @@
     "approval": "Approvals",
     "media": "Images",
     "category": "Categories",
-    "product": "Products"
+    "product": "Products",
+    "modifier_group": "Option groups"
   },
   "columns": {
     "time": "Time",
@@ -102,7 +103,13 @@
       "duplicate": "Duplicate product",
       "deactivate": "Stop selling product",
       "activate": "Resume selling product",
-      "delete": "Delete product"
+      "delete": "Delete product",
+      "set_modifier_groups": "Set option groups of product"
+    },
+    "modifier_group": {
+      "create": "Create option group",
+      "update": "Edit option group",
+      "delete": "Delete option group"
     }
   },
   "staffTab": "Activity",
