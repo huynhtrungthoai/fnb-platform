@@ -50,6 +50,9 @@ export const AUDIT_ACTIONS = [
   'modifier_group.create',
   'modifier_group.update',
   'modifier_group.delete',
+  'branch_menu.update',
+  'branch_menu.sold_out',
+  'branch_menu.back_in_stock',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

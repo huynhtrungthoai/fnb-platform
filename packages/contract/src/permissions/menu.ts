@@ -1,8 +1,8 @@
 import { definePermissions } from './define.js';
 
 /**
- * Menu permissions (plans/06-permissions.md section 4.2, plans/11-menu.md). `menu.price`,
- * `menu.availability` and `menu.import_export` are declared with their endpoints (M2-05, M2-14).
+ * Menu permissions (plans/06-permissions.md section 4.2, plans/11-menu.md). `menu.import_export`
+ * is declared with its endpoints (M2-14).
  */
 export const menuPermissions = definePermissions('menu', {
   'menu.view': {
@@ -16,5 +16,19 @@ export const menuPermissions = definePermissions('menu', {
     surfaces: ['admin'],
     requires: ['menu.view'],
     defaultRoles: [],
+  },
+  'menu.price': {
+    // D-41: a branch manager sets prices and what is sold at their own branch.
+    scope: 'branch',
+    surfaces: ['admin'],
+    sensitive: true,
+    requires: ['menu.view'],
+    defaultRoles: ['manager'],
+  },
+  'menu.availability': {
+    scope: 'branch',
+    surfaces: ['admin', 'pos', 'kds'],
+    requires: ['menu.view'],
+    defaultRoles: ['manager', 'cashier', 'kitchen'],
   },
 });

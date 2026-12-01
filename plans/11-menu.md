@@ -117,6 +117,10 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 | `GET /modifier-groups/:id` | `menu.view` ở chi nhánh bất kỳ | Thêm `usedBy`: các món đang dùng nhóm (MENU-25) |
 | `POST /modifier-groups`, `PATCH /modifier-groups/:id` | `menu.manage` | `modifiers` là toàn bộ danh sách (như biến thể). Quy tắc `checkModifierGroup` (contract) kiểm trên nhóm sau khi sửa: `min ≤ max`, `min` không quá số tuỳ chọn, số tuỳ chọn chọn sẵn không quá `max` |
 | `DELETE /modifier-groups/:id` | `menu.manage` | Xoá mềm; nhóm còn gán cho món trả `409 MODIFIER_GROUP_IN_USE` |
+| `GET /branches/:branchId/menu` | `menu.view` tại chi nhánh | Chỉ những gì chi nhánh làm khác thực đơn chung: món tắt bán, giá riêng của món/biến thể/tuỳ chọn, dấu tạm hết **đang có hiệu lực** (`soldOut: { since, until }`). Không có trong danh sách = bán theo cấu hình chung |
+| `PATCH /branches/:branchId/menu` | `menu.price` tại chi nhánh | MENU-30, 31: chỉ gửi mục thay đổi; `price: null` trả về giá chung. Món có biến thể đặt giá ở biến thể (`has_variants`), món `open_price` không có giá (`open_price`) |
+| `POST /branches/:branchId/menu/sold-out` | `menu.availability` tại chi nhánh | MENU-24, 32: `{ productIds, modifierIds, until }`; `until` mặc định `next_business_day` (hết hạn lúc bắt đầu ngày kinh doanh sau, theo múi giờ và giờ chốt ngày của chi nhánh), `manual` thì chờ mở tay |
+| `POST /branches/:branchId/menu/back-in-stock` | `menu.availability` tại chi nhánh | Mở bán lại ngay |
 
 ## Mã quyền
 

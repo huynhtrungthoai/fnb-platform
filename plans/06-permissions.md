@@ -132,7 +132,7 @@ Khai báo trong code ở M1-10 (`packages/contract/src/permissions/foundation.ts
 
 ### 4.2 Thực đơn (11)
 
-Khai báo trong code ở `packages/contract/src/permissions/menu.ts` (module hiển thị `menu`): `menu.view`, `menu.manage` từ M2-02; `menu.price`, `menu.availability` khai báo ở M2-05, `menu.import_export` ở M2-14, cùng endpoint dùng chúng.
+Khai báo trong code ở `packages/contract/src/permissions/menu.ts` (module hiển thị `menu`): `menu.view`, `menu.manage` từ M2-02; `menu.price`, `menu.availability` từ M2-05; `menu.import_export` khai báo ở M2-14, cùng endpoint dùng chúng.
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
