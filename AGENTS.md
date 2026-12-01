@@ -130,7 +130,7 @@ pnpm --filter @fnb/admin dev    # chỉ một app hay package (tên: @fnb/api, @
 |---|---|
 | Biến môi trường | Một file `.env` ở gốc repo (mẫu: `.env.example`). Thiếu `.env` thì API ở môi trường dev tự đọc `.env.example`; production không đọc file |
 | `pnpm db:*` | Chưa chạy được, báo lỗi rõ; M1-01 dựng Drizzle và thay `scripts/db-task.mjs` |
-| Package được build (`contract`, `utils`, `i18n`, `design-tokens`) | App đọc từ `dist/`. `pnpm dev` tự chạy `tsc --watch`; chạy riêng typecheck, lint hay test đều qua Turborepo nên tự build trước |
+| Package được build (`contract`, `utils`, `i18n`, `design-tokens`, `pos-core`) | App đọc từ `dist/`. `pnpm dev` tự chạy `tsc --watch`; chạy riêng typecheck, lint hay test đều qua Turborepo nên tự build trước |
 | Package `ui-web`, `ui-pos` | App dùng thẳng mã nguồn; stylesheet của app có `@source` trỏ tới `packages/ui-<nền tảng>/src` |
 | Thêm phiên bản thư viện | Sửa `catalog` trong `pnpm-workspace.yaml`. pnpm chỉ cài bản phát hành quá 24 giờ; không thêm `minimumReleaseAgeExclude` |
 | Thêm chuỗi hiển thị | Thêm key vào cả `packages/i18n/locales/vi` và `en`; namespace mới khai báo trong `packages/i18n/src/resources.ts` |

@@ -22,6 +22,7 @@ const FILES = {
   utils: 'packages/utils/src/money.ts',
   designTokens: 'packages/design-tokens/src/contrast.ts',
   i18n: 'packages/i18n/src/localize.ts',
+  posCore: 'packages/pos-core/src/index.ts',
 };
 
 /** @type {ESLint} */
@@ -203,6 +204,24 @@ describe('package dependency direction', () => {
     await assertAllows(
       'i18n',
       "import { localeSchema } from '@fnb/contract';\nexport { localeSchema };\n",
+      'no-restricted-imports',
+    );
+  });
+
+  it('keeps pos-core pure: contract and utils only', async () => {
+    await assertReports(
+      'posCore',
+      "import { formatMoney } from '@fnb/i18n';\nexport { formatMoney };\n",
+      'no-restricted-imports',
+    );
+    await assertReports(
+      'posCore',
+      "import { useState } from 'react';\nexport { useState };\n",
+      'no-restricted-imports',
+    );
+    await assertAllows(
+      'posCore',
+      "import { sumVnd } from '@fnb/utils';\nimport { localeSchema } from '@fnb/contract';\nexport { sumVnd, localeSchema };\n",
       'no-restricted-imports',
     );
   });
