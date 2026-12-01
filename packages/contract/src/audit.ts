@@ -40,6 +40,12 @@ export const AUDIT_ACTIONS = [
   'category.update',
   'category.delete',
   'category.reorder',
+  'product.create',
+  'product.update',
+  'product.duplicate',
+  'product.deactivate',
+  'product.activate',
+  'product.delete',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

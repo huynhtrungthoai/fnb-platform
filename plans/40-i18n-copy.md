@@ -101,7 +101,7 @@ Không áp dụng: tên chi nhánh, tên bàn, tên nhân viên, tên khách, t�
 |---|---|
 | Lỗi nghiệp vụ trả mã | `{ code: "ORDER_ALREADY_PAID", params: {...} }`. Không trả câu chữ để hiển thị. |
 | Client dịch mã | Key `errors:ORDER_ALREADY_PAID` có ở cả `vi` và `en`. Mã chưa có bản dịch thì hiện thông báo chung kèm mã. |
-| Lỗi validate | Trả đường dẫn trường + mã quy tắc; client ghép với nhãn trường đã dịch. |
+| Lỗi validate | Trả đường dẫn trường + mã quy tắc; client ghép với nhãn trường đã dịch. Quy tắc tự định nghĩa (`superRefine`) đặt tên quy tắc ở `params.rule` (ví dụ `required`, `one_default`); không có thì mã quy tắc là mã lỗi của Zod. |
 | Dữ liệu danh mục | API trả nguyên đối tượng `{vi, en}`; client chọn ngôn ngữ. POS offline vì vậy đổi ngôn ngữ được mà không cần tải lại. |
 | Nội dung do server tạo (thông báo đẩy, ZNS, báo cáo gửi tự động, file xuất) | Server dùng cùng file ngôn ngữ, theo ngôn ngữ của người nhận. |
 | Mã lỗi | Khai báo trong `packages/contract`; `check-i18n` kiểm tra mỗi mã có bản dịch. |

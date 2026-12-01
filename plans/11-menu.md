@@ -106,6 +106,12 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 | `POST /categories`, `PATCH /categories/:id` | `menu.manage` | Nhóm mới đứng cuối trong cấp của nó; chuyển sang nhóm cha khác thì đứng cuối ở đó. Nhóm cha phải là nhóm gốc, nhóm đã có nhóm con không thành nhóm con (`VALIDATION_FAILED`, `parentId: max_depth`) |
 | `PUT /categories/order` | `menu.manage` | `{ parentId, categoryIds }`: phải đủ đúng các nhóm cùng cấp, sai thì `categoryIds: mismatch` (màn hình đã cũ, tải lại) |
 | `DELETE /categories/:id` | `menu.manage` | Xoá mềm; nhóm còn món hoặc nhóm con trả `409 CATEGORY_NOT_EMPTY` |
+| `GET /products` | `menu.view` ở chi nhánh bất kỳ | Phân trang; `search` khớp tên vi/en không dấu hoặc mã; `categoryId` gồm cả nhóm con; `status` `active`/`inactive`/`all`; `kind`. Lọc theo chi nhánh và tạm hết thêm ở M2-05 |
+| `GET /products/:id` | `menu.view` ở chi nhánh bất kỳ | Kèm danh sách biến thể |
+| `POST /products`, `PATCH /products/:id` | `menu.manage` | `variants` là **toàn bộ** danh sách: có `id` thì sửa, không có thì thêm, biến thể không còn trong danh sách bị xoá mềm. Quy tắc giá (`checkProductPricing` trong contract, dùng chung cho form Admin) kiểm trên món **sau khi sửa**: món không biến thể cần `price`; món có biến thể lấy giá ở biến thể và `price` lưu null; `open_price` không có giá và biến thể; tối đa một biến thể mặc định, không chọn thì biến thể đầu là mặc định. Mã trùng trả `409 SKU_TAKEN`. Thuế suất riêng gửi bằng `taxRatePercent` (null = theo chi nhánh) |
+| `POST /products/:id/duplicate` | `menu.manage` | MENU-16: chép tên, giá, biến thể, nhóm tuỳ chọn; bỏ mã (vì phải duy nhất); bản sao ở trạng thái ngừng bán để không bán trước khi sửa |
+| `POST /products/:id/deactivate`, `/activate` | `menu.manage` | MENU-15: ngừng bán vĩnh viễn / bán lại ở mọi chi nhánh |
+| `DELETE /products/:id` | `menu.manage` | Xoá mềm món và biến thể; mã được giải phóng |
 
 ## Mã quyền
 

@@ -16,6 +16,7 @@ import {
 
 import { toLimitOffset } from '../../common/http/pagination.js';
 import { DB } from '../../db/database.js';
+import { escapeLike } from '../../db/search.js';
 import { users } from './schema.js';
 
 import type { Database, Executor } from '../../db/database.js';
@@ -35,7 +36,6 @@ export interface UserListFilter {
 }
 
 /** Escapes `%`, `_` and `\` so a search term matches literally inside `ILIKE`. */
-const escapeLike = (term: string): string => term.replace(/[\\%_]/g, (char) => `\\${char}`);
 
 /** Queries on `users`. Only the `users` module writes this table. */
 @Injectable()

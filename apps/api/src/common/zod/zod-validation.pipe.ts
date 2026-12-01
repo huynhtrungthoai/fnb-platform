@@ -4,9 +4,16 @@ import type { ValidationIssue } from '@fnb/contract';
 import type { PipeTransform } from '@nestjs/common';
 import type { z } from 'zod';
 
-/** Converts Zod issues to `{ path, rule }` pairs: where it failed and which rule, never a sentence. */
+/**
+ * Converts Zod issues to `{ path, rule }` pairs: where it failed and which rule, never a sentence.
+ * A custom refinement names its rule in `params.rule` (for example `required`); otherwise the
+ * Zod issue code is the rule.
+ */
 export function toValidationIssues(error: z.ZodError): ValidationIssue[] {
-  return error.issues.map((issue) => ({ path: issue.path.join('.'), rule: issue.code }));
+  return error.issues.map((issue) => {
+    const rule: unknown = issue.code === 'custom' ? issue.params?.rule : undefined;
+    return { path: issue.path.join('.'), rule: typeof rule === 'string' ? rule : issue.code };
+  });
 }
 
 /**

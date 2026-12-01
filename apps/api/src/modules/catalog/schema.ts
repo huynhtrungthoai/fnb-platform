@@ -23,7 +23,7 @@ import {
 import { branches } from '../branches/schema.js';
 import { media } from '../media/schema.js';
 
-import type { CategoryColor } from '@fnb/contract';
+import type { CategoryColor, ProductKind } from '@fnb/contract';
 import type { SQL } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
@@ -33,12 +33,6 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
  * a generated column); the trigram index makes `ILIKE '%…%'` fast.
  */
 const nameSearch = (name: AnyPgColumn): SQL => sql`fnb_search_text(${name})`;
-
-/** How a product is sold (MENU-12). */
-export const PRODUCT_KINDS = ['standard', 'open_price', 'addon'] as const;
-
-/** How a product is sold. */
-export type ProductKind = (typeof PRODUCT_KINDS)[number];
 
 /**
  * Menu categories, business-wide (MENU-01 → 03). One level of sub-categories: a child's parent

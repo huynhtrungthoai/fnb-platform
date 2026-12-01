@@ -36,6 +36,7 @@ export const ERROR_CODES = [
   'MEDIA_UNSUPPORTED',
   'MEDIA_TOO_LARGE',
   'CATEGORY_NOT_EMPTY',
+  'SKU_TAKEN',
   'INTERNAL_ERROR',
 ] as const;
 
