@@ -23,7 +23,8 @@
     "media": "Images",
     "category": "Categories",
     "product": "Products",
-    "modifier_group": "Option groups"
+    "modifier_group": "Option groups",
+    "branch_menu": "Branch menu"
   },
   "columns": {
     "time": "Time",
@@ -110,6 +111,11 @@
       "create": "Create option group",
       "update": "Edit option group",
       "delete": "Delete option group"
+    },
+    "branch_menu": {
+      "update": "Edit branch prices and selling",
+      "sold_out": "Mark sold out",
+      "back_in_stock": "Sell again"
     }
   },
   "staffTab": "Activity",

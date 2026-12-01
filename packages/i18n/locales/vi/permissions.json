@@ -72,6 +72,14 @@
       "manage": {
         "name": "Quản lý thực đơn chung",
         "description": "Tạo, sửa nhóm món, món, tuỳ chọn của thực đơn dùng chung cho mọi chi nhánh."
+      },
+      "price": {
+        "name": "Giá và bán theo chi nhánh",
+        "description": "Đặt giá riêng và bật/tắt bán món ở chi nhánh."
+      },
+      "availability": {
+        "name": "Báo tạm hết",
+        "description": "Đánh dấu món và tuỳ chọn tạm hết, mở bán lại."
       }
     }
   }

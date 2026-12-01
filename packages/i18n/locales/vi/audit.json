@@ -23,7 +23,8 @@
     "media": "Ảnh",
     "category": "Nhóm món",
     "product": "Món",
-    "modifier_group": "Nhóm tuỳ chọn"
+    "modifier_group": "Nhóm tuỳ chọn",
+    "branch_menu": "Thực đơn chi nhánh"
   },
   "columns": {
     "time": "Thời gian",
@@ -110,6 +111,11 @@
       "create": "Tạo nhóm tuỳ chọn",
       "update": "Sửa nhóm tuỳ chọn",
       "delete": "Xoá nhóm tuỳ chọn"
+    },
+    "branch_menu": {
+      "update": "Sửa giá, bật/tắt bán ở chi nhánh",
+      "sold_out": "Báo tạm hết",
+      "back_in_stock": "Mở bán lại"
     }
   },
   "staffTab": "Nhật ký",

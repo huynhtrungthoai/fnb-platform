@@ -72,6 +72,14 @@
       "manage": {
         "name": "Manage shared menu",
         "description": "Create and edit categories, products and options of the menu shared by every branch."
+      },
+      "price": {
+        "name": "Branch prices and selling",
+        "description": "Set branch prices and switch products on or off at the branch."
+      },
+      "availability": {
+        "name": "Mark sold out",
+        "description": "Mark products and options sold out, and sell them again."
       }
     }
   }
