@@ -34,8 +34,11 @@ export class ProductsController {
   @RequirePermission('menu.view', ANY_BRANCH)
   @ZResponse(productSchema, { isPage: true, summary: 'Search and filter products (MENU-18)' })
   @Get()
-  list(@ZQuery(productListQuerySchema) query: ProductListQuery): Promise<Paginated<Product>> {
-    return this.products.list(query);
+  list(
+    @Auth() auth: AuthContext,
+    @ZQuery(productListQuerySchema) query: ProductListQuery,
+  ): Promise<Paginated<Product>> {
+    return this.products.list(query, auth.userId);
   }
 
   @RequirePermission('menu.manage')

@@ -1,4 +1,10 @@
-import type { AuditLogQuery, BranchListQuery, DeviceListQuery, UserListQuery } from '@fnb/contract';
+import type {
+  AuditLogQuery,
+  BranchListQuery,
+  DeviceListQuery,
+  ProductListQuery,
+  UserListQuery,
+} from '@fnb/contract';
 
 /** Query keys of every API resource, so invalidation always matches the hook that reads it. */
 export const queryKeys = {
@@ -30,6 +36,8 @@ export const queryKeys = {
   catalog: {
     all: ['catalog'] as const,
     categories: ['catalog', 'categories'] as const,
+    products: (query: Partial<ProductListQuery>) => ['catalog', 'products', query] as const,
+    version: (branchId: string) => ['catalog', 'version', branchId] as const,
   },
   audit: {
     all: ['audit'] as const,

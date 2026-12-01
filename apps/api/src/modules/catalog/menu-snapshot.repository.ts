@@ -36,13 +36,13 @@ export interface SnapshotRows {
 export class MenuSnapshotRepository {
   constructor(@Inject(DB) private readonly db: Database) {}
 
-  async version(branchId: string): Promise<number> {
+  async version(branchId: string): Promise<{ version: number; updatedAt: Date | null }> {
     const [row] = await this.db
-      .select({ version: catalogVersions.version })
+      .select({ version: catalogVersions.version, updatedAt: catalogVersions.updatedAt })
       .from(catalogVersions)
       .where(eq(catalogVersions.branchId, branchId));
     // A branch the menu never changed for yet has no row: version 0.
-    return row?.version ?? 0;
+    return { version: row?.version ?? 0, updatedAt: row?.updatedAt ?? null };
   }
 
   /**

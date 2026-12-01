@@ -108,7 +108,7 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 | `POST /categories`, `PATCH /categories/:id` | `menu.manage` | Nhóm mới đứng cuối trong cấp của nó; chuyển sang nhóm cha khác thì đứng cuối ở đó. Nhóm cha phải là nhóm gốc, nhóm đã có nhóm con không thành nhóm con (`VALIDATION_FAILED`, `parentId: max_depth`) |
 | `PUT /categories/order` | `menu.manage` | `{ parentId, categoryIds }`: phải đủ đúng các nhóm cùng cấp, sai thì `categoryIds: mismatch` (màn hình đã cũ, tải lại) |
 | `DELETE /categories/:id` | `menu.manage` | Xoá mềm; nhóm còn món hoặc nhóm con trả `409 CATEGORY_NOT_EMPTY` |
-| `GET /products` | `menu.view` ở chi nhánh bất kỳ | Phân trang; `search` khớp tên vi/en không dấu hoặc mã; `categoryId` gồm cả nhóm con; `status` `active`/`inactive`/`all`; `kind`. Lọc theo chi nhánh và tạm hết thêm ở M2-05 |
+| `GET /products` | `menu.view` ở chi nhánh bất kỳ (có `branchId` thì cần `menu.view` ở chi nhánh đó) | Phân trang; `search` khớp tên vi/en không dấu hoặc mã; `categoryId` gồm cả nhóm con; `status` `active`/`inactive`/`all`; `kind`. Có `branchId` (M2-09): mỗi món kèm `atBranch` (bật/tắt, giá riêng của món và biến thể, dấu tạm hết đang hiệu lực) và lọc được `availability` `available`/`sold_out`/`disabled` |
 | `GET /products/:id` | `menu.view` ở chi nhánh bất kỳ | Kèm danh sách biến thể |
 | `POST /products`, `PATCH /products/:id` | `menu.manage` | `variants` là **toàn bộ** danh sách: có `id` thì sửa, không có thì thêm, biến thể không còn trong danh sách bị xoá mềm. Quy tắc giá (`checkProductPricing` trong contract, dùng chung cho form Admin) kiểm trên món **sau khi sửa**: món không biến thể cần `price`; món có biến thể lấy giá ở biến thể và `price` lưu null; `open_price` không có giá và biến thể; tối đa một biến thể mặc định, không chọn thì biến thể đầu là mặc định. Mã trùng trả `409 SKU_TAKEN`. Thuế suất riêng gửi bằng `taxRatePercent` (null = theo chi nhánh) |
 | `POST /products/:id/duplicate` | `menu.manage` | MENU-16: chép tên, giá, biến thể, nhóm tuỳ chọn; bỏ mã (vì phải duy nhất); bản sao ở trạng thái ngừng bán để không bán trước khi sửa |
@@ -123,7 +123,7 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 | `PATCH /branches/:branchId/menu` | `menu.price` tại chi nhánh | MENU-30, 31: chỉ gửi mục thay đổi; `price: null` trả về giá chung. Món có biến thể đặt giá ở biến thể (`has_variants`), món `open_price` không có giá (`open_price`) |
 | `POST /branches/:branchId/menu/sold-out` | `menu.availability` tại chi nhánh | MENU-24, 32: `{ productIds, modifierIds, until }`; `until` mặc định `next_business_day` (hết hạn lúc bắt đầu ngày kinh doanh sau, theo múi giờ và giờ chốt ngày của chi nhánh), `manual` thì chờ mở tay |
 | `POST /branches/:branchId/menu/back-in-stock` | `menu.availability` tại chi nhánh | Mở bán lại ngay |
-| `GET /branches/:branchId/menu/version` | `menu.view` tại chi nhánh | `{ branchId, version }`; chi nhánh chưa có thay đổi nào là `0` |
+| `GET /branches/:branchId/menu/version` | `menu.view` tại chi nhánh | `{ branchId, version, updatedAt }`; chi nhánh chưa có thay đổi nào là `0` và `updatedAt: null` |
 | `GET /branches/:branchId/menu/snapshot` | `menu.view` tại chi nhánh | MENU-40: toàn bộ thực đơn POS bán ở chi nhánh, đọc trong một transaction `repeatable read` nên luôn khớp `version`. Chỉ gồm nhóm hiện trên POS (nhóm con cần nhóm cha cũng hiện), món đang bán và bật ở chi nhánh; giá đã áp giá chi nhánh; món có `nameSearch` để POS tìm không dấu khi offline; dấu tạm hết đang hiệu lực kèm `until` để POS tự mở lại; chỉ các nhóm tuỳ chọn có món dùng. Món tự tạm hết khi nhóm bắt buộc hết sạch tuỳ chọn: POS tính (`pos-core`, M3) |
 | `POST /branches/:branchId/menu/copy` | `menu.price` tại chi nhánh đích **và** `menu.view` tại chi nhánh nguồn | MENU-33: `{ sourceBranchId, prices, isEnabled }` (mặc định chép cả hai). Thay toàn bộ giá riêng và/hoặc trạng thái bật/tắt của chi nhánh đích bằng của chi nhánh nguồn; dấu tạm hết không chép |
 
@@ -133,7 +133,7 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 
 ## Màn hình
 
-- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải) · Danh sách món · Form món (thông tin, biến thể, tuỳ chọn, chi nhánh, định lượng) · Nhóm tuỳ chọn · Giá theo chi nhánh · Nhập/xuất Excel.
+- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải) · Danh sách món (`/products`, M2-09; trạng thái và giá theo chi nhánh đang làm việc ở thanh trên, thay cho bộ lọc chi nhánh riêng của mockup) · Form món (thông tin, biến thể, tuỳ chọn, chi nhánh, định lượng) · Nhóm tuỳ chọn · Giá theo chi nhánh · Nhập/xuất Excel.
 - POS: Lưới món theo nhóm · Hộp chọn biến thể và tuỳ chọn · Danh sách tạm hết.
 
 ## Để sau (GĐ 6)

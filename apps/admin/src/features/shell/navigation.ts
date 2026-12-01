@@ -16,6 +16,13 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
       label: t('admin:nav.groups.menu'),
       items: [
         {
+          key: 'products',
+          label: t('admin:nav.products'),
+          icon: 'utensils',
+          href: '/products',
+          permission: 'menu.view',
+        },
+        {
           key: 'categories',
           label: t('admin:nav.categories'),
           icon: 'folder',

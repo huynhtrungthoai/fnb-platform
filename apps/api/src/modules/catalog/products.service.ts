@@ -6,6 +6,8 @@ import { AppError, notFound } from '../../common/errors/app-error.js';
 import { Paginated } from '../../common/http/pagination.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../../db/errors.js';
 import { AuditService } from '../audit/audit.service.js';
+import { RbacService } from '../rbac/rbac.service.js';
+import { isSoldOutAt } from './branch-menu.service.js';
 import { CatalogEvents } from './catalog-events.js';
 import { CategoriesRepository } from './categories.repository.js';
 import { ModifierGroupsService } from './modifier-groups.service.js';
@@ -15,6 +17,7 @@ import type { ProductRow, VariantRow, VariantValues } from './products.repositor
 import type {
   CreateProduct,
   Product,
+  ProductAtBranch,
   ProductListQuery,
   ProductVariantInput,
   UpdateProduct,
@@ -51,6 +54,7 @@ function toProduct(
       sortOrder: variant.sortOrder,
     })),
     modifierGroupIds: [...modifierGroupIds],
+    atBranch: null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -82,25 +86,46 @@ export class ProductsService {
     private readonly repository: ProductsRepository,
     private readonly categories: CategoriesRepository,
     private readonly modifierGroups: ModifierGroupsService,
+    private readonly rbac: RbacService,
     private readonly audit: AuditService,
     private readonly events: CatalogEvents,
   ) {}
 
-  async list(query: ProductListQuery): Promise<Paginated<Product>> {
+  /**
+   * MENU-18. With `branchId`, each product carries how that branch sells it; the caller must be
+   * allowed to see that branch's menu.
+   */
+  async list(
+    query: ProductListQuery,
+    userId: string,
+    now: Date = new Date(),
+  ): Promise<Paginated<Product>> {
+    if (query.branchId) {
+      await this.rbac.assertPermission(userId, 'menu.view', query.branchId);
+    }
     const categoryIds = query.categoryId ? await this.categoryWithChildren(query.categoryId) : null;
-    const { rows, total } = await this.repository.list(query, categoryIds);
+    const { rows, total } = await this.repository.list(query, categoryIds, now);
     const ids = rows.map((row) => row.id);
     const [variants, groups] = await Promise.all([
       this.repository.variantsOf(ids),
       this.repository.modifierGroupIdsByProduct(ids),
     ]);
-    const products = rows.map((row) =>
-      toProduct(
+    const atBranch = query.branchId
+      ? await this.atBranch(
+          query.branchId,
+          ids,
+          variants.map((variant) => variant.id),
+          now,
+        )
+      : new Map<string, ProductAtBranch>();
+    const products = rows.map((row) => ({
+      ...toProduct(
         row,
         variants.filter((variant) => variant.productId === row.id),
         groups.get(row.id) ?? [],
       ),
-    );
+      atBranch: atBranch.get(row.id) ?? null,
+    }));
     return new Paginated(products, total, query);
   }
 
@@ -259,6 +284,46 @@ export class ProductsService {
     await this.repository.softDelete(id);
     this.audit.describe({ entityType: 'product', entityId: id, before, branchId: null });
     this.events.sharedChanged();
+  }
+
+  /** How a branch sells each product of a page; products without branch rows sell as shared. */
+  private async atBranch(
+    branchId: string,
+    productIds: readonly string[],
+    variantIds: readonly string[],
+    now: Date,
+  ): Promise<Map<string, ProductAtBranch>> {
+    const { settings, prices } = await this.repository.atBranch(branchId, productIds, variantIds);
+    const variantOwner = new Map<string, string>();
+    for (const variant of await this.repository.variantsOf(productIds)) {
+      variantOwner.set(variant.id, variant.productId);
+    }
+    const result = new Map<string, ProductAtBranch>(
+      productIds.map((id) => [
+        id,
+        { isEnabled: true, price: null, variantPrices: {}, soldOut: null },
+      ]),
+    );
+    for (const row of settings) {
+      const entry = result.get(row.productId);
+      if (entry) {
+        entry.isEnabled = row.isEnabled;
+        entry.soldOut =
+          row.soldOutAt && isSoldOutAt(row, now)
+            ? { since: row.soldOutAt.toISOString(), until: row.soldOutUntil?.toISOString() ?? null }
+            : null;
+      }
+    }
+    for (const row of prices) {
+      if (row.productId) {
+        const entry = result.get(row.productId);
+        if (entry) entry.price = row.price;
+      } else if (row.variantId) {
+        const entry = result.get(variantOwner.get(row.variantId) ?? '');
+        if (entry) entry.variantPrices[row.variantId] = row.price;
+      }
+    }
+    return result;
   }
 
   private async requireRow(id: string): Promise<ProductRow> {

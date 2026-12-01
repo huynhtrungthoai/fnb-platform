@@ -31,7 +31,8 @@ export class MenuSnapshotService {
   async version(branchId: string): Promise<MenuVersion> {
     // Also answers 404 for an unknown branch.
     await this.branches.getSettings(branchId);
-    return { branchId, version: await this.repository.version(branchId) };
+    const { version, updatedAt } = await this.repository.version(branchId);
+    return { branchId, version, updatedAt: updatedAt?.toISOString() ?? null };
   }
 
   async snapshot(branchId: string, now: Date = new Date()): Promise<MenuSnapshot> {

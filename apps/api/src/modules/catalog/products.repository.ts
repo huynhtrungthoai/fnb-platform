@@ -4,7 +4,13 @@ import { and, asc, count, eq, ilike, inArray, isNull, notInArray, or, sql } from
 import { toLimitOffset } from '../../common/http/pagination.js';
 import { DB } from '../../db/database.js';
 import { escapeLike, matchesNameSearch } from '../../db/search.js';
-import { productModifierGroups, products, productVariants } from './schema.js';
+import {
+  branchPrices,
+  branchProducts,
+  productModifierGroups,
+  products,
+  productVariants,
+} from './schema.js';
 
 import type { Database, Executor } from '../../db/database.js';
 import type { ProductListQuery } from '@fnb/contract';
@@ -57,8 +63,21 @@ export class ProductsRepository {
   async list(
     query: ProductListQuery,
     categoryIds: readonly string[] | null,
+    now: Date = new Date(),
   ): Promise<{ rows: ProductRow[]; total: number }> {
     const conditions: SQL[] = [isLiveProduct];
+    if (query.branchId && query.availability) {
+      // MENU-18 at one branch: no `branch_products` row means enabled and available.
+      const isSoldOut = sql`exists (select 1 from ${branchProducts} bp where bp.branch_id = ${query.branchId} and bp.product_id = ${products.id} and bp.sold_out_at is not null and (bp.sold_out_until is null or bp.sold_out_until > ${now}))`;
+      const isDisabled = sql`exists (select 1 from ${branchProducts} bp where bp.branch_id = ${query.branchId} and bp.product_id = ${products.id} and bp.is_enabled = false)`;
+      conditions.push(
+        query.availability === 'sold_out'
+          ? isSoldOut
+          : query.availability === 'disabled'
+            ? isDisabled
+            : sql`${products.isActive} and not ${isSoldOut} and not ${isDisabled}`,
+      );
+    }
     if (categoryIds) {
       if (categoryIds.length === 0) {
         return { rows: [], total: 0 };
@@ -94,6 +113,44 @@ export class ProductsRepository {
       this.db.select({ total: count() }).from(products).where(where),
     ]);
     return { rows, total: totals[0]?.total ?? 0 };
+  }
+
+  /** Branch rows of these products: enabled flag, sold-out mark and branch prices. */
+  async atBranch(
+    branchId: string,
+    productIds: readonly string[],
+    variantIds: readonly string[],
+  ): Promise<{
+    settings: (typeof branchProducts.$inferSelect)[];
+    prices: (typeof branchPrices.$inferSelect)[];
+  }> {
+    if (productIds.length === 0) {
+      return { settings: [], prices: [] };
+    }
+    const [settings, prices] = await Promise.all([
+      this.db
+        .select()
+        .from(branchProducts)
+        .where(
+          and(
+            eq(branchProducts.branchId, branchId),
+            inArray(branchProducts.productId, [...productIds]),
+          ),
+        ),
+      this.db
+        .select()
+        .from(branchPrices)
+        .where(
+          and(
+            eq(branchPrices.branchId, branchId),
+            or(
+              inArray(branchPrices.productId, [...productIds]),
+              variantIds.length > 0 ? inArray(branchPrices.variantId, [...variantIds]) : undefined,
+            ),
+          ),
+        ),
+    ]);
+    return { settings, prices };
   }
 
   /** Inserts a product last in its category, with its variants, in one transaction. */

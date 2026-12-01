@@ -38,6 +38,21 @@ export const productVariantSchema = z.object({
 /** A variant of a product. */
 export type ProductVariant = z.infer<typeof productVariantSchema>;
 
+/**
+ * How one branch sells a product, returned by `GET /products?branchId=` (MENU-18). Prices are
+ * the branch's own; null where the shared price applies.
+ */
+export const productAtBranchSchema = z.object({
+  isEnabled: z.boolean(),
+  price: priceSchema.nullable(),
+  /** Branch price of each variant that has one, by variant id. */
+  variantPrices: z.record(z.string(), priceSchema),
+  soldOut: z.object({ since: z.iso.datetime(), until: z.iso.datetime().nullable() }).nullable(),
+});
+
+/** How one branch sells a product. */
+export type ProductAtBranch = z.infer<typeof productAtBranchSchema>;
+
 /** A product (MENU-10 → 16), as returned by the API. */
 export const productSchema = z.object({
   id: z.uuid(),
@@ -59,6 +74,8 @@ export const productSchema = z.object({
   variants: z.array(productVariantSchema),
   /** Modifier groups offered, in order (MENU-23). */
   modifierGroupIds: z.array(z.uuid()),
+  /** Set when the list was asked for one branch (`branchId`); null otherwise. */
+  atBranch: productAtBranchSchema.nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -163,15 +180,25 @@ export const updateProductSchema = z.object(productFields).partial();
 /** Body of `PATCH /products/:id`. */
 export type UpdateProduct = z.infer<typeof updateProductSchema>;
 
-/** Query of `GET /products` (MENU-18). Branch status filters come with branch settings (M2-05). */
-export const productListQuerySchema = paginationQuerySchema.extend({
-  /** Matches the name in either language without accents, or the code. */
-  search: z.string().trim().max(60).optional(),
-  /** A category, with its sub-categories. */
-  categoryId: z.uuid().optional(),
-  status: z.enum(['active', 'inactive', 'all']).default('all'),
-  kind: productKindSchema.optional(),
-});
+/** Query of `GET /products` (MENU-18). */
+export const productListQuerySchema = paginationQuerySchema
+  .extend({
+    /** Matches the name in either language without accents, or the code. */
+    search: z.string().trim().max(60).optional(),
+    /** A category, with its sub-categories. */
+    categoryId: z.uuid().optional(),
+    /** `inactive`: stopped for good (MENU-15). */
+    status: z.enum(['active', 'inactive', 'all']).default('all'),
+    kind: productKindSchema.optional(),
+    /** Adds `atBranch` to each product, and allows `availability`. */
+    branchId: z.uuid().optional(),
+    /** At `branchId`: sold now, sold out now, or switched off there (MENU-30, 32). */
+    availability: z.enum(['available', 'sold_out', 'disabled']).optional(),
+  })
+  .refine((query) => query.availability === undefined || query.branchId !== undefined, {
+    path: ['branchId'],
+    params: { rule: 'required' },
+  });
 
 /** Query of `GET /products`. */
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;

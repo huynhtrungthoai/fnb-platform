@@ -17,6 +17,7 @@ import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
 import { Route as AppBranchesRouteImport } from './routes/_app/branches'
 import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
+import { Route as AppProductsRouteImport } from './routes/_app/products'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as AppRolesIndexRouteImport } from './routes/_app/roles/index'
 import { Route as AppRolesIdRouteImport } from './routes/_app/roles/$id'
@@ -64,6 +65,11 @@ const AppDevicesRoute = AppDevicesRouteImport.update({
   path: '/devices',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProductsRoute = AppProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => AppRoute,
+} as any)
 const DevComponentsRoute = DevComponentsRouteImport.update({
   id: '/dev/components',
   path: '/dev/components',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/branches': typeof AppBranchesRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
+  '/products': typeof AppProductsRoute
   '/dev/components': typeof DevComponentsRoute
   '/roles/$id': typeof AppRolesIdRoute
   '/roles/compare': typeof AppRolesCompareRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/branches': typeof AppBranchesRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
+  '/products': typeof AppProductsRoute
   '/dev/components': typeof DevComponentsRoute
   '/': typeof AppIndexRoute
   '/roles/$id': typeof AppRolesIdRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/_app/branches': typeof AppBranchesRoute
   '/_app/categories': typeof AppCategoriesRoute
   '/_app/devices': typeof AppDevicesRoute
+  '/_app/products': typeof AppProductsRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/roles/$id': typeof AppRolesIdRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/branches'
     | '/categories'
     | '/devices'
+    | '/products'
     | '/dev/components'
     | '/roles/$id'
     | '/roles/compare'
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/branches'
     | '/categories'
     | '/devices'
+    | '/products'
     | '/dev/components'
     | '/'
     | '/roles/$id'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/_app/branches'
     | '/_app/categories'
     | '/_app/devices'
+    | '/_app/products'
     | '/dev/components'
     | '/_app/'
     | '/_app/roles/$id'
@@ -267,6 +279,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevicesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/products': {
+      id: '/_app/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof AppProductsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/dev/components': {
       id: '/dev/components'
       path: '/dev/components'
@@ -324,6 +343,7 @@ interface AppRouteChildren {
   AppBranchesRoute: typeof AppBranchesRoute
   AppCategoriesRoute: typeof AppCategoriesRoute
   AppDevicesRoute: typeof AppDevicesRoute
+  AppProductsRoute: typeof AppProductsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppRolesIdRoute: typeof AppRolesIdRoute
   AppRolesCompareRoute: typeof AppRolesCompareRoute
@@ -338,6 +358,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBranchesRoute: AppBranchesRoute,
   AppCategoriesRoute: AppCategoriesRoute,
   AppDevicesRoute: AppDevicesRoute,
+  AppProductsRoute: AppProductsRoute,
   AppIndexRoute: AppIndexRoute,
   AppRolesIdRoute: AppRolesIdRoute,
   AppRolesCompareRoute: AppRolesCompareRoute,

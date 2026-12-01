@@ -333,3 +333,68 @@ describe('duplicate, stop selling, delete', () => {
     await create({ sku: 'HD-001', name: { vi: 'Hotdog mới' }, price: 1 });
   });
 });
+
+describe('list at one branch (MENU-18)', () => {
+  it('carries branch prices and marks, and filters by availability there', async () => {
+    const sold = await create({ name: { vi: 'Hotdog' }, price: 35_000 });
+    const out = await create({ name: { vi: 'Burger' }, price: 59_000 });
+    const off = await create({ name: { vi: 'Combo' }, price: 99_000 });
+    const tea = await create({
+      name: { vi: 'Trà đào' },
+      variants: [{ name: { vi: 'M' }, price: 30_000 }],
+    });
+    const teaM = tea.variants[0]?.id ?? '';
+    await test.http
+      .patch(`/branches/${branchId}/menu`)
+      .set(owner.headers(branchId))
+      .send({
+        products: [
+          { productId: sold.id, price: 39_000 },
+          { productId: off.id, isEnabled: false },
+        ],
+        variants: [{ variantId: teaM, price: 32_000 }],
+      })
+      .expect(200);
+    await test.http
+      .post(`/branches/${branchId}/menu/sold-out`)
+      .set(owner.headers(branchId))
+      .send({ productIds: [out.id] })
+      .expect(200);
+
+    const all = await search({ branchId });
+    const byName = new Map(all.map((row) => [row.name.vi, row.atBranch]));
+    expect(byName.get('Hotdog')).toEqual({
+      isEnabled: true,
+      price: 39_000,
+      variantPrices: {},
+      soldOut: null,
+    });
+    expect(byName.get('Trà đào')?.variantPrices).toEqual({ [teaM]: 32_000 });
+    expect(byName.get('Burger')?.soldOut).not.toBeNull();
+    expect(byName.get('Combo')?.isEnabled).toBe(false);
+
+    const names = (rows: Product[]) => rows.map((row) => row.name.vi).sort();
+    expect(names(await search({ branchId, availability: 'available' }))).toEqual([
+      'Hotdog',
+      'Trà đào',
+    ]);
+    expect(names(await search({ branchId, availability: 'sold_out' }))).toEqual(['Burger']);
+    expect(names(await search({ branchId, availability: 'disabled' }))).toEqual(['Combo']);
+    expect((await search({})).every((row) => row.atBranch === null)).toBe(true);
+  });
+
+  it('needs a branch for availability and the menu of that branch', async () => {
+    await test.http
+      .get('/products')
+      .query({ availability: 'sold_out' })
+      .set(owner.headers(branchId))
+      .expect(400);
+    const other = await createBranch(test, 'Q3');
+    const manager = await signInAs(test, 'manager', branchId);
+    await test.http
+      .get('/products')
+      .query({ branchId: other })
+      .set(manager.headers(branchId))
+      .expect(403);
+  });
+});

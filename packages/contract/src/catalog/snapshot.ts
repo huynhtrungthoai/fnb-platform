@@ -10,6 +10,8 @@ import { priceSchema, productKindSchema } from './products.js';
 export const menuVersionSchema = z.object({
   branchId: z.uuid(),
   version: z.number().int().min(0),
+  /** When the version last moved; null before the first change. */
+  updatedAt: z.iso.datetime().nullable(),
 });
 
 /** Menu version of a branch. */
