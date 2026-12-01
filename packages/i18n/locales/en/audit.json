@@ -21,7 +21,8 @@
     "device": "Devices",
     "approval": "Approvals",
     "media": "Images",
-    "category": "Categories"
+    "category": "Categories",
+    "product": "Products"
   },
   "columns": {
     "time": "Time",
@@ -94,6 +95,14 @@
       "update": "Edit category",
       "delete": "Delete category",
       "reorder": "Reorder categories"
+    },
+    "product": {
+      "create": "Create product",
+      "update": "Edit product",
+      "duplicate": "Duplicate product",
+      "deactivate": "Stop selling product",
+      "activate": "Resume selling product",
+      "delete": "Delete product"
     }
   },
   "staffTab": "Activity",

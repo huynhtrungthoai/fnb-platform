@@ -21,7 +21,8 @@
     "device": "Thiết bị",
     "approval": "Duyệt tại chỗ",
     "media": "Ảnh",
-    "category": "Nhóm món"
+    "category": "Nhóm món",
+    "product": "Món"
   },
   "columns": {
     "time": "Thời gian",
@@ -94,6 +95,14 @@
       "update": "Sửa nhóm món",
       "delete": "Xoá nhóm món",
       "reorder": "Đổi thứ tự nhóm món"
+    },
+    "product": {
+      "create": "Tạo món",
+      "update": "Sửa món",
+      "duplicate": "Nhân bản món",
+      "deactivate": "Ngừng bán món",
+      "activate": "Bán lại món",
+      "delete": "Xoá món"
     }
   },
   "staffTab": "Nhật ký",

@@ -31,5 +31,6 @@
   "DEVICE_REVOKED": "Máy này đã bị thu hồi. Nhờ quản lý đăng ký lại.",
   "MEDIA_UNSUPPORTED": "Chọn ảnh JPEG, PNG hoặc WebP.",
   "MEDIA_TOO_LARGE": "Ảnh quá lớn. Chọn ảnh dưới 10 MB.",
-  "CATEGORY_NOT_EMPTY": "Nhóm còn món hoặc nhóm con. Chuyển hoặc xoá chúng trước."
+  "CATEGORY_NOT_EMPTY": "Nhóm còn món hoặc nhóm con. Chuyển hoặc xoá chúng trước.",
+  "SKU_TAKEN": "Mã món hoặc mã biến thể đã được dùng cho món khác."
 }

@@ -31,5 +31,6 @@
   "DEVICE_REVOKED": "This device has been revoked. Ask a manager to register it again.",
   "MEDIA_UNSUPPORTED": "Choose a JPEG, PNG or WebP image.",
   "MEDIA_TOO_LARGE": "The image is too large. Choose one under 10 MB.",
-  "CATEGORY_NOT_EMPTY": "This category still has products or sub-categories. Move or delete them first."
+  "CATEGORY_NOT_EMPTY": "This category still has products or sub-categories. Move or delete them first.",
+  "SKU_TAKEN": "This product or variant code is already used by another product."
 }
