@@ -55,7 +55,8 @@
     "categories": "Categories",
     "products": "Products",
     "modifierGroups": "Options",
-    "branchPrices": "Branch prices"
+    "branchPrices": "Branch prices",
+    "menuPreview": "POS preview"
   },
   "home": {
     "title": "Overview",

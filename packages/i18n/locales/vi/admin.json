@@ -55,7 +55,8 @@
     "categories": "Nhóm món",
     "products": "Món",
     "modifierGroups": "Tuỳ chọn",
-    "branchPrices": "Giá theo chi nhánh"
+    "branchPrices": "Giá theo chi nhánh",
+    "menuPreview": "Xem trước POS"
   },
   "home": {
     "title": "Tổng quan",

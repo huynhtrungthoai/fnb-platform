@@ -329,5 +329,23 @@
       "confirm": "Copy and replace",
       "done": "Copied the settings of {{source}} into {{target}}."
     }
+  },
+  "menuPreview": {
+    "title": "POS menu preview",
+    "summary": "{{branch}} · version {{version}} · taken at {{time}}",
+    "summaryLoading": "Loading the working branch's menu",
+    "note": "Exactly what POS at the working branch receives: only categories shown on POS, products sold at the branch, branch prices applied. Switch branch in the top bar to see another one.",
+    "categories": "Categories",
+    "noDescription": "No description.",
+    "taxBranch": "Branch tax rate.",
+    "taxOwn": "Own tax rate {{rate}}%.",
+    "variants": "Variants",
+    "default": "Default",
+    "extra": "+{{price}}",
+    "addsDirectly": "Single price, no options: a tap adds it straight to the order.",
+    "empty": {
+      "title": "POS has nothing to sell yet",
+      "description": "Add products, show their category on POS and sell them at this branch."
+    }
   }
 }

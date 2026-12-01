@@ -329,5 +329,23 @@
       "confirm": "Sao chép và thay thế",
       "done": "Đã chép cấu hình từ {{source}} sang {{target}}."
     }
+  },
+  "menuPreview": {
+    "title": "Xem trước thực đơn POS",
+    "summary": "{{branch}} · phiên bản {{version}} · lấy lúc {{time}}",
+    "summaryLoading": "Đang tải thực đơn của chi nhánh đang làm việc",
+    "note": "Đúng như POS của chi nhánh đang làm việc nhận được: chỉ nhóm hiện trên POS, món đang bán ở chi nhánh, giá đã áp giá chi nhánh. Đổi chi nhánh ở thanh trên để xem chi nhánh khác.",
+    "categories": "Nhóm món",
+    "noDescription": "Chưa có mô tả.",
+    "taxBranch": "Thuế suất theo chi nhánh.",
+    "taxOwn": "Thuế suất riêng {{rate}}%.",
+    "variants": "Biến thể",
+    "default": "Mặc định",
+    "extra": "+{{price}}",
+    "addsDirectly": "Món một giá, không có tuỳ chọn: chạm là thêm thẳng vào đơn.",
+    "empty": {
+      "title": "POS chưa có món nào để bán",
+      "description": "Thêm món, bật nhóm hiện trên POS và bật bán ở chi nhánh này."
+    }
   }
 }
