@@ -11,6 +11,7 @@ import { DocsModule } from './modules/docs/docs.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MediaModule } from './modules/media/media.module.js';
 import { RbacModule } from './modules/rbac/rbac.module.js';
+import { RealtimeModule } from './modules/realtime/realtime.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { QueueModule } from './queue/queue.module.js';
 import { RedisModule } from './redis/redis.module.js';
@@ -30,6 +31,7 @@ import { RedisModule } from './redis/redis.module.js';
     HealthModule,
     MediaModule,
     RbacModule,
+    RealtimeModule,
     UsersModule,
   ],
 })

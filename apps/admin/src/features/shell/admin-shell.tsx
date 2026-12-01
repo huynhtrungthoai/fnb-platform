@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useLogout, useMe } from '@fnb/api-client';
+import { useLogout, useMe, useRealtimeConnection } from '@fnb/api-client';
 import { localize, resolveLocale } from '@fnb/i18n';
 import { AppShell, Menu, PermissionProvider, Select, Sidebar, toast } from '@fnb/ui-web';
 
@@ -43,6 +43,8 @@ export function AdminShell({ children }: AdminShellProps) {
 
   const access = resolveWorkingAccess(me.data, storedBranchId);
   const currentBranchId = access.current?.branch.id ?? null;
+  // The socket follows the working branch; it reloads `me` when permissions change (CORE-28).
+  useRealtimeConnection(currentBranchId);
 
   useEffect(() => {
     // Keeps the stored choice valid when assignments change (a branch removed from the user).

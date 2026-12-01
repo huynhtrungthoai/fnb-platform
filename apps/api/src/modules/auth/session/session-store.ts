@@ -7,6 +7,9 @@ import type { Redis } from 'ioredis';
 const sessionKey = (sessionId: string): string => `session:${sessionId}`;
 const userSessionsKey = (userId: string): string => `user-sessions:${userId}`;
 
+/** Redis channel announcing ended sessions; the socket gateway closes their sockets. */
+export const SESSIONS_REVOKED_CHANNEL = 'events:sessions.revoked';
+
 /**
  * Which sessions are active, in Redis. The guard asks on every request, so ending a session
  * (logout, disabled account, reset PIN) cuts access at once instead of when the token expires.
@@ -36,6 +39,7 @@ export class SessionStore {
       .del(sessionKey(sessionId))
       .srem(userSessionsKey(userId), sessionId)
       .exec();
+    await this.announceRevoked([sessionId]);
   }
 
   /** Ends every session of the user. Returns how many were active. */
@@ -45,6 +49,22 @@ export class SessionStore {
       await this.redis.del(...sessionIds.map(sessionKey));
     }
     await this.redis.del(userSessionsKey(userId));
+    await this.announceRevoked(sessionIds);
     return sessionIds.length;
+  }
+
+  /**
+   * Tells every API instance that these sessions ended, so open sockets close at once. A lost
+   * message only delays that: the socket cannot reconnect, and HTTP already refuses the session.
+   */
+  private async announceRevoked(sessionIds: readonly string[]): Promise<void> {
+    if (sessionIds.length === 0) {
+      return;
+    }
+    try {
+      await this.redis.publish(SESSIONS_REVOKED_CHANNEL, JSON.stringify({ sessionIds }));
+    } catch {
+      // The session keys are already gone; see above.
+    }
   }
 }

@@ -6,7 +6,7 @@ File này là nguồn quy tắc duy nhất cho mọi AI agent (Claude Code, Code
 
 Hệ thống quản lý nhà hàng/quán ăn cho **một doanh nghiệp, nhiều chi nhánh** (không phải SaaS multi-tenant): Web Admin, POS web, màn hình bếp, POS Android (Expo), web khách hàng, app khách hàng (Expo), Zalo Mini App. Làm theo giai đoạn, Admin + POS web trước. Hệ thống hỗ trợ **hai ngôn ngữ: tiếng Việt và tiếng Anh**.
 
-**Trạng thái (2026-11-26): xong M0 (scaffold), chưa có nghiệp vụ.** Đã có: monorepo pnpm + Turborepo; `apps/api` (NestJS 12, chỉ có `/health`), `apps/admin` và `apps/pos` (trang chủ tạm và trang mẫu `/dev/components`); `packages/config`, `contract`, `utils`, `i18n`, `design-tokens` (theme `admin`, `pos`), `ui-web`, `ui-pos`. Chưa có: CSDL và migration, đăng nhập, phân quyền, `packages/api-client`, `packages/pos-core`, mọi màn hình nghiệp vụ (từ M1). Kiểm tra trước khi giả định một file hay lệnh tồn tại; task tiếp theo xem `plans/90-roadmap.md`.
+**Trạng thái (2026-12-01): xong M0 (scaffold) và M1 (nền tảng).** Đã có: monorepo pnpm + Turborepo; `apps/api` (NestJS 12, Drizzle + migration, đăng nhập, phân quyền, chi nhánh, nhân viên, thiết bị, nhật ký, upload, hàng đợi BullMQ, gateway Socket.IO); `apps/admin` (đăng nhập, chi nhánh, nhân viên, nhóm quyền, thiết bị, nhật ký); `apps/pos` (trang chủ tạm, `/dev/components`); `packages/config`, `contract`, `utils`, `i18n`, `design-tokens` (theme `admin`, `pos`), `ui-web`, `ui-pos`, `api-client` (HTTP, hook Query, socket). Chưa có: `packages/pos-core`, thực đơn (M2), POS bán hàng (M3) và các mốc sau. Kiểm tra trước khi giả định một file hay lệnh tồn tại; task tiếp theo xem `plans/90-roadmap.md`.
 
 ## Code nằm ở đâu
 

@@ -199,6 +199,8 @@ POS (web/Android)                              API
 
 Hàng đợi (M1-25): `QueueService` (`apps/api/src/queue`, BullMQ 6, prefix `fnb`). Module gọi `register(queue, zodSchema, processor)` một lần và `enqueue(queue, jobName, data, { jobId? })`. Mặc định 5 lần thử, giãn cách luỹ thừa từ 2 giây; dữ liệu job parse bằng Zod, sai thì hỏng ngay; processor ném `UnrecoverableError` để không thử lại. Job hỏng hẳn giữ 30 ngày, ghi log lỗi (báo Discord ở M7-07); xem và chạy lại bằng `pnpm --filter @fnb/api cli jobs-failed <queue>` / `jobs-retry <queue> <jobId>`. Worker chạy trong tiến trình API trừ khi `QUEUE_WORKERS=false`.
 
+Gateway (M1-26): `apps/api/src/modules/realtime`, Socket.IO 4 gắn trên cùng HTTP server của API, đường dẫn `/socket.io`, chỉ WebSocket, Redis adapter (`@socket.io/redis-adapter`, khoá `fnb:socket.io`). Handshake `auth: { token, branchId? }` kiểm cùng quy tắc với guard HTTP: token, phiên còn hiệu lực, thiết bị chưa thu hồi, không còn PIN tạm, được gán ở chi nhánh; từ chối thì `connect_error` mang `data.code` là mã lỗi của API. Mỗi socket vào room `user:<id>`, `session:<id>` và `branch:<id>`. Module phát sự kiện qua `RealtimeGateway.emitToBranch` / `emitToUsers`; tên và payload khai báo ở `REALTIME_EVENT_SCHEMAS` (`packages/contract/src/realtime.ts`). Tín hiệu từ module khác đi qua kênh Redis, mỗi instance xử lý socket của mình: `events:permissions.changed` (gửi `permissions.changed`, đóng socket ở chi nhánh người dùng không còn được gán), `events:sessions.revoked` (`SessionStore` phát khi đăng xuất, khoá, đặt lại PIN; đóng socket của phiên đó).
+
 Khi mất kết nối socket:
 
 - Client tự kết nối lại có giãn cách. **Mỗi lần kết nối lại thì tải lại toàn bộ dữ liệu của màn hình đang mở**, vì sự kiện phát trong lúc mất kết nối không được gửi bù.

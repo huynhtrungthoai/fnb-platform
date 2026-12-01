@@ -1,6 +1,6 @@
 # 90. Roadmap
 
-Cập nhật lần cuối: **2026-11-27**
+Cập nhật lần cuối: **2026-12-01**
 
 ## Cách dùng
 
@@ -17,7 +17,7 @@ Cập nhật lần cuối: **2026-11-27**
 |---|---|---|---|---|
 | Chuẩn bị | P | Tài liệu, quy chuẩn, chốt quyết định | Đang làm | 10/13 |
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
-| GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Đang làm | 25/26 |
+| GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Chưa bắt đầu | 0/16 |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Chưa bắt đầu | 0/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
@@ -102,7 +102,7 @@ Nghiệp vụ
 - [x] **M1-15** Upload ảnh lên lưu trữ S3 — CORE-42
 - [x] **M1-16** Seed: tài khoản Chủ, một chi nhánh mẫu
 - [x] **M1-25** Hạ tầng hàng đợi BullMQ trên Redis: module chung, thử lại, job lỗi (D-25)
-- [ ] **M1-26** Gateway Socket.IO (xác thực, room chi nhánh, Redis adapter) và socket client trong `api-client`: tự kết nối lại, tải lại dữ liệu khi kết nối lại, trạng thái mất kết nối (D-25)
+- [x] **M1-26** Gateway Socket.IO (xác thực, room chi nhánh, Redis adapter) và socket client trong `api-client`: tự kết nối lại, tải lại dữ liệu khi kết nối lại, trạng thái mất kết nối (D-25) — *gateway gắn trên HTTP server của API (không qua `@nestjs/websockets`), chỉ WebSocket; Admin mở socket theo chi nhánh đang chọn; chỉ báo mất kết nối trên màn hình làm ở POS/KDS (M3, M4) bằng `useRealtimeStatus`. Chưa chạy trên Vercel (M7-10)*
 
 Admin
 - [x] **M1-17** `packages/api-client`: HTTP client, tự refresh token, hook Query — *dùng thẳng mã nguồn như `ui-web` (không build); refresh dùng chung một lần và khoá Web Lock giữa các tab; Admin đã gắn `ApiProvider`, POS gắn ở M3 (phiên thiết bị). Socket client làm ở M1-26.*
@@ -391,3 +391,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-11-27 | Xong M1-20: màn Nhân viên `/staff` (mẫu chuẩn cho các màn danh sách sau), chi tiết nhân viên (thông tin, phân quyền theo chi nhánh, quyền thực tế, đăng nhập và PIN; PIN tạm do màn hình sinh và hiện một lần), Nhóm quyền `/roles` (danh sách, nhân bản, xoá), sửa/tạo nhóm với `PermissionMatrix` và hạn mức, khôi phục mặc định, so sánh hai nhóm. `ui-web` thêm `DataTable`, `FilterBar`, `Pagination`, `Checkbox`, `LocalizedInput`; token `z-popover` (1350) để `Select`/`Menu` mở được trong hộp thoại. `api-client` thêm module `users`, `roles`. Namespace i18n `staff`, `roles`. |
 | 2026-11-27 | Xong M1-21: màn Thiết bị `/devices` (lọc, thu hồi; hướng dẫn đăng ký trên máy POS), tab Thiết bị trong màn Chi nhánh, màn Nhật ký `/audit-log` (lọc người, loại, phạm vi, ngày; hộp thoại trước/sau), tab Nhật ký ở trang nhân viên. API: `GET /audit-logs` trả thêm `actorName` (trước đây luôn `null`). `api-client` thêm module `devices`, `audit`. Namespace i18n `devices`, `audit`. Còn thiếu so với mockup: nút "Xuất CSV" và ô tìm theo mã đơn ở Nhật ký. |
 | 2026-11-27 | Xong M1-22: `apps/api/src/foundation-flows.int.test.ts` chạy ba luồng chỉ qua HTTP, đăng nhập thật: chủ tạo chi nhánh và quản lý (PIN tạm → buộc đổi PIN → chỉ làm được ở chi nhánh được gán; thêm, gỡ chi nhánh có hiệu lực ngay với token đang dùng; quyền không cộng dồn giữa chi nhánh); vòng đời token (access hết hạn, refresh xoay vòng, dùng lại refresh cũ kết thúc phiên, đăng xuất, refresh quá hạn); khoá sau 5 lần sai PIN, chủ thấy trong danh sách bị khoá, mở khoá, đặt lại PIN, nhật ký có đủ sự kiện kèm tên người làm. Test module chi tiết từng quy tắc vẫn ở các file `*.int.test.ts` của module. |
+| 2026-12-01 | Xong M1-26, **xong M1**: module `realtime` (`RealtimeGateway`, `RealtimeAuthenticator`): Socket.IO 4.8 trên HTTP server của API, Redis adapter 8.3, handshake kiểm token, phiên, thiết bị, PIN tạm và chi nhánh như guard HTTP; room `user`, `session`, `branch`; `emitToBranch` / `emitToUsers`. `SessionStore` phát `events:sessions.revoked` để đóng socket khi đăng xuất, khoá, đặt lại PIN; `permissions.changed` đóng socket ở chi nhánh bị gỡ. Contract `realtime.ts` (`REALTIME_EVENT_SCHEMAS`). `api-client`: `RealtimeClient` (refresh token khi handshake báo `TOKEN_EXPIRED`, tự kết nối lại, `onReconnect` tải lại mọi query), hook `useRealtimeConnection`, `useRealtimeStatus`, `useRealtimeEvent`; Admin nối trong `AdminShell`. Đã chạy thử với API thật và Admin trong trình duyệt: đổi quyền → Admin tải lại `/auth/me`; đăng xuất → server đóng socket, token cũ bị từ chối. |
