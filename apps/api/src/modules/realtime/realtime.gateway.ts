@@ -170,9 +170,13 @@ export class RealtimeGateway implements OnApplicationBootstrap, OnApplicationShu
       const sockets = await server.local.in(userRoom(userId)).fetchSockets();
       for (const socket of sockets) {
         const data = socket.data as Partial<SocketIdentity> | undefined;
-        socket.emit('permissions.changed', {});
         const branchId = data?.branchId;
-        if (branchId && !(await this.authenticator.isAssigned(userId, branchId))) {
+        // Check before telling the client, so the work for this signal is done once it hears it.
+        const isStillAssigned = branchId
+          ? await this.authenticator.isAssigned(userId, branchId)
+          : true;
+        socket.emit('permissions.changed', {});
+        if (!isStillAssigned) {
           socket.disconnect(true);
         }
       }
