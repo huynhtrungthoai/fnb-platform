@@ -73,5 +73,13 @@
   },
   "localized": {
     "missingEnglish": "No English name yet; the Vietnamese one is shown."
+  },
+  "sortable": {
+    "handle": "Drag to move {{name}}",
+    "instructions": "Press space to pick up. Use the arrow keys to move, space again to drop, Escape to cancel.",
+    "pickedUp": "Picked up {{name}} at position {{position}}.",
+    "movedTo": "{{name}} is now at position {{position}}.",
+    "dropped": "Dropped {{name}} at position {{position}}.",
+    "cancelled": "Cancelled; {{name}} is back where it was."
   }
 }

@@ -16,6 +16,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@dnd-kit/core": "catalog:",
+    "@dnd-kit/sortable": "catalog:",
+    "@dnd-kit/utilities": "catalog:",
     "@fnb/contract": "workspace:*",
     "@fnb/design-tokens": "workspace:*",
     "@fnb/i18n": "workspace:*",

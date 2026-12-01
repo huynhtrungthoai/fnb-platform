@@ -1,0 +1,74 @@
+{
+  "categories": {
+    "title": "Categories",
+    "crumb": "Menu",
+    "summary": "{{groups}} top-level, {{children}} nested · drag to change the order on POS and online",
+    "add": "Add category",
+    "listLabel": "Categories",
+    "childListLabel": "Sub-categories of {{name}}",
+    "columns": {
+      "name": "Category",
+      "color": "POS colour",
+      "count": "Products",
+      "visibility": "Shown"
+    },
+    "footer": "Changing the order bumps the menu version; POS reloads the menu at its next sync. With the keyboard: focus a handle, press space, then use the arrow keys.",
+    "sub": {
+      "childOf": "Sub-category of {{name}}",
+      "missingEn": "English name missing",
+      "children": "nested: {{count}}"
+    },
+    "state": {
+      "visible": "Shown",
+      "hidden": "Hidden",
+      "posOnly": "POS only",
+      "onlineOnly": "Online only"
+    },
+    "colors": {
+      "none": "None",
+      "red": "Red",
+      "orange": "Orange",
+      "amber": "Yellow",
+      "blue": "Blue",
+      "green": "Green",
+      "brown": "Brown"
+    },
+    "rowActions": "Actions for {{name}}",
+    "edit": "Edit",
+    "panel": {
+      "editTitle": "Edit category: {{name}}",
+      "createTitle": "Add category",
+      "close": "Close",
+      "name": "Category name",
+      "color": "POS colour",
+      "colorHint": "Brand colours only; shown as the category's strip on POS.",
+      "parent": "Parent category",
+      "parentNone": "None (top level)",
+      "parentHint": "One level of sub-categories only.",
+      "showOnPos": "Show on POS",
+      "showOnline": "Show online",
+      "delete": "Delete category",
+      "save": "Save changes",
+      "create": "Add category"
+    },
+    "confirmDelete": {
+      "title": "Delete {{name}}?",
+      "body": "The category leaves the menu at every branch. Only a category without products and sub-categories can be deleted.",
+      "confirm": "Delete category"
+    },
+    "toast": {
+      "created": "Added {{name}}.",
+      "saved": "Saved {{name}}.",
+      "deleted": "Deleted {{name}}.",
+      "reordered": "New order saved."
+    },
+    "errors": {
+      "maxDepth": "Only one level of sub-categories; a category with sub-categories cannot become one."
+    },
+    "empty": {
+      "title": "No categories yet",
+      "description": "Add the first one, such as Hotdogs or Drinks."
+    },
+    "readOnly": "View only. The shared menu is edited by people assigned at every branch."
+  }
+}

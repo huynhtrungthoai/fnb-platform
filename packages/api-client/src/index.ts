@@ -5,6 +5,8 @@ export * from './auth/auth-api';
 export * from './auth/use-auth';
 export * from './branches/branches-api';
 export * from './branches/use-branches';
+export * from './catalog/categories-api';
+export * from './catalog/use-categories';
 export * from './create-api-client';
 export * from './devices/devices-api';
 export * from './devices/use-devices';

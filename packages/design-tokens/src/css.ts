@@ -47,6 +47,7 @@ function modeDeclarations(mode: ThemeMode): string[] {
     `--fnb-overlay: ${base.overlay};`,
     ...shadowNames.map((token) => `--fnb-shadow-${token}: ${base.shadows[token]};`),
     ...base.chart.map((value, index) => `--fnb-chart-${index + 1}: ${value};`),
+    ...Object.entries(base.category).map(([key, value]) => `--fnb-category-${key}: ${value};`),
   ];
 }
 
@@ -118,6 +119,9 @@ function tailwindTheme(): string {
     ...colorNames.map((token) => `--color-${token}: var(--fnb-${token});`),
     '--color-overlay: var(--fnb-overlay);',
     ...light.chart.map((_, index) => `--color-chart-${index + 1}: var(--fnb-chart-${index + 1});`),
+    ...Object.keys(light.category).map(
+      (key) => `--color-category-${key}: var(--fnb-category-${key});`,
+    ),
     ...shadowNames.map((token) => `--shadow-${token}: var(--fnb-shadow-${token});`),
     ...entries(metrics.font).map(([name]) => `--font-${name}: var(--fnb-font-${name});`),
     // Theme-dependent metrics: the same class gives 40 px in admin and 56 px in POS.

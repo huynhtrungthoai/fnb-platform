@@ -59,6 +59,8 @@ App bọc cây giao diện bằng `I18nextProvider` (instance từ `createI18n` 
 | `Pagination` | "Hiển thị 1–20 trên 31" và nút trang | `page`, `pageSize`, `total`, `onChange(page)` |
 | `Checkbox` | Ô tick có nhãn (Radix Checkbox), hỗ trợ trạng thái một phần | `checked: boolean \| 'indeterminate'`, `onChange`, `label`, `hideLabel?`, `description?`, `disabled?` |
 | `LocalizedInput` | Tên hai ngôn ngữ: tiếng Việt bắt buộc, nhắc khi thiếu tiếng Anh | `label`, `value: LocalizedText`, `onChange`, `error?`, `disabled?` |
+| `Switch` | Bật/tắt có hiệu lực ngay (Radix Switch), cả dòng nhãn bấm được | `checked`, `onChange`, `label`, `description?`, `disabled?` |
+| `SortableList` | Danh sách dọc sắp xếp bằng kéo tay cầm: chuột, chạm, hoặc bàn phím (Space nhấc, mũi tên di chuyển, Space thả, Esc huỷ); đọc vị trí cho trình đọc màn hình (`common:sortable.*`). Dùng `@dnd-kit` (D-45) | `items`, `getId`, `getLabel`, `onReorder(ids)`, `renderItem(item, { handle, isDragging })`, `label`, `disabled?` |
 | `ThemeProvider`, `useThemeMode()` | Gắn `data-theme`, `data-mode` lên `<html>`, lưu lựa chọn trên thiết bị (`localStorage`), theo hệ điều hành khi chọn "Theo hệ thống" | `theme: 'admin'`, `storageKey?` |
 
 

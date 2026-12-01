@@ -1,0 +1,74 @@
+{
+  "categories": {
+    "title": "Nhóm món",
+    "crumb": "Thực đơn",
+    "summary": "{{groups}} nhóm, {{children}} nhóm con · kéo để đổi thứ tự hiển thị trên POS và kênh khách",
+    "add": "Thêm nhóm",
+    "listLabel": "Danh sách nhóm món",
+    "childListLabel": "Nhóm con của {{name}}",
+    "columns": {
+      "name": "Nhóm",
+      "color": "Màu trên POS",
+      "count": "Số món",
+      "visibility": "Hiển thị"
+    },
+    "footer": "Đổi thứ tự sẽ tăng phiên bản thực đơn; POS tải lại thực đơn ở lần đồng bộ sau. Kéo bằng bàn phím: chọn tay cầm, nhấn phím cách rồi dùng phím mũi tên.",
+    "sub": {
+      "childOf": "Nhóm con của {{name}}",
+      "missingEn": "Thiếu tên tiếng Anh",
+      "children": "{{count}} nhóm con"
+    },
+    "state": {
+      "visible": "Đang hiện",
+      "hidden": "Đang ẩn",
+      "posOnly": "Chỉ trên POS",
+      "onlineOnly": "Chỉ kênh khách"
+    },
+    "colors": {
+      "none": "Chưa chọn",
+      "red": "Đỏ",
+      "orange": "Cam",
+      "amber": "Vàng",
+      "blue": "Xanh",
+      "green": "Lục",
+      "brown": "Nâu"
+    },
+    "rowActions": "Thao tác với {{name}}",
+    "edit": "Sửa",
+    "panel": {
+      "editTitle": "Sửa nhóm: {{name}}",
+      "createTitle": "Thêm nhóm",
+      "close": "Đóng",
+      "name": "Tên nhóm",
+      "color": "Màu trên POS",
+      "colorHint": "Chỉ chọn từ bảng màu thương hiệu; dùng làm dải màu của nhóm trên POS.",
+      "parent": "Nhóm cha",
+      "parentNone": "Không có (nhóm gốc)",
+      "parentHint": "Chỉ một cấp nhóm con.",
+      "showOnPos": "Hiện trên POS",
+      "showOnline": "Hiện trên kênh khách",
+      "delete": "Xoá nhóm",
+      "save": "Lưu thay đổi",
+      "create": "Thêm nhóm"
+    },
+    "confirmDelete": {
+      "title": "Xoá nhóm {{name}}?",
+      "body": "Nhóm biến mất khỏi thực đơn ở mọi chi nhánh. Chỉ xoá được nhóm không còn món và nhóm con.",
+      "confirm": "Xoá nhóm"
+    },
+    "toast": {
+      "created": "Đã thêm nhóm {{name}}.",
+      "saved": "Đã lưu nhóm {{name}}.",
+      "deleted": "Đã xoá nhóm {{name}}.",
+      "reordered": "Đã lưu thứ tự mới."
+    },
+    "errors": {
+      "maxDepth": "Chỉ được một cấp nhóm con; nhóm đã có nhóm con thì không làm nhóm con được."
+    },
+    "empty": {
+      "title": "Chưa có nhóm món",
+      "description": "Thêm nhóm đầu tiên, ví dụ Hotdog hay Đồ uống."
+    },
+    "readOnly": "Bạn chỉ xem được. Thực đơn chung do người được gán ở mọi chi nhánh sửa."
+  }
+}

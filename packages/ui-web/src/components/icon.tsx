@@ -9,7 +9,9 @@ import {
   CircleCheck,
   Copy,
   Ellipsis,
+  Folder,
   GitCompare,
+  GripVertical,
   House,
   Inbox,
   Info,
@@ -37,6 +39,7 @@ import {
   TriangleAlert,
   User,
   Users,
+  Utensils,
   X,
 } from 'lucide-react';
 
@@ -60,7 +63,9 @@ const ICONS = {
   compare: GitCompare,
   copy: Copy,
   device: Smartphone,
+  grip: GripVertical,
   edit: Pencil,
+  folder: Folder,
   home: House,
   inbox: Inbox,
   info: Info,
@@ -87,6 +92,7 @@ const ICONS = {
   unlock: LockOpen,
   user: User,
   users: Users,
+  utensils: Utensils,
   x: X,
 } as const satisfies Record<string, LucideIcon>;
 

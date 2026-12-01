@@ -106,6 +106,8 @@
     "stateError": "Table: error",
     "tick": "View branches",
     "localized": "Group name",
-    "nameVi": "Thu ngân"
+    "nameVi": "Thu ngân",
+    "switch": "Show on POS",
+    "sortable": "Sortable list"
   }
 }

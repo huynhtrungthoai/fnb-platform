@@ -106,6 +106,8 @@
     "stateError": "Bảng: lỗi",
     "tick": "Xem chi nhánh",
     "localized": "Tên nhóm",
-    "nameVi": "Thu ngân"
+    "nameVi": "Thu ngân",
+    "switch": "Hiện trên POS",
+    "sortable": "Danh sách kéo thả"
   }
 }

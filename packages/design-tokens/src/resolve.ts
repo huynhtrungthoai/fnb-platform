@@ -21,6 +21,12 @@ export type ThemeModePreference = (typeof THEME_MODE_PREFERENCES)[number];
 /** Name of a role color, for example `primary-fg` or `bg-subtle`. */
 export type ColorToken = keyof typeof tokens.semantic.color;
 
+/**
+ * Name of a menu category colour (TD1). Mirrors `CATEGORY_COLORS` of `@fnb/contract`; used for
+ * the category strip on POS and the swatch on Admin, never for meaning.
+ */
+export type CategoryColorToken = keyof typeof tokens.semantic.category;
+
 /** Name of a shadow level. */
 export type ShadowToken = keyof typeof tokens.semantic.shadow;
 
@@ -44,6 +50,8 @@ export interface ResolvedTheme {
   overlay: string;
   shadows: Record<ShadowToken, string>;
   chart: string[];
+  /** Menu category colours; the same in both modes, like the chart palette. */
+  category: Record<CategoryColorToken, string>;
   metrics: ThemeMetrics;
 }
 
@@ -155,6 +163,9 @@ export function resolveTheme(name: ThemeName, mode: ThemeMode): ResolvedTheme {
     overlay: resolveString(modeValue(tokens.semantic.overlay, mode, 'overlay')),
     shadows,
     chart: tokens.semantic.chart.map((value) => resolveString(value)),
+    category: Object.fromEntries(
+      Object.entries(tokens.semantic.category).map(([key, value]) => [key, resolveString(value)]),
+    ) as Record<CategoryColorToken, string>,
     metrics: {
       control: resolveNumber(metric.control, `${name}.control`),
       controlRadius: resolveNumber(metric['control-radius'], `${name}.control-radius`),

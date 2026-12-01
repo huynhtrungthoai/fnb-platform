@@ -60,7 +60,7 @@ Hai trạng thái cùng màu thì phân biệt bằng icon và nhãn; không tr�
 
 ### 2.4 Biểu đồ
 
-Bảng màu biểu đồ là token riêng (`chart-1` … `chart-8`, giá trị ở 07 mục 3.5), dùng theo thứ tự. Khả năng phân biệt với người mù màu **chưa kiểm**; kiểm và chỉnh ở M7 (07 mục 3.5).
+Bảng màu biểu đồ là token riêng (`chart-1` … `chart-8`, giá trị ở 07 mục 3.5), dùng theo thứ tự. Màu nhóm món cũng là token riêng `category-<tên>` (`red`, `orange`, `amber`, `blue`, `green`, `brown`, khớp `CATEGORY_COLORS` của contract; mockup TD1), giống nhau ở hai chế độ; chỉ dùng cho dải màu và chấm màu của nhóm món, không mang nghĩa trạng thái. Khả năng phân biệt với người mù màu **chưa kiểm**; kiểm và chỉnh ở M7 (07 mục 3.5).
 
 ## 3. Chữ
 
@@ -193,7 +193,7 @@ Component làm cùng một việc thì mang **cùng tên** ở mọi nền tản
 | Nhập liệu | `Input`, `Textarea`, `Select`, `Combobox`, `Checkbox`, `Radio`, `Switch`, `DatePicker`, `DateRangePicker`, `ImageUpload`, `LocalizedInput` | Web |
 | | `MoneyInput`, `QuantityStepper`, `NumPad`, `PinInput`, `CashCountInput` | POS (`QuantityStepper`, `PinInput` cả ở Web và Mobile) |
 | Form | `Form`, `FormField`, `FormSection`, `FormActions` | Web, Mobile |
-| Dữ liệu | `DataTable`, `FilterBar`, `Pagination`, `StatCard`, `Chart` | Web |
+| Dữ liệu | `DataTable`, `FilterBar`, `Pagination`, `SortableList`, `StatCard`, `Chart` | Web |
 | | `Card`, `List`, `Badge`, `StatusBadge`, `Tabs` | Cả ba |
 | Phản hồi | `Dialog`, `ConfirmDialog`, `Drawer`, `Toast`, `Tooltip`, `Skeleton`, `Spinner` | Cả ba (`Tooltip` không dùng ở POS) |
 | | `ApprovalDialog` | POS |
@@ -262,7 +262,7 @@ Mọi nền tảng hiển thị các trạng thái sau bằng component cùng t�
 
 - [x] M0 (token ở M0-06, component ở M0-07): `packages/design-tokens` ba lớp (`palette`, `semantic`, `theme`) với theme `admin` và `pos`; bộ sinh biến CSS/Tailwind theo `data-theme` × `data-mode`. `packages/ui-web` và `packages/ui-pos` nền: `Button`, `Input`, `Card`, `Dialog`, `Toast` (`Toaster` + `toast()`), `Spinner`, `Skeleton`, `EmptyState`, `ErrorState`, `Icon`, `LanguageSwitcher`, `ThemeSwitcher`, `ThemeProvider`, README; trang mẫu `/dev/components` trong `apps/admin` và `apps/pos`. Hai package `ui-*` được app dùng thẳng từ mã nguồn (không build riêng), nên stylesheet của app phải có `@source` trỏ tới `packages/ui-<nền tảng>/src`.
 - [~] M1 (`ui-web`): `AppShell`, `Sidebar`, `PageHeader`, `DataTable`, `FilterBar`, bộ form, `ConfirmDialog`, `Can`, `NoPermission`, `LocalizedInput`. App admin: `PermissionMatrix` trong `src/shared-components`. *M1-18 xong: `AppShell`, `Sidebar`, `PageHeader`, `Select`, `Menu`, `PermissionProvider` + `usePermission` + `Can`, `NoPermission`, `FormSection`, `FormActions`; M1-19: `Badge`, `Tabs`, `DangerButton`, `IconButton`, `ConfirmDialog`, `Card` thêm `padding`; M1-20: `DataTable`, `FilterBar`, `Pagination`, `Checkbox`, `LocalizedInput`, export `SegmentedControl`; app admin có `PermissionMatrix`, `FormTextField`, `PermissionGate` trong `shared-components`. Form dùng react-hook-form + `zodResolver` (`@hookform/resolvers`) với schema của contract; lỗi ô nhập dịch theo mã lỗi Zod (`common:validation.*`), không hiện câu của Zod.*
-- [ ] M2 (`ui-web`): `ImageUpload`, `MoneyInput`, `Money`, `ProductImage`, sắp xếp kéo thả.
+- [~] M2 (`ui-web`): `ImageUpload`, `MoneyInput`, `Money`, `ProductImage`, sắp xếp kéo thả. *M2-08: `SortableList` (D-45), `Switch`; token `category-*`.*
 - [ ] M3 (`ui-pos`): `PosShell`, `ActionBar`, `ProductTile`, `CategoryTabs`, `CartLine`, `ModifierGroupPicker`, `NumPad`, `PinInput`, `ApprovalDialog`, `OfflineBanner`, `SyncStatus`, `PaymentMethodTile`, `Money`, `ConfirmDialog`, `Can`, `CashCountInput`, `PrinterStatus`, `ReceiptPreview`.
 - [ ] M4 (`ui-pos`): theme `kds`, `KdsShell`, `TicketCard` (`TableTile` hoãn theo D-26).
 - [ ] M5 (`ui-pos`): `QrDisplay`.

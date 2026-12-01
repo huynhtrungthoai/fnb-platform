@@ -43,14 +43,16 @@
   "nav": {
     "groups": {
       "people": "Nhân sự",
-      "system": "Hệ thống"
+      "system": "Hệ thống",
+      "menu": "Thực đơn"
     },
     "home": "Tổng quan",
     "staff": "Nhân viên",
     "branches": "Chi nhánh",
     "roles": "Nhóm quyền",
     "devices": "Thiết bị",
-    "audit": "Nhật ký"
+    "audit": "Nhật ký",
+    "categories": "Nhóm món"
   },
   "home": {
     "title": "Tổng quan",

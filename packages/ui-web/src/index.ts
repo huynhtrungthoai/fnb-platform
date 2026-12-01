@@ -62,3 +62,7 @@ export { Pagination } from './components/pagination';
 export type { PaginationProps } from './components/pagination';
 export { SegmentedControl } from './components/segmented-control';
 export type { SegmentedControlProps, SegmentedOption } from './components/segmented-control';
+export { SortableList } from './components/sortable-list';
+export type { SortableListProps, SortableRowProps } from './components/sortable-list';
+export { Switch } from './components/switch';
+export type { SwitchProps } from './components/switch';

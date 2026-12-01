@@ -73,5 +73,13 @@
   },
   "localized": {
     "missingEnglish": "Chưa có tên tiếng Anh; sẽ hiện tên tiếng Việt."
+  },
+  "sortable": {
+    "handle": "Kéo để đổi vị trí của {{name}}",
+    "instructions": "Nhấn phím cách để nhấc lên. Dùng phím mũi tên để di chuyển, nhấn phím cách lần nữa để thả, Esc để huỷ.",
+    "pickedUp": "Đã nhấc {{name}} ở vị trí {{position}}.",
+    "movedTo": "{{name}} đang ở vị trí {{position}}.",
+    "dropped": "Đã thả {{name}} ở vị trí {{position}}.",
+    "cancelled": "Đã huỷ, {{name}} về vị trí cũ."
   }
 }

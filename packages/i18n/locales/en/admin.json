@@ -43,14 +43,16 @@
   "nav": {
     "groups": {
       "people": "People",
-      "system": "System"
+      "system": "System",
+      "menu": "Menu"
     },
     "home": "Overview",
     "staff": "Staff",
     "branches": "Branches",
     "roles": "Permission groups",
     "devices": "Devices",
-    "audit": "Activity log"
+    "audit": "Activity log",
+    "categories": "Categories"
   },
   "home": {
     "title": "Overview",

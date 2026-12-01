@@ -5,6 +5,7 @@ import enCommon from '../locales/en/common.json' with { type: 'json' };
 import enDev from '../locales/en/dev.json' with { type: 'json' };
 import enDevices from '../locales/en/devices.json' with { type: 'json' };
 import enErrors from '../locales/en/errors.json' with { type: 'json' };
+import enMenu from '../locales/en/menu.json' with { type: 'json' };
 import enPermissions from '../locales/en/permissions.json' with { type: 'json' };
 import enRoles from '../locales/en/roles.json' with { type: 'json' };
 import enStaff from '../locales/en/staff.json' with { type: 'json' };
@@ -15,6 +16,7 @@ import viCommon from '../locales/vi/common.json' with { type: 'json' };
 import viDev from '../locales/vi/dev.json' with { type: 'json' };
 import viDevices from '../locales/vi/devices.json' with { type: 'json' };
 import viErrors from '../locales/vi/errors.json' with { type: 'json' };
+import viMenu from '../locales/vi/menu.json' with { type: 'json' };
 import viPermissions from '../locales/vi/permissions.json' with { type: 'json' };
 import viRoles from '../locales/vi/roles.json' with { type: 'json' };
 import viStaff from '../locales/vi/staff.json' with { type: 'json' };
@@ -33,6 +35,7 @@ export const NAMESPACES = [
   'dev',
   'devices',
   'errors',
+  'menu',
   'permissions',
   'roles',
   'staff',
@@ -58,6 +61,7 @@ export const resources = {
     dev: viDev,
     devices: viDevices,
     errors: viErrors,
+    menu: viMenu,
     permissions: viPermissions,
     roles: viRoles,
     staff: viStaff,
@@ -70,6 +74,7 @@ export const resources = {
     dev: enDev,
     devices: enDevices,
     errors: enErrors,
+    menu: enMenu,
     permissions: enPermissions,
     roles: enRoles,
     staff: enStaff,

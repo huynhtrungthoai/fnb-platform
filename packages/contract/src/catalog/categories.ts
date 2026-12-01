@@ -45,8 +45,11 @@ export const createCategorySchema = z.object({
   showOnline: z.boolean().default(true),
 });
 
-/** Body of `POST /categories`. */
+/** Body of `POST /categories`, as parsed. */
 export type CreateCategory = z.infer<typeof createCategorySchema>;
+
+/** Body of `POST /categories`, as a client sends it (defaults may be left out). */
+export type CreateCategoryInput = z.input<typeof createCategorySchema>;
 
 /** Body of `PATCH /categories/:id`; fields left out stay as they are. */
 export const updateCategorySchema = z

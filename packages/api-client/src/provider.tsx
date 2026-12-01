@@ -36,12 +36,17 @@ export function ApiProvider({ client, queryClient, children }: ApiProviderProps)
     const offPermissions = client.realtime.on('permissions.changed', () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
     });
+    // MENU-40: the menu changed somewhere; menu screens reload (POS compares versions itself).
+    const offCatalog = client.realtime.on('catalog.changed', () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.all });
+    });
     // 04 "Realtime": events missed while disconnected are not replayed, so reload everything shown.
     const offReconnect = client.realtime.onReconnect(() => {
       void queryClient.invalidateQueries();
     });
     return () => {
       offPermissions();
+      offCatalog();
       offReconnect();
     };
   }, [client, queryClient]);

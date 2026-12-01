@@ -27,6 +27,10 @@ export const queryKeys = {
     all: ['devices'] as const,
     list: (query: Partial<DeviceListQuery>) => ['devices', 'list', query] as const,
   },
+  catalog: {
+    all: ['catalog'] as const,
+    categories: ['catalog', 'categories'] as const,
+  },
   audit: {
     all: ['audit'] as const,
     list: (query: Partial<AuditLogQuery>) => ['audit', 'list', query] as const,

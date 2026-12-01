@@ -1,6 +1,7 @@
 import { createAuditApi } from './audit/audit-api';
 import { createAuthApi } from './auth/auth-api';
 import { createBranchesApi } from './branches/branches-api';
+import { createCategoriesApi } from './catalog/categories-api';
 import { createDevicesApi } from './devices/devices-api';
 import { createHttpClient } from './http-client';
 import { createRealtimeClient } from './realtime/realtime-client';
@@ -10,6 +11,7 @@ import { createUsersApi } from './users/users-api';
 import type { AuditApi } from './audit/audit-api';
 import type { AuthApi } from './auth/auth-api';
 import type { BranchesApi } from './branches/branches-api';
+import type { CategoriesApi } from './catalog/categories-api';
 import type { DevicesApi } from './devices/devices-api';
 import type { HttpClient, HttpClientOptions } from './http-client';
 import type { RealtimeClient, SocketFactory } from './realtime/realtime-client';
@@ -25,6 +27,7 @@ export interface ApiClient {
   roles: RolesApi;
   devices: DevicesApi;
   audit: AuditApi;
+  categories: CategoriesApi;
   /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
   realtime: RealtimeClient;
 }
@@ -46,6 +49,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     roles: createRolesApi(http),
     devices: createDevicesApi(http),
     audit: createAuditApi(http),
+    categories: createCategoriesApi(http),
     realtime: createRealtimeClient({
       baseUrl: options.baseUrl,
       http,
