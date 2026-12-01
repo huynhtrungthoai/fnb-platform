@@ -220,6 +220,17 @@ Package `packages/pos-core` (build ra `dist/` như `utils`), chỉ import `@fnb/
 | Món | `transitionItem(status, event)` | `send`: chỉ từ `pending`. `start` / `ready` / `serve`: chỉ tiến, từ `sent` trở đi, được bỏ bước (bếp bấm xong thẳng). `void`: mọi trạng thái trước `served` |
 | Huỷ món | `getItemVoidRequirement(status)` | `pending` → `free` (POS-20); `sent`, `preparing`, `ready` → `needs_permission` (POS-21: quyền `order.void_item`, lý do, phiếu huỷ); `served` → `not_allowed` (hoàn tiền thay cho huỷ) |
 
+### Test (M3-06)
+
+| File | Kiểm |
+|---|---|
+| `cart/*.test.ts` | Ràng buộc tuỳ chọn (tối thiểu, tối đa, lặp đúng bằng `maxRepeat`, tuỳ chọn tạm hết, nhóm không có trong snapshot), món tự tạm hết, giá nhập lúc bán, cộng dồn và sửa dòng, giỏ không bị đổi |
+| `totals/totals.test.ts` | Bộ ví dụ tính tay cố định (đổi một số là đổi tiền khách trả: phải tăng `CALC_VERSION`) |
+| `totals/totals-invariants.test.ts` | 500 giỏ ngẫu nhiên có seed: mọi số là số nguyên không âm, các phần cộng đúng bằng tổng, phân bổ đúng bằng số giảm; hoàn một phần nhiều lần cộng đúng tổng dòng; làm tròn tiền mặt |
+| `order-state/transition-table.test.ts` | Đủ 5 × 5 × 4 tổ hợp trạng thái đơn, trạng thái thanh toán, sự kiện |
+| `outbox/*.test.ts` | Bộ test hợp đồng lưu trữ, thứ tự theo đơn qua nhiều lần thử lại khi các đơn đan xen |
+| `print/*.test.ts` | Snapshot K57/K80, tên rất dài, số tiền rất lớn, bill rỗng, song ngữ |
+
 ## Mã quyền
 
 `order.create`, `order.view`, `order.print_bill`, `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order`, `order.refund`, `order.reprint`, `order.open_drawer`.

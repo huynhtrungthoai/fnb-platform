@@ -192,7 +192,7 @@ POS (web/Android)                              API
 | Thử lại | `getRetryDelay`, `DEFAULT_RETRY_POLICY` | 2 giây nhân đôi mỗi lần tới tối đa 5 phút, "equal jitter" (nửa cố định, nửa ngẫu nhiên). Lỗi hệ thống thử lại không giới hạn số lần |
 | Lưu trữ | `OutboxStorage` (`append` cấp `seq` nguyên tử, `get`, `put`, `listOpen`, `countFlagged`, `lastSeq`, `ensureSeqAtLeast`, `pruneDone`) | Bản trong bộ nhớ: `createMemoryOutboxStorage`. Dexie (M3-17) và SQLite (M8) phải qua bộ test hợp đồng `outboxStorageContract` (không phụ thuộc test runner) |
 
-Việc của M3-14: server xử lý theo `seq` và "thiếu số thì chờ"; trong khi máy cho lệnh của đơn khác đi trước khi một lệnh đang chờ thử lại. Server cần nhận lệnh đến sau số còn thiếu (giữ lại chờ, hoặc trả `retry`) chứ không từ chối hẳn.
+Việc của M3-14: (1) server xử lý theo `seq` và "thiếu số thì chờ"; trong khi máy cho lệnh của đơn khác đi trước khi một lệnh đang chờ thử lại. Server cần nhận lệnh đến sau số còn thiếu (giữ lại chờ, hoặc trả `retry`) chứ không từ chối hẳn. (2) Một lô có thể chứa nhiều lệnh của cùng đơn: khi một lệnh bị `retry`, server phải trả `retry` cho mọi lệnh sau của cùng `aggregateId` trong lô đó (không xử lý chúng), để lệnh của một đơn không bao giờ áp dụng sai thứ tự; test `outbox-ordering.test.ts` mô phỏng đúng quy tắc này.
 
 ## Realtime
 

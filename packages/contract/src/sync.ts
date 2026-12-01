@@ -28,7 +28,9 @@ export type SyncCommand = z.infer<typeof syncCommandSchema>;
  * - `accepted`: done;
  * - `flagged`: done although the data was off (a deleted product…), marked for review;
  * - `rejected`: refused for good (bad format, revoked device); kept on the device for a manager;
- * - `retry`: a system error; the device sends it again later.
+ * - `retry`: a system error; the device sends it again later. Once a command gets `retry`, the
+ *   later commands of the same aggregate in the push must get `retry` too, so that an order's
+ *   commands are never applied out of order (04).
  */
 export const syncOutcomeSchema = z.enum(['accepted', 'flagged', 'rejected', 'retry']);
 

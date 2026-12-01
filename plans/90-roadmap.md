@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-01**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 5/34 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 6/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -153,7 +153,7 @@ Spike (làm trước, kết quả ghi vào 05)
 - [x] **M3-03** Máy trạng thái đơn (hai trường `status`, `payment_status`, D-23) và món — *đơn đã trả tiền (kể cả một phần) không huỷ được, chỉ hoàn; món đã ra không huỷ được; quy tắc ở 12 mục `pos-core`*
 - [x] **M3-04** Outbox (đánh số `seq`, quy tắc thử lại theo 04) + giao diện adapter lưu trữ kèm bộ test hợp đồng — SYNC-03, 04 — *thiết kế ở 04 mục "Outbox trong `pos-core`"; bản Dexie làm ở M3-17 và phải qua `outboxStorageContract`*
 - [x] **M3-05** `PrintDocument` và các mẫu bill, tạm tính, báo cáo ca, phiếu nộp/rút, trang in thử; test snapshot ở K57 và K80 — PRINT-01, 02, 20, 24, 26 — *thiết kế ở 18 mục "`PrintDocument` trong `pos-core`"; nhãn in qua tham số, namespace i18n `print` thêm khi app nối vào (M3-26, M3-32); cỡ chữ của mẫu làm ở M3-32*
-- [ ] **M3-06** Unit test đầy đủ cho các mục trên
+- [x] **M3-06** Unit test đầy đủ cho các mục trên — *235 test; danh sách ở 12 mục `pos-core` "Test"; không đo độ phủ vì chưa có thư viện coverage trong catalog*
 
 API
 - [ ] **M3-07** Schema `orders`, `payments`, `cash`
@@ -414,3 +414,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-01 | Xong M3-03: contract `orderStatusSchema`, `paymentStatusSchema`; `pos-core` có `transitionOrder` (gửi bếp cần đã trả đủ theo D-26, ra đủ món, hoàn tất khi `paid`, huỷ chỉ khi `unpaid`), `reconcileOrderStatus`, `canEditOrder`, `derivePaymentStatus` (tính từ số đã thu và đã hoàn), `transitionItem` (chỉ tiến, bếp được bỏ bước) và `getItemVoidRequirement` (POS-20, 21). Theo đúng chữ của 12, đơn chỉ `completed` khi `payment_status = paid`: đơn hoàn một phần trước khi ra đủ món sẽ dừng ở `served` (đã ghi vào câu hỏi mở). |
 | 2026-12-01 | Xong M3-04: contract `syncCommandSchema`, `syncCommandResultSchema` (`accepted`, `flagged`, `rejected`, `retry`); `pos-core` có lớp `Outbox` (lưu trước rồi gửi theo `seq`, lệnh lỗi hệ thống chặn các lệnh sau của cùng đơn còn đơn khác vẫn đi, lệnh bị từ chối hẳn giữ lại và không chặn, gửi lại lệnh `in_flight` sau khi mở lại app, quản lý gửi lại lệnh lỗi), giãn cách 2 giây nhân đôi tới 5 phút có jitter, giao diện `OutboxStorage`, bản trong bộ nhớ và bộ test hợp đồng `outboxStorageContract` cho Dexie (M3-17) và SQLite (M8). Ghi vào 04 việc M3-14 cần chốt: server nhận lệnh đến sau số `seq` còn thiếu thế nào. |
 | 2026-12-01 | Xong M3-05: `PrintDocument` (khối `line` đã dàn sẵn theo khổ, `divider`, `logo`, `qr`, `feed`, `cut`; `charsPerLine` theo máy in), `DocumentBuilder` (xuống dòng không mất chữ, số tiền không bao giờ xuống dòng), mẫu bill và tạm tính (K57 hai dòng mỗi món, K80 bốn cột; bật/tắt khối PRINT-21; bản in lại PRINT-24; tên món `vi`/`en`/song ngữ), báo cáo ca (tạm khi ca còn mở, ẩn tiền dự kiến khi không được xem), phiếu nộp/rút, trang in thử; `printDocumentToText` cho xem trước. Nhãn và định dạng do app truyền vào (`PrintText`), `pos-core` không import i18n. Snapshot chữ ở `src/print/snapshots/` cho cả K57 và K80. |
+| 2026-12-01 | Xong M3-06, **xong phần `pos-core` của M3** (M3-01 → M3-06; M3-00 chờ máy in thật và O-03, O-18): thêm test bất biến trên 500 giỏ ngẫu nhiên có seed, bảng đủ tổ hợp chuyển trạng thái đơn, ca biên của giỏ, outbox và mẫu in; tổng 235 test. Test outbox lộ ra một điểm M3-14 phải làm: trong một lô, khi một lệnh bị `retry` thì các lệnh sau của cùng đơn cũng phải `retry` (ghi vào contract `syncOutcomeSchema` và 04). |
