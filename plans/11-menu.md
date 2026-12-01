@@ -137,6 +137,10 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 - Ảnh món và ảnh nhóm tải lên qua `POST /media?purpose=menu_image` (cần `menu.manage`); `imageMediaId` của món và nhóm chỉ nhận ảnh có mục đích này, sai thì `VALIDATION_FAILED` (`imageMediaId: not_found`).
 - POS: Lưới món theo nhóm · Hộp chọn biến thể và tuỳ chọn · Danh sách tạm hết.
 
+## Dữ liệu mẫu
+
+`pnpm db:seed` có bước `sample menu` (M2-16, `apps/api/src/db/seed-menu.ts`): thực đơn mẫu hai ngôn ngữ (Hotdog, Burger, Đồ uống → Trà, Cà phê, Món thêm; 9 món, 4 nhóm tuỳ chọn) để chạy thử và demo. Chỉ tạo khi CSDL chưa từng có nhóm món, không chạy ở production.
+
 ## Để sau (GĐ 6)
 
 Combo/set, bảng giá theo kênh bán (tại quán, mang đi, giao hàng), giá theo khung giờ, thực đơn theo lịch (sáng/trưa/tối).

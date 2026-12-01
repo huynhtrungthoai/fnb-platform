@@ -1,5 +1,6 @@
 import { seedDefaultRoles, syncPermissionCatalog } from '../modules/rbac/rbac-sync.js';
 import { systemMeta } from './schema.js';
+import { seedSampleMenu } from './seed-menu.js';
 import { seedOwner, seedSampleBranch } from './seed-owner.js';
 
 import type { Env } from '../config/env.js';
@@ -13,7 +14,8 @@ export interface SeedStep {
 
 /**
  * Seed steps in the order they run. Feature tasks append their own step here
- * (default permission groups in M1-10, owner account and sample branch in M1-16).
+ * (default permission groups in M1-10, owner account and sample branch in M1-16, sample menu in
+ * M2-16).
  */
 export function seedSteps(env: Env, log: (message: string) => void = () => undefined): SeedStep[] {
   return [
@@ -27,6 +29,7 @@ export function seedSteps(env: Env, log: (message: string) => void = () => undef
     },
     { name: 'super admin account', run: (db) => seedOwner(db, env, log) },
     { name: 'sample branch', run: (db) => seedSampleBranch(db, env, log) },
+    { name: 'sample menu', run: (db) => seedSampleMenu(db, env, log) },
   ];
 }
 

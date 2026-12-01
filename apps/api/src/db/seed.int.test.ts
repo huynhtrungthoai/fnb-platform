@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { apiSuccessSchema, authTokensSchema, meSchema } from '@fnb/contract';
+import { apiSuccessSchema, authTokensSchema, menuSnapshotSchema, meSchema } from '@fnb/contract';
 
 import { ENV } from '../config/env.js';
 import { branches } from '../modules/branches/schema.js';
+import { categories, modifierGroups, products } from '../modules/catalog/schema.js';
 import { users } from '../modules/users/schema.js';
 import { createTestApp } from '../test/test-app.js';
 import { runSeed, seedSteps } from './seed.js';
@@ -82,5 +83,69 @@ describe('seed (M1-16)', () => {
     await expect(runSeed(test.db, seedSteps({ ...env, NODE_ENV: 'production' }))).rejects.toThrow(
       /development value/,
     );
+  });
+});
+
+describe('sample menu (M2-16)', () => {
+  it('creates a bilingual sample menu once, which POS at the sample branch can sell', async () => {
+    const log: string[] = [];
+    await runSeed(
+      test.db,
+      seedSteps(env, (line) => log.push(line)),
+    );
+    const counted = {
+      categories: await test.db.$count(categories),
+      products: await test.db.$count(products),
+      groups: await test.db.$count(modifierGroups),
+    };
+    expect(counted.products).toBeGreaterThan(5);
+    await runSeed(
+      test.db,
+      seedSteps(env, (line) => log.push(line)),
+    );
+    expect({
+      categories: await test.db.$count(categories),
+      products: await test.db.$count(products),
+      groups: await test.db.$count(modifierGroups),
+    }).toEqual(counted);
+    expect(log).toContain('seed: menu exists, no sample menu added');
+    // Every display name has both languages (40 section 4).
+    const names = (await test.db.select({ name: products.name }).from(products)).map(
+      (row) => row.name,
+    );
+    expect(names.every((name) => Boolean(name.vi) && Boolean(name.en))).toBe(true);
+
+    const login = await test.http
+      .post('/auth/login')
+      .send({ username: 'owner', secret: 'dev-only-owner-2026' })
+      .expect(200);
+    const token = apiSuccessSchema(authTokensSchema).parse(login.body).data.accessToken;
+    const [branch] = await test.db.select().from(branches);
+    const snapshot = apiSuccessSchema(menuSnapshotSchema).parse(
+      (
+        await test.http
+          .get(`/branches/${branch?.id ?? ''}/menu/snapshot`)
+          .set('authorization', `Bearer ${token}`)
+          .expect(200)
+      ).body,
+    ).data;
+    expect(snapshot.products).toHaveLength(counted.products);
+    expect(snapshot.categories.some((category) => category.parentId !== null)).toBe(true);
+    expect(snapshot.modifierGroups.some((group) => group.minSelect >= 1)).toBe(true);
+  });
+
+  it('adds no sample menu in production', async () => {
+    const log: string[] = [];
+    const production = {
+      ...env,
+      NODE_ENV: 'production' as const,
+      SEED_OWNER_PASSWORD: 'Strong-owner-2026',
+    };
+    await runSeed(
+      test.db,
+      seedSteps(production, (line) => log.push(line)),
+    );
+    expect(await test.db.$count(categories)).toBe(0);
+    expect(log).toContain('seed: production, no sample menu');
   });
 });

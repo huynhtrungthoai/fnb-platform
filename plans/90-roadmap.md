@@ -18,7 +18,7 @@ Cập nhật lần cuối: **2026-12-01**
 | Chuẩn bị | P | Tài liệu, quy chuẩn, chốt quyết định | Đang làm | 10/13 |
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
-| GĐ 1 | M2 | Thực đơn | Đang làm | 14/16 (1 hoãn) |
+| GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Chưa bắt đầu | 0/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
@@ -136,7 +136,7 @@ Kết quả: tạo được thực đơn đầy đủ có tuỳ chọn, giá the
 - [x] **M2-13** Admin: Xem trước thực đơn như POS — MENU-41 — *`/menu-preview` đọc snapshot của chi nhánh đang làm việc. Chưa có mockup riêng: bố cục theo màn bán hàng POS (tab nhóm, lưới món, hộp chi tiết) dựng bằng `ui-web`. Món tự tạm hết vì nhóm bắt buộc hết sạch tuỳ chọn chưa hiện (quy tắc nằm ở `pos-core`, M3)*
 - [-] **M2-14** Nhập/xuất Excel — MENU-17 (ưu tiên thấp, hoãn được sang sau M3) — *hoãn sang sau M3: cần chọn thư viện đọc/ghi Excel (quyết định của người dùng, ghi vào 05 khi chốt); lần nhập đầu dùng script ở 00 mục 2.1. Quyền `menu.import_export` khai báo cùng endpoint khi làm*
 - [x] **M2-15** Test tích hợp: ràng buộc tuỳ chọn, giá hiệu lực, xoá mềm, phiên bản — *từng quy tắc đã có test ở module `catalog` (M2-02 → M2-07); thêm luồng đầu cuối qua HTTP `apps/api/src/menu-flows.int.test.ts`*
-- [ ] **M2-16** Seed thực đơn mẫu
+- [x] **M2-16** Seed thực đơn mẫu — *bước seed `sample menu` (`apps/api/src/db/seed-menu.ts`): chỉ chạy khi chưa từng có nhóm món và không chạy ở production*
 
 ### M3. POS bán hàng (đặc tả: [12](12-pos-sales.md), [14](14-cash.md), [15](15-payments.md))
 
@@ -407,3 +407,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-01 | Xong M2-13: màn `/menu-preview` (menu trái "Xem trước POS", MENU-41): snapshot thực đơn của chi nhánh đang làm việc (phiên bản, giờ lấy), tab theo nhóm gốc rồi các khối nhóm con, thẻ món có giá đã áp giá chi nhánh, nhãn tạm hết (dấu còn hiệu lực), món thêm; bấm món mở hộp biến thể và nhóm tuỳ chọn (quy tắc chọn, giá cộng thêm, tuỳ chọn tạm hết). Không có mockup cho màn này: dựng theo bố cục màn bán hàng POS bằng component `ui-web`. Đã xem trên trình duyệt ở vi/en, sáng/tối. |
 | 2026-12-01 | Hoãn M2-14 (nhập/xuất Excel, MENU-17) sang sau M3: cần quyết định thư viện đọc/ghi Excel. Không khai báo `menu.import_export` trước khi có endpoint. |
 | 2026-12-01 | Xong M2-15: `menu-flows.int.test.ts` chạy luồng M2 chỉ qua HTTP với đăng nhập thật (chủ, quản lý Q1, thu ngân Q1): quy tắc nhóm tuỳ chọn kiểm trên nhóm sau khi sửa và đi vào snapshot; giá hiệu lực khác nhau giữa Q1 (giá riêng biến thể, tuỳ chọn) và Q3 (giá chung), `price: null` trả về giá chung, quyền theo chi nhánh; tạm hết tuỳ chọn; phiên bản chỉ tăng ở chi nhánh đổi và khớp snapshot; xoá mềm biến thể và món (mất khỏi danh sách và snapshot, còn dòng trong CSDL, mã được dùng lại). |
+| 2026-12-01 | Xong M2-16, **xong M2** (M2-14 hoãn sau M3): bước seed `sample menu` (`src/db/seed-menu.ts`) tạo thực đơn mẫu hai ngôn ngữ: 4 nhóm gốc và 2 nhóm con (Đồ uống → Trà, Cà phê), 9 món (có biến thể, món thêm), 4 nhóm tuỳ chọn (sốt bắt buộc, topping chọn lặp, mức đá, mức đường). Chạy lại không đổi gì; bỏ qua khi CSDL đã từng có nhóm món (kể cả đã xoá) và ở production (thực đơn thật nhập bằng script, 00 mục 2.1). Đã chạy `pnpm db:seed` hai lần trên CSDL dev và đọc snapshot qua API, rồi xoá thực đơn mẫu để trả CSDL dev về như cũ. |
