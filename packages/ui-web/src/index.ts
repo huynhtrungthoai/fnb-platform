@@ -66,3 +66,5 @@ export { SortableList } from './components/sortable-list';
 export type { SortableListProps, SortableRowProps } from './components/sortable-list';
 export { Switch } from './components/switch';
 export type { SwitchProps } from './components/switch';
+export { Money } from './components/money';
+export type { MoneyProps } from './components/money';

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithI18n } from '../test/render';
+import { Money } from './money';
 import { SortableList } from './sortable-list';
 import { Switch } from './switch';
 
@@ -69,5 +70,15 @@ describe('Switch', () => {
     expect(control.getAttribute('aria-checked')).toBe('true');
     await userEvent.click(screen.getByText('Hiện trên POS'));
     expect(control.getAttribute('aria-checked')).toBe('false');
+  });
+});
+
+describe('Money', () => {
+  it('formats amounts and ranges in the current language', () => {
+    const { unmount } = renderWithI18n(<Money amount={59_000} to={69_000} />);
+    expect(screen.getByText(/59\.000.*69\.000/)).toBeTruthy();
+    unmount();
+    renderWithI18n(<Money amount={35_000} />, 'en');
+    expect(screen.getByText(/35,000/)).toBeTruthy();
   });
 });

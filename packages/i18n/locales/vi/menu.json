@@ -70,5 +70,72 @@
       "description": "Thêm nhóm đầu tiên, ví dụ Hotdog hay Đồ uống."
     },
     "readOnly": "Bạn chỉ xem được. Thực đơn chung do người được gán ở mọi chi nhánh sửa."
+  },
+  "products": {
+    "title": "Món",
+    "summary": "{{count}} món",
+    "summaryVersion": "{{count}} món · thực đơn {{branch}} phiên bản {{version}}, cập nhật {{time}}",
+    "listLabel": "Danh sách món",
+    "searchLabel": "Tìm món",
+    "searchPlaceholder": "Tên món (có dấu hay không đều được) hoặc mã",
+    "filters": {
+      "category": "Nhóm",
+      "allCategories": "Nhóm: Tất cả",
+      "status": "Trạng thái",
+      "allStatuses": "Trạng thái: Tất cả",
+      "available": "Đang bán",
+      "soldOut": "Tạm hết",
+      "disabled": "Không bán ở chi nhánh",
+      "inactive": "Ngừng bán"
+    },
+    "columns": {
+      "product": "Món",
+      "sku": "Mã",
+      "category": "Nhóm",
+      "price": "Giá bán",
+      "variants": "Biến thể",
+      "status": "Trạng thái",
+      "updated": "Cập nhật",
+      "actions": "Thao tác"
+    },
+    "missingEn": "Thiếu tên tiếng Anh",
+    "openPrice": "Giá lúc bán",
+    "noVariants": "—",
+    "status": {
+      "available": "Đang bán",
+      "soldOut": "Tạm hết",
+      "disabled": "Không bán ở chi nhánh",
+      "inactive": "Ngừng bán"
+    },
+    "kind": {
+      "addon": "Món thêm"
+    },
+    "actions": {
+      "more": "Thao tác với {{name}}",
+      "duplicate": "Nhân bản",
+      "deactivate": "Ngừng bán",
+      "activate": "Bán lại",
+      "delete": "Xoá món"
+    },
+    "confirmDelete": {
+      "title": "Xoá món {{name}}?",
+      "body": "Món biến mất khỏi thực đơn ở mọi chi nhánh. Đơn cũ vẫn giữ tên và giá lúc bán.",
+      "confirm": "Xoá món"
+    },
+    "confirmDeactivate": {
+      "title": "Ngừng bán {{name}}?",
+      "body": "Món không còn bán ở chi nhánh nào cho tới khi bán lại. Khác với tạm hết trong ngày.",
+      "confirm": "Ngừng bán"
+    },
+    "toast": {
+      "duplicated": "Đã nhân bản {{name}}; bản sao đang ngừng bán.",
+      "deactivated": "Đã ngừng bán {{name}}.",
+      "activated": "Đã bán lại {{name}}.",
+      "deleted": "Đã xoá {{name}}."
+    },
+    "empty": {
+      "title": "Chưa có món nào",
+      "filtered": "Không có món nào khớp bộ lọc."
+    }
   }
 }

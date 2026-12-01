@@ -70,5 +70,72 @@
       "description": "Add the first one, such as Hotdogs or Drinks."
     },
     "readOnly": "View only. The shared menu is edited by people assigned at every branch."
+  },
+  "products": {
+    "title": "Products",
+    "summary": "{{count}} products",
+    "summaryVersion": "{{count}} products · {{branch}} menu version {{version}}, updated {{time}}",
+    "listLabel": "Products",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Name (with or without accents) or code",
+    "filters": {
+      "category": "Category",
+      "allCategories": "Category: All",
+      "status": "Status",
+      "allStatuses": "Status: All",
+      "available": "On sale",
+      "soldOut": "Sold out",
+      "disabled": "Not sold at branch",
+      "inactive": "Stopped"
+    },
+    "columns": {
+      "product": "Product",
+      "sku": "Code",
+      "category": "Category",
+      "price": "Price",
+      "variants": "Variants",
+      "status": "Status",
+      "updated": "Updated",
+      "actions": "Actions"
+    },
+    "missingEn": "English name missing",
+    "openPrice": "Priced at sale",
+    "noVariants": "—",
+    "status": {
+      "available": "On sale",
+      "soldOut": "Sold out",
+      "disabled": "Not sold at branch",
+      "inactive": "Stopped"
+    },
+    "kind": {
+      "addon": "Add-on"
+    },
+    "actions": {
+      "more": "Actions for {{name}}",
+      "duplicate": "Duplicate",
+      "deactivate": "Stop selling",
+      "activate": "Sell again",
+      "delete": "Delete product"
+    },
+    "confirmDelete": {
+      "title": "Delete {{name}}?",
+      "body": "The product leaves the menu at every branch. Past orders keep its name and price.",
+      "confirm": "Delete product"
+    },
+    "confirmDeactivate": {
+      "title": "Stop selling {{name}}?",
+      "body": "No branch sells it until it is sold again. This is not the same as sold out for the day.",
+      "confirm": "Stop selling"
+    },
+    "toast": {
+      "duplicated": "Duplicated {{name}}; the copy starts stopped.",
+      "deactivated": "Stopped selling {{name}}.",
+      "activated": "{{name}} is on sale again.",
+      "deleted": "Deleted {{name}}."
+    },
+    "empty": {
+      "title": "No products yet",
+      "filtered": "No products match the filters."
+    }
   }
 }
