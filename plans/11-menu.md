@@ -133,7 +133,7 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 
 ## Màn hình
 
-- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải, ảnh nhóm từ M2-10) · Danh sách món (`/products`, M2-09; trạng thái và giá theo chi nhánh đang làm việc ở thanh trên, thay cho bộ lọc chi nhánh riêng của mockup) · Form món (`/products/new`, `/products/$id`, M2-10: thông tin, loại món, đơn vị tính, thuế suất riêng, ảnh, biến thể, nhóm tuỳ chọn; giá chi nhánh sửa ở màn Giá theo chi nhánh, trạm ở M4, định lượng ở M6) · Nhóm tuỳ chọn (`/modifier-groups`, M2-11; bảng và panel sửa bên phải, tạm hết tuỳ chọn theo chi nhánh ở màn Giá theo chi nhánh) · Giá theo chi nhánh · Nhập/xuất Excel.
+- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải, ảnh nhóm từ M2-10) · Danh sách món (`/products`, M2-09; trạng thái và giá theo chi nhánh đang làm việc ở thanh trên, thay cho bộ lọc chi nhánh riêng của mockup) · Form món (`/products/new`, `/products/$id`, M2-10: thông tin, loại món, đơn vị tính, thuế suất riêng, ảnh, biến thể, nhóm tuỳ chọn; giá chi nhánh sửa ở màn Giá theo chi nhánh, trạm ở M4, định lượng ở M6) · Nhóm tuỳ chọn (`/modifier-groups`, M2-11; bảng và panel sửa bên phải, tạm hết tuỳ chọn theo chi nhánh ở màn Giá theo chi nhánh) · Giá theo chi nhánh (`/branch-prices`, M2-12: sửa ở chi nhánh đang làm việc, lưu theo lô; tạm hết món và tuỳ chọn; chi nhánh khác chỉ xem; sao chép từ chi nhánh khác) · Nhập/xuất Excel.
 - Ảnh món và ảnh nhóm tải lên qua `POST /media?purpose=menu_image` (cần `menu.manage`); `imageMediaId` của món và nhóm chỉ nhận ảnh có mục đích này, sai thì `VALIDATION_FAILED` (`imageMediaId: not_found`).
 - POS: Lưới món theo nhóm · Hộp chọn biến thể và tuỳ chọn · Danh sách tạm hết.
 

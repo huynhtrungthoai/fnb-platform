@@ -36,6 +36,13 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
           href: '/modifier-groups',
           permission: 'menu.view',
         },
+        {
+          key: 'branch-prices',
+          label: t('admin:nav.branchPrices'),
+          icon: 'tag',
+          href: '/branch-prices',
+          permission: 'menu.view',
+        },
       ],
     },
     {

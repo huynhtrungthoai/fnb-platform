@@ -14,6 +14,7 @@ import { Route as ChangePinRouteImport } from './routes/change-pin'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
+import { Route as AppBranchPricesRouteImport } from './routes/_app/branch-prices'
 import { Route as AppBranchesRouteImport } from './routes/_app/branches'
 import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
@@ -51,6 +52,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAuditLogRoute = AppAuditLogRouteImport.update({
   id: '/audit-log',
   path: '/audit-log',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBranchPricesRoute = AppBranchPricesRouteImport.update({
+  id: '/branch-prices',
+  path: '/branch-prices',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBranchesRoute = AppBranchesRouteImport.update({
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/change-pin': typeof ChangePinRoute
   '/login': typeof LoginRoute
   '/audit-log': typeof AppAuditLogRoute
+  '/branch-prices': typeof AppBranchPricesRoute
   '/branches': typeof AppBranchesRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/change-pin': typeof ChangePinRoute
   '/login': typeof LoginRoute
   '/audit-log': typeof AppAuditLogRoute
+  '/branch-prices': typeof AppBranchPricesRoute
   '/branches': typeof AppBranchesRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/change-pin': typeof ChangePinRoute
   '/login': typeof LoginRoute
   '/_app/audit-log': typeof AppAuditLogRoute
+  '/_app/branch-prices': typeof AppBranchPricesRoute
   '/_app/branches': typeof AppBranchesRoute
   '/_app/categories': typeof AppCategoriesRoute
   '/_app/devices': typeof AppDevicesRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/change-pin'
     | '/login'
     | '/audit-log'
+    | '/branch-prices'
     | '/branches'
     | '/categories'
     | '/devices'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/change-pin'
     | '/login'
     | '/audit-log'
+    | '/branch-prices'
     | '/branches'
     | '/categories'
     | '/devices'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/change-pin'
     | '/login'
     | '/_app/audit-log'
+    | '/_app/branch-prices'
     | '/_app/branches'
     | '/_app/categories'
     | '/_app/devices'
@@ -292,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-log'
       fullPath: '/audit-log'
       preLoaderRoute: typeof AppAuditLogRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/branch-prices': {
+      id: '/_app/branch-prices'
+      path: '/branch-prices'
+      fullPath: '/branch-prices'
+      preLoaderRoute: typeof AppBranchPricesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/branches': {
@@ -397,6 +416,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAuditLogRoute: typeof AppAuditLogRoute
+  AppBranchPricesRoute: typeof AppBranchPricesRoute
   AppBranchesRoute: typeof AppBranchesRoute
   AppCategoriesRoute: typeof AppCategoriesRoute
   AppDevicesRoute: typeof AppDevicesRoute
@@ -415,6 +435,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAuditLogRoute: AppAuditLogRoute,
+  AppBranchPricesRoute: AppBranchPricesRoute,
   AppBranchesRoute: AppBranchesRoute,
   AppCategoriesRoute: AppCategoriesRoute,
   AppDevicesRoute: AppDevicesRoute,
