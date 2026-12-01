@@ -18,6 +18,7 @@ import { Route as AppBranchPricesRouteImport } from './routes/_app/branch-prices
 import { Route as AppBranchesRouteImport } from './routes/_app/branches'
 import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
+import { Route as AppMenuPreviewRouteImport } from './routes/_app/menu-preview'
 import { Route as AppModifierGroupsRouteImport } from './routes/_app/modifier-groups'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products/index'
@@ -72,6 +73,11 @@ const AppCategoriesRoute = AppCategoriesRouteImport.update({
 const AppDevicesRoute = AppDevicesRouteImport.update({
   id: '/devices',
   path: '/devices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMenuPreviewRoute = AppMenuPreviewRouteImport.update({
+  id: '/menu-preview',
+  path: '/menu-preview',
   getParentRoute: () => AppRoute,
 } as any)
 const AppModifierGroupsRoute = AppModifierGroupsRouteImport.update({
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/branches': typeof AppBranchesRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
+  '/menu-preview': typeof AppMenuPreviewRoute
   '/modifier-groups': typeof AppModifierGroupsRoute
   '/dev/components': typeof DevComponentsRoute
   '/products/$id': typeof AppProductsIdRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/branches': typeof AppBranchesRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
+  '/menu-preview': typeof AppMenuPreviewRoute
   '/modifier-groups': typeof AppModifierGroupsRoute
   '/dev/components': typeof DevComponentsRoute
   '/': typeof AppIndexRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/_app/branches': typeof AppBranchesRoute
   '/_app/categories': typeof AppCategoriesRoute
   '/_app/devices': typeof AppDevicesRoute
+  '/_app/menu-preview': typeof AppMenuPreviewRoute
   '/_app/modifier-groups': typeof AppModifierGroupsRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/': typeof AppIndexRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/branches'
     | '/categories'
     | '/devices'
+    | '/menu-preview'
     | '/modifier-groups'
     | '/dev/components'
     | '/products/$id'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/branches'
     | '/categories'
     | '/devices'
+    | '/menu-preview'
     | '/modifier-groups'
     | '/dev/components'
     | '/'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/_app/branches'
     | '/_app/categories'
     | '/_app/devices'
+    | '/_app/menu-preview'
     | '/_app/modifier-groups'
     | '/dev/components'
     | '/_app/'
@@ -332,6 +344,13 @@ declare module '@tanstack/react-router' {
       path: '/devices'
       fullPath: '/devices'
       preLoaderRoute: typeof AppDevicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/menu-preview': {
+      id: '/_app/menu-preview'
+      path: '/menu-preview'
+      fullPath: '/menu-preview'
+      preLoaderRoute: typeof AppMenuPreviewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/modifier-groups': {
@@ -420,6 +439,7 @@ interface AppRouteChildren {
   AppBranchesRoute: typeof AppBranchesRoute
   AppCategoriesRoute: typeof AppCategoriesRoute
   AppDevicesRoute: typeof AppDevicesRoute
+  AppMenuPreviewRoute: typeof AppMenuPreviewRoute
   AppModifierGroupsRoute: typeof AppModifierGroupsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
@@ -439,6 +459,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBranchesRoute: AppBranchesRoute,
   AppCategoriesRoute: AppCategoriesRoute,
   AppDevicesRoute: AppDevicesRoute,
+  AppMenuPreviewRoute: AppMenuPreviewRoute,
   AppModifierGroupsRoute: AppModifierGroupsRoute,
   AppIndexRoute: AppIndexRoute,
   AppProductsIdRoute: AppProductsIdRoute,
