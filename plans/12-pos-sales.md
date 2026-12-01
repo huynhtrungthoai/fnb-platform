@@ -208,6 +208,18 @@ Package `packages/pos-core` (build ra `dist/` như `utils`), chỉ import `@fnb/
 | Làm tròn | `roundCashAmount(amount, { step, mode: 'nearest' \| 'down' \| 'up' })` → `{ amount, roundingAmount }`; `NO_CASH_ROUNDING` | Không nằm trong tổng đơn: bước thanh toán gọi cho phần trả tiền mặt. Bước làm tròn và chiều làm tròn chưa chốt và chưa có cấu hình chi nhánh: mặc định không làm tròn |
 | Hoàn một phần | `getLineRefundAmount(lineTotals, quantity, alreadyRefunded, refundQuantity)` | Tổng của dòng chia theo số lượng, làm tròn xuống; các lần hoàn cộng lại đúng bằng tổng của dòng |
 
+### Máy trạng thái đơn và món (M3-03)
+
+| Phần | Tên | Quy tắc |
+|---|---|---|
+| Enum (contract) | `orderStatusSchema` (`draft`, `sent`, `served`, `completed`, `voided`), `paymentStatusSchema` (`unpaid`, `partially_paid`, `paid`, `partially_refunded`, `refunded`) | D-23 |
+| Đơn | `transitionOrder(state, event, items, { requirePaymentBeforeKitchen })` → `{ ok, state }` hoặc `{ ok: false, code }` | `send_to_kitchen`: `draft` → `sent`, cần `payment_status = paid` (D-26; tắt được bằng tham số, mặc định bật). `mark_served`: `sent` → `served` khi mọi món chưa huỷ đã `served` (ít nhất một món). `complete`: `served` → `completed` khi `paid`. `void`: `draft`/`sent`/`served` → `voided` khi `unpaid`; đơn đã trả tiền (kể cả một phần) trả lỗi `order_paid`, phải hoàn tiền. Mã lỗi: `invalid_transition`, `payment_required`, `order_paid`, `items_not_served` |
+| Tự chuyển | `reconcileOrderStatus(state, items)` | `sent` → `served` → `completed` khi món và thanh toán cho phép |
+| Sửa đơn | `canEditOrder(state)` | Chỉ đơn `draft` và `unpaid` |
+| Thanh toán | `derivePaymentStatus({ total, paid, refunded })` | Tính từ số tiền (đã trừ tiền thừa trả khách). Đơn tổng 0 đồng (giảm 100%) coi là `paid` |
+| Món | `transitionItem(status, event)` | `send`: chỉ từ `pending`. `start` / `ready` / `serve`: chỉ tiến, từ `sent` trở đi, được bỏ bước (bếp bấm xong thẳng). `void`: mọi trạng thái trước `served` |
+| Huỷ món | `getItemVoidRequirement(status)` | `pending` → `free` (POS-20); `sent`, `preparing`, `ready` → `needs_permission` (POS-21: quyền `order.void_item`, lý do, phiếu huỷ); `served` → `not_allowed` (hoàn tiền thay cho huỷ) |
+
 ## Mã quyền
 
 `order.create`, `order.view`, `order.print_bill`, `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order`, `order.refund`, `order.reprint`, `order.open_drawer`.
@@ -221,3 +233,5 @@ Bán hàng (lưới món + giỏ) · Chọn tuỳ chọn · Thanh toán · Danh 
 - Có thu phí dịch vụ không? (O-05; thuế đã chốt ở D-28)
 - Máy in đang dùng loại gì? (O-03)
 - Có cần màn hình phụ hiển thị cho khách không?
+- Đơn đã hoàn một phần (`partially_refunded`) khi ra đủ món có được coi là `completed` không? Hiện `pos-core` làm đúng chữ "Đơn `completed` khi đã ra đủ món **và** `payment_status = paid`", nên đơn đó dừng ở `served` (M3-03).
+- Làm tròn tiền mặt: có làm không, bước (500đ, 1.000đ) và chiều (gần nhất, xuống, lên)? `pos-core` mặc định không làm tròn (M3-02).
