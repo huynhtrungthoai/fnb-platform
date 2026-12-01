@@ -29,6 +29,13 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
           href: '/categories',
           permission: 'menu.view',
         },
+        {
+          key: 'modifier-groups',
+          label: t('admin:nav.modifierGroups'),
+          icon: 'sliders',
+          href: '/modifier-groups',
+          permission: 'menu.view',
+        },
       ],
     },
     {
