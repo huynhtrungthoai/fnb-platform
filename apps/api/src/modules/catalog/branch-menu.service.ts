@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { isSoldOutAt } from '@fnb/contract';
 import { getBusinessDate, getBusinessDayRange } from '@fnb/utils';
 
 import { AppError } from '../../common/errors/app-error.js';
@@ -21,6 +20,14 @@ import type {
 
 const invalid = (issues: ValidationIssue[], message: string): AppError =>
   new AppError('VALIDATION_FAILED', message, { issues });
+
+/** A sold-out mark is in force while it has started and its end, if any, is still ahead. */
+export function isSoldOutAt(
+  mark: { soldOutAt: Date | null; soldOutUntil: Date | null },
+  now: Date,
+): boolean {
+  return mark.soldOutAt !== null && (mark.soldOutUntil === null || mark.soldOutUntil > now);
+}
 
 function toSoldOut(
   mark: { soldOutAt: Date | null; soldOutUntil: Date | null },

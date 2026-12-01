@@ -113,14 +113,6 @@ export const markBackInStockSchema = itemIdsSchema.refine(hasItems, {
 /** Body of `POST /branches/:branchId/menu/back-in-stock`. */
 export type MarkBackInStock = z.infer<typeof markBackInStockSchema>;
 
-/** True while a sold-out mark is in force at `now`. */
-export function isSoldOutAt(
-  mark: { soldOutAt: Date | null; soldOutUntil: Date | null },
-  now: Date,
-): boolean {
-  return mark.soldOutAt !== null && (mark.soldOutUntil === null || mark.soldOutUntil > now);
-}
-
 /**
  * Body of `POST /branches/:branchId/menu/copy` (MENU-33): replaces the branch's prices and/or
  * selling switches with those of another branch. Sold-out marks are never copied: they describe
