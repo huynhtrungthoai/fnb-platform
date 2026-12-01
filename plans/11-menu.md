@@ -96,6 +96,8 @@ Schema (M2-01, `apps/api/src/modules/catalog/schema.ts`, migration `0010_catalog
 | `branch_prices` | Mỗi dòng đúng một trong `product_id`, `variant_id`, `modifier_id`; mỗi chi nhánh một giá cho mỗi đối tượng |
 | `catalog_versions` | Một dòng mỗi chi nhánh, `version` tăng khi thực đơn chi nhánh đó đổi |
 
+Phiên bản (MENU-40, migration `0014`): trigger trong CSDL tăng `catalog_versions.version` **trong cùng transaction** với thay đổi, nên không đường ghi nào quên được. Bảng thực đơn chung (`categories`, `products`, `product_variants`, `modifier_groups`, `modifiers`, `product_modifier_groups`) tăng mọi chi nhánh, mỗi câu lệnh một lần; bảng theo chi nhánh (`branch_products`, `branch_prices`, `branch_modifiers`) tăng đúng chi nhánh đó. Sau khi ghi, service phát `catalog.changed` qua socket (`CatalogEvents`); mất sự kiện chỉ làm POS cập nhật chậm, không làm sai thực đơn. Tạm hết hết hạn theo giờ không đổi `version`: POS tự so `until`.
+
 Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` và `en`, chữ thường, bỏ dấu bằng extension `unaccent`, `đ` → `d`) trên `categories`, `products`, `modifier_groups`, có chỉ mục GIN `gin_trgm_ops` (extension `pg_trgm`); tìm bằng `ILIKE '%…%'` trên chuỗi đã bỏ dấu.
 
 ## API
@@ -121,6 +123,8 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 | `PATCH /branches/:branchId/menu` | `menu.price` tại chi nhánh | MENU-30, 31: chỉ gửi mục thay đổi; `price: null` trả về giá chung. Món có biến thể đặt giá ở biến thể (`has_variants`), món `open_price` không có giá (`open_price`) |
 | `POST /branches/:branchId/menu/sold-out` | `menu.availability` tại chi nhánh | MENU-24, 32: `{ productIds, modifierIds, until }`; `until` mặc định `next_business_day` (hết hạn lúc bắt đầu ngày kinh doanh sau, theo múi giờ và giờ chốt ngày của chi nhánh), `manual` thì chờ mở tay |
 | `POST /branches/:branchId/menu/back-in-stock` | `menu.availability` tại chi nhánh | Mở bán lại ngay |
+| `GET /branches/:branchId/menu/version` | `menu.view` tại chi nhánh | `{ branchId, version }`; chi nhánh chưa có thay đổi nào là `0` |
+| `GET /branches/:branchId/menu/snapshot` | `menu.view` tại chi nhánh | MENU-40: toàn bộ thực đơn POS bán ở chi nhánh, đọc trong một transaction `repeatable read` nên luôn khớp `version`. Chỉ gồm nhóm hiện trên POS (nhóm con cần nhóm cha cũng hiện), món đang bán và bật ở chi nhánh; giá đã áp giá chi nhánh; món có `nameSearch` để POS tìm không dấu khi offline; dấu tạm hết đang hiệu lực kèm `until` để POS tự mở lại; chỉ các nhóm tuỳ chọn có món dùng. Món tự tạm hết khi nhóm bắt buộc hết sạch tuỳ chọn: POS tính (`pos-core`, M3) |
 | `POST /branches/:branchId/menu/copy` | `menu.price` tại chi nhánh đích **và** `menu.view` tại chi nhánh nguồn | MENU-33: `{ sourceBranchId, prices, isEnabled }` (mặc định chép cả hai). Thay toàn bộ giá riêng và/hoặc trạng thái bật/tắt của chi nhánh đích bằng của chi nhánh nguồn; dấu tạm hết không chép |
 
 ## Mã quyền

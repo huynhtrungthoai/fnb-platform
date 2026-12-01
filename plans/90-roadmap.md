@@ -18,7 +18,7 @@ Cập nhật lần cuối: **2026-12-01**
 | Chuẩn bị | P | Tài liệu, quy chuẩn, chốt quyết định | Đang làm | 10/13 |
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
-| GĐ 1 | M2 | Thực đơn | Đang làm | 6/16 |
+| GĐ 1 | M2 | Thực đơn | Đang làm | 7/16 |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Chưa bắt đầu | 0/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
@@ -127,7 +127,7 @@ Kết quả: tạo được thực đơn đầy đủ có tuỳ chọn, giá the
 - [x] **M2-04** API nhóm tuỳ chọn, tuỳ chọn, gán cho món — MENU-20 → 25 — *MENU-24 (tạm hết tuỳ chọn) là theo chi nhánh, làm cùng M2-05; chọn lặp đặt ở cấp nhóm theo mockup TD2*
 - [x] **M2-05** API bật/tắt, giá theo chi nhánh, tạm hết — MENU-30, 31, 32 — *gồm MENU-24 (tạm hết tuỳ chọn). Lọc danh sách món theo chi nhánh và trạng thái tạm hết (mockup danh sách món) làm cùng màn hình ở M2-09; món tự chuyển tạm hết khi mọi tuỳ chọn bắt buộc tạm hết tính ở snapshot (M2-07)*
 - [x] **M2-06** Sao chép cấu hình giữa chi nhánh — MENU-33
-- [ ] **M2-07** Phiên bản thực đơn theo chi nhánh + API snapshot trả toàn bộ thực đơn của chi nhánh — MENU-40
+- [x] **M2-07** Phiên bản thực đơn theo chi nhánh + API snapshot trả toàn bộ thực đơn của chi nhánh — MENU-40 — *`/sync/snapshot` của POS (M3-14) gói snapshot này cùng nhân viên, quyền, cấu hình chi nhánh*
 - [ ] **M2-08** Admin: Nhóm món (kéo thả sắp xếp)
 - [ ] **M2-09** Admin: Danh sách món, tìm và lọc — MENU-18
 - [ ] **M2-10** Admin: Form món (thông tin, ảnh, biến thể, nhóm tuỳ chọn)
@@ -398,3 +398,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-01 | Xong M2-04: `GET/POST/PATCH/DELETE /modifier-groups` (tuỳ chọn gửi theo cả danh sách, `usedBy` cho MENU-25), `PUT /products/:id/modifier-groups`; món trả về có `modifierGroupIds`. Quy tắc `checkModifierGroup` trong contract. Theo mockup TD2, chọn lặp một tuỳ chọn là cài đặt của nhóm: `modifier_groups.max_repeat` thay `modifiers.max_quantity` (migration `0013`). Mã lỗi `MODIFIER_GROUP_IN_USE`. |
 | 2026-12-01 | Xong M2-05: `GET/PATCH /branches/:branchId/menu`, `POST .../sold-out`, `POST .../back-in-stock`. Khai báo `menu.price` (QL, nhạy cảm) và `menu.availability` (QL, TN, Bếp). Tạm hết mặc định hết hạn lúc bắt đầu ngày kinh doanh sau của chi nhánh (`getBusinessDayRange`), hoặc chờ mở tay. Giá chi nhánh chỉ đặt cho món một giá, biến thể và tuỳ chọn. Hành động audit `branch_menu.*`. |
 | 2026-12-01 | Xong M2-06: `POST /branches/:branchId/menu/copy` chép giá riêng và/hoặc bật/tắt bán từ chi nhánh khác trong một transaction; cần `menu.price` ở chi nhánh đích và `menu.view` ở chi nhánh nguồn (để không lộ giá của chi nhánh mình không xem được); không chép dấu tạm hết. |
+| 2026-12-01 | Xong M2-07: phiên bản thực đơn tăng bằng trigger CSDL trong cùng transaction (migration `0014`): bảng chung tăng mọi chi nhánh, bảng chi nhánh tăng đúng chi nhánh. `GET /branches/:branchId/menu/version`, `GET .../snapshot` (đọc `repeatable read`, giá đã áp, `nameSearch` cho tìm offline). Sự kiện socket `catalog.changed { branchId }` thay cho cặp `catalog.changed` / `product.availability_changed` của plan 04; gateway thêm `emitToAll`. Trước đó tách `isSoldOutAt` khỏi contract về service (contract chỉ giữ schema và quy tắc của schema). |

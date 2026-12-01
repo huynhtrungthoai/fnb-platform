@@ -99,6 +99,13 @@
       "when": 1796136455724,
       "tag": "0013_modifier-max-repeat",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796138042991,
+      "tag": "0014_catalog-version-triggers",
+      "breakpoints": true
     }
   ]
 }

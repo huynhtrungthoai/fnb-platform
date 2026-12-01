@@ -6,6 +6,7 @@ import { AppError, notFound } from '../../common/errors/app-error.js';
 import { Paginated } from '../../common/http/pagination.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../../db/errors.js';
 import { AuditService } from '../audit/audit.service.js';
+import { CatalogEvents } from './catalog-events.js';
 import { CategoriesRepository } from './categories.repository.js';
 import { ModifierGroupsService } from './modifier-groups.service.js';
 import { ProductsRepository } from './products.repository.js';
@@ -82,6 +83,7 @@ export class ProductsService {
     private readonly categories: CategoriesRepository,
     private readonly modifierGroups: ModifierGroupsService,
     private readonly audit: AuditService,
+    private readonly events: CatalogEvents,
   ) {}
 
   async list(query: ProductListQuery): Promise<Paginated<Product>> {
@@ -139,7 +141,7 @@ export class ProductsService {
       after: product,
       branchId: null,
     });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
     return product;
   }
 
@@ -181,7 +183,7 @@ export class ProductsService {
     );
     const after = await this.getById(id);
     this.audit.describe({ entityType: 'product', entityId: id, before, after, branchId: null });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
     return after;
   }
 
@@ -222,6 +224,7 @@ export class ProductsService {
       metadata: { sourceProductId: id },
       branchId: null,
     });
+    this.events.sharedChanged();
     return copy;
   }
 
@@ -231,7 +234,7 @@ export class ProductsService {
     await this.repository.update(id, { isActive }, undefined);
     const after = await this.getById(id);
     this.audit.describe({ entityType: 'product', entityId: id, before, after, branchId: null });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
     return after;
   }
 
@@ -246,7 +249,7 @@ export class ProductsService {
     await this.repository.setModifierGroups(id, groupIds);
     const after = await this.getById(id);
     this.audit.describe({ entityType: 'product', entityId: id, before, after, branchId: null });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
     return after;
   }
 
@@ -255,7 +258,7 @@ export class ProductsService {
     const before = await this.getById(id);
     await this.repository.softDelete(id);
     this.audit.describe({ entityType: 'product', entityId: id, before, branchId: null });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
   }
 
   private async requireRow(id: string): Promise<ProductRow> {

@@ -5,6 +5,8 @@ import {
   copyBranchMenuSchema,
   markBackInStockSchema,
   markSoldOutSchema,
+  menuSnapshotSchema,
+  menuVersionSchema,
   updateBranchMenuSchema,
 } from '@fnb/contract';
 
@@ -12,6 +14,7 @@ import { Auth, RequirePermission } from '../../common/decorators/access.decorato
 import { UuidParam, ZBody, ZResponse } from '../../common/zod/zod.decorators.js';
 import { Audited } from '../audit/audited.interceptor.js';
 import { BranchMenuService } from './branch-menu.service.js';
+import { MenuSnapshotService } from './menu-snapshot.service.js';
 
 import type { AuthContext } from '../../common/decorators/access.decorators.js';
 import type {
@@ -19,6 +22,8 @@ import type {
   CopyBranchMenu,
   MarkBackInStock,
   MarkSoldOut,
+  MenuSnapshot,
+  MenuVersion,
   UpdateBranchMenu,
 } from '@fnb/contract';
 
@@ -27,7 +32,26 @@ const BY_BRANCH = { branch: { param: 'branchId' } } as const;
 /** How one branch sells the shared menu (MENU-24, 30, 31, 32; mockup TD3). */
 @Controller('branches/:branchId/menu')
 export class BranchMenuController {
-  constructor(private readonly branchMenu: BranchMenuService) {}
+  constructor(
+    private readonly branchMenu: BranchMenuService,
+    private readonly snapshots: MenuSnapshotService,
+  ) {}
+
+  @RequirePermission('menu.view', BY_BRANCH)
+  @ZResponse(menuVersionSchema, { summary: 'Menu version; POS reloads the snapshot when it moves' })
+  @Get('version')
+  version(@UuidParam('branchId') branchId: string): Promise<MenuVersion> {
+    return this.snapshots.version(branchId);
+  }
+
+  @RequirePermission('menu.view', BY_BRANCH)
+  @ZResponse(menuSnapshotSchema, {
+    summary: 'The whole menu of the branch as POS sells it, prices resolved (MENU-40)',
+  })
+  @Get('snapshot')
+  snapshot(@UuidParam('branchId') branchId: string): Promise<MenuSnapshot> {
+    return this.snapshots.snapshot(branchId);
+  }
 
   @RequirePermission('menu.view', BY_BRANCH)
   @ZResponse(branchMenuSchema, {

@@ -28,11 +28,18 @@ export type RealtimeErrorData = z.infer<typeof realtimeErrorDataSchema>;
 export const permissionsChangedEventSchema = z.object({});
 
 /**
+ * `catalog.changed`: the menu changed (MENU-40). `branchId` null: the shared menu, every branch.
+ * POS compares the menu version and reloads; Admin reloads its menu screens.
+ */
+export const catalogChangedEventSchema = z.object({ branchId: z.uuid().nullable() });
+
+/**
  * Every event the server pushes, with its payload. Events only say "something changed": the
  * client reloads the data through the API (04, "Realtime"). Later milestones add their events here.
  */
 export const REALTIME_EVENT_SCHEMAS = {
   'permissions.changed': permissionsChangedEventSchema,
+  'catalog.changed': catalogChangedEventSchema,
 } as const;
 
 /** Name of a server event. */

@@ -7,6 +7,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { BranchesService } from '../branches/branches.service.js';
 import { RbacService } from '../rbac/rbac.service.js';
 import { BranchMenuRepository } from './branch-menu.repository.js';
+import { CatalogEvents } from './catalog-events.js';
 
 import type {
   BranchMenu,
@@ -51,6 +52,7 @@ export class BranchMenuService {
     private readonly branches: BranchesService,
     private readonly rbac: RbacService,
     private readonly audit: AuditService,
+    private readonly events: CatalogEvents,
   ) {}
 
   /** What the branch does differently from the shared menu, sold-out marks as of `now`. */
@@ -118,7 +120,7 @@ export class BranchMenuService {
       metadata: { change },
       branchId,
     });
-    // TODO(M2-07): bump the catalog version of this branch.
+    this.events.branchChanged(branchId);
     return after;
   }
 
@@ -153,7 +155,7 @@ export class BranchMenuService {
       metadata: { ...input, until: until?.toISOString() ?? null },
       branchId,
     });
-    // TODO(M2-07): bump the catalog version of this branch.
+    this.events.branchChanged(branchId);
     return this.get(branchId, now);
   }
 
@@ -167,7 +169,7 @@ export class BranchMenuService {
       metadata: input,
       branchId,
     });
-    // TODO(M2-07): bump the catalog version of this branch.
+    this.events.branchChanged(branchId);
     return this.get(branchId);
   }
 
@@ -199,7 +201,7 @@ export class BranchMenuService {
       metadata: { ...input },
       branchId,
     });
-    // TODO(M2-07): bump the catalog version of this branch.
+    this.events.branchChanged(branchId);
     return after;
   }
 

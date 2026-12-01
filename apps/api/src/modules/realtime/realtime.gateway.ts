@@ -115,6 +115,11 @@ export class RealtimeGateway implements OnApplicationBootstrap, OnApplicationShu
     this.server?.to(branchRoom(branchId)).emit(event, payload);
   }
 
+  /** Sends an event to every connected socket, on every API instance (shared data changed). */
+  emitToAll<E extends RealtimeEventName>(event: E, payload: RealtimeEventPayload<E>): void {
+    this.server?.emit(event, payload);
+  }
+
   /** Sends an event to every socket of these users, on every API instance. */
   emitToUsers<E extends RealtimeEventName>(
     userIds: readonly string[],

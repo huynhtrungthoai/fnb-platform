@@ -4,6 +4,7 @@ import { checkModifierGroup } from '@fnb/contract';
 
 import { AppError, notFound } from '../../common/errors/app-error.js';
 import { AuditService } from '../audit/audit.service.js';
+import { CatalogEvents } from './catalog-events.js';
 import { ModifierGroupsRepository } from './modifier-groups.repository.js';
 
 import type { ModifierGroupRow, ModifierRow } from './modifier-groups.repository.js';
@@ -60,6 +61,7 @@ export class ModifierGroupsService {
   constructor(
     private readonly repository: ModifierGroupsRepository,
     private readonly audit: AuditService,
+    private readonly events: CatalogEvents,
   ) {}
 
   async list(): Promise<ModifierGroup[]> {
@@ -109,7 +111,7 @@ export class ModifierGroupsService {
       after: group,
       branchId: null,
     });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
     return group;
   }
 
@@ -141,7 +143,7 @@ export class ModifierGroupsService {
       after,
       branchId: null,
     });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
     return after;
   }
 
@@ -155,6 +157,7 @@ export class ModifierGroupsService {
     }
     await this.repository.softDelete(id);
     this.audit.describe({ entityType: 'modifier_group', entityId: id, before, branchId: null });
+    this.events.sharedChanged();
   }
 
   /** Throws a validation error naming the first group id that is not a live group. */

@@ -2,12 +2,16 @@ import { Module } from '@nestjs/common';
 
 import { BranchesModule } from '../branches/branches.module.js';
 import { RbacModule } from '../rbac/rbac.module.js';
+import { RealtimeModule } from '../realtime/realtime.module.js';
 import { BranchMenuController } from './branch-menu.controller.js';
 import { BranchMenuRepository } from './branch-menu.repository.js';
 import { BranchMenuService } from './branch-menu.service.js';
+import { CatalogEvents } from './catalog-events.js';
 import { CategoriesController } from './categories.controller.js';
 import { CategoriesRepository } from './categories.repository.js';
 import { CategoriesService } from './categories.service.js';
+import { MenuSnapshotRepository } from './menu-snapshot.repository.js';
+import { MenuSnapshotService } from './menu-snapshot.service.js';
 import { ModifierGroupsController } from './modifier-groups.controller.js';
 import { ModifierGroupsRepository } from './modifier-groups.repository.js';
 import { ModifierGroupsService } from './modifier-groups.service.js';
@@ -17,7 +21,7 @@ import { ProductsService } from './products.service.js';
 
 /** The menu: categories, products, options and branch prices (plans/11-menu.md). */
 @Module({
-  imports: [BranchesModule, RbacModule],
+  imports: [BranchesModule, RbacModule, RealtimeModule],
   controllers: [
     BranchMenuController,
     CategoriesController,
@@ -27,8 +31,11 @@ import { ProductsService } from './products.service.js';
   providers: [
     BranchMenuRepository,
     BranchMenuService,
+    CatalogEvents,
     CategoriesRepository,
     CategoriesService,
+    MenuSnapshotRepository,
+    MenuSnapshotService,
     ModifierGroupsRepository,
     ModifierGroupsService,
     ProductsRepository,

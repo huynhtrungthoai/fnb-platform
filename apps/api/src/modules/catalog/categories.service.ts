@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { AppError, notFound } from '../../common/errors/app-error.js';
 import { isForeignKeyViolation } from '../../db/errors.js';
 import { AuditService } from '../audit/audit.service.js';
+import { CatalogEvents } from './catalog-events.js';
 import { CategoriesRepository } from './categories.repository.js';
 
 import type { CategoryRow, CategoryWithCount } from './categories.repository.js';
@@ -35,6 +36,7 @@ export class CategoriesService {
   constructor(
     private readonly repository: CategoriesRepository,
     private readonly audit: AuditService,
+    private readonly events: CatalogEvents,
   ) {}
 
   /** Every category in display order: each top-level category followed by its children. */
@@ -80,7 +82,7 @@ export class CategoriesService {
       after: category,
       branchId: null,
     });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
     return category;
   }
 
@@ -101,7 +103,7 @@ export class CategoriesService {
     );
     const after = await this.getById(id);
     this.audit.describe({ entityType: 'category', entityId: id, before, after, branchId: null });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
     return after;
   }
 
@@ -119,7 +121,7 @@ export class CategoriesService {
     }
     await this.repository.softDelete(id);
     this.audit.describe({ entityType: 'category', entityId: id, before, branchId: null });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
   }
 
   /** MENU-02: the new order of every category under one parent. */
@@ -146,7 +148,7 @@ export class CategoriesService {
       after: input.categoryIds,
       branchId: null,
     });
-    // TODO(M2-07): bump the catalog version of every branch.
+    this.events.sharedChanged();
     return this.list();
   }
 

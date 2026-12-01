@@ -194,7 +194,7 @@ POS (web/Android)                              API
 | Bếp có phiếu mới, phiếu đổi trạng thái | `ticket.created`, `ticket.updated` | Tải lại danh sách phiếu của trạm; phát âm báo |
 | Đơn đã xong, gọi số | `order.ready` | Quầy hiện số thứ tự cần gọi |
 | Khách đã chuyển khoản | `payment.confirmed` | POS đóng màn hình QR, in bill |
-| Thực đơn đổi, món tạm hết | `catalog.changed`, `product.availability_changed` | So `version`, tải lại thực đơn |
+| Thực đơn đổi, món tạm hết | `catalog.changed` `{ branchId }` (`null`: thực đơn chung, gửi mọi socket; có giá trị: gửi room chi nhánh). Tạm hết dùng chung sự kiện này, không có sự kiện riêng (M2-07) | So `version`, tải lại thực đơn |
 | Đơn thay đổi | `order.updated` | Tải lại đơn đang mở |
 
 Hàng đợi (M1-25): `QueueService` (`apps/api/src/queue`, BullMQ 6, prefix `fnb`). Module gọi `register(queue, zodSchema, processor)` một lần và `enqueue(queue, jobName, data, { jobId? })`. Mặc định 5 lần thử, giãn cách luỹ thừa từ 2 giây; dữ liệu job parse bằng Zod, sai thì hỏng ngay; processor ném `UnrecoverableError` để không thử lại. Job hỏng hẳn giữ 30 ngày, ghi log lỗi (báo Discord ở M7-07); xem và chạy lại bằng `pnpm --filter @fnb/api cli jobs-failed <queue>` / `jobs-retry <queue> <jobId>`. Worker chạy trong tiến trình API trừ khi `QUEUE_WORKERS=false`.
