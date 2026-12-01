@@ -8,8 +8,9 @@ import type { ReactNode } from 'react';
 export interface SwitchProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  /** Visible label; the whole row toggles. */
+  /** Visible label; the whole row toggles. With `hideLabel` it only names the switch. */
   label: ReactNode;
+  hideLabel?: boolean;
   /** Second line under the label. */
   description?: ReactNode;
   disabled?: boolean;
@@ -21,6 +22,7 @@ export function Switch({
   checked,
   onChange,
   label,
+  hideLabel = false,
   description,
   disabled = false,
   className,
@@ -52,7 +54,10 @@ export function Switch({
           )}
         />
       </SwitchPrimitive.Root>
-      <label htmlFor={id} className="flex min-w-0 flex-col gap-0.5">
+      <label
+        htmlFor={id}
+        className={cn('flex min-w-0 flex-col gap-0.5', hideLabel ? 'sr-only' : '')}
+      >
         <span className="text-text text-sm">{label}</span>
         {description ? <span className="text-text-muted text-xs">{description}</span> : null}
       </label>

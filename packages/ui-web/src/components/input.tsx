@@ -9,8 +9,9 @@ export interface InputProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   'value' | 'onChange' | 'prefix'
 > {
-  /** Visible label; every control has one. */
+  /** Visible label; every control has one. `hideLabel` keeps it for screen readers only. */
   label: string;
+  hideLabel?: boolean;
   value: string;
   onChange: (value: string) => void;
   /** Help text under the field. */
@@ -26,6 +27,7 @@ export interface InputProps extends Omit<
 /** Single-line text field with label, hint and error state. */
 export function Input({
   label,
+  hideLabel = false,
   value,
   onChange,
   hint,
@@ -46,7 +48,10 @@ export function Input({
 
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      <label htmlFor={inputId} className="text-text text-sm font-medium">
+      <label
+        htmlFor={inputId}
+        className={cn('text-text text-sm font-medium', hideLabel ? 'sr-only' : '')}
+      >
         {label}
       </label>
       <div

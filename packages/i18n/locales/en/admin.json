@@ -54,7 +54,8 @@
     "audit": "Activity log",
     "categories": "Categories",
     "products": "Products",
-    "modifierGroups": "Options"
+    "modifierGroups": "Options",
+    "branchPrices": "Branch prices"
   },
   "home": {
     "title": "Overview",

@@ -40,6 +40,8 @@ export const queryKeys = {
     product: (id: string) => ['catalog', 'product', id] as const,
     modifierGroups: ['catalog', 'modifier-groups'] as const,
     modifierGroup: (id: string) => ['catalog', 'modifier-group', id] as const,
+    branchMenu: (branchId: string) => ['catalog', 'branch-menu', branchId] as const,
+    snapshot: (branchId: string) => ['catalog', 'snapshot', branchId] as const,
     version: (branchId: string) => ['catalog', 'version', branchId] as const,
   },
   audit: {

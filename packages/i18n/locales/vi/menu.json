@@ -270,5 +270,64 @@
       "saved": "Đã lưu món {{name}}."
     },
     "save": "Lưu món"
+  },
+  "branchPrices": {
+    "title": "Giá theo chi nhánh",
+    "summary": "Để trống là dùng giá chung. Giá đã gồm thuế.",
+    "noteEditor": "Bạn sửa giá, bật/tắt bán và tạm hết ở {{branch}} (chi nhánh đang làm việc). Cột chi nhánh khác chỉ xem. Giá chung và món mới sửa ở màn Món.",
+    "noteViewer": "Bạn chỉ xem được giá ở {{branch}}; sửa giá cần quyền sửa giá chi nhánh.",
+    "tabs": {
+      "label": "Loại giá",
+      "products": "Món và biến thể",
+      "options": "Tuỳ chọn"
+    },
+    "columns": {
+      "item": "Món · biến thể",
+      "option": "Nhóm · tuỳ chọn",
+      "shared": "Giá chung",
+      "sharedDelta": "Giá cộng thêm chung",
+      "editable": "{{branch}} · sửa được",
+      "status": "Bán · tạm hết",
+      "soldOut": "Tạm hết"
+    },
+    "sharedPrice": "Theo giá chung",
+    "byVariant": "Theo biến thể",
+    "notSold": "Không bán",
+    "changed": "Đã sửa",
+    "priceLabel": "Giá {{name}} ở {{branch}}",
+    "enabledLabel": "Bán {{name}} ở {{branch}}",
+    "soldOut": {
+      "short": "Tạm hết",
+      "until": "Tạm hết đến {{time}}",
+      "manual": "Tạm hết, chờ mở lại",
+      "mark": "Báo tạm hết",
+      "markLabel": "Báo tạm hết {{name}}",
+      "untilNextDay": "Đến ngày kinh doanh sau",
+      "untilReopened": "Đến khi mở bán lại",
+      "reopen": "Bán lại",
+      "reopenLabel": "Bán lại {{name}}"
+    },
+    "unsaved": "{{total}} thay đổi chưa lưu ở {{branch}} · lưu xong POS tải lại thực đơn",
+    "noChanges": "Chưa có thay đổi.",
+    "discard": "Bỏ thay đổi",
+    "save": "Lưu giá {{branch}}",
+    "toast": {
+      "saved": "Đã lưu giá {{branch}}.",
+      "soldOut": "Đã báo tạm hết.",
+      "reopened": "Đã mở bán lại."
+    },
+    "copy": {
+      "open": "Sao chép từ chi nhánh khác",
+      "title": "Sao chép cấu hình thực đơn vào {{branch}}",
+      "description": "Thay toàn bộ phần đã chọn của chi nhánh này bằng của chi nhánh nguồn. Dấu tạm hết không được chép. Không hoàn tác được.",
+      "source": "Chi nhánh nguồn",
+      "sourcePlaceholder": "Chọn chi nhánh",
+      "prices": "Giá riêng",
+      "pricesHint": "Giá riêng của món, biến thể và tuỳ chọn.",
+      "switches": "Bật/tắt bán",
+      "switchesHint": "Món nào bán, món nào không bán ở chi nhánh.",
+      "confirm": "Sao chép và thay thế",
+      "done": "Đã chép cấu hình từ {{source}} sang {{target}}."
+    }
   }
 }

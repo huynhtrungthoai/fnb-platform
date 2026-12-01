@@ -270,5 +270,64 @@
       "saved": "Saved {{name}}."
     },
     "save": "Save product"
+  },
+  "branchPrices": {
+    "title": "Branch prices",
+    "summary": "Leave empty to use the shared price. Prices include tax.",
+    "noteEditor": "You set prices, selling switches and sold-out marks at {{branch}} (your working branch). Other branches are read-only. Shared prices and new products are edited on Products.",
+    "noteViewer": "You can only view prices at {{branch}}; editing needs the branch price permission.",
+    "tabs": {
+      "label": "Price type",
+      "products": "Products and variants",
+      "options": "Options"
+    },
+    "columns": {
+      "item": "Product · variant",
+      "option": "Group · option",
+      "shared": "Shared price",
+      "sharedDelta": "Shared extra price",
+      "editable": "{{branch}} · editable",
+      "status": "Selling · sold out",
+      "soldOut": "Sold out"
+    },
+    "sharedPrice": "Shared price",
+    "byVariant": "By variant",
+    "notSold": "Not sold",
+    "changed": "Edited",
+    "priceLabel": "Price of {{name}} at {{branch}}",
+    "enabledLabel": "Sell {{name}} at {{branch}}",
+    "soldOut": {
+      "short": "Sold out",
+      "until": "Sold out until {{time}}",
+      "manual": "Sold out until reopened",
+      "mark": "Mark sold out",
+      "markLabel": "Mark {{name}} sold out",
+      "untilNextDay": "Until the next business day",
+      "untilReopened": "Until reopened by hand",
+      "reopen": "Sell again",
+      "reopenLabel": "Sell {{name}} again"
+    },
+    "unsaved": "Unsaved changes at {{branch}}: {{total}} · POS reloads the menu after saving",
+    "noChanges": "No changes yet.",
+    "discard": "Discard changes",
+    "save": "Save {{branch}} prices",
+    "toast": {
+      "saved": "Saved {{branch}} prices.",
+      "soldOut": "Marked sold out.",
+      "reopened": "Back on sale."
+    },
+    "copy": {
+      "open": "Copy from another branch",
+      "title": "Copy menu settings into {{branch}}",
+      "description": "Replaces everything chosen below at this branch with the source branch's. Sold-out marks are not copied. This cannot be undone.",
+      "source": "Source branch",
+      "sourcePlaceholder": "Choose a branch",
+      "prices": "Own prices",
+      "pricesHint": "Branch prices of products, variants and options.",
+      "switches": "Selling switches",
+      "switchesHint": "Which products are sold at the branch.",
+      "confirm": "Copy and replace",
+      "done": "Copied the settings of {{source}} into {{target}}."
+    }
   }
 }

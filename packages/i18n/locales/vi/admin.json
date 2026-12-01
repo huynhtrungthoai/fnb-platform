@@ -54,7 +54,8 @@
     "audit": "Nhật ký",
     "categories": "Nhóm món",
     "products": "Món",
-    "modifierGroups": "Tuỳ chọn"
+    "modifierGroups": "Tuỳ chọn",
+    "branchPrices": "Giá theo chi nhánh"
   },
   "home": {
     "title": "Tổng quan",
