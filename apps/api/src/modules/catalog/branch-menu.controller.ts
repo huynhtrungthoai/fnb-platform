@@ -2,6 +2,7 @@ import { Controller, Get, HttpCode, Patch, Post } from '@nestjs/common';
 
 import {
   branchMenuSchema,
+  copyBranchMenuSchema,
   markBackInStockSchema,
   markSoldOutSchema,
   updateBranchMenuSchema,
@@ -13,7 +14,13 @@ import { Audited } from '../audit/audited.interceptor.js';
 import { BranchMenuService } from './branch-menu.service.js';
 
 import type { AuthContext } from '../../common/decorators/access.decorators.js';
-import type { BranchMenu, MarkBackInStock, MarkSoldOut, UpdateBranchMenu } from '@fnb/contract';
+import type {
+  BranchMenu,
+  CopyBranchMenu,
+  MarkBackInStock,
+  MarkSoldOut,
+  UpdateBranchMenu,
+} from '@fnb/contract';
 
 const BY_BRANCH = { branch: { param: 'branchId' } } as const;
 
@@ -67,5 +74,20 @@ export class BranchMenuController {
     @ZBody(markBackInStockSchema) body: MarkBackInStock,
   ): Promise<BranchMenu> {
     return this.branchMenu.markBackInStock(branchId, body);
+  }
+
+  @RequirePermission('menu.price', BY_BRANCH)
+  @Audited('branch_menu.copy')
+  @ZResponse(branchMenuSchema, {
+    summary: 'Replace prices and selling switches with those of another branch (MENU-33)',
+  })
+  @HttpCode(200)
+  @Post('copy')
+  copy(
+    @Auth() auth: AuthContext,
+    @UuidParam('branchId') branchId: string,
+    @ZBody(copyBranchMenuSchema) body: CopyBranchMenu,
+  ): Promise<BranchMenu> {
+    return this.branchMenu.copyFrom(branchId, body, auth.userId);
   }
 }

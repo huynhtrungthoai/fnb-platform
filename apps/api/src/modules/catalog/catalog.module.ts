@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { BranchesModule } from '../branches/branches.module.js';
+import { RbacModule } from '../rbac/rbac.module.js';
 import { BranchMenuController } from './branch-menu.controller.js';
 import { BranchMenuRepository } from './branch-menu.repository.js';
 import { BranchMenuService } from './branch-menu.service.js';
@@ -16,7 +17,7 @@ import { ProductsService } from './products.service.js';
 
 /** The menu: categories, products, options and branch prices (plans/11-menu.md). */
 @Module({
-  imports: [BranchesModule],
+  imports: [BranchesModule, RbacModule],
   controllers: [
     BranchMenuController,
     CategoriesController,

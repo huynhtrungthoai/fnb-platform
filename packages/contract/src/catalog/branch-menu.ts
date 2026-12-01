@@ -120,3 +120,22 @@ export function isSoldOutAt(
 ): boolean {
   return mark.soldOutAt !== null && (mark.soldOutUntil === null || mark.soldOutUntil > now);
 }
+
+/**
+ * Body of `POST /branches/:branchId/menu/copy` (MENU-33): replaces the branch's prices and/or
+ * selling switches with those of another branch. Sold-out marks are never copied: they describe
+ * the day at one branch.
+ */
+export const copyBranchMenuSchema = z
+  .object({
+    sourceBranchId: z.uuid(),
+    prices: z.boolean().default(true),
+    isEnabled: z.boolean().default(true),
+  })
+  .refine((value) => value.prices || value.isEnabled, {
+    path: ['prices'],
+    params: { rule: 'required' },
+  });
+
+/** Body of `POST /branches/:branchId/menu/copy`. */
+export type CopyBranchMenu = z.infer<typeof copyBranchMenuSchema>;

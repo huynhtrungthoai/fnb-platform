@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import { DB } from '../../db/database.js';
 import {
@@ -120,6 +120,61 @@ export class BranchMenuRepository {
     });
   }
 
+  /**
+   * MENU-33: makes the target's branch prices and/or selling switches those of the source, in
+   * one transaction. Sold-out marks of the target stay as they are.
+   */
+  async copy(
+    sourceBranchId: string,
+    targetBranchId: string,
+    parts: CopyParts,
+    createdBy: string,
+  ): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      if (parts.prices) {
+        await tx.delete(branchPrices).where(eq(branchPrices.branchId, targetBranchId));
+        const source = await tx
+          .select()
+          .from(branchPrices)
+          .where(eq(branchPrices.branchId, sourceBranchId));
+        if (source.length > 0) {
+          await tx.insert(branchPrices).values(
+            source.map((row) => ({
+              branchId: targetBranchId,
+              productId: row.productId,
+              variantId: row.variantId,
+              modifierId: row.modifierId,
+              price: row.price,
+              createdBy,
+            })),
+          );
+        }
+      }
+      if (parts.isEnabled) {
+        // Everything is sold again first, then the source's switched-off items are copied over.
+        await tx
+          .update(branchProducts)
+          .set({ isEnabled: true, updatedAt: new Date() })
+          .where(eq(branchProducts.branchId, targetBranchId));
+        const disabled = await tx
+          .select({ productId: branchProducts.productId })
+          .from(branchProducts)
+          .where(
+            and(eq(branchProducts.branchId, sourceBranchId), eq(branchProducts.isEnabled, false)),
+          );
+        for (const { productId } of disabled) {
+          await tx
+            .insert(branchProducts)
+            .values({ branchId: targetBranchId, productId, isEnabled: false })
+            .onConflictDoUpdate({
+              target: [branchProducts.branchId, branchProducts.productId],
+              set: { isEnabled: false, updatedAt: sql`now()` },
+            });
+        }
+      }
+    });
+  }
+
   /** Marks products and options sold out at a branch (MENU-24, 32). */
   async setSoldOut(
     branchId: string,
@@ -149,6 +204,12 @@ export class BranchMenuRepository {
       }
     });
   }
+}
+
+/** What `copy` replaces at the target branch. */
+export interface CopyParts {
+  prices: boolean;
+  isEnabled: boolean;
 }
 
 type PriceTarget = { productId: string } | { variantId: string } | { modifierId: string };

@@ -6,10 +6,12 @@ import { getBusinessDate, getBusinessDayRange } from '@fnb/utils';
 import { AppError } from '../../common/errors/app-error.js';
 import { AuditService } from '../audit/audit.service.js';
 import { BranchesService } from '../branches/branches.service.js';
+import { RbacService } from '../rbac/rbac.service.js';
 import { BranchMenuRepository } from './branch-menu.repository.js';
 
 import type {
   BranchMenu,
+  CopyBranchMenu,
   MarkBackInStock,
   MarkSoldOut,
   SoldOut,
@@ -40,6 +42,7 @@ export class BranchMenuService {
   constructor(
     private readonly repository: BranchMenuRepository,
     private readonly branches: BranchesService,
+    private readonly rbac: RbacService,
     private readonly audit: AuditService,
   ) {}
 
@@ -159,6 +162,38 @@ export class BranchMenuService {
     });
     // TODO(M2-07): bump the catalog version of this branch.
     return this.get(branchId);
+  }
+
+  /**
+   * MENU-33: copies prices and/or selling switches from another branch. The caller must also be
+   * allowed to see the source branch's menu; otherwise the copy would leak its prices.
+   */
+  async copyFrom(branchId: string, input: CopyBranchMenu, userId: string): Promise<BranchMenu> {
+    if (input.sourceBranchId === branchId) {
+      throw invalid([{ path: 'sourceBranchId', rule: 'same_branch' }], 'Copy from another branch');
+    }
+    if (!(await this.branches.exists(input.sourceBranchId))) {
+      throw invalid([{ path: 'sourceBranchId', rule: 'not_found' }], 'Unknown source branch');
+    }
+    await this.rbac.assertPermission(userId, 'menu.view', input.sourceBranchId);
+    const before = await this.get(branchId);
+    await this.repository.copy(
+      input.sourceBranchId,
+      branchId,
+      { prices: input.prices, isEnabled: input.isEnabled },
+      userId,
+    );
+    const after = await this.get(branchId);
+    this.audit.describe({
+      entityType: 'branch_menu',
+      entityId: branchId,
+      before,
+      after,
+      metadata: { ...input },
+      branchId,
+    });
+    // TODO(M2-07): bump the catalog version of this branch.
+    return after;
   }
 
   /**

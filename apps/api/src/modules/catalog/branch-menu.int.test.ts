@@ -197,3 +197,72 @@ describe('sold out (MENU-24, 32)', () => {
     expect(errorOf(unknown.body).issues).toEqual([{ path: 'modifierIds.0', rule: 'not_found' }]);
   });
 });
+
+describe('copy from another branch (MENU-33)', () => {
+  it('replaces prices and switches, keeps sold-out marks', async () => {
+    const owner = await signInAs(test, 'owner', null);
+    await patch(owner, q3, {
+      products: [
+        { productId: hotdog, price: 41_000 },
+        { productId: seafood, isEnabled: false },
+      ],
+      variants: [{ variantId: teaL, price: 42_000 }],
+    });
+    await patch(owner, q1, {
+      products: [{ productId: tea, isEnabled: false }],
+      modifiers: [{ modifierId: cheese, price: 9000 }],
+    });
+    await test.http
+      .post(`/branches/${q1}/menu/sold-out`)
+      .set(owner.headers(q1))
+      .send({ productIds: [hotdog], until: 'manual' })
+      .expect(200);
+
+    const response = await test.http
+      .post(`/branches/${q1}/menu/copy`)
+      .set(owner.headers(q1))
+      .send({ sourceBranchId: q3 })
+      .expect(200);
+    const menu = dataOf(response.body);
+    expect(menu.variants).toEqual([{ variantId: teaL, price: 42_000 }]);
+    expect(menu.modifiers).toEqual([]);
+    const byId = new Map(menu.products.map((item) => [item.productId, item]));
+    expect(byId.get(hotdog)).toMatchObject({
+      price: 41_000,
+      isEnabled: true,
+      soldOut: { until: null },
+    });
+    expect(byId.get(seafood)).toMatchObject({ isEnabled: false });
+    expect(byId.has(tea)).toBe(false);
+  });
+
+  it('copies only the part asked for', async () => {
+    const owner = await signInAs(test, 'owner', null);
+    await patch(owner, q3, { products: [{ productId: hotdog, price: 41_000, isEnabled: false }] });
+
+    const response = await test.http
+      .post(`/branches/${q1}/menu/copy`)
+      .set(owner.headers(q1))
+      .send({ sourceBranchId: q3, isEnabled: false })
+      .expect(200);
+    expect(dataOf(response.body).products).toEqual([
+      { productId: hotdog, isEnabled: true, price: 41_000, soldOut: null },
+    ]);
+  });
+
+  it('needs the menu of the source branch to be visible to the caller', async () => {
+    const refused = await test.http
+      .post(`/branches/${q1}/menu/copy`)
+      .set(manager.headers(q1))
+      .send({ sourceBranchId: q3 })
+      .expect(403);
+    expect(errorOf(refused.body).code).toBe('PERMISSION_DENIED');
+
+    const same = await test.http
+      .post(`/branches/${q1}/menu/copy`)
+      .set(manager.headers(q1))
+      .send({ sourceBranchId: q1 })
+      .expect(400);
+    expect(errorOf(same.body).issues).toEqual([{ path: 'sourceBranchId', rule: 'same_branch' }]);
+  });
+});
