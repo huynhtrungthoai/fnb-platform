@@ -194,6 +194,20 @@ Package `packages/pos-core` (build ra `dist/` như `utils`), chỉ import `@fnb/
 | Hộp chọn | `requiresPicker`, `getDefaultSelection`, `toggleModifier`, `setModifierQuantity`, `getGroupState` | Theo bảng "Thêm món vào đơn". Mở hộp khi có từ hai biến thể, có nhóm tuỳ chọn, hoặc món `open_price` (cần nhập giá) |
 | Giỏ | `Cart` (`lines`, `note`), `addLine`, `setLineQuantity` (0 = xoá), `setLineNote`, `replaceLine` (POS-04, giữ `id`, vị trí, giảm giá), `removeLine` (POS-20), `setOrderNote`, `getProductQuantity` | Không đổi giỏ cũ; trả `{ ok: false, code }` với `line_not_found`, `line_locked` (dòng không còn `pending`), `invalid_quantity`. Trùng cấu hình (`getLineKey`: món, biến thể, tuỳ chọn và số lần, ghi chú, đơn giá, giảm giá) với dòng `pending` thì cộng dồn vào dòng có trước |
 
+### Bộ tính tiền (M3-02)
+
+| Phần | Tên | Ghi chú |
+|---|---|---|
+| Hàm chính | `calculateTotals({ lines, orderDiscount, promotionDiscount, surcharges, settings })` → `OrderTotals` | Chạy đúng 9 bước ở "Quy tắc tính tiền"; dòng `voided` không tính. Mỗi dòng có `LineTotals`: `gross`, `itemDiscount`, `net`, `promotionShare`, `orderDiscountShare`, `afterDiscount`, `serviceCharge`, `taxRatePercent`, `tax`, `total` |
+| Phiên bản | `CALC_VERSION = 1`, có trong kết quả (`calcVersion`) | Tăng khi một thay đổi có thể làm đổi tổng tiền |
+| Cấu hình | `PricingSettings { serviceChargePercent, vat: { enabled, ratePercent, pricesIncludeTax } }`; `DEFAULT_PRICING_SETTINGS`; `pricingSettingsFromBranch(branchSettings, { vatEnabled, pricesIncludeTax, applyServiceCharge })` | Mặc định: không phí dịch vụ, VAT tắt, giá đã gồm thuế (D-28). Chưa có cấu hình chi nhánh cho "bật VAT", "giá chưa gồm thuế" và "phí dịch vụ theo loại đơn": hàm nhận tham số, mặc định theo quy tắc hiện tại. Có thu phí dịch vụ hay không vẫn mở (O-05); phí dịch vụ đọc từ `serviceChargePercent` của chi nhánh, mặc định 0 |
+| Giảm giá | `discountAmount(discount, base)` | Phần trăm làm tròn nửa lên tới đồng (`percentOfVnd`); không bao giờ lớn hơn số tiền gốc. Giảm giá đơn theo % tính trên tạm tính sau khuyến mãi (bước 4) |
+| Phân bổ | `allocateProportionally(amount, weights)` | Chia theo tỷ lệ, làm tròn xuống, đồng dư chia lần lượt từ dòng lớn nhất (bằng nhau thì dòng trước); không dòng nào nhận quá tiền của nó. Dùng cho khuyến mãi, giảm giá đơn và phí dịch vụ |
+| VAT | `computeTax(amount, ratePercent, pricesIncludeTax)` | Tính trên basis point bằng BigInt, làm tròn nửa lên. Thuế của từng dòng tính trên `afterDiscount` theo thuế suất của món (null = chi nhánh); phần phí dịch vụ của dòng và phụ thu có `isTaxable` chịu thuế suất chi nhánh. `taxes` gộp theo thuế suất. VAT tắt thì mọi thuế bằng 0, kể cả món có thuế suất riêng |
+| Phụ thu (contract) | `surchargeSchema { id, label, amount, isTaxable }` | Cộng sau VAT (bước 8) |
+| Làm tròn | `roundCashAmount(amount, { step, mode: 'nearest' \| 'down' \| 'up' })` → `{ amount, roundingAmount }`; `NO_CASH_ROUNDING` | Không nằm trong tổng đơn: bước thanh toán gọi cho phần trả tiền mặt. Bước làm tròn và chiều làm tròn chưa chốt và chưa có cấu hình chi nhánh: mặc định không làm tròn |
+| Hoàn một phần | `getLineRefundAmount(lineTotals, quantity, alreadyRefunded, refundQuantity)` | Tổng của dòng chia theo số lượng, làm tròn xuống; các lần hoàn cộng lại đúng bằng tổng của dòng |
+
 ## Mã quyền
 
 `order.create`, `order.view`, `order.print_bill`, `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order`, `order.refund`, `order.reprint`, `order.open_drawer`.

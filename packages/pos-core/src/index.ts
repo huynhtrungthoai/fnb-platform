@@ -3,3 +3,4 @@
  * order states, outbox and print documents. Pure TypeScript: no React, DOM or React Native.
  */
 export * from './cart/index.js';
+export * from './totals/index.js';
