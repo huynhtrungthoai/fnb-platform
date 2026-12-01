@@ -1,6 +1,6 @@
 # 90. Roadmap
 
-Cập nhật lần cuối: **2026-12-01**
+Cập nhật lần cuối: **2026-12-02**
 
 ## Cách dùng
 
@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-01**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 6/34 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 7/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -156,7 +156,7 @@ Spike (làm trước, kết quả ghi vào 05)
 - [x] **M3-06** Unit test đầy đủ cho các mục trên — *235 test; danh sách ở 12 mục `pos-core` "Test"; không đo độ phủ vì chưa có thư viện coverage trong catalog*
 
 API
-- [ ] **M3-07** Schema `orders`, `payments`, `cash`
+- [x] **M3-07** Schema `orders`, `payments`, `cash` — *20 bảng trong 4 module (`orders`, `payments`, `cash`, `sync`), migration 0015, 0016 (sổ quỹ và lịch sử đơn chỉ ghi thêm); danh sách bảng ở 12, 14, 15 mục "Dữ liệu chính"*
 - [ ] **M3-08** Tạo/sửa đơn, server tính lại tiền, snapshot món
 - [ ] **M3-09** Giảm giá, huỷ món, huỷ đơn, lý do, hạn mức theo nhóm quyền — POS-20 → 24
 - [ ] **M3-10** Thanh toán tiền mặt và nhiều phương thức, tip — PAY-01 → 05
@@ -415,3 +415,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-01 | Xong M3-04: contract `syncCommandSchema`, `syncCommandResultSchema` (`accepted`, `flagged`, `rejected`, `retry`); `pos-core` có lớp `Outbox` (lưu trước rồi gửi theo `seq`, lệnh lỗi hệ thống chặn các lệnh sau của cùng đơn còn đơn khác vẫn đi, lệnh bị từ chối hẳn giữ lại và không chặn, gửi lại lệnh `in_flight` sau khi mở lại app, quản lý gửi lại lệnh lỗi), giãn cách 2 giây nhân đôi tới 5 phút có jitter, giao diện `OutboxStorage`, bản trong bộ nhớ và bộ test hợp đồng `outboxStorageContract` cho Dexie (M3-17) và SQLite (M8). Ghi vào 04 việc M3-14 cần chốt: server nhận lệnh đến sau số `seq` còn thiếu thế nào. |
 | 2026-12-01 | Xong M3-05: `PrintDocument` (khối `line` đã dàn sẵn theo khổ, `divider`, `logo`, `qr`, `feed`, `cut`; `charsPerLine` theo máy in), `DocumentBuilder` (xuống dòng không mất chữ, số tiền không bao giờ xuống dòng), mẫu bill và tạm tính (K57 hai dòng mỗi món, K80 bốn cột; bật/tắt khối PRINT-21; bản in lại PRINT-24; tên món `vi`/`en`/song ngữ), báo cáo ca (tạm khi ca còn mở, ẩn tiền dự kiến khi không được xem), phiếu nộp/rút, trang in thử; `printDocumentToText` cho xem trước. Nhãn và định dạng do app truyền vào (`PrintText`), `pos-core` không import i18n. Snapshot chữ ở `src/print/snapshots/` cho cả K57 và K80. |
 | 2026-12-01 | Xong M3-06, **xong phần `pos-core` của M3** (M3-01 → M3-06; M3-00 chờ máy in thật và O-03, O-18): thêm test bất biến trên 500 giỏ ngẫu nhiên có seed, bảng đủ tổ hợp chuyển trạng thái đơn, ca biên của giỏ, outbox và mẫu in; tổng 235 test. Test outbox lộ ra một điểm M3-14 phải làm: trong một lô, khi một lệnh bị `retry` thì các lệnh sau của cùng đơn cũng phải `retry` (ghi vào contract `syncOutcomeSchema` và 04). |
+| 2026-12-02 | Bắt đầu phần API của M3. Xong M3-07: migration 0015 tạo 20 bảng: `orders` (tiền đã tính, `computed_total` của server, `flags` cho lệnh offline lệch), `order_items` (snapshot tên, giá, tiền dòng làm cơ sở hoàn một phần), `order_item_modifiers`, `order_surcharges`, `order_events`, `order_reasons` (thay cho `void_reasons`: lý do huỷ, giảm giá, hoàn), `invoice_counters`, `queue_counters`; `payments`, `refunds`, `refund_items`, `branch_payment_methods`; `cash_accounts`, `cash_account_balances`, `cash_categories`, `cash_sessions` (một ca mở mỗi thiết bị, `last_seq`), `cash_session_counts`, `cash_entries` (sổ cái có dấu); `sync_commands` (khoá idempotency), `device_sync_states`. Migration 0016 gắn trigger chỉ ghi thêm cho `cash_entries`, `order_events`. Contract thêm `paymentMethodSchema`, enum của sổ quỹ và ca, `orderEventTypeSchema`, `reasonKindSchema`. Không có bảng `order_discounts`: giảm giá nằm trên dòng và đơn, lịch sử ở `order_events`. |

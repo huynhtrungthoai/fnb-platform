@@ -174,7 +174,22 @@ Kiểm chứng ở server:
 
 ## Dữ liệu chính
 
-`orders` (có `status`, `payment_status`, `business_date`, `catalog_version`, `calc_version`, `rounding_amount`), `order_items`, `order_item_modifiers`, `order_discounts`, `order_surcharges`, `order_events` (lịch sử thay đổi), `void_reasons`, `sync_commands` (idempotency), `invoice_counters`.
+Tạo ở M3-07 (migration 0015, 0016). Module `orders` (`apps/api/src/modules/orders/schema.ts`), `sync` (`modules/sync/schema.ts`):
+
+| Bảng | Cột chính |
+|---|---|
+| `orders` | id do POS sinh, `branch_id`, `device_id`, `cash_session_id`, `invoice_number` (duy nhất), `queue_number` + `queue_prefix` (tiền tố thiết bị khi cấp offline), `order_type`, `status`, `payment_status`, `business_date`, `occurred_at`, `catalog_version`, `calc_version`, khách (`customer_name`, `customer_phone`, `delivery_address`, `guest_count`), `note`, `order_discount` (+ lý do), các tổng của bộ tính (`items_gross`, `item_discount`, `subtotal`, `promotion_discount`, `order_discount_amount`, `service_charge`, `surcharge_total`, `tax_total`, `taxes` theo thuế suất, `total`), `computed_total` (số server tự tính; khác `total` chỉ ở đơn offline bị đánh dấu), `paid_amount`, `refunded_amount` (≤ `paid_amount`), `tip_amount`, `rounding_amount`, `is_offline`, `flags` (mã lỗi dữ liệu của lệnh offline, cho RPT-34), `paid_at`, `voided_*` |
+| `order_items` | snapshot `name`, `variant_name`, `unit_price`, `quantity`, `note`, `tax_rate_bps`, `discount` (+ lý do), `status`, `sort_order`, `gross`, `item_discount`, `line_total` (tiền dòng sau mọi giảm giá, cơ sở hoàn một phần), `refunded_quantity`, `refunded_amount`, `voided_*`. Không khoá ngoại tới thực đơn: đơn offline có thể mang món đã xoá |
+| `order_item_modifiers` | snapshot tuỳ chọn: `modifier_id`, `group_id`, `name`, `price_delta`, `quantity` |
+| `order_surcharges` | `label`, `amount`, `is_taxable`, `tax` |
+| `order_events` | lịch sử, **chỉ ghi thêm** (trigger): `type` (`orderEventTypeSchema`), người làm, người duyệt, thiết bị, lý do, `data`, `is_offline` |
+| `order_reasons` | lý do cấu hình (POS-24) cho `void`, `discount`, `refund`; `branch_id` null = mọi chi nhánh; xoá mềm. Thay cho tên `void_reasons` cũ vì dùng chung cho cả giảm giá và hoàn |
+| `invoice_counters` | số hoá đơn lớn nhất server đã nhận của mỗi thiết bị (SYNC-06) |
+| `queue_counters` | số thứ tự gọi món đã cấp theo chi nhánh và ngày kinh doanh (POS-09) |
+| `sync_commands` | mọi lệnh thiết bị đã đẩy, khoá chính là id lệnh (idempotency), duy nhất theo (`device_id`, `seq`), `outcome`, `error_code`, `flags` |
+| `device_sync_states` | `contiguous_seq`: số lớn nhất mà mọi lệnh tới đó đã có kết quả cuối (14: ca chờ đủ lệnh) |
+
+Không có bảng `order_discounts`: giảm giá nằm trên dòng (`order_items.discount`) và đơn (`orders.order_discount`); ai giảm, ai duyệt, lý do ghi ở `order_events`.
 
 ## `pos-core` (M3-01 → M3-06)
 

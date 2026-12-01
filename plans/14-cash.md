@@ -80,7 +80,16 @@ Mở và đóng ca chạy được khi offline (CASH-10): lệnh đi qua outbox 
 
 ## Dữ liệu chính
 
-`cash_sessions` (ca), `cash_session_counts` (đếm theo mệnh giá), `cash_accounts` (quỹ), `cash_entries` (sổ cái), `cash_categories`.
+Tạo ở M3-07, module `cash` (`apps/api/src/modules/cash/schema.ts`):
+
+| Bảng | Cột chính |
+|---|---|
+| `cash_accounts` | quỹ của chi nhánh: `kind` (`drawer` két của một thiết bị, `safe` két chính, `bank` tài khoản ngân hàng), `name`, `device_id` (chỉ và bắt buộc với `drawer`, mỗi thiết bị một két), `is_active` |
+| `cash_account_balances` | số dư hiện tại của quỹ, cập nhật trong cùng transaction với dòng sổ (04 nguyên tắc 7) |
+| `cash_categories` | loại thu chi cấp doanh nghiệp, `kind` (`income`, `expense`), tên hai ngôn ngữ; loại có `code` là của hệ thống (dòng tự ghi), không sửa được |
+| `cash_sessions` | id do POS sinh, `device_id`, `cash_account_id` (két), `status` (`open`, `syncing`, `pending_approval`, `approved`), `business_date`, mở (`opened_by`, `opened_at`, `opening_float`), đóng (`closed_*`, `counted_amount`, `expected_amount`, `difference`, `close_note`, `last_seq`), duyệt (`approved_*`, `approval_note`). Mỗi thiết bị tối đa một ca `open` (chỉ mục duy nhất có điều kiện) |
+| `cash_session_counts` | số tờ theo mệnh giá khi đóng ca |
+| `cash_entries` | sổ cái **chỉ ghi thêm** (trigger): `amount` có dấu (dương thu vào, âm chi ra), `kind` (`cashEntryKindSchema`), `category_id`, `voucher_id` (gom hai dòng của một phiếu chuyển quỹ), nguồn (`source_type`, `source_id`), `counterparty`, `note`, ảnh chứng từ, `reverses_entry_id` (dòng bị bút toán đảo, mỗi dòng đảo tối đa một lần), `cash_session_id`, `business_date` |
 
 ## Mã quyền
 

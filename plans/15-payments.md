@@ -56,7 +56,15 @@ Nhận tiền bằng nhiều phương thức trên một đơn. Với chuyển k
 
 ## Dữ liệu chính
 
-`payment_methods`, `branch_payment_methods`, `payments`, `payment_intents` (yêu cầu QR), `bank_transactions` (giao dịch nhận từ webhook), `refunds`, `webhook_events`.
+Tạo ở M3-07, module `payments` (`apps/api/src/modules/payments/schema.ts`). `payment_intents`, `bank_transactions`, `webhook_events` làm ở M5.
+
+| Bảng | Cột chính |
+|---|---|
+| (không có bảng) `payment_methods` | Danh mục phương thức cố định trong contract: `paymentMethodSchema` (`cash`, `qr`, `bank_transfer`, `card`, `ewallet`, `other`) |
+| `branch_payment_methods` | (`branch_id`, `method`): `is_enabled`, `cash_account_id` (quỹ ghi sổ). Không có dòng = bật và ghi vào quỹ mặc định; Admin sửa ở M3-29 |
+| `payments` | id do POS sinh, `order_id`, `device_id`, `cash_session_id`, `method`, `amount` (> 0, phần tính vào đơn), `tendered`, `change_amount`, `tip_amount`, `rounding_amount`, `reference`, `is_unreconciled` (chuyển khoản ghi tay), `is_offline`, `business_date` |
+| `refunds` | `order_id`, `method`, `amount`, `is_full`, `reason` (+ `reason_id`), `return_to_stock`, `approved_by`, `cash_session_id`, `is_offline` |
+| `refund_items` | món và số lượng của lần hoàn một phần, số tiền từng dòng |
 
 ## Mã quyền
 
