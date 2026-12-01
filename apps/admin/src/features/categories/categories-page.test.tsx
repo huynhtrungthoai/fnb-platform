@@ -103,6 +103,7 @@ describe('CategoriesPage', () => {
       parentId: null,
       showOnPos: true,
       showOnline: true,
+      imageMediaId: null,
     });
     expect(onSelectionChange).toHaveBeenCalledWith('01930000-0000-7000-8000-0000000000c9');
   });

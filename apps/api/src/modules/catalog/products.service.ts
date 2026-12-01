@@ -6,6 +6,7 @@ import { AppError, notFound } from '../../common/errors/app-error.js';
 import { Paginated } from '../../common/http/pagination.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../../db/errors.js';
 import { AuditService } from '../audit/audit.service.js';
+import { MediaService } from '../media/media.service.js';
 import { RbacService } from '../rbac/rbac.service.js';
 import { isSoldOutAt } from './branch-menu.service.js';
 import { CatalogEvents } from './catalog-events.js';
@@ -89,6 +90,7 @@ export class ProductsService {
     private readonly rbac: RbacService,
     private readonly audit: AuditService,
     private readonly events: CatalogEvents,
+    private readonly media: MediaService,
   ) {}
 
   /**
@@ -140,6 +142,7 @@ export class ProductsService {
 
   async create(input: CreateProduct, createdBy: string): Promise<Product> {
     await this.assertCategory(input.categoryId);
+    await this.assertMenuImage(input.imageMediaId);
     const variants = withDefault(input.variants);
     const row = await this.write(() =>
       this.repository.insert(
@@ -174,6 +177,9 @@ export class ProductsService {
     const before = await this.getById(id);
     if (input.categoryId !== undefined && input.categoryId !== before.categoryId) {
       await this.assertCategory(input.categoryId);
+    }
+    if (input.imageMediaId !== undefined && input.imageMediaId !== before.imageMediaId) {
+      await this.assertMenuImage(input.imageMediaId);
     }
     const knownIds = new Set(before.variants.map((variant) => variant.id));
     const unknown = (input.variants ?? []).findIndex(
@@ -337,6 +343,13 @@ export class ProductsService {
   private async assertCategory(categoryId: string): Promise<void> {
     if (!(await this.categories.findById(categoryId))) {
       throw invalid([{ path: 'categoryId', rule: 'not_found' }], 'Category does not exist');
+    }
+  }
+
+  /** A product photo must be an image uploaded for the menu (`menu_image`), not another one. */
+  private async assertMenuImage(id: string | null): Promise<void> {
+    if (id !== null && !(await this.media.isOfPurpose(id, 'menu_image'))) {
+      throw invalid([{ path: 'imageMediaId', rule: 'not_found' }], 'Not a menu image');
     }
   }
 

@@ -17,8 +17,10 @@ import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
 import { Route as AppBranchesRouteImport } from './routes/_app/branches'
 import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
-import { Route as AppProductsRouteImport } from './routes/_app/products'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
+import { Route as AppProductsIndexRouteImport } from './routes/_app/products/index'
+import { Route as AppProductsIdRouteImport } from './routes/_app/products/$id'
+import { Route as AppProductsNewRouteImport } from './routes/_app/products/new'
 import { Route as AppRolesIndexRouteImport } from './routes/_app/roles/index'
 import { Route as AppRolesIdRouteImport } from './routes/_app/roles/$id'
 import { Route as AppRolesCompareRouteImport } from './routes/_app/roles/compare'
@@ -65,15 +67,25 @@ const AppDevicesRoute = AppDevicesRouteImport.update({
   path: '/devices',
   getParentRoute: () => AppRoute,
 } as any)
-const AppProductsRoute = AppProductsRouteImport.update({
-  id: '/products',
-  path: '/products',
-  getParentRoute: () => AppRoute,
-} as any)
 const DevComponentsRoute = DevComponentsRouteImport.update({
   id: '/dev/components',
   path: '/dev/components',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProductsIdRoute = AppProductsIdRouteImport.update({
+  id: '/products/$id',
+  path: '/products/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProductsNewRoute = AppProductsNewRouteImport.update({
+  id: '/products/new',
+  path: '/products/new',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppRolesIndexRoute = AppRolesIndexRouteImport.update({
   id: '/roles/',
@@ -114,12 +126,14 @@ export interface FileRoutesByFullPath {
   '/branches': typeof AppBranchesRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
-  '/products': typeof AppProductsRoute
   '/dev/components': typeof DevComponentsRoute
+  '/products/$id': typeof AppProductsIdRoute
+  '/products/new': typeof AppProductsNewRoute
   '/roles/$id': typeof AppRolesIdRoute
   '/roles/compare': typeof AppRolesCompareRoute
   '/roles/new': typeof AppRolesNewRoute
   '/staff/$id': typeof AppStaffIdRoute
+  '/products/': typeof AppProductsIndexRoute
   '/roles/': typeof AppRolesIndexRoute
   '/staff/': typeof AppStaffIndexRoute
 }
@@ -130,13 +144,15 @@ export interface FileRoutesByTo {
   '/branches': typeof AppBranchesRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
-  '/products': typeof AppProductsRoute
   '/dev/components': typeof DevComponentsRoute
   '/': typeof AppIndexRoute
+  '/products/$id': typeof AppProductsIdRoute
+  '/products/new': typeof AppProductsNewRoute
   '/roles/$id': typeof AppRolesIdRoute
   '/roles/compare': typeof AppRolesCompareRoute
   '/roles/new': typeof AppRolesNewRoute
   '/staff/$id': typeof AppStaffIdRoute
+  '/products': typeof AppProductsIndexRoute
   '/roles': typeof AppRolesIndexRoute
   '/staff': typeof AppStaffIndexRoute
 }
@@ -149,13 +165,15 @@ export interface FileRoutesById {
   '/_app/branches': typeof AppBranchesRoute
   '/_app/categories': typeof AppCategoriesRoute
   '/_app/devices': typeof AppDevicesRoute
-  '/_app/products': typeof AppProductsRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/products/$id': typeof AppProductsIdRoute
+  '/_app/products/new': typeof AppProductsNewRoute
   '/_app/roles/$id': typeof AppRolesIdRoute
   '/_app/roles/compare': typeof AppRolesCompareRoute
   '/_app/roles/new': typeof AppRolesNewRoute
   '/_app/staff/$id': typeof AppStaffIdRoute
+  '/_app/products/': typeof AppProductsIndexRoute
   '/_app/roles/': typeof AppRolesIndexRoute
   '/_app/staff/': typeof AppStaffIndexRoute
 }
@@ -169,12 +187,14 @@ export interface FileRouteTypes {
     | '/branches'
     | '/categories'
     | '/devices'
-    | '/products'
     | '/dev/components'
+    | '/products/$id'
+    | '/products/new'
     | '/roles/$id'
     | '/roles/compare'
     | '/roles/new'
     | '/staff/$id'
+    | '/products/'
     | '/roles/'
     | '/staff/'
   fileRoutesByTo: FileRoutesByTo
@@ -185,13 +205,15 @@ export interface FileRouteTypes {
     | '/branches'
     | '/categories'
     | '/devices'
-    | '/products'
     | '/dev/components'
     | '/'
+    | '/products/$id'
+    | '/products/new'
     | '/roles/$id'
     | '/roles/compare'
     | '/roles/new'
     | '/staff/$id'
+    | '/products'
     | '/roles'
     | '/staff'
   id:
@@ -203,13 +225,15 @@ export interface FileRouteTypes {
     | '/_app/branches'
     | '/_app/categories'
     | '/_app/devices'
-    | '/_app/products'
     | '/dev/components'
     | '/_app/'
+    | '/_app/products/$id'
+    | '/_app/products/new'
     | '/_app/roles/$id'
     | '/_app/roles/compare'
     | '/_app/roles/new'
     | '/_app/staff/$id'
+    | '/_app/products/'
     | '/_app/roles/'
     | '/_app/staff/'
   fileRoutesById: FileRoutesById
@@ -279,19 +303,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevicesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/products': {
-      id: '/_app/products'
-      path: '/products'
-      fullPath: '/products'
-      preLoaderRoute: typeof AppProductsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/dev/components': {
       id: '/dev/components'
       path: '/dev/components'
       fullPath: '/dev/components'
       preLoaderRoute: typeof DevComponentsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/products/': {
+      id: '/_app/products/'
+      path: '/products'
+      fullPath: '/products/'
+      preLoaderRoute: typeof AppProductsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/products/$id': {
+      id: '/_app/products/$id'
+      path: '/products/$id'
+      fullPath: '/products/$id'
+      preLoaderRoute: typeof AppProductsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/products/new': {
+      id: '/_app/products/new'
+      path: '/products/new'
+      fullPath: '/products/new'
+      preLoaderRoute: typeof AppProductsNewRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/roles/': {
       id: '/_app/roles/'
@@ -343,12 +381,14 @@ interface AppRouteChildren {
   AppBranchesRoute: typeof AppBranchesRoute
   AppCategoriesRoute: typeof AppCategoriesRoute
   AppDevicesRoute: typeof AppDevicesRoute
-  AppProductsRoute: typeof AppProductsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppProductsIdRoute: typeof AppProductsIdRoute
+  AppProductsNewRoute: typeof AppProductsNewRoute
   AppRolesIdRoute: typeof AppRolesIdRoute
   AppRolesCompareRoute: typeof AppRolesCompareRoute
   AppRolesNewRoute: typeof AppRolesNewRoute
   AppStaffIdRoute: typeof AppStaffIdRoute
+  AppProductsIndexRoute: typeof AppProductsIndexRoute
   AppRolesIndexRoute: typeof AppRolesIndexRoute
   AppStaffIndexRoute: typeof AppStaffIndexRoute
 }
@@ -358,12 +398,14 @@ const AppRouteChildren: AppRouteChildren = {
   AppBranchesRoute: AppBranchesRoute,
   AppCategoriesRoute: AppCategoriesRoute,
   AppDevicesRoute: AppDevicesRoute,
-  AppProductsRoute: AppProductsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppProductsIdRoute: AppProductsIdRoute,
+  AppProductsNewRoute: AppProductsNewRoute,
   AppRolesIdRoute: AppRolesIdRoute,
   AppRolesCompareRoute: AppRolesCompareRoute,
   AppRolesNewRoute: AppRolesNewRoute,
   AppStaffIdRoute: AppStaffIdRoute,
+  AppProductsIndexRoute: AppProductsIndexRoute,
   AppRolesIndexRoute: AppRolesIndexRoute,
   AppStaffIndexRoute: AppStaffIndexRoute,
 }

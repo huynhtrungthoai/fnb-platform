@@ -94,7 +94,12 @@ describe('ProductsListPage', () => {
   it('lists products with branch prices, sold-out marks and the menu version', async () => {
     setSelectedBranchId(IDS.branchQ1);
     const { requests } = renderWithApp(
-      <ProductsListPage filters={DEFAULT_PRODUCT_FILTERS} onFiltersChange={vi.fn()} />,
+      <ProductsListPage
+        filters={DEFAULT_PRODUCT_FILTERS}
+        onFiltersChange={vi.fn()}
+        onCreate={vi.fn()}
+        onOpen={vi.fn()}
+      />,
       { handler: api(), permissions: ['menu.view', 'menu.manage'] },
     );
     const table = await screen.findByRole('table', { name: 'Danh sách món' });
@@ -113,6 +118,8 @@ describe('ProductsListPage', () => {
       <ProductsListPage
         filters={{ ...DEFAULT_PRODUCT_FILTERS, status: 'soldOut' }}
         onFiltersChange={vi.fn()}
+        onCreate={vi.fn()}
+        onOpen={vi.fn()}
       />,
       { handler: api(), permissions: ['menu.view'] },
     );
@@ -126,7 +133,12 @@ describe('ProductsListPage', () => {
   it('asks before deleting a product', async () => {
     setSelectedBranchId(IDS.branchQ1);
     const { requests } = renderWithApp(
-      <ProductsListPage filters={DEFAULT_PRODUCT_FILTERS} onFiltersChange={vi.fn()} />,
+      <ProductsListPage
+        filters={DEFAULT_PRODUCT_FILTERS}
+        onFiltersChange={vi.fn()}
+        onCreate={vi.fn()}
+        onOpen={vi.fn()}
+      />,
       { handler: api(), permissions: ['menu.view', 'menu.manage'] },
     );
     await userEvent.click(
@@ -137,5 +149,24 @@ describe('ProductsListPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Xoá món' }));
     expect(await screen.findByText('Đã xoá Hotdog cổ điển.')).toBeTruthy();
     expect(requests.some((request) => request.method === 'DELETE')).toBe(true);
+  });
+
+  it('opens the form from the add button and from a product name', async () => {
+    setSelectedBranchId(IDS.branchQ1);
+    const onCreate = vi.fn();
+    const onOpen = vi.fn();
+    renderWithApp(
+      <ProductsListPage
+        filters={DEFAULT_PRODUCT_FILTERS}
+        onFiltersChange={vi.fn()}
+        onCreate={onCreate}
+        onOpen={onOpen}
+      />,
+      { handler: api(), permissions: ['menu.view', 'menu.manage'] },
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Hotdog cổ điển' }));
+    expect(onOpen).toHaveBeenCalledWith(CLASSIC.id);
+    await userEvent.click(screen.getByRole('button', { name: 'Thêm món' }));
+    expect(onCreate).toHaveBeenCalled();
   });
 });

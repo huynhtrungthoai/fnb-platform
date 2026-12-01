@@ -133,7 +133,8 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 
 ## Màn hình
 
-- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải) · Danh sách món (`/products`, M2-09; trạng thái và giá theo chi nhánh đang làm việc ở thanh trên, thay cho bộ lọc chi nhánh riêng của mockup) · Form món (thông tin, biến thể, tuỳ chọn, chi nhánh, định lượng) · Nhóm tuỳ chọn · Giá theo chi nhánh · Nhập/xuất Excel.
+- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải, ảnh nhóm từ M2-10) · Danh sách món (`/products`, M2-09; trạng thái và giá theo chi nhánh đang làm việc ở thanh trên, thay cho bộ lọc chi nhánh riêng của mockup) · Form món (`/products/new`, `/products/$id`, M2-10: thông tin, loại món, đơn vị tính, thuế suất riêng, ảnh, biến thể, nhóm tuỳ chọn; giá chi nhánh sửa ở màn Giá theo chi nhánh, trạm ở M4, định lượng ở M6) · Nhóm tuỳ chọn · Giá theo chi nhánh · Nhập/xuất Excel.
+- Ảnh món và ảnh nhóm tải lên qua `POST /media?purpose=menu_image` (cần `menu.manage`); `imageMediaId` của món và nhóm chỉ nhận ảnh có mục đích này, sai thì `VALIDATION_FAILED` (`imageMediaId: not_found`).
 - POS: Lưới món theo nhóm · Hộp chọn biến thể và tuỳ chọn · Danh sách tạm hết.
 
 ## Để sau (GĐ 6)

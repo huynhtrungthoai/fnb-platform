@@ -13,6 +13,7 @@ import {
 import { formatDateTime, localize, resolveLocale } from '@fnb/i18n';
 import {
   Badge,
+  Button,
   ConfirmDialog,
   DataTable,
   EmptyState,
@@ -96,6 +97,10 @@ function statusQuery(status: ProductStatusFilter): Partial<ProductListQuery> {
 export interface ProductsListPageProps {
   filters: ProductFilters;
   onFiltersChange: (filters: ProductFilters) => void;
+  /** Opens the form of a new product. */
+  onCreate: () => void;
+  /** Opens the form of a product. */
+  onOpen: (id: string) => void;
 }
 
 /**
@@ -103,7 +108,12 @@ export interface ProductsListPageProps {
  * branch sells each product. Same list pattern as Staff: `PageHeader` → `FilterBar` →
  * `DataTable` → `Pagination`.
  */
-export function ProductsListPage({ filters, onFiltersChange }: ProductsListPageProps) {
+export function ProductsListPage({
+  filters,
+  onFiltersChange,
+  onCreate,
+  onOpen,
+}: ProductsListPageProps) {
   const { t, i18n } = useTranslation(['menu', 'common']);
   const locale = resolveLocale(i18n.language);
   const apiErrorMessage = useApiErrorMessage();
@@ -158,7 +168,15 @@ export function ProductsListPage({ filters, onFiltersChange }: ProductsListPageP
       header: t('products.columns.product'),
       cell: (product) => (
         <span className="flex min-w-0 flex-col">
-          <span className="text-text font-semibold">{localize(product.name, locale)}</span>
+          <button
+            type="button"
+            onClick={() => {
+              onOpen(product.id);
+            }}
+            className="text-text focus-visible:outline-ring self-start text-start font-semibold hover:underline focus-visible:outline-2"
+          >
+            {localize(product.name, locale)}
+          </button>
           {product.name.en ? (
             <span className="text-text-muted text-xs">
               {locale === 'vi' ? product.name.en : product.name.vi}
@@ -240,6 +258,14 @@ export function ProductsListPage({ filters, onFiltersChange }: ProductsListPageP
                   align="end"
                   trigger={<IconButton icon="more" label={t('products.actions.more', { name })} />}
                   items={[
+                    {
+                      key: 'edit',
+                      label: t('products.actions.edit'),
+                      icon: 'edit',
+                      onSelect: () => {
+                        onOpen(product.id);
+                      },
+                    },
                     {
                       key: 'duplicate',
                       label: t('products.actions.duplicate'),
@@ -326,6 +352,13 @@ export function ProductsListPage({ filters, onFiltersChange }: ProductsListPageP
         breadcrumb={[{ label: t('categories.crumb') }, { label: t('products.title') }]}
         title={t('products.title')}
         description={description}
+        actions={
+          canManage ? (
+            <Button variant="primary" icon="plus" onClick={onCreate}>
+              {t('products.add')}
+            </Button>
+          ) : undefined
+        }
       />
       <FilterBar
         search={{

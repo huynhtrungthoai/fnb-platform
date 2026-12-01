@@ -18,7 +18,7 @@ Cập nhật lần cuối: **2026-12-01**
 | Chuẩn bị | P | Tài liệu, quy chuẩn, chốt quyết định | Đang làm | 10/13 |
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
-| GĐ 1 | M2 | Thực đơn | Đang làm | 9/16 |
+| GĐ 1 | M2 | Thực đơn | Đang làm | 10/16 |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Chưa bắt đầu | 0/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
@@ -130,7 +130,7 @@ Kết quả: tạo được thực đơn đầy đủ có tuỳ chọn, giá the
 - [x] **M2-07** Phiên bản thực đơn theo chi nhánh + API snapshot trả toàn bộ thực đơn của chi nhánh — MENU-40 — *`/sync/snapshot` của POS (M3-14) gói snapshot này cùng nhân viên, quyền, cấu hình chi nhánh*
 - [x] **M2-08** Admin: Nhóm món (kéo thả sắp xếp) — *`/categories` theo mockup TD1. Chưa có: ảnh nhóm (làm cùng `ImageUpload` ở M2-10), trạm chế biến mặc định (M4)*
 - [x] **M2-09** Admin: Danh sách món, tìm và lọc — MENU-18 — *chi nhánh là chi nhánh đang làm việc (thanh trên) thay cho ô lọc chi nhánh của mockup; chưa có: cột trạm (M4), nút Thêm món và mở form khi bấm tên (M2-10), Xuất Excel (M2-14), chọn nhiều dòng (mockup chưa nói thao tác hàng loạt)*
-- [ ] **M2-10** Admin: Form món (thông tin, ảnh, biến thể, nhóm tuỳ chọn)
+- [x] **M2-10** Admin: Form món (thông tin, ảnh, biến thể, nhóm tuỳ chọn) — *`/products/new`, `/products/$id` theo mockup A4, thêm loại món, đơn vị tính, thuế suất riêng (đã thêm vào mockup). Chưa có: tab Theo chi nhánh (giá chi nhánh làm ở màn TD3, M2-12), trạm chế biến (M4), tab Lịch sử (nhật ký chung đã có ở `/audit-log`); nút Lưu chỉ đặt ở cuối form (một nút chính mỗi màn hình)*
 - [ ] **M2-11** Admin: Nhóm tuỳ chọn
 - [ ] **M2-12** Admin: Giá và trạng thái theo chi nhánh
 - [ ] **M2-13** Admin: Xem trước thực đơn như POS — MENU-41
@@ -401,3 +401,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-01 | Xong M2-07: phiên bản thực đơn tăng bằng trigger CSDL trong cùng transaction (migration `0014`): bảng chung tăng mọi chi nhánh, bảng chi nhánh tăng đúng chi nhánh. `GET /branches/:branchId/menu/version`, `GET .../snapshot` (đọc `repeatable read`, giá đã áp, `nameSearch` cho tìm offline). Sự kiện socket `catalog.changed { branchId }` thay cho cặp `catalog.changed` / `product.availability_changed` của plan 04; gateway thêm `emitToAll`. Trước đó tách `isSoldOutAt` khỏi contract về service (contract chỉ giữ schema và quy tắc của schema). |
 | 2026-12-01 | Xong M2-08: màn Admin `/categories` (TD1): danh sách hai cấp kéo thả trong từng cấp (chuột, chạm, bàn phím), panel thêm/sửa (tên vi/en, màu, nhóm cha, hiện trên POS/kênh khách), xoá qua `ConfirmDialog`; chỉ xem khi thiếu `menu.manage`. Chốt D-45: `@dnd-kit/core` + `sortable`. `ui-web` thêm `SortableList`, `Switch`, icon `grip`, `folder`, `utensils`; token `category-*` (6 màu nhóm món); `api-client` thêm module nhóm món (sắp xếp cập nhật lạc quan, tự tải lại khi có `catalog.changed`); namespace i18n `menu`; menu trái có nhóm Thực đơn. Đã xem trên trình duyệt ở vi/en, sáng/tối; kéo bằng bàn phím lưu đúng thứ tự. |
 | 2026-12-01 | Xong M2-09: màn `/products`: tìm không dấu hoặc theo mã, lọc nhóm (gồm nhóm con) và trạng thái tại chi nhánh đang làm việc (Đang bán, Tạm hết, Không bán ở chi nhánh, Ngừng bán); giá áp giá chi nhánh; nhân bản, ngừng/bán lại, xoá qua xác nhận. API: `GET /products?branchId=&availability=` trả `atBranch`, `GET .../menu/version` trả `updatedAt`. `ui-web` thêm `Money`. Đã xem trên trình duyệt ở vi/en, sáng/tối. |
+| 2026-12-01 | Xong M2-10: form món Admin `/products/new` và `/products/$id` (bấm tên món hoặc "Thêm món" ở danh sách): tên, mô tả vi/en, mã, nhóm, loại món, giá (`MoneyInput`), thuế suất riêng, đơn vị tính, ảnh, biến thể (một mặc định), gán và kéo thả thứ tự nhóm tuỳ chọn; ngừng bán/bán lại qua xác nhận; chỉ xem khi thiếu `menu.manage`. Quy tắc giá dùng `checkProductPricing` của contract. Ảnh: mục đích `menu_image` (cần `menu.manage`), món và nhóm món chỉ nhận ảnh của mục đích này; panel nhóm món có ảnh (hoãn từ M2-08). `ui-web` thêm `ImageUpload`, `MoneyInput`, `Textarea`; `api-client` thêm module ảnh (gửi `Blob` nguyên dạng), nhóm tuỳ chọn, lưu món. Mockup A4 thêm loại món, thuế suất riêng, đơn vị tính. Đã xem trên trình duyệt ở vi/en, sáng/tối; tải ảnh lên MinIO thật. |

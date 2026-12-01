@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { AppError, notFound } from '../../common/errors/app-error.js';
 import { isForeignKeyViolation } from '../../db/errors.js';
 import { AuditService } from '../audit/audit.service.js';
+import { MediaService } from '../media/media.service.js';
 import { CatalogEvents } from './catalog-events.js';
 import { CategoriesRepository } from './categories.repository.js';
 
@@ -37,6 +38,7 @@ export class CategoriesService {
     private readonly repository: CategoriesRepository,
     private readonly audit: AuditService,
     private readonly events: CatalogEvents,
+    private readonly media: MediaService,
   ) {}
 
   /** Every category in display order: each top-level category followed by its children. */
@@ -63,6 +65,7 @@ export class CategoriesService {
     if (input.parentId) {
       await this.assertParent(input.parentId, null);
     }
+    await this.assertMenuImage(input.imageMediaId);
     const row = await this.withImageCheck(() =>
       this.repository.insert({
         name: input.name,
@@ -88,6 +91,9 @@ export class CategoriesService {
 
   async update(id: string, input: UpdateCategory): Promise<Category> {
     const before = await this.getById(id);
+    if (input.imageMediaId !== undefined && input.imageMediaId !== before.imageMediaId) {
+      await this.assertMenuImage(input.imageMediaId);
+    }
     const isMoving = input.parentId !== undefined && input.parentId !== before.parentId;
     let sortOrder: number | undefined;
     if (isMoving) {
@@ -174,6 +180,13 @@ export class CategoriesService {
     }
     if (movingId && (await this.repository.children(movingId)).length > 0) {
       throw invalid('parentId', 'max_depth', 'A category with children cannot become a child');
+    }
+  }
+
+  /** A category photo must be an image uploaded for the menu (`menu_image`). */
+  private async assertMenuImage(id: string | null): Promise<void> {
+    if (id !== null && !(await this.media.isOfPurpose(id, 'menu_image'))) {
+      throw invalid('imageMediaId', 'not_found', 'Not a menu image');
     }
   }
 

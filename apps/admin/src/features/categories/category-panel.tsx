@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -8,9 +8,11 @@ import {
   isApiError,
   useCreateCategory,
   useDeleteCategory,
+  useMediaUrl,
   useUpdateCategory,
+  useUploadMedia,
 } from '@fnb/api-client';
-import { categoryColorSchema, localizedTextSchema } from '@fnb/contract';
+import { MAX_UPLOAD_BYTES, categoryColorSchema, localizedTextSchema } from '@fnb/contract';
 import { localize, resolveLocale } from '@fnb/i18n';
 import {
   Button,
@@ -18,6 +20,7 @@ import {
   ConfirmDialog,
   DangerButton,
   IconButton,
+  ImageUpload,
   LocalizedInput,
   Select,
   Switch,
@@ -36,6 +39,7 @@ const formSchema = z.object({
   parentId: z.string(),
   showOnPos: z.boolean(),
   showOnline: z.boolean(),
+  imageMediaId: z.string().nullable(),
 });
 
 type FormInput = z.input<typeof formSchema>;
@@ -81,8 +85,11 @@ export function CategoryPanel({ category, categories, onClose, onSaved }: Catego
       parentId: category?.parentId ?? NO_PARENT,
       showOnPos: category?.showOnPos ?? true,
       showOnline: category?.showOnline ?? true,
+      imageMediaId: category?.imageMediaId ?? null,
     },
   });
+  const upload = useUploadMedia('menu_image');
+  const imageUrl = useMediaUrl(useWatch({ control: form.control, name: 'imageMediaId' }));
   const isSaving = create.isPending || update.isPending;
 
   const submit = form.handleSubmit(async (output) => {
@@ -92,6 +99,7 @@ export function CategoryPanel({ category, categories, onClose, onSaved }: Catego
       parentId: output.parentId === NO_PARENT ? null : output.parentId,
       showOnPos: output.showOnPos,
       showOnline: output.showOnline,
+      imageMediaId: output.imageMediaId,
     };
     try {
       const saved = category
@@ -184,6 +192,28 @@ export function CategoryPanel({ category, categories, onClose, onSaved }: Catego
                 disabled={hasChildren}
               />
             )}
+          />
+          <ImageUpload
+            className="w-full max-w-60"
+            label={t('categories.panel.image')}
+            hint={t('categories.panel.imageHint', {
+              size: Math.round(MAX_UPLOAD_BYTES / 1024 / 1024),
+            })}
+            src={imageUrl}
+            uploading={upload.isPending}
+            onSelect={(file) => {
+              upload.mutate(file, {
+                onSuccess: (media) => {
+                  form.setValue('imageMediaId', media.id, { shouldDirty: true });
+                },
+                onError: (error) => {
+                  toast({ tone: 'danger', message: apiErrorMessage(error) });
+                },
+              });
+            }}
+            onRemove={() => {
+              form.setValue('imageMediaId', null, { shouldDirty: true });
+            }}
           />
           <div className="flex flex-col gap-1">
             <Controller

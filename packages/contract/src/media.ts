@@ -1,10 +1,11 @@
 import { z } from 'zod';
 
 /**
- * What an image is for. Each purpose has its own upload permission (CORE-42); later milestones
- * add theirs (product photos in M2, cash documents in M3).
+ * What an image is for. Each purpose has its own upload permission (CORE-42): `user_avatar`
+ * needs `user.manage`, `menu_image` (product and category photos, M2-10) `menu.manage`. Later
+ * milestones add theirs (cash documents in M3).
  */
-export const mediaPurposeSchema = z.enum(['user_avatar']);
+export const mediaPurposeSchema = z.enum(['user_avatar', 'menu_image']);
 
 /** What an image is for. */
 export type MediaPurpose = z.infer<typeof mediaPurposeSchema>;

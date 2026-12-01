@@ -112,4 +112,46 @@ describe('POST /media', () => {
       .expect(413);
     expect(errorOf(response.body).code).toBe('MEDIA_TOO_LARGE');
   });
+
+  it('stores menu photos for menu managers only, and catalog rows take only menu photos', async () => {
+    const owner = await signInAs(test, 'owner', null);
+    const image = await photo(40, 40);
+    const upload = (session: TestSession, purpose: string) =>
+      test.http
+        .post('/media')
+        .query({ purpose })
+        .set(session.headers())
+        .set('content-type', 'image/jpeg')
+        .send(image);
+    // M2-10: `menu_image` needs `menu.manage`, which a branch manager does not have.
+    await upload(manager, 'menu_image').expect(403);
+    const menuPhoto = mediaBody.parse((await upload(owner, 'menu_image').expect(201)).body).data;
+    const avatar = mediaBody.parse((await upload(owner, 'user_avatar').expect(201)).body).data;
+    expect(menuPhoto.purpose).toBe('menu_image');
+
+    const category = await test.http
+      .post('/categories')
+      .set(owner.headers())
+      .send({ name: { vi: 'Hotdog' }, imageMediaId: menuPhoto.id })
+      .expect(201);
+    const categoryId = (category.body as { data: { id: string } }).data.id;
+    const product = await test.http
+      .post('/products')
+      .set(owner.headers())
+      .send({ categoryId, name: { vi: 'Hotdog' }, price: 35_000, imageMediaId: menuPhoto.id })
+      .expect(201);
+    expect(JSON.stringify(product.body)).toContain(menuPhoto.id);
+    const productId = (product.body as { data: { id: string } }).data.id;
+    const refused = await test.http
+      .patch(`/products/${productId}`)
+      .set(owner.headers())
+      .send({ imageMediaId: avatar.id })
+      .expect(400);
+    expect(errorOf(refused.body).issues).toEqual([{ path: 'imageMediaId', rule: 'not_found' }]);
+    await test.http
+      .patch(`/categories/${categoryId}`)
+      .set(owner.headers())
+      .send({ imageMediaId: avatar.id })
+      .expect(400);
+  });
 });

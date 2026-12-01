@@ -16,7 +16,10 @@ import type { Media, MediaContentQuery, UploadMediaQuery } from '@fnb/contract';
 export class MediaController {
   constructor(private readonly media: MediaService) {}
 
-  /** Needs the permission of the purpose (`user_avatar`: `user.manage`), checked in the service. */
+  /**
+   * Needs the permission of the purpose (`user_avatar`: `user.manage`, `menu_image`:
+   * `menu.manage`), checked in the service.
+   */
   @Authenticated()
   @Audited('media.upload')
   @ZResponse(mediaSchema, { summary: 'Upload an image; stored as WebP with a thumbnail' })

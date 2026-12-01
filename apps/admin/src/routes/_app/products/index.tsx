@@ -4,10 +4,10 @@ import { z } from 'zod';
 import {
   DEFAULT_PRODUCT_FILTERS,
   ProductsListPage,
-} from '../../features/products/products-list-page';
-import { PermissionGate } from '../../shared-components/permission-gate';
+} from '../../../features/products/products-list-page';
+import { PermissionGate } from '../../../shared-components/permission-gate';
 
-import type { ProductFilters } from '../../features/products/products-list-page';
+import type { ProductFilters } from '../../../features/products/products-list-page';
 
 const searchSchema = z.object({
   page: z.coerce.number().int().min(1).optional().catch(undefined),
@@ -41,12 +41,14 @@ function ProductsRoute() {
             replace: true,
           })
         }
+        onCreate={() => void navigate({ to: '/products/new' })}
+        onOpen={(id) => void navigate({ to: '/products/$id', params: { id } })}
       />
     </PermissionGate>
   );
 }
 
-export const Route = createFileRoute('/_app/products')({
+export const Route = createFileRoute('/_app/products/')({
   validateSearch: searchSchema,
   component: ProductsRoute,
 });
