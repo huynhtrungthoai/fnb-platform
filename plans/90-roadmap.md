@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-01**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Chưa bắt đầu | 0/34 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 1/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -148,7 +148,7 @@ Spike (làm trước, kết quả ghi vào 05)
 - [ ] **M3-00** Spike in ấn trên máy in thật của quán: POS web HTTPS gửi lệnh tới máy in LAN, Bluetooth cổ điển và BLE, in tiếng Việt dạng ảnh, tốc độ trên K57 và K80 — O-03, O-18
 
 `pos-core`
-- [ ] **M3-01** Mô hình giỏ hàng, kiểm tra ràng buộc tuỳ chọn — POS-02, 03, 04
+- [x] **M3-01** Mô hình giỏ hàng, kiểm tra ràng buộc tuỳ chọn — POS-02, 03, 04 — *tối thiểu/tối đa đếm số tuỳ chọn khác nhau, lặp giới hạn bởi `maxRepeat`; món `open_price` mở hộp chọn để nhập giá; thiết kế ở 12 mục `pos-core`*
 - [ ] **M3-02** Bộ tính tiền: giảm giá, phí dịch vụ, VAT, phụ thu, làm tròn — POS-10 → 15
 - [ ] **M3-03** Máy trạng thái đơn (hai trường `status`, `payment_status`, D-23) và món
 - [ ] **M3-04** Outbox (đánh số `seq`, quy tắc thử lại theo 04) + giao diện adapter lưu trữ kèm bộ test hợp đồng — SYNC-03, 04
@@ -408,3 +408,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-01 | Hoãn M2-14 (nhập/xuất Excel, MENU-17) sang sau M3: cần quyết định thư viện đọc/ghi Excel. Không khai báo `menu.import_export` trước khi có endpoint. |
 | 2026-12-01 | Xong M2-15: `menu-flows.int.test.ts` chạy luồng M2 chỉ qua HTTP với đăng nhập thật (chủ, quản lý Q1, thu ngân Q1): quy tắc nhóm tuỳ chọn kiểm trên nhóm sau khi sửa và đi vào snapshot; giá hiệu lực khác nhau giữa Q1 (giá riêng biến thể, tuỳ chọn) và Q3 (giá chung), `price: null` trả về giá chung, quyền theo chi nhánh; tạm hết tuỳ chọn; phiên bản chỉ tăng ở chi nhánh đổi và khớp snapshot; xoá mềm biến thể và món (mất khỏi danh sách và snapshot, còn dòng trong CSDL, mã được dùng lại). |
 | 2026-12-01 | Xong M2-16, **xong M2** (M2-14 hoãn sau M3): bước seed `sample menu` (`src/db/seed-menu.ts`) tạo thực đơn mẫu hai ngôn ngữ: 4 nhóm gốc và 2 nhóm con (Đồ uống → Trà, Cà phê), 9 món (có biến thể, món thêm), 4 nhóm tuỳ chọn (sốt bắt buộc, topping chọn lặp, mức đá, mức đường). Chạy lại không đổi gì; bỏ qua khi CSDL đã từng có nhóm món (kể cả đã xoá) và ở production (thực đơn thật nhập bằng script, 00 mục 2.1). Đã chạy `pnpm db:seed` hai lần trên CSDL dev và đọc snapshot qua API, rồi xoá thực đơn mẫu để trả CSDL dev về như cũ. |
+| 2026-12-01 | Bắt đầu M3. Tạo `packages/pos-core` (build ra `dist/`, chỉ import `contract` và `utils`; test ranh giới trong `scripts/eslint-boundaries.test.mjs`). Xong M3-01: contract `orders` (`orderLineSchema` có snapshot tên và giá, `discountSchema`, `orderTypeSchema`, `orderItemStatusSchema`); `pos-core` có chỉ mục snapshot, tạm hết tính tại thời điểm (`isSoldOutAt`, món tự tạm hết khi nhóm bắt buộc không còn đủ tuỳ chọn), `checkSelection` / `buildOrderLine`, hàm cho hộp chọn (mặc định, chọn một/chọn nhiều, chọn lặp) và giỏ hàng bất biến (cộng dồn dòng trùng cấu hình, sửa tuỳ chọn dòng chưa gửi bếp). Ghi thiết kế vào 12 mục `pos-core`. |

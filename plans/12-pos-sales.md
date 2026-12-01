@@ -176,6 +176,24 @@ Kiểm chứng ở server:
 
 `orders` (có `status`, `payment_status`, `business_date`, `catalog_version`, `calc_version`, `rounding_amount`), `order_items`, `order_item_modifiers`, `order_discounts`, `order_surcharges`, `order_events` (lịch sử thay đổi), `void_reasons`, `sync_commands` (idempotency), `invoice_counters`.
 
+## `pos-core` (M3-01 → M3-06)
+
+Package `packages/pos-core` (build ra `dist/` như `utils`), chỉ import `@fnb/contract` và `@fnb/utils`. Hình dạng dữ liệu đi qua mạng nằm ở `packages/contract/src/orders/`; logic nằm ở `pos-core`.
+
+### Giỏ hàng và ràng buộc tuỳ chọn (M3-01)
+
+| Phần | Tên | Ghi chú |
+|---|---|---|
+| Dòng đơn (contract) | `orderLineSchema` / `OrderLine` | `id` (UUID v7 do client sinh), `productId`, `variantId`, snapshot tên `name`/`variantName` hai ngôn ngữ, `unitPrice` (giá biến thể, giá món hoặc giá nhập lúc bán), `modifiers` (`groupId`, `modifierId`, tên, `priceDelta`, `quantity` 1–10), `quantity` 1–999 (`ORDER_LINE_MAX_QUANTITY`), `note` (tối đa 200 ký tự, rỗng → `null`), `taxRatePercent` (null = theo chi nhánh), `discount`, `status` |
+| Enum (contract) | `orderTypeSchema` (`dine_in`, `takeaway`, `delivery`), `orderItemStatusSchema` (`pending`, `sent`, `preparing`, `ready`, `served`, `voided`), `discountSchema` (`{ kind: 'percent', percent }` hoặc `{ kind: 'amount', amount }`) | |
+| Thực đơn | `createMenuIndex(snapshot)`, `getProductGroups` | Đánh chỉ mục snapshot (11: MENU-40) theo id |
+| Tạm hết | `isSoldOutAt(mark, now)`, `getProductAvailability(menu, product, now)` | Dấu tạm hết có hiệu lực khi `until` null hoặc còn ở tương lai. Món tính là tạm hết (`required_group_sold_out`) khi một nhóm bắt buộc còn ít tuỳ chọn bán được hơn `minSelect` (11); tính ra lúc gọi, không lưu |
+| Kiểm tra | `checkSelection(menu, selection, now)` → danh sách lỗi | Mã lỗi: `unknown_product`, `product_sold_out`, `variant_required`, `unknown_variant`, `price_missing` (snapshot thiếu giá, không coi là 0), `open_price_required`, `unexpected_open_price`, `unknown_modifier`, `duplicate_modifier`, `modifier_sold_out`, `invalid_modifier_quantity`, `above_max_repeat`, `below_min`, `above_max`, `invalid_quantity`, `note_too_long` |
+| Đếm tối thiểu/tối đa | | `minSelect`/`maxSelect` đếm **số tuỳ chọn khác nhau**; số lần chọn lặp một tuỳ chọn giới hạn bởi `maxRepeat` (MENU-22) và không tính thêm vào tối đa |
+| Dựng dòng | `buildOrderLine(menu, selection, now, lineId)`, `selectionFromLine(menu, line)` | Tuỳ chọn xếp theo thứ tự nhóm của món rồi thứ tự trong nhóm |
+| Hộp chọn | `requiresPicker`, `getDefaultSelection`, `toggleModifier`, `setModifierQuantity`, `getGroupState` | Theo bảng "Thêm món vào đơn". Mở hộp khi có từ hai biến thể, có nhóm tuỳ chọn, hoặc món `open_price` (cần nhập giá) |
+| Giỏ | `Cart` (`lines`, `note`), `addLine`, `setLineQuantity` (0 = xoá), `setLineNote`, `replaceLine` (POS-04, giữ `id`, vị trí, giảm giá), `removeLine` (POS-20), `setOrderNote`, `getProductQuantity` | Không đổi giỏ cũ; trả `{ ok: false, code }` với `line_not_found`, `line_locked` (dòng không còn `pending`), `invalid_quantity`. Trùng cấu hình (`getLineKey`: món, biến thể, tuỳ chọn và số lần, ghi chú, đơn giá, giảm giá) với dòng `pending` thì cộng dồn vào dòng có trước |
+
 ## Mã quyền
 
 `order.create`, `order.view`, `order.print_bill`, `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order`, `order.refund`, `order.reprint`, `order.open_drawer`.
