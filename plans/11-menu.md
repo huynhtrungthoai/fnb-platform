@@ -81,7 +81,22 @@ Quản lý thực đơn một lần ở cấp doanh nghiệp, bán được ở 
 
 ## Dữ liệu chính
 
-`categories`, `products`, `product_variants`, `modifier_groups`, `modifiers`, `product_modifier_groups`, `branch_products` (bật/tắt, tạm hết), `branch_prices`, `catalog_versions`.
+`categories`, `products`, `product_variants`, `modifier_groups`, `modifiers`, `product_modifier_groups`, `branch_products` (bật/tắt, tạm hết), `branch_modifiers` (tạm hết tuỳ chọn, MENU-24), `branch_prices`, `catalog_versions`.
+
+Schema (M2-01, `apps/api/src/modules/catalog/schema.ts`, migration `0010_catalog-search`, `0011_catalog`):
+
+| Bảng | Điểm cần biết |
+|---|---|
+| `categories` | `parent_id` (một cấp, service kiểm), `color` là **tên token** màu chứ không phải mã màu, `sort_order`, `is_hidden`, xoá mềm |
+| `products` | `kind`: `standard` / `open_price` (nhập giá lúc bán, `price` null) / `addon` (chỉ bán kèm); `price` là giá chung khi món không có biến thể; `sku` duy nhất trong các món chưa xoá; `tax_rate_bps` null = theo chi nhánh; `is_active = false` là ngừng bán vĩnh viễn |
+| `product_variants` | Giá riêng mỗi biến thể; tối đa một biến thể mặc định mỗi món |
+| `modifier_groups` | `min_select`, `max_select` có ràng buộc `0 ≤ min ≤ max`, `max ≥ 1`; bắt buộc = `min_select ≥ 1`, không có cờ riêng |
+| `modifiers` | `price_delta ≥ 0`, `max_quantity ≥ 1` (MENU-22) |
+| `branch_products`, `branch_modifiers` | Không có dòng = bán theo cấu hình chung. Tạm hết khi `sold_out_at` có giá trị và `sold_out_until` null (mở tay) hoặc còn ở tương lai (đầu ngày kinh doanh sau) |
+| `branch_prices` | Mỗi dòng đúng một trong `product_id`, `variant_id`, `modifier_id`; mỗi chi nhánh một giá cho mỗi đối tượng |
+| `catalog_versions` | Một dòng mỗi chi nhánh, `version` tăng khi thực đơn chi nhánh đó đổi |
+
+Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` và `en`, chữ thường, bỏ dấu bằng extension `unaccent`, `đ` → `d`) trên `categories`, `products`, `modifier_groups`, có chỉ mục GIN `gin_trgm_ops` (extension `pg_trgm`); tìm bằng `ILIKE '%…%'` trên chuỗi đã bỏ dấu.
 
 ## Mã quyền
 
