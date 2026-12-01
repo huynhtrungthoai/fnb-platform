@@ -115,7 +115,8 @@
     "branch_menu": {
       "update": "Edit branch prices and selling",
       "sold_out": "Mark sold out",
-      "back_in_stock": "Sell again"
+      "back_in_stock": "Sell again",
+      "copy": "Copy menu settings from another branch"
     }
   },
   "staffTab": "Activity",
