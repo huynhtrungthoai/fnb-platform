@@ -133,7 +133,7 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 
 ## Màn hình
 
-- Admin: Nhóm món · Danh sách món · Form món (thông tin, biến thể, tuỳ chọn, chi nhánh, định lượng) · Nhóm tuỳ chọn · Giá theo chi nhánh · Nhập/xuất Excel.
+- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải) · Danh sách món · Form món (thông tin, biến thể, tuỳ chọn, chi nhánh, định lượng) · Nhóm tuỳ chọn · Giá theo chi nhánh · Nhập/xuất Excel.
 - POS: Lưới món theo nhóm · Hộp chọn biến thể và tuỳ chọn · Danh sách tạm hết.
 
 ## Để sau (GĐ 6)

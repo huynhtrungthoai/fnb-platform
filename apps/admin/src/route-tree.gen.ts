@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
 import { Route as AppBranchesRouteImport } from './routes/_app/branches'
+import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as AppRolesIndexRouteImport } from './routes/_app/roles/index'
@@ -51,6 +52,11 @@ const AppAuditLogRoute = AppAuditLogRouteImport.update({
 const AppBranchesRoute = AppBranchesRouteImport.update({
   id: '/branches',
   path: '/branches',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCategoriesRoute = AppCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDevicesRoute = AppDevicesRouteImport.update({
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/audit-log': typeof AppAuditLogRoute
   '/branches': typeof AppBranchesRoute
+  '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
   '/dev/components': typeof DevComponentsRoute
   '/roles/$id': typeof AppRolesIdRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/audit-log': typeof AppAuditLogRoute
   '/branches': typeof AppBranchesRoute
+  '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
   '/dev/components': typeof DevComponentsRoute
   '/': typeof AppIndexRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/audit-log': typeof AppAuditLogRoute
   '/_app/branches': typeof AppBranchesRoute
+  '/_app/categories': typeof AppCategoriesRoute
   '/_app/devices': typeof AppDevicesRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/': typeof AppIndexRoute
@@ -149,6 +158,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/audit-log'
     | '/branches'
+    | '/categories'
     | '/devices'
     | '/dev/components'
     | '/roles/$id'
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/audit-log'
     | '/branches'
+    | '/categories'
     | '/devices'
     | '/dev/components'
     | '/'
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/audit-log'
     | '/_app/branches'
+    | '/_app/categories'
     | '/_app/devices'
     | '/dev/components'
     | '/_app/'
@@ -239,6 +251,13 @@ declare module '@tanstack/react-router' {
       path: '/branches'
       fullPath: '/branches'
       preLoaderRoute: typeof AppBranchesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/categories': {
+      id: '/_app/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof AppCategoriesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/devices': {
@@ -303,6 +322,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAuditLogRoute: typeof AppAuditLogRoute
   AppBranchesRoute: typeof AppBranchesRoute
+  AppCategoriesRoute: typeof AppCategoriesRoute
   AppDevicesRoute: typeof AppDevicesRoute
   AppIndexRoute: typeof AppIndexRoute
   AppRolesIdRoute: typeof AppRolesIdRoute
@@ -316,6 +336,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAuditLogRoute: AppAuditLogRoute,
   AppBranchesRoute: AppBranchesRoute,
+  AppCategoriesRoute: AppCategoriesRoute,
   AppDevicesRoute: AppDevicesRoute,
   AppIndexRoute: AppIndexRoute,
   AppRolesIdRoute: AppRolesIdRoute,

@@ -10,6 +10,8 @@ import {
   LocalizedInput,
   Pagination,
   Select,
+  SortableList,
+  Switch,
 } from '@fnb/ui-web';
 
 import type { LocalizedText } from '@fnb/contract';
@@ -35,6 +37,8 @@ export function DevDataSamples() {
   const [isTicked, setTicked] = useState(true);
   const [name, setName] = useState<LocalizedText>({ vi: t('data.nameVi') });
   const [state, setState] = useState<'rows' | 'loading' | 'empty' | 'error'>('rows');
+  const [isOn, setOn] = useState(true);
+  const [order, setOrder] = useState<SampleRow[]>(ROWS);
 
   const columns: Column<SampleRow>[] = [
     { key: 'name', header: t('data.name'), cell: (row) => row.name },
@@ -122,6 +126,22 @@ export function DevDataSamples() {
           description="branch.view"
         />
         <LocalizedInput label={t('data.localized')} value={name} onChange={setName} />
+        <Switch checked={isOn} onChange={setOn} label={t('data.switch')} />
+        <SortableList
+          label={t('data.sortable')}
+          items={order}
+          getId={(row) => row.id}
+          getLabel={(row) => row.name}
+          onReorder={(ids) => {
+            setOrder(ids.flatMap((id) => order.filter((row) => row.id === id)));
+          }}
+          renderItem={(row, item) => (
+            <div className="border-border flex items-center gap-3 border-b py-2">
+              {item.handle}
+              <span className="text-text text-sm">{row.name}</span>
+            </div>
+          )}
+        />
       </div>
     </Card>
   );
