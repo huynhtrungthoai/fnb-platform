@@ -1,6 +1,7 @@
 {
   "modules": {
-    "foundation": "Foundation"
+    "foundation": "Foundation",
+    "menu": "Menu"
   },
   "labels": {
     "sensitive": "Sensitive",
@@ -61,6 +62,16 @@
       "view": {
         "name": "View audit log",
         "description": "Search the log of actions."
+      }
+    },
+    "menu": {
+      "view": {
+        "name": "View menu",
+        "description": "View categories, products, options and prices."
+      },
+      "manage": {
+        "name": "Manage shared menu",
+        "description": "Create and edit categories, products and options of the menu shared by every branch."
       }
     }
   }

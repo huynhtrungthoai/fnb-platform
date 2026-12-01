@@ -20,7 +20,8 @@
     "branch": "Branches",
     "device": "Devices",
     "approval": "Approvals",
-    "media": "Images"
+    "media": "Images",
+    "category": "Categories"
   },
   "columns": {
     "time": "Time",
@@ -87,6 +88,12 @@
       "update": "Edit group",
       "delete": "Delete group",
       "restore_default": "Restore default group"
+    },
+    "category": {
+      "create": "Create category",
+      "update": "Edit category",
+      "delete": "Delete category",
+      "reorder": "Reorder categories"
     }
   },
   "staffTab": "Activity",

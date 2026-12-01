@@ -30,5 +30,6 @@
   "DEVICE_INVALID": "This device is not registered. Register it again.",
   "DEVICE_REVOKED": "This device has been revoked. Ask a manager to register it again.",
   "MEDIA_UNSUPPORTED": "Choose a JPEG, PNG or WebP image.",
-  "MEDIA_TOO_LARGE": "The image is too large. Choose one under 10 MB."
+  "MEDIA_TOO_LARGE": "The image is too large. Choose one under 10 MB.",
+  "CATEGORY_NOT_EMPTY": "This category still has products or sub-categories. Move or delete them first."
 }

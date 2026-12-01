@@ -20,7 +20,8 @@
     "branch": "Chi nhánh",
     "device": "Thiết bị",
     "approval": "Duyệt tại chỗ",
-    "media": "Ảnh"
+    "media": "Ảnh",
+    "category": "Nhóm món"
   },
   "columns": {
     "time": "Thời gian",
@@ -87,6 +88,12 @@
       "update": "Sửa nhóm quyền",
       "delete": "Xoá nhóm quyền",
       "restore_default": "Khôi phục nhóm quyền mặc định"
+    },
+    "category": {
+      "create": "Tạo nhóm món",
+      "update": "Sửa nhóm món",
+      "delete": "Xoá nhóm món",
+      "reorder": "Đổi thứ tự nhóm món"
     }
   },
   "staffTab": "Nhật ký",

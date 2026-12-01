@@ -1,6 +1,7 @@
 {
   "modules": {
-    "foundation": "Nền tảng"
+    "foundation": "Nền tảng",
+    "menu": "Thực đơn"
   },
   "labels": {
     "sensitive": "Nhạy cảm",
@@ -61,6 +62,16 @@
       "view": {
         "name": "Xem nhật ký",
         "description": "Tra cứu nhật ký thao tác."
+      }
+    },
+    "menu": {
+      "view": {
+        "name": "Xem thực đơn",
+        "description": "Xem nhóm món, món, tuỳ chọn và giá."
+      },
+      "manage": {
+        "name": "Quản lý thực đơn chung",
+        "description": "Tạo, sửa nhóm món, món, tuỳ chọn của thực đơn dùng chung cho mọi chi nhánh."
       }
     }
   }
