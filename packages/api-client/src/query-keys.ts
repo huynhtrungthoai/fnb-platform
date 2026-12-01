@@ -37,6 +37,9 @@ export const queryKeys = {
     all: ['catalog'] as const,
     categories: ['catalog', 'categories'] as const,
     products: (query: Partial<ProductListQuery>) => ['catalog', 'products', query] as const,
+    product: (id: string) => ['catalog', 'product', id] as const,
+    modifierGroups: ['catalog', 'modifier-groups'] as const,
+    modifierGroup: (id: string) => ['catalog', 'modifier-group', id] as const,
     version: (branchId: string) => ['catalog', 'version', branchId] as const,
   },
   audit: {

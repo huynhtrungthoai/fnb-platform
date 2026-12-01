@@ -29,7 +29,7 @@ App bọc cây giao diện bằng `I18nextProvider` (instance từ `createI18n` 
 | Component | Việc | Props chính |
 |---|---|---|
 | `Button` | Nút hành động | `variant: 'primary' \| 'secondary' \| 'ghost'`, `size?: 'sm' \| 'md' \| 'lg'` (bỏ trống: theo theme, admin 40 px), `icon?`, `iconPosition?`, `loading?`, `disabled?`, `fullWidth?` |
-| `Input` | Ô nhập một dòng | `label`, `value`, `onChange(value)`, `hint?`, `error?`, `prefix?`, `suffix?`, `disabled?` |
+| `Input` | Ô nhập một dòng | `label`, `value`, `onChange(value)`, `hint?`, `error?`, `prefix?`, `suffix?`, `inputClassName?`, `disabled?` |
 | `Card` | Thẻ nội dung | `title?`, `actions?`, `padding?: 'md' \| 'none'` (`none` cho danh sách, bảng chạy sát mép) |
 | `Dialog` | Hộp thoại, giữ focus, Esc đóng | `open`, `onClose`, `title`, `description?`, `size?: 'sm' \| 'md' \| 'lg'`, `footer?` |
 | `Toaster`, `toast()`, `dismissToast()` | Phản hồi sau hành động | `toast({ tone?: 'success' \| 'danger' \| 'info', message, action? })` |
@@ -58,12 +58,15 @@ App bọc cây giao diện bằng `I18nextProvider` (instance từ `createI18n` 
 | `FilterBar` | Hàng lọc trên bảng: ô tìm, bộ lọc, "Xoá bộ lọc" khi đang lọc | `search?: { label, value, onChange, placeholder? }`, `children`, `isFiltered`, `onClear` |
 | `Pagination` | "Hiển thị 1–20 trên 31" và nút trang | `page`, `pageSize`, `total`, `onChange(page)` |
 | `Checkbox` | Ô tick có nhãn (Radix Checkbox), hỗ trợ trạng thái một phần | `checked: boolean \| 'indeterminate'`, `onChange`, `label`, `hideLabel?`, `description?`, `disabled?` |
-| `LocalizedInput` | Tên hai ngôn ngữ: tiếng Việt bắt buộc, nhắc khi thiếu tiếng Anh | `label`, `value: LocalizedText`, `onChange`, `error?`, `disabled?` |
+| `LocalizedInput` | Tên hai ngôn ngữ: tiếng Việt bắt buộc, nhắc khi thiếu tiếng Anh | `label`, `value: LocalizedText`, `onChange`, `error?`, `disabled?`, `multiline?` (mô tả: hai `Textarea`) |
 | `Money` | Số tiền VND theo ngôn ngữ đang dùng (`formatMoney`), có thể là khoảng giá; màn hình không tự nối "đ" | `amount`, `to?`, `className?` |
 | `Switch` | Bật/tắt có hiệu lực ngay (Radix Switch), cả dòng nhãn bấm được | `checked`, `onChange`, `label`, `description?`, `disabled?` |
 | `SortableList` | Danh sách dọc sắp xếp bằng kéo tay cầm: chuột, chạm, hoặc bàn phím (Space nhấc, mũi tên di chuyển, Space thả, Esc huỷ); đọc vị trí cho trình đọc màn hình (`common:sortable.*`). Dùng `@dnd-kit` (D-45) | `items`, `getId`, `getLabel`, `onReorder(ids)`, `renderItem(item, { handle, isDragging })`, `label`, `disabled?` |
+| `Textarea` | Ô nhập nhiều dòng (mô tả món) | `label`, `value`, `onChange(value)`, `hint?`, `error?`, `rows?` |
+| `MoneyInput` | Nhập tiền VND số nguyên: tự nhóm chữ số theo ngôn ngữ, canh phải, ký hiệu tiền phía sau; bỏ ký tự không phải số | `label`, `value: number \| null`, `onChange(number \| null)`, `hint?`, `error?`, `disabled?` |
+| `ImageUpload` | Tải một ảnh: kéo thả hoặc chọn file; có ảnh thì đổi hoặc bỏ; đang tải thì khoá. Không gọi API: màn hình tự tải file lên rồi đặt `src` | `label`, `src: string \| null`, `onSelect(file)`, `onRemove?`, `aspect?: '1:1' \| '4:3'`, `uploading?`, `hint?`, `error?`, `accept?`, `disabled?` |
 | `ThemeProvider`, `useThemeMode()` | Gắn `data-theme`, `data-mode` lên `<html>`, lưu lựa chọn trên thiết bị (`localStorage`), theo hệ điều hành khi chọn "Theo hệ thống" | `theme: 'admin'`, `storageKey?` |
 
 
 
-Chưa có (làm ở mốc ghi trong 03 mục 10): `Money`, `DateTime`, `ProductImage`, `ImageUpload`, `MoneyInput` (M2).
+Chưa có (làm ở mốc ghi trong 03 mục 10): `DateTime`, `ProductImage` (khi màn hình đầu tiên cần hiện ảnh món trong danh sách).

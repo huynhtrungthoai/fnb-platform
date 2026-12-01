@@ -81,5 +81,15 @@
     "movedTo": "{{name}} đang ở vị trí {{position}}.",
     "dropped": "Đã thả {{name}} ở vị trí {{position}}.",
     "cancelled": "Đã huỷ, {{name}} về vị trí cũ."
+  },
+  "money": {
+    "symbol": "₫"
+  },
+  "imageUpload": {
+    "dropHere": "Kéo ảnh vào đây hoặc",
+    "choose": "Chọn ảnh",
+    "change": "Đổi ảnh",
+    "remove": "Bỏ ảnh",
+    "uploading": "Đang tải ảnh lên"
   }
 }

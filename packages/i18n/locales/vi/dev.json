@@ -108,6 +108,10 @@
     "localized": "Tên nhóm",
     "nameVi": "Thu ngân",
     "switch": "Hiện trên POS",
-    "sortable": "Danh sách kéo thả"
+    "sortable": "Danh sách kéo thả",
+    "price": "Giá bán (MoneyInput)",
+    "image": "Ảnh món (ImageUpload)",
+    "imageHint": "JPG, PNG, WebP · tối đa 10 MB",
+    "description": "Mô tả (Textarea)"
   }
 }

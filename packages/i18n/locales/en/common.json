@@ -81,5 +81,15 @@
     "movedTo": "{{name}} is now at position {{position}}.",
     "dropped": "Dropped {{name}} at position {{position}}.",
     "cancelled": "Cancelled; {{name}} is back where it was."
+  },
+  "money": {
+    "symbol": "₫"
+  },
+  "imageUpload": {
+    "dropHere": "Drop an image here or",
+    "choose": "Choose image",
+    "change": "Change image",
+    "remove": "Remove image",
+    "uploading": "Uploading image"
   }
 }

@@ -49,7 +49,9 @@
       "showOnline": "Show online",
       "delete": "Delete category",
       "save": "Save changes",
-      "create": "Add category"
+      "create": "Add category",
+      "image": "Category photo",
+      "imageHint": "JPG, PNG, WebP · up to {{size}} MB. Shown on the customer channels."
     },
     "confirmDelete": {
       "title": "Delete {{name}}?",
@@ -115,7 +117,8 @@
       "duplicate": "Duplicate",
       "deactivate": "Stop selling",
       "activate": "Sell again",
-      "delete": "Delete product"
+      "delete": "Delete product",
+      "edit": "Edit product"
     },
     "confirmDelete": {
       "title": "Delete {{name}}?",
@@ -136,6 +139,79 @@
     "empty": {
       "title": "No products yet",
       "filtered": "No products match the filters."
+    },
+    "add": "Add product"
+  },
+  "modifierGroups": {
+    "rule": {
+      "requiredExact": "Required · pick {{min}}",
+      "requiredRange": "Required · pick {{min}} to {{max}}",
+      "optional": "Optional · up to {{max}}",
+      "options": "Options: {{total}}"
     }
+  },
+  "productForm": {
+    "createTitle": "Add product",
+    "editTitle": "Edit product",
+    "unsaved": "Unsaved changes",
+    "readOnly": "View only; editing the menu needs the menu permission.",
+    "sections": {
+      "info": "Product details",
+      "variants": "Variants",
+      "groups": "Option groups"
+    },
+    "name": "Product name",
+    "description": "Description",
+    "sku": "Product code",
+    "skuHint": "Unique in the menu; leave empty if unused.",
+    "category": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "kindLabel": "Product type",
+    "kind": {
+      "standard": "Standard",
+      "open_price": "Price at sale",
+      "addon": "Add-on"
+    },
+    "kindHint": {
+      "standard": "Sold on its own at a set price.",
+      "open_price": "Weighed or market-price items: the cashier types the price.",
+      "addon": "Only sold with another product."
+    },
+    "price": "Price",
+    "priceHint": "Tax included; branches can set their own price.",
+    "priceByVariant": "This product has variants: each variant has its price.",
+    "priceOpen": "The cashier types the price at sale.",
+    "taxRate": "Own tax rate",
+    "taxRateHint": "Leave empty to use the branch's tax rate.",
+    "unit": "Unit",
+    "image": "Product photo",
+    "imageHint": "JPG, PNG, WebP · up to {{size}} MB",
+    "variants": {
+      "none": "Single price. Add variants when the product comes in sizes (Size M, Size L), each with its own price.",
+      "nameVi": "Variant name (VI)",
+      "nameEn": "Variant name (EN)",
+      "sku": "Variant code",
+      "price": "Variant price",
+      "default": "Default",
+      "remove": "Remove variant {{name}}",
+      "add": "Add variant"
+    },
+    "groups": {
+      "title": "Option groups of the product",
+      "none": "No option groups yet.",
+      "remove": "Remove group {{name}}",
+      "add": "Assign option group"
+    },
+    "errors": {
+      "sku": "Letters without accents, digits and . _ - only, up to 40 characters.",
+      "percent": "From 0 to 100, at most two decimals.",
+      "openPrice": "A price-at-sale product has no variants; remove them first.",
+      "imageMissing": "The photo is gone; choose it again."
+    },
+    "toast": {
+      "created": "Added {{name}}.",
+      "saved": "Saved {{name}}."
+    },
+    "save": "Save product"
   }
 }

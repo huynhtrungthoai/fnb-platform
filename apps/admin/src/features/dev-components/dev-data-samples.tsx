@@ -7,7 +7,9 @@ import {
   Checkbox,
   DataTable,
   FilterBar,
+  ImageUpload,
   LocalizedInput,
+  MoneyInput,
   Pagination,
   Select,
   SortableList,
@@ -39,6 +41,9 @@ export function DevDataSamples() {
   const [state, setState] = useState<'rows' | 'loading' | 'empty' | 'error'>('rows');
   const [isOn, setOn] = useState(true);
   const [order, setOrder] = useState<SampleRow[]>(ROWS);
+  const [price, setPrice] = useState<number | null>(45_000);
+  const [description, setDescription] = useState<LocalizedText>({ vi: '' });
+  const [image, setImage] = useState<string | null>(null);
 
   const columns: Column<SampleRow>[] = [
     { key: 'name', header: t('data.name'), cell: (row) => row.name },
@@ -127,6 +132,28 @@ export function DevDataSamples() {
         />
         <LocalizedInput label={t('data.localized')} value={name} onChange={setName} />
         <Switch checked={isOn} onChange={setOn} label={t('data.switch')} />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <MoneyInput label={t('data.price')} value={price} onChange={setPrice} />
+          <ImageUpload
+            label={t('data.image')}
+            hint={t('data.imageHint')}
+            src={image}
+            onSelect={(file) => {
+              // The sample shows the picked file locally; screens upload it first.
+              setImage(URL.createObjectURL(file));
+            }}
+            onRemove={() => {
+              setImage(null);
+            }}
+            className="max-w-60"
+          />
+        </div>
+        <LocalizedInput
+          label={t('data.description')}
+          value={description}
+          onChange={setDescription}
+          multiline
+        />
         <SortableList
           label={t('data.sortable')}
           items={order}

@@ -49,7 +49,9 @@
       "showOnline": "Hiện trên kênh khách",
       "delete": "Xoá nhóm",
       "save": "Lưu thay đổi",
-      "create": "Thêm nhóm"
+      "create": "Thêm nhóm",
+      "image": "Ảnh nhóm",
+      "imageHint": "JPG, PNG, WebP · tối đa {{size}} MB. Dùng trên kênh khách."
     },
     "confirmDelete": {
       "title": "Xoá nhóm {{name}}?",
@@ -115,7 +117,8 @@
       "duplicate": "Nhân bản",
       "deactivate": "Ngừng bán",
       "activate": "Bán lại",
-      "delete": "Xoá món"
+      "delete": "Xoá món",
+      "edit": "Sửa món"
     },
     "confirmDelete": {
       "title": "Xoá món {{name}}?",
@@ -136,6 +139,79 @@
     "empty": {
       "title": "Chưa có món nào",
       "filtered": "Không có món nào khớp bộ lọc."
+    },
+    "add": "Thêm món"
+  },
+  "modifierGroups": {
+    "rule": {
+      "requiredExact": "Bắt buộc · chọn {{min}}",
+      "requiredRange": "Bắt buộc · chọn {{min}} đến {{max}}",
+      "optional": "Không bắt buộc · tối đa {{max}}",
+      "options": "{{total}} tuỳ chọn"
     }
+  },
+  "productForm": {
+    "createTitle": "Thêm món",
+    "editTitle": "Sửa món",
+    "unsaved": "Có thay đổi chưa lưu",
+    "readOnly": "Bạn chỉ xem được; cần quyền sửa thực đơn để thay đổi.",
+    "sections": {
+      "info": "Thông tin món",
+      "variants": "Biến thể",
+      "groups": "Nhóm tuỳ chọn"
+    },
+    "name": "Tên món",
+    "description": "Mô tả",
+    "sku": "Mã món",
+    "skuHint": "Duy nhất trong thực đơn; để trống nếu không dùng.",
+    "category": "Nhóm món",
+    "categoryPlaceholder": "Chọn nhóm",
+    "kindLabel": "Loại món",
+    "kind": {
+      "standard": "Món thường",
+      "open_price": "Nhập giá lúc bán",
+      "addon": "Món thêm"
+    },
+    "kindHint": {
+      "standard": "Bán riêng, giá cố định.",
+      "open_price": "Món theo cân hay thời giá: thu ngân nhập giá khi bán.",
+      "addon": "Chỉ bán kèm món khác."
+    },
+    "price": "Giá bán",
+    "priceHint": "Giá đã gồm thuế; chi nhánh đặt giá riêng được.",
+    "priceByVariant": "Món có biến thể: giá đặt ở từng biến thể.",
+    "priceOpen": "Thu ngân nhập giá lúc bán.",
+    "taxRate": "Thuế suất riêng",
+    "taxRateHint": "Để trống thì theo thuế suất của chi nhánh.",
+    "unit": "Đơn vị tính",
+    "image": "Ảnh món",
+    "imageHint": "JPG, PNG, WebP · tối đa {{size}} MB",
+    "variants": {
+      "none": "Món một giá. Thêm biến thể khi món có nhiều cỡ (Size M, Size L), mỗi cỡ một giá.",
+      "nameVi": "Tên biến thể (VI)",
+      "nameEn": "Tên biến thể (EN)",
+      "sku": "Mã biến thể",
+      "price": "Giá biến thể",
+      "default": "Mặc định",
+      "remove": "Bỏ biến thể {{name}}",
+      "add": "Thêm biến thể"
+    },
+    "groups": {
+      "title": "Nhóm tuỳ chọn của món",
+      "none": "Chưa gán nhóm tuỳ chọn nào.",
+      "remove": "Bỏ nhóm {{name}}",
+      "add": "Gán nhóm tuỳ chọn"
+    },
+    "errors": {
+      "sku": "Chỉ chữ không dấu, số và . _ -, tối đa 40 ký tự.",
+      "percent": "Từ 0 đến 100, tối đa hai chữ số thập phân.",
+      "openPrice": "Món nhập giá lúc bán không có biến thể; bỏ các biến thể trước.",
+      "imageMissing": "Ảnh không còn; chọn lại ảnh."
+    },
+    "toast": {
+      "created": "Đã thêm món {{name}}.",
+      "saved": "Đã lưu món {{name}}."
+    },
+    "save": "Lưu món"
   }
 }

@@ -51,7 +51,7 @@ export interface RequestOptions {
   branchId?: string | null;
 }
 
-/** Options of a request that sends a body: JSON, or `FormData` for uploads. */
+/** Options of a request that sends a body: JSON, `FormData`, or a `Blob` sent raw. */
 export interface BodyRequestOptions extends RequestOptions {
   body?: unknown;
 }
@@ -133,6 +133,10 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
     let body: BodyInit | undefined;
     if (request.body instanceof FormData) {
       // The browser sets the multipart boundary itself.
+      body = request.body;
+    } else if (request.body instanceof Blob) {
+      // A raw upload (`POST /media`): the bytes as they are, typed by the file.
+      headers['Content-Type'] = request.body.type || 'application/octet-stream';
       body = request.body;
     } else if (request.body !== undefined) {
       headers['Content-Type'] = 'application/json';

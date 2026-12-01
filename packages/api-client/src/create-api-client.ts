@@ -2,9 +2,11 @@ import { createAuditApi } from './audit/audit-api';
 import { createAuthApi } from './auth/auth-api';
 import { createBranchesApi } from './branches/branches-api';
 import { createCategoriesApi } from './catalog/categories-api';
+import { createModifierGroupsApi } from './catalog/modifier-groups-api';
 import { createProductsApi } from './catalog/products-api';
 import { createDevicesApi } from './devices/devices-api';
 import { createHttpClient } from './http-client';
+import { createMediaApi } from './media/media-api';
 import { createRealtimeClient } from './realtime/realtime-client';
 import { createRolesApi } from './roles/roles-api';
 import { createUsersApi } from './users/users-api';
@@ -13,9 +15,11 @@ import type { AuditApi } from './audit/audit-api';
 import type { AuthApi } from './auth/auth-api';
 import type { BranchesApi } from './branches/branches-api';
 import type { CategoriesApi } from './catalog/categories-api';
+import type { ModifierGroupsApi } from './catalog/modifier-groups-api';
 import type { ProductsApi } from './catalog/products-api';
 import type { DevicesApi } from './devices/devices-api';
 import type { HttpClient, HttpClientOptions } from './http-client';
+import type { MediaApi } from './media/media-api';
 import type { RealtimeClient, SocketFactory } from './realtime/realtime-client';
 import type { RolesApi } from './roles/roles-api';
 import type { UsersApi } from './users/users-api';
@@ -31,6 +35,8 @@ export interface ApiClient {
   audit: AuditApi;
   categories: CategoriesApi;
   products: ProductsApi;
+  modifierGroups: ModifierGroupsApi;
+  media: MediaApi;
   /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
   realtime: RealtimeClient;
 }
@@ -54,6 +60,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     audit: createAuditApi(http),
     categories: createCategoriesApi(http),
     products: createProductsApi(http),
+    modifierGroups: createModifierGroupsApi(http),
+    media: createMediaApi(http, options.baseUrl),
     realtime: createRealtimeClient({
       baseUrl: options.baseUrl,
       http,

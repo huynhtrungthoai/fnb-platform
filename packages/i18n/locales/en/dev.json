@@ -108,6 +108,10 @@
     "localized": "Group name",
     "nameVi": "Thu ngân",
     "switch": "Show on POS",
-    "sortable": "Sortable list"
+    "sortable": "Sortable list",
+    "price": "Price (MoneyInput)",
+    "image": "Product photo (ImageUpload)",
+    "imageHint": "JPG, PNG, WebP · up to 10 MB",
+    "description": "Description (Textarea)"
   }
 }

@@ -19,6 +19,8 @@ export interface InputProps extends Omit<
   error?: string;
   prefix?: ReactNode;
   suffix?: ReactNode;
+  /** Extra classes of the `<input>` itself, for example to align numbers right. */
+  inputClassName?: string;
 }
 
 /** Single-line text field with label, hint and error state. */
@@ -30,6 +32,7 @@ export function Input({
   error,
   prefix,
   suffix,
+  inputClassName,
   disabled,
   className,
   id,
@@ -65,7 +68,10 @@ export function Input({
           onChange={(event) => {
             onChange(event.target.value);
           }}
-          className="text-control text-text placeholder:text-text-subtle h-full min-w-0 flex-1 bg-transparent outline-none"
+          className={cn(
+            'text-control text-text placeholder:text-text-subtle h-full min-w-0 flex-1 bg-transparent outline-none',
+            inputClassName,
+          )}
         />
         {suffix ? <span className="text-text-muted">{suffix}</span> : null}
       </div>
