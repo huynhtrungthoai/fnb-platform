@@ -18,7 +18,7 @@ Cập nhật lần cuối: **2026-12-01**
 | Chuẩn bị | P | Tài liệu, quy chuẩn, chốt quyết định | Đang làm | 10/13 |
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
-| GĐ 1 | M2 | Thực đơn | Đang làm | 13/16 |
+| GĐ 1 | M2 | Thực đơn | Đang làm | 13/16 (1 hoãn) |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Chưa bắt đầu | 0/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
@@ -134,7 +134,7 @@ Kết quả: tạo được thực đơn đầy đủ có tuỳ chọn, giá the
 - [x] **M2-11** Admin: Nhóm tuỳ chọn — *`/modifier-groups` theo mockup TD2. Cột Trạng thái (Đang bán/Tạm hết) của bảng tuỳ chọn là theo chi nhánh (MENU-24), đặt ở màn Giá theo chi nhánh (M2-12) thay vì panel này*
 - [x] **M2-12** Admin: Giá và trạng thái theo chi nhánh — *`/branch-prices` theo mockup TD3; cột sửa được là chi nhánh đang làm việc (thanh trên), các chi nhánh khác người dùng xem được là cột chỉ xem. Khác mockup: bật/tắt bán và tạm hết tách thành cột riêng cạnh cột giá (để ô giá thẳng hàng giữa món và biến thể); tạm hết tuỳ chọn (MENU-24) nằm ở tab Tuỳ chọn; chưa có ô "Chỉ hiện giá riêng" (API danh sách món chưa lọc được theo giá riêng, lọc trên một trang sẽ sai)*
 - [x] **M2-13** Admin: Xem trước thực đơn như POS — MENU-41 — *`/menu-preview` đọc snapshot của chi nhánh đang làm việc. Chưa có mockup riêng: bố cục theo màn bán hàng POS (tab nhóm, lưới món, hộp chi tiết) dựng bằng `ui-web`. Món tự tạm hết vì nhóm bắt buộc hết sạch tuỳ chọn chưa hiện (quy tắc nằm ở `pos-core`, M3)*
-- [ ] **M2-14** Nhập/xuất Excel — MENU-17 (ưu tiên thấp, hoãn được sang sau M3)
+- [-] **M2-14** Nhập/xuất Excel — MENU-17 (ưu tiên thấp, hoãn được sang sau M3) — *hoãn sang sau M3: cần chọn thư viện đọc/ghi Excel (quyết định của người dùng, ghi vào 05 khi chốt); lần nhập đầu dùng script ở 00 mục 2.1. Quyền `menu.import_export` khai báo cùng endpoint khi làm*
 - [ ] **M2-15** Test tích hợp: ràng buộc tuỳ chọn, giá hiệu lực, xoá mềm, phiên bản
 - [ ] **M2-16** Seed thực đơn mẫu
 
@@ -405,3 +405,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-01 | Xong M2-11: màn `/modifier-groups` (TD2, menu trái "Tuỳ chọn"): bảng nhóm với quy tắc chọn và số món dùng, tìm không dấu ngay trên màn hình; panel thêm/sửa: tên vi/en, bắt buộc (đặt tối thiểu), tối thiểu/tối đa, chọn lặp (`maxRepeat`), tuỳ chọn kéo thả thứ tự với giá cộng thêm và chọn sẵn; danh sách món đang dùng (MENU-25) mở thẳng form món; xoá qua xác nhận (nhóm còn dùng báo `MODIFIER_GROUP_IN_USE`). Quy tắc dùng `checkModifierGroup` của contract. `DataTable` thêm tô hàng `selected`. Đã xem trên trình duyệt ở vi/en, sáng/tối. |
 | 2026-12-01 | Xong M2-12: màn `/branch-prices` (TD3, menu trái "Giá theo chi nhánh"): hai tab Món và biến thể / Tuỳ chọn; sửa giá riêng (để trống là giá chung) và bật/tắt bán ở chi nhánh đang làm việc thành bản nháp, đếm thay đổi, lưu một lần qua `PATCH .../menu` (`menu.price`); tạm hết món và tuỳ chọn đến ngày kinh doanh sau hoặc tới khi mở lại, bán lại (`menu.availability`); cột chỉ xem của các chi nhánh khác; sao chép giá và/hoặc bật/tắt từ chi nhánh khác qua hộp thoại xác nhận (MENU-33). `ui-web`: `Input` và `Switch` thêm `hideLabel`, icon `tag`; `api-client` thêm module thực đơn chi nhánh (gồm snapshot). Đã xem trên trình duyệt ở vi/en, sáng/tối với hai chi nhánh. |
 | 2026-12-01 | Xong M2-13: màn `/menu-preview` (menu trái "Xem trước POS", MENU-41): snapshot thực đơn của chi nhánh đang làm việc (phiên bản, giờ lấy), tab theo nhóm gốc rồi các khối nhóm con, thẻ món có giá đã áp giá chi nhánh, nhãn tạm hết (dấu còn hiệu lực), món thêm; bấm món mở hộp biến thể và nhóm tuỳ chọn (quy tắc chọn, giá cộng thêm, tuỳ chọn tạm hết). Không có mockup cho màn này: dựng theo bố cục màn bán hàng POS bằng component `ui-web`. Đã xem trên trình duyệt ở vi/en, sáng/tối. |
+| 2026-12-01 | Hoãn M2-14 (nhập/xuất Excel, MENU-17) sang sau M3: cần quyết định thư viện đọc/ghi Excel. Không khai báo `menu.import_export` trước khi có endpoint. |

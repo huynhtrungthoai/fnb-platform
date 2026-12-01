@@ -37,7 +37,7 @@ Quản lý thực đơn một lần ở cấp doanh nghiệp, bán được ở 
 | MENU-14 | Thuế suất riêng cho món nếu khác mặc định chi nhánh |
 | MENU-15 | Ngừng bán vĩnh viễn (ẩn), khác với tạm hết |
 | MENU-16 | Nhân bản món |
-| MENU-17 | Nhập/xuất thực đơn bằng Excel (ưu tiên thấp: làm cuối M2, hoãn được sang sau M3 nếu M2 kéo dài; lần nhập đầu dùng script ở 00 mục 2.1) |
+| MENU-17 | Nhập/xuất thực đơn bằng Excel (ưu tiên thấp; **đã hoãn sang sau M3** ở M2-14, chờ chọn thư viện Excel; lần nhập đầu dùng script ở 00 mục 2.1) |
 | MENU-18 | Tìm kiếm, lọc theo nhóm, trạng thái, chi nhánh |
 
 ### Tuỳ chọn
