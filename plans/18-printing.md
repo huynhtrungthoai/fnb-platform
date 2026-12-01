@@ -98,6 +98,23 @@ pos-core                         app (web / Android)
 | Logo | Bản đen trắng (07 mục 6), co theo vùng in của khổ giấy |
 | QR | In dạng ảnh; kích thước tối thiểu đủ để quét trên K57 |
 
+### `PrintDocument` trong `pos-core` (M3-05)
+
+| Phần | Tên | Chi tiết |
+|---|---|---|
+| Tài liệu | `PrintDocument { paper, charsPerLine, copies, blocks }`; `PAPER_SPECS` (K57: 384 điểm, 32 ký tự; K80: 576 điểm, 48 ký tự) | `charsPerLine` lấy từ máy in (`printers.chars_per_line`), thiếu hoặc dưới 16 thì theo khổ giấy |
+| Khối | `line` (`text`, `align`, `size` `normal`/`large`, `bold`), `divider` (`single`/`double`), `logo`, `qr` (`data`), `feed`, `cut` | Chữ đã được dàn sẵn: mỗi `line` vừa một dòng giấy ở cỡ của nó (cỡ `large` gấp đôi chiều ngang, nửa số ký tự), nên renderer không phải tự xuống dòng. Bitmap logo do app cấp |
+| Dàn trang | `DocumentBuilder` (`text`, `pair`, `row`, `divider`, `logo`, `qr`, `feed`, `cut`, `build`), `wrapText`, `textWidth` | Độ rộng tính theo code point sau NFC (chữ Việt dựng sẵn). Xuống dòng ở dấu cách, từ dài hơn một dòng thì cắt, không mất ký tự. `pair`: nhãn trái xuống dòng, số tiền phải luôn nguyên vẹn trên dòng đầu |
+| Bill, tạm tính | `buildBillDocument(data, paper, text, template)`; `BillData` (`kind` `bill`/`provisional`, `store`, `invoiceNumber`, `queueNumber`, `orderType`, `cashierName`, `createdAt`, `lines`, `surcharges`, `totals` từ `calculateTotals`, `payments`, `cashReceived`, `change`, `roundingAmount`, `reprintCount`, `transferQr`) | K57: tên món một dòng, dưới là "SL x đơn giá" và thành tiền. Từ 40 ký tự trở lên (K80, máy 42 ký tự): bốn cột Món, SL, Đơn giá, Thành tiền, độ rộng cột số theo số dài nhất. Tuỳ chọn (`+ tên xN`), ghi chú (`* …`), giảm giá món in dưới món; món đã huỷ không in. Tạm tính có QR chuyển khoản; bill có thanh toán, khách đưa, tiền thừa, làm tròn. In lại có dòng `reprint(count)` (PRINT-24) |
+| Mẫu | `ReceiptTemplate { blocks, greeting, wifi, language, copies }`, `DEFAULT_RECEIPT_TEMPLATE` | Khối: `logo`, `storeInfo`, `taxCode`, `vat` (tắt, D-28), `queueNumber`, `wifi`, `transferQr` (chỉ tạm tính), `greeting`. `language` `vi` (mặc định, D-39), `en` hoặc `both` chỉ áp cho tên món, tuỳ chọn, lời chào. Cỡ chữ của mẫu (PRINT-22) làm ở M3-32 |
+| Báo cáo ca | `buildShiftReportDocument(ShiftReportData, …)` | Theo mockup `pos-shift-summary`: số đơn, doanh thu theo phương thức, giảm giá, huỷ món, hoàn; đầu ca, thu và hoàn tiền mặt, nộp, rút; tiền dự kiến (ẩn khi `expectedCash` null: thiếu `cash.view_expected` hoặc đếm mù), tiền đếm, chênh lệch. Ca chưa đóng in tiêu đề "tạm" |
+| Phiếu nộp/rút | `buildCashMovementDocument(CashMovementData, …)` | Số phiếu, giờ, thu ngân, máy, người duyệt, lý do, số tiền, hai chỗ ký |
+| Trang in thử | `buildTestPageDocument(TestPageData, …)`, `ruler(width)` | PRINT-14: logo, tên máy in, khổ và số ký tự, thước `1234567890…` đúng một dòng, câu đủ dấu tiếng Việt (thường và đậm), chữ lớn, QR, cắt giấy |
+| Chữ | `PrintText { labels: PrintLabels, format: PrintFormatters }` | `pos-core` không import i18n: app truyền nhãn đã dịch (ngôn ngữ của bill) và hàm định dạng tiền (không ký hiệu ₫, như mockup), ngày giờ theo múi giờ chi nhánh, số. Namespace i18n `print` thêm khi app nối vào (M3-26, M3-32) |
+| Xem trước | `printDocumentToText(document)` | Bản chữ thuần, mỗi dòng giấy một dòng; dùng cho test snapshot và có thể cho `ReceiptPreview` |
+
+Test snapshot: `packages/pos-core/src/print/snapshots/<mẫu>-<k57|k80>.txt` (`toMatchFileSnapshot`), mỗi mẫu ở cả hai khổ; test kiểm mọi dòng vừa khổ giấy. Phiếu chế biến và phiếu huỷ làm ở M4-14.
+
 ### Đường truyền theo nền tảng
 
 | Nền tảng | LAN | Bluetooth | USB |
@@ -162,7 +179,7 @@ Component cần thêm vào `packages/ui-pos`: `PrinterStatus`, `ReceiptPreview`.
 Tick ở `90-roadmap.md`.
 
 - [ ] M3-00: spike in ấn (ba rủi ro ở mục Thiết kế).
-- [ ] M3-05: `PrintDocument` và các mẫu bill, tạm tính, báo cáo ca.
+- [x] M3-05: `PrintDocument` và các mẫu bill, tạm tính, báo cáo ca, phiếu nộp/rút, trang in thử.
 - [ ] M3-26: renderer, đường truyền, hàng đợi in, mở ngăn kéo.
 - [ ] M3-31: màn hình Máy in trên POS.
 - [ ] M3-32: mẫu in theo chi nhánh và xem trước.

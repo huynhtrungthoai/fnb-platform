@@ -6,3 +6,4 @@ export * from './cart/index.js';
 export * from './totals/index.js';
 export * from './order-state/index.js';
 export * from './outbox/index.js';
+export * from './print/index.js';
