@@ -14,4 +14,5 @@ export * from './pagination.js';
 export * from './realtime.js';
 export * from './permissions/index.js';
 export * from './roles.js';
+export * from './sync.js';
 export * from './users.js';

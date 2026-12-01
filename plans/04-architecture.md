@@ -181,6 +181,19 @@ POS (web/Android)                              API
 | Phiên bản | Lệnh mang `catalogVersion` và `calcVersion` để server tính lại đúng giá thiết bị đã dùng (12) |
 | Ca thu ngân | Ca chỉ duyệt được khi server đã nhận đủ lệnh của ca (14) |
 
+### Outbox trong `pos-core` (M3-04)
+
+| Phần | Tên | Chi tiết |
+|---|---|---|
+| Lệnh (contract) | `syncCommandSchema` | `id` (UUID v7, là idempotency key), `seq` (từ 1, liên tục theo thiết bị), `type` (ví dụ `order.create`; payload từng loại định nghĩa ở M3-14), `aggregateId` (đơn hoặc ca mà lệnh thuộc về, `null` nếu độc lập), `occurredAt`, `catalogVersion`, `calcVersion`, `payload` |
+| Kết quả (contract) | `syncCommandResultSchema { id, outcome, errorCode }` | `outcome`: `accepted`; `flagged` (lỗi dữ liệu, vẫn nhận và đánh dấu); `rejected` (từ chối hẳn: sai định dạng, thiết bị thu hồi); `retry` (lỗi hệ thống của riêng lệnh đó) |
+| Trạng thái trên máy | `pending` → `in_flight` → `done`; `waiting_retry` (lỗi hệ thống, chờ tới `nextAttemptAt`); `failed` (bị từ chối hẳn, giữ lại, không tự xoá) | |
+| Lớp | `Outbox` (`enqueue`, `recover`, `takeBatch`, `applyResults`, `failBatch`, `retryFailed`, `nextAttemptAt`, `getStats`, `prune`) | `takeBatch` lấy theo `seq`, bỏ qua lệnh có lệnh trước **cùng `aggregateId`** đang gửi hoặc đang chờ thử lại; lệnh `failed` không chặn. Lệnh đã gửi mà server không trả kết quả coi như lỗi hệ thống. Mở lại app: `recover` đưa lệnh `in_flight` về `pending` (gửi lại an toàn nhờ idempotency key). `prune` xoá lệnh `done`, `seq` vẫn đếm tiếp |
+| Thử lại | `getRetryDelay`, `DEFAULT_RETRY_POLICY` | 2 giây nhân đôi mỗi lần tới tối đa 5 phút, "equal jitter" (nửa cố định, nửa ngẫu nhiên). Lỗi hệ thống thử lại không giới hạn số lần |
+| Lưu trữ | `OutboxStorage` (`append` cấp `seq` nguyên tử, `get`, `put`, `listOpen`, `countFlagged`, `lastSeq`, `ensureSeqAtLeast`, `pruneDone`) | Bản trong bộ nhớ: `createMemoryOutboxStorage`. Dexie (M3-17) và SQLite (M8) phải qua bộ test hợp đồng `outboxStorageContract` (không phụ thuộc test runner) |
+
+Việc của M3-14: server xử lý theo `seq` và "thiếu số thì chờ"; trong khi máy cho lệnh của đơn khác đi trước khi một lệnh đang chờ thử lại. Server cần nhận lệnh đến sau số còn thiếu (giữ lại chờ, hoặc trả `retry`) chứ không từ chối hẳn.
+
 ## Realtime
 
 - Mỗi chi nhánh một room. Client vào room sau khi xác thực.
