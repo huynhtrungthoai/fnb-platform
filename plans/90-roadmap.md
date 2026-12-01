@@ -18,7 +18,7 @@ Cập nhật lần cuối: **2026-12-01**
 | Chuẩn bị | P | Tài liệu, quy chuẩn, chốt quyết định | Đang làm | 10/13 |
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
-| GĐ 1 | M2 | Thực đơn | Đang làm | 1/16 |
+| GĐ 1 | M2 | Thực đơn | Đang làm | 2/16 |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Chưa bắt đầu | 0/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
@@ -122,7 +122,7 @@ Admin
 Kết quả: tạo được thực đơn đầy đủ có tuỳ chọn, giá theo chi nhánh; có API snapshot cho POS.
 
 - [x] **M2-01** Schema và migration nhóm `catalog` (tên hai ngôn ngữ `{vi, en}`, cột tìm kiếm bỏ dấu có chỉ mục) — *thêm bảng `branch_modifiers` cho tạm hết tuỳ chọn theo chi nhánh; mô tả ở 11 mục "Dữ liệu chính"*
-- [ ] **M2-02** API nhóm món, sắp xếp — MENU-01, 02, 03
+- [x] **M2-02** API nhóm món, sắp xếp — MENU-01, 02, 03 — *theo mockup TD1: màu chọn trong 6 màu thương hiệu, hai cờ hiện trên POS / kênh khách (migration `0012`). Tăng phiên bản thực đơn làm ở M2-07 (`TODO(M2-07)`); mục đích ảnh `menu` cho upload làm cùng màn hình ở M2-08; trạm chế biến mặc định của nhóm làm ở M4*
 - [ ] **M2-03** API món và biến thể — MENU-10, 11, 12, 14, 15, 16
 - [ ] **M2-04** API nhóm tuỳ chọn, tuỳ chọn, gán cho món — MENU-20 → 25
 - [ ] **M2-05** API bật/tắt, giá theo chi nhánh, tạm hết — MENU-30, 31, 32
@@ -393,3 +393,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-11-27 | Xong M1-22: `apps/api/src/foundation-flows.int.test.ts` chạy ba luồng chỉ qua HTTP, đăng nhập thật: chủ tạo chi nhánh và quản lý (PIN tạm → buộc đổi PIN → chỉ làm được ở chi nhánh được gán; thêm, gỡ chi nhánh có hiệu lực ngay với token đang dùng; quyền không cộng dồn giữa chi nhánh); vòng đời token (access hết hạn, refresh xoay vòng, dùng lại refresh cũ kết thúc phiên, đăng xuất, refresh quá hạn); khoá sau 5 lần sai PIN, chủ thấy trong danh sách bị khoá, mở khoá, đặt lại PIN, nhật ký có đủ sự kiện kèm tên người làm. Test module chi tiết từng quy tắc vẫn ở các file `*.int.test.ts` của module. |
 | 2026-12-01 | Xong M1-26, **xong M1**: module `realtime` (`RealtimeGateway`, `RealtimeAuthenticator`): Socket.IO 4.8 trên HTTP server của API, Redis adapter 8.3, handshake kiểm token, phiên, thiết bị, PIN tạm và chi nhánh như guard HTTP; room `user`, `session`, `branch`; `emitToBranch` / `emitToUsers`. `SessionStore` phát `events:sessions.revoked` để đóng socket khi đăng xuất, khoá, đặt lại PIN; `permissions.changed` đóng socket ở chi nhánh bị gỡ. Contract `realtime.ts` (`REALTIME_EVENT_SCHEMAS`). `api-client`: `RealtimeClient` (refresh token khi handshake báo `TOKEN_EXPIRED`, tự kết nối lại, `onReconnect` tải lại mọi query), hook `useRealtimeConnection`, `useRealtimeStatus`, `useRealtimeEvent`; Admin nối trong `AdminShell`. Đã chạy thử với API thật và Admin trong trình duyệt: đổi quyền → Admin tải lại `/auth/me`; đăng xuất → server đóng socket, token cũ bị từ chối. |
 | 2026-12-01 | Bắt đầu M2. Xong M2-01: schema `catalog` (9 bảng, thêm `branch_modifiers` so với plan), migration `0010_catalog-search` (extension `unaccent`, `pg_trgm`; hàm `fnb_unaccent`, `fnb_search_text` IMMUTABLE) và `0011_catalog`; cột sinh sẵn `name_search` có chỉ mục trigram. Ràng buộc trong CSDL: khoảng chọn của nhóm tuỳ chọn, SKU duy nhất trong món chưa xoá, một biến thể mặc định, giá chi nhánh đúng một đối tượng. Test `schema.int.test.ts`. Câu hỏi mở của 11 (giá theo kênh bán) chưa ai trả lời: làm theo mặc định của plan, chưa có giá theo kênh. |
+| 2026-12-01 | Xong M2-02: module `catalog` với `GET/POST/PATCH/DELETE /categories`, `PUT /categories/order`; khai báo `menu.view`, `menu.manage` (06 mục 4.2); mã lỗi `CATEGORY_NOT_EMPTY`; hành động audit `category.*`. Theo mockup TD1, `categories.is_hidden` đổi thành `show_on_pos` và `show_online` (migration `0012`), `color` là một trong 6 tên màu. Test `categories.int.test.ts`. |

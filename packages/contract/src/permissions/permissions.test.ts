@@ -104,9 +104,15 @@ describe('default groups', () => {
       'role.assign',
       'device.manage',
       'audit.view',
+      'menu.view',
     ]);
-    expect(defaultPermissionsOf('accountant')).toEqual(['branch.view', 'user.view', 'audit.view']);
-    expect(defaultPermissionsOf('cashier')).toEqual([]);
+    expect(defaultPermissionsOf('accountant')).toEqual([
+      'branch.view',
+      'user.view',
+      'audit.view',
+      'menu.view',
+    ]);
+    expect(defaultPermissionsOf('cashier')).toEqual(['menu.view']);
   });
 
   it('gives every default group the permissions its own permissions require', () => {

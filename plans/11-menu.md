@@ -87,7 +87,7 @@ Schema (M2-01, `apps/api/src/modules/catalog/schema.ts`, migration `0010_catalog
 
 | Bảng | Điểm cần biết |
 |---|---|
-| `categories` | `parent_id` (một cấp, service kiểm), `color` là **tên token** màu chứ không phải mã màu, `sort_order`, `is_hidden`, xoá mềm |
+| `categories` | `parent_id` (một cấp, service kiểm), `color` là **tên màu** trong `CATEGORY_COLORS` (`red`, `orange`, `amber`, `blue`, `green`, `brown`, mockup TD1) chứ không phải mã màu, `sort_order`, `show_on_pos` và `show_online` (hiện trên POS, trên kênh khách; migration `0012`), xoá mềm |
 | `products` | `kind`: `standard` / `open_price` (nhập giá lúc bán, `price` null) / `addon` (chỉ bán kèm); `price` là giá chung khi món không có biến thể; `sku` duy nhất trong các món chưa xoá; `tax_rate_bps` null = theo chi nhánh; `is_active = false` là ngừng bán vĩnh viễn |
 | `product_variants` | Giá riêng mỗi biến thể; tối đa một biến thể mặc định mỗi món |
 | `modifier_groups` | `min_select`, `max_select` có ràng buộc `0 ≤ min ≤ max`, `max ≥ 1`; bắt buộc = `min_select ≥ 1`, không có cờ riêng |
@@ -97,6 +97,15 @@ Schema (M2-01, `apps/api/src/modules/catalog/schema.ts`, migration `0010_catalog
 | `catalog_versions` | Một dòng mỗi chi nhánh, `version` tăng khi thực đơn chi nhánh đó đổi |
 
 Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` và `en`, chữ thường, bỏ dấu bằng extension `unaccent`, `đ` → `d`) trên `categories`, `products`, `modifier_groups`, có chỉ mục GIN `gin_trgm_ops` (extension `pg_trgm`); tìm bằng `ILIKE '%…%'` trên chuỗi đã bỏ dấu.
+
+## API
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /categories`, `GET /categories/:id` | `menu.view` ở chi nhánh bất kỳ | Danh sách theo thứ tự hiển thị: mỗi nhóm gốc rồi tới các nhóm con; kèm `productCount` |
+| `POST /categories`, `PATCH /categories/:id` | `menu.manage` | Nhóm mới đứng cuối trong cấp của nó; chuyển sang nhóm cha khác thì đứng cuối ở đó. Nhóm cha phải là nhóm gốc, nhóm đã có nhóm con không thành nhóm con (`VALIDATION_FAILED`, `parentId: max_depth`) |
+| `PUT /categories/order` | `menu.manage` | `{ parentId, categoryIds }`: phải đủ đúng các nhóm cùng cấp, sai thì `categoryIds: mismatch` (màn hình đã cũ, tải lại) |
+| `DELETE /categories/:id` | `menu.manage` | Xoá mềm; nhóm còn món hoặc nhóm con trả `409 CATEGORY_NOT_EMPTY` |
 
 ## Mã quyền
 

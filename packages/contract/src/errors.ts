@@ -35,6 +35,7 @@ export const ERROR_CODES = [
   'DEVICE_REVOKED',
   'MEDIA_UNSUPPORTED',
   'MEDIA_TOO_LARGE',
+  'CATEGORY_NOT_EMPTY',
   'INTERNAL_ERROR',
 ] as const;
 

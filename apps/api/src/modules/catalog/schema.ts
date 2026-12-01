@@ -23,6 +23,7 @@ import {
 import { branches } from '../branches/schema.js';
 import { media } from '../media/schema.js';
 
+import type { CategoryColor } from '@fnb/contract';
 import type { SQL } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
@@ -41,7 +42,7 @@ export type ProductKind = (typeof PRODUCT_KINDS)[number];
 
 /**
  * Menu categories, business-wide (MENU-01 → 03). One level of sub-categories: a child's parent
- * has no parent itself (checked in the service). Hidden categories stay out of POS.
+ * has no parent itself (checked in the service). Each channel can hide a category (TD1).
  */
 export const categories = pgTable(
   'categories',
@@ -54,10 +55,12 @@ export const categories = pgTable(
       .notNull()
       .generatedAlwaysAs((): SQL => nameSearch(categories.name)),
     imageMediaId: uuid('image_media_id').references(() => media.id),
-    /** Key of a category colour token (`packages/design-tokens`), never a colour value. */
-    color: text('color'),
+    /** Key of a category colour (`CATEGORY_COLORS`), never a colour value. */
+    color: text('color').$type<CategoryColor>(),
     sortOrder: integer('sort_order').notNull().default(0),
-    isHidden: boolean('is_hidden').notNull().default(false),
+    showOnPos: boolean('show_on_pos').notNull().default(true),
+    /** Shown on the customer channels (web, app, Zalo). */
+    showOnline: boolean('show_online').notNull().default(true),
   },
   (table) => [
     index('categories_parent_sort_idx').on(table.parentId, table.sortOrder),

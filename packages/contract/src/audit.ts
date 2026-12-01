@@ -36,6 +36,10 @@ export const AUDIT_ACTIONS = [
   'role.delete',
   'role.restore_default',
   'approval.reject',
+  'category.create',
+  'category.update',
+  'category.delete',
+  'category.reorder',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

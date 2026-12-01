@@ -85,6 +85,13 @@
       "when": 1796134730342,
       "tag": "0011_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796134962958,
+      "tag": "0012_category-channels",
+      "breakpoints": true
     }
   ]
 }
