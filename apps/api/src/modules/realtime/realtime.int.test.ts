@@ -35,6 +35,11 @@ function connect(auth: Record<string, unknown>): Socket {
 /** Resolves with `connected`, or with the error code of a refused handshake. */
 function outcome(socket: Socket): Promise<string> {
   return new Promise((resolve) => {
+    // A socket opened earlier in the test may have connected before this listener exists.
+    if (socket.connected) {
+      resolve('connected');
+      return;
+    }
     socket.once('connect', () => {
       resolve('connected');
     });
