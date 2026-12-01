@@ -19,16 +19,32 @@ export interface ApiProviderProps {
 /**
  * Gives the screens the API client and the query cache. When the session ends for good, `me`
  * becomes `null` and the other cached data is dropped, so route guards send the user to sign in.
+ * Socket signals refresh the cache: `permissions.changed` reloads `me`, a reconnect reloads all.
  */
 export function ApiProvider({ client, queryClient, children }: ApiProviderProps) {
   useEffect(
     () =>
       client.http.onSessionExpired(() => {
+        client.realtime.disconnect();
         queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'auth' });
         queryClient.setQueryData(queryKeys.auth.me, null);
       }),
     [client, queryClient],
   );
+  useEffect(() => {
+    // 06 section 7.2: permissions changed, reload what the user may do.
+    const offPermissions = client.realtime.on('permissions.changed', () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
+    });
+    // 04 "Realtime": events missed while disconnected are not replayed, so reload everything shown.
+    const offReconnect = client.realtime.onReconnect(() => {
+      void queryClient.invalidateQueries();
+    });
+    return () => {
+      offPermissions();
+      offReconnect();
+    };
+  }, [client, queryClient]);
   return (
     <ApiContext.Provider value={client}>
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

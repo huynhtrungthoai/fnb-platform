@@ -1,6 +1,6 @@
 # @fnb/api-client
 
-HTTP client có kiểu của API, hook TanStack Query và (từ M1-26) socket client. Không chứa giao diện; chỉ import `@fnb/contract`. App dùng thẳng mã nguồn (không build).
+HTTP client có kiểu của API, hook TanStack Query và socket client (M1-26). Không chứa giao diện; chỉ import `@fnb/contract`. App dùng thẳng mã nguồn (không build).
 
 ## Khởi tạo trong app
 
@@ -21,12 +21,13 @@ export const queryClient = createQueryClient();
 
 | Export | Làm gì |
 |---|---|
-| `createApiClient(options)` | `{ http, auth }`: HTTP client và các hàm của từng module API |
+| `createApiClient(options)` | `{ http, realtime, auth, … }`: HTTP client, socket client và các hàm của từng module API. `createSocket` thay socket thật trong test |
 | `createHttpClient(options)` | `get`, `getPage`, `post`, `put`, `patch`, `delete`. Mỗi hàm nhận schema Zod của `@fnb/contract`, bóc `{ data }` và parse; `getPage` trả `{ data, meta }`. `emptySchema` cho phản hồi 204 |
 | `TokenStore`, `createStorageTokenStore`, `createMemoryTokenStore` | Nơi giữ cặp token. Bản Web Storage parse bằng Zod mỗi lần đọc; giá trị hỏng coi như chưa đăng nhập; storage bị chặn thì giữ trong bộ nhớ |
 | `ApiError`, `isApiError`, `errorMessageKey` | Mọi lỗi là `ApiError` (`code`, `status`, `params`, `issues`, `requestId`). `errorMessageKey` trả key i18n (`errors:<CODE>`, `errors:network`, `errors:generic`) để màn hình gọi `t()` |
 | `createQueryClient()` | Query chỉ thử lại khi mất mạng hoặc lỗi 5xx (tối đa 2 lần), không thử lại lỗi nghiệp vụ; mutation không tự thử lại |
-| `ApiProvider`, `useApi` | Cấp client và cache cho cây React. Phiên kết thúc hẳn thì `me` thành `null` và cache khác bị xoá |
+| `ApiProvider`, `useApi` | Cấp client và cache cho cây React. Phiên kết thúc hẳn thì `me` thành `null`, cache khác bị xoá, socket đóng. Nhận `permissions.changed` thì tải lại `me`; socket kết nối lại thì tải lại mọi query đang hiện |
+| `useRealtimeConnection(branchId)`, `useRealtimeStatus()`, `useRealtimeEvent(event, handler)` | Socket (M1-26). Khung màn hình đã đăng nhập gọi `useRealtimeConnection` một lần; `useRealtimeStatus` trả `idle` / `connecting` / `connected` / `disconnected` cho chỉ báo mất kết nối; màn hình không tự mở socket (04 mục "Realtime") |
 | `queryKeys` | Key của mọi query, để invalidate khớp với hook |
 | `useMe`, `useLogin`, `useLogout`, `useChangePin`, `useChangePassword`, `meQueryOptions` | Hook của module `auth`. `useMe` trả `null` khi chưa đăng nhập, không gọi API |
 | `useBranches`, `useBranch`, `useBranchSettings`, `useCreateBranch`, `useUpdateBranch`, `useSetBranchActive`, `useUpdateBranchSettings` | Module `branches` (M1-19). Mutation tải lại danh sách chi nhánh và `me` (`me` chứa tên, trạng thái chi nhánh) |
@@ -50,6 +51,17 @@ export const queryClient = createQueryClient();
 3. Refresh chạy trong Web Lock `fnb-auth-refresh`; trước khi gọi server, đọc lại token: tab khác đã xoay vòng thì dùng cặp mới, không dùng lại refresh token cũ (server coi đó là bị lộ và kết thúc phiên).
 4. Server từ chối refresh (401) hoặc trả `UNAUTHENTICATED` → xoá token, gọi các listener `http.onSessionExpired`.
 5. Refresh hỏng vì mất mạng hoặc 5xx → giữ token, ném `NETWORK_ERROR`/lỗi server; lần sau thử lại.
+
+## Socket (M1-26)
+
+| Việc | Cách làm |
+|---|---|
+| Kết nối | `socket.io-client`, chỉ WebSocket, đường dẫn `REALTIME_PATH`. Handshake gửi `{ token, branchId? }` (`realtimeAuthSchema`), đọc token mới ở mỗi lần thử |
+| Token hết hạn | Server từ chối với `TOKEN_EXPIRED` → `http.renewAccessToken` (cùng khoá refresh với HTTP) rồi kết nối lại; phiên đã hết → đóng socket, báo `onSessionExpired`. Mất mạng khi refresh → thử lại sau 5 giây |
+| Bị từ chối vì lý do khác | `PERMISSION_DENIED` (không còn được gán ở chi nhánh), `DEVICE_REVOKED`… → `disconnected`, chờ app gọi `connect` (đổi chi nhánh sau khi tải lại `me`) |
+| Server đóng socket | Phiên kết thúc hoặc mất chi nhánh: thử handshake lại một lần, server quyết định |
+| Mất mạng | Socket.IO tự thử lại, giãn cách 1–10 giây; kết nối lại thì `onReconnect` → tải lại dữ liệu |
+| Sự kiện | Tên và schema payload ở `REALTIME_EVENT_SCHEMAS` (`@fnb/contract`); payload sai schema bị bỏ qua |
 
 ## Thêm một module API
 

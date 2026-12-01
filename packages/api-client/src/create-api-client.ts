@@ -3,6 +3,7 @@ import { createAuthApi } from './auth/auth-api';
 import { createBranchesApi } from './branches/branches-api';
 import { createDevicesApi } from './devices/devices-api';
 import { createHttpClient } from './http-client';
+import { createRealtimeClient } from './realtime/realtime-client';
 import { createRolesApi } from './roles/roles-api';
 import { createUsersApi } from './users/users-api';
 
@@ -11,6 +12,7 @@ import type { AuthApi } from './auth/auth-api';
 import type { BranchesApi } from './branches/branches-api';
 import type { DevicesApi } from './devices/devices-api';
 import type { HttpClient, HttpClientOptions } from './http-client';
+import type { RealtimeClient, SocketFactory } from './realtime/realtime-client';
 import type { RolesApi } from './roles/roles-api';
 import type { UsersApi } from './users/users-api';
 
@@ -23,10 +25,18 @@ export interface ApiClient {
   roles: RolesApi;
   devices: DevicesApi;
   audit: AuditApi;
+  /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
+  realtime: RealtimeClient;
+}
+
+/** Options of `createApiClient`. */
+export interface ApiClientOptions extends HttpClientOptions {
+  /** Opens the socket; tests pass a fake. */
+  createSocket?: SocketFactory;
 }
 
 /** Creates the API client of one app; call once at start-up (`src/lib/api.ts`). */
-export function createApiClient(options: HttpClientOptions): ApiClient {
+export function createApiClient(options: ApiClientOptions): ApiClient {
   const http = createHttpClient(options);
   return {
     http,
@@ -36,5 +46,10 @@ export function createApiClient(options: HttpClientOptions): ApiClient {
     roles: createRolesApi(http),
     devices: createDevicesApi(http),
     audit: createAuditApi(http),
+    realtime: createRealtimeClient({
+      baseUrl: options.baseUrl,
+      http,
+      ...(options.createSocket ? { createSocket: options.createSocket } : {}),
+    }),
   };
 }

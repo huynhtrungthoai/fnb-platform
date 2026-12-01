@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+import { errorCodeSchema } from './errors.js';
+
+/** Path of the Socket.IO endpoint on the API origin (04, "Realtime"). */
+export const REALTIME_PATH = '/socket.io';
+
+/**
+ * What a client sends when it opens the socket (`auth` of the handshake). The branch is the
+ * one the screen works in; the socket joins that branch's room only when the user is assigned
+ * there. Without a branch the socket only hears events addressed to the user.
+ */
+export const realtimeAuthSchema = z.object({
+  token: z.string().min(1),
+  branchId: z.uuid().optional(),
+});
+
+/** Handshake data of the socket. */
+export type RealtimeAuth = z.infer<typeof realtimeAuthSchema>;
+
+/** `data` of a refused connection (`connect_error`): the same error codes as HTTP. */
+export const realtimeErrorDataSchema = z.object({ code: errorCodeSchema });
+
+/** `data` of a refused connection. */
+export type RealtimeErrorData = z.infer<typeof realtimeErrorDataSchema>;
+
+/** `permissions.changed`: the user's permissions changed; reload `/auth/me` (06 section 7.2). */
+export const permissionsChangedEventSchema = z.object({});
+
+/**
+ * Every event the server pushes, with its payload. Events only say "something changed": the
+ * client reloads the data through the API (04, "Realtime"). Later milestones add their events here.
+ */
+export const REALTIME_EVENT_SCHEMAS = {
+  'permissions.changed': permissionsChangedEventSchema,
+} as const;
+
+/** Name of a server event. */
+export type RealtimeEventName = keyof typeof REALTIME_EVENT_SCHEMAS;
+
+/** Payload of a server event. */
+export type RealtimeEventPayload<E extends RealtimeEventName> = z.infer<
+  (typeof REALTIME_EVENT_SCHEMAS)[E]
+>;
+
+/** Names of every server event. */
+export const REALTIME_EVENT_NAMES = Object.keys(REALTIME_EVENT_SCHEMAS) as RealtimeEventName[];

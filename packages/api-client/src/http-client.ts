@@ -90,6 +90,12 @@ export interface HttpClient {
   ): Promise<z.output<S>>;
   /** Calls `listener` when the session ends for good (refresh refused); returns an unsubscribe. */
   onSessionExpired(listener: () => void): () => void;
+  /**
+   * Refreshes after another channel (the socket) rejected `rejectedToken` as expired. Returns
+   * the new access token, or `null` once the session is over (listeners are told, as for HTTP).
+   * Throws when offline, so the caller retries later.
+   */
+  renewAccessToken(rejectedToken: string): Promise<string | null>;
 }
 
 /** Creates the HTTP client of one app. */
@@ -294,6 +300,13 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
       return () => {
         listeners.delete(listener);
       };
+    },
+    renewAccessToken: async (rejectedToken) => {
+      const renewed = await renew(rejectedToken);
+      if (!renewed) {
+        expire();
+      }
+      return renewed?.accessToken ?? null;
     },
   };
 }

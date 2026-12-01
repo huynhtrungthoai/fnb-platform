@@ -12,6 +12,8 @@ export * from './http-client';
 export * from './provider';
 export * from './query-client';
 export * from './query-keys';
+export * from './realtime/realtime-client';
+export * from './realtime/use-realtime';
 export * from './roles/roles-api';
 export * from './roles/use-roles';
 export * from './token-store';

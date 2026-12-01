@@ -15,6 +15,7 @@
   "dependencies": {
     "@fnb/contract": "workspace:*",
     "@tanstack/react-query": "catalog:",
+    "socket.io-client": "catalog:",
     "zod": "catalog:"
   },
   "peerDependencies": {
