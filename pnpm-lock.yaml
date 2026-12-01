@@ -333,6 +333,9 @@ importers:
       '@fnb/contract':
         specifier: workspace:*
         version: link:../../packages/contract
+      '@fnb/pos-core':
+        specifier: workspace:*
+        version: link:../../packages/pos-core
       '@fnb/utils':
         specifier: workspace:*
         version: link:../../packages/utils
