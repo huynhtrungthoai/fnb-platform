@@ -53,7 +53,8 @@
     "devices": "Devices",
     "audit": "Activity log",
     "categories": "Categories",
-    "products": "Products"
+    "products": "Products",
+    "modifierGroups": "Options"
   },
   "home": {
     "title": "Overview",

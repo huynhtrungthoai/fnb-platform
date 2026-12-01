@@ -54,7 +54,7 @@ App bọc cây giao diện bằng `I18nextProvider` (instance từ `createI18n` 
 | `IconButton` | Nút chỉ có icon | `icon`, `label` (bắt buộc, làm `aria-label`), `variant?: 'ghost' \| 'outline'` |
 | `ConfirmDialog` | Hỏi lại trước khi chạy hành động; kiểu `danger` dùng `DangerButton` đặc | `open`, `onClose`, `onConfirm(reason)`, `tone?`, `title`, `description?`, `confirmLabel`, `confirmIcon?`, `reasonRequired?`, `reasonLabel?`, `loading?` |
 | `SegmentedControl` | Hàng lựa chọn loại trừ nhau (nền của hai switcher; bộ lọc nhanh) | `label`, `value`, `options: SegmentedOption[]` (`value`, `label`, `icon?`), `onChange` |
-| `DataTable` | Bảng chuẩn của Admin: hàng chờ khi tải, `EmptyState`, `ErrorState` có "Thử lại", tô hàng, phân trang bên dưới (M1-20) | `label`, `columns: Column[]` (`key`, `header`, `cell(row)`, `align?`, `hideOnMobile?`), `rows`, `rowKey`, `loading?`, `error?`, `onRetry?`, `empty?`, `rowTone?(row)`, `footer?` |
+| `DataTable` | Bảng chuẩn của Admin: hàng chờ khi tải, `EmptyState`, `ErrorState` có "Thử lại", tô hàng, phân trang bên dưới (M1-20) | `label`, `columns: Column[]` (`key`, `header`, `cell(row)`, `align?`, `hideOnMobile?`), `rows`, `rowKey`, `loading?`, `error?`, `onRetry?`, `empty?`, `rowTone?(row)` (`default`, `warning`, `muted`, `selected`: hàng đang mở ở panel bên), `footer?` |
 | `FilterBar` | Hàng lọc trên bảng: ô tìm, bộ lọc, "Xoá bộ lọc" khi đang lọc | `search?: { label, value, onChange, placeholder? }`, `children`, `isFiltered`, `onClear` |
 | `Pagination` | "Hiển thị 1–20 trên 31" và nút trang | `page`, `pageSize`, `total`, `onChange(page)` |
 | `Checkbox` | Ô tick có nhãn (Radix Checkbox), hỗ trợ trạng thái một phần | `checked: boolean \| 'indeterminate'`, `onChange`, `label`, `hideLabel?`, `description?`, `disabled?` |

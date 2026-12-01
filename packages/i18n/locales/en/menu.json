@@ -148,6 +148,63 @@
       "requiredRange": "Required · pick {{min}} to {{max}}",
       "optional": "Optional · up to {{max}}",
       "options": "Options: {{total}}"
+    },
+    "title": "Option groups",
+    "summary": "Sauces, toppings, drink sizes… shared by many products; a product has several groups, in order.",
+    "add": "Add option group",
+    "searchLabel": "Search option groups",
+    "listLabel": "Option groups",
+    "columns": {
+      "name": "Group",
+      "rule": "Selection rule",
+      "used": "Used by"
+    },
+    "usedBy": "Products: {{total}}",
+    "empty": {
+      "title": "No option groups yet",
+      "description": "Add the first one, such as Sauce or Extra toppings.",
+      "filtered": "No group matches."
+    },
+    "panel": {
+      "createTitle": "Add option group",
+      "close": "Close",
+      "name": "Group name",
+      "required": "Required",
+      "minSelect": "Pick at least",
+      "maxSelect": "Pick at most",
+      "allowRepeat": "Allow picking one option several times",
+      "allowRepeatHint": "For example extra cheese ×2.",
+      "maxRepeat": "Most per option",
+      "maxRepeatHint": "From 2 to 10 times.",
+      "options": "Options in the group",
+      "optionVi": "Option (VI)",
+      "optionEn": "Option (EN)",
+      "priceDelta": "Extra price",
+      "isDefault": "Picked in advance",
+      "removeOption": "Remove option {{name}}",
+      "addOption": "Add option",
+      "optionsHint": "An empty extra price is free. Sold-out options and branch prices are set on the Branch prices screen.",
+      "usedByTitle": "Assigned to products",
+      "unused": "No product uses this group yet.",
+      "delete": "Delete group",
+      "save": "Save option group"
+    },
+    "confirmDelete": {
+      "title": "Delete group {{name}}?",
+      "body": "Only a group no product offers can be deleted. Past orders keep the options as sold.",
+      "confirm": "Delete group"
+    },
+    "toast": {
+      "created": "Added group {{name}}.",
+      "saved": "Saved group {{name}}.",
+      "deleted": "Deleted group {{name}}."
+    },
+    "errors": {
+      "count": "Type a whole number within the allowed range.",
+      "aboveMax": "The minimum cannot exceed the maximum.",
+      "aboveOptions": "The minimum cannot exceed the number of options.",
+      "tooManyDefaults": "More options are picked in advance than the maximum allows.",
+      "noOptions": "Add at least one option."
     }
   },
   "productForm": {

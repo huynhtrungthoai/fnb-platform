@@ -32,8 +32,8 @@ export interface DataTableProps<Row> {
   onRetry?: () => void;
   /** Shown when there are no rows, usually an `EmptyState` with the next step. */
   empty?: ReactNode;
-  /** Highlights a row, for example a locked account. */
-  rowTone?: (row: Row) => 'default' | 'warning' | 'muted';
+  /** Highlights a row: a locked account, a stopped product, the row open in a side panel. */
+  rowTone?: (row: Row) => 'default' | 'warning' | 'muted' | 'selected';
   /** Paging under the table. */
   footer?: ReactNode;
 }
@@ -92,7 +92,9 @@ export function DataTable<Row>({
             'border-border border-t',
             tone === 'warning' ? 'bg-warning-subtle' : '',
             tone === 'muted' ? 'text-text-muted' : '',
+            tone === 'selected' ? 'bg-primary-subtle' : '',
           )}
+          aria-selected={tone === 'selected' || undefined}
         >
           {columns.map((column) => (
             <td

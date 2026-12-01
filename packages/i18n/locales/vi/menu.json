@@ -148,6 +148,63 @@
       "requiredRange": "Bắt buộc · chọn {{min}} đến {{max}}",
       "optional": "Không bắt buộc · tối đa {{max}}",
       "options": "{{total}} tuỳ chọn"
+    },
+    "title": "Nhóm tuỳ chọn",
+    "summary": "Sốt, topping, size đồ uống… gán cho nhiều món; một món có nhiều nhóm, có thứ tự.",
+    "add": "Thêm nhóm tuỳ chọn",
+    "searchLabel": "Tìm nhóm tuỳ chọn",
+    "listLabel": "Danh sách nhóm tuỳ chọn",
+    "columns": {
+      "name": "Nhóm",
+      "rule": "Quy tắc chọn",
+      "used": "Dùng ở"
+    },
+    "usedBy": "{{total}} món",
+    "empty": {
+      "title": "Chưa có nhóm tuỳ chọn",
+      "description": "Thêm nhóm đầu tiên, ví dụ Chọn sốt hay Thêm topping.",
+      "filtered": "Không có nhóm nào khớp."
+    },
+    "panel": {
+      "createTitle": "Thêm nhóm tuỳ chọn",
+      "close": "Đóng",
+      "name": "Tên nhóm",
+      "required": "Bắt buộc chọn",
+      "minSelect": "Chọn tối thiểu",
+      "maxSelect": "Chọn tối đa",
+      "allowRepeat": "Cho chọn một tuỳ chọn nhiều lần",
+      "allowRepeatHint": "Ví dụ thêm phô mai ×2.",
+      "maxRepeat": "Tối đa mỗi tuỳ chọn",
+      "maxRepeatHint": "Từ 2 đến 10 lần.",
+      "options": "Tuỳ chọn trong nhóm",
+      "optionVi": "Tuỳ chọn (VI)",
+      "optionEn": "Tuỳ chọn (EN)",
+      "priceDelta": "Giá cộng thêm",
+      "isDefault": "Chọn sẵn",
+      "removeOption": "Xoá tuỳ chọn {{name}}",
+      "addOption": "Thêm tuỳ chọn",
+      "optionsHint": "Để trống giá cộng thêm là miễn phí. Tạm hết một tuỳ chọn và giá riêng theo chi nhánh đặt ở màn Giá theo chi nhánh.",
+      "usedByTitle": "Đang gán cho các món",
+      "unused": "Chưa món nào dùng nhóm này.",
+      "delete": "Xoá nhóm",
+      "save": "Lưu nhóm tuỳ chọn"
+    },
+    "confirmDelete": {
+      "title": "Xoá nhóm {{name}}?",
+      "body": "Chỉ xoá được nhóm không còn gán cho món nào. Đơn cũ vẫn giữ tuỳ chọn lúc bán.",
+      "confirm": "Xoá nhóm"
+    },
+    "toast": {
+      "created": "Đã thêm nhóm {{name}}.",
+      "saved": "Đã lưu nhóm {{name}}.",
+      "deleted": "Đã xoá nhóm {{name}}."
+    },
+    "errors": {
+      "count": "Nhập một số nguyên trong khoảng cho phép.",
+      "aboveMax": "Tối thiểu không được lớn hơn tối đa.",
+      "aboveOptions": "Tối thiểu không được lớn hơn số tuỳ chọn.",
+      "tooManyDefaults": "Số tuỳ chọn chọn sẵn vượt quá số được chọn tối đa.",
+      "noOptions": "Thêm ít nhất một tuỳ chọn."
     }
   },
   "productForm": {
