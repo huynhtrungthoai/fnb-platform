@@ -36,6 +36,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   MEDIA_TOO_LARGE: 413,
   CATEGORY_NOT_EMPTY: 409,
   SKU_TAKEN: 409,
+  MODIFIER_GROUP_IN_USE: 409,
   INTERNAL_ERROR: 500,
 };
 

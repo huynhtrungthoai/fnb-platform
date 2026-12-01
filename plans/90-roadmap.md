@@ -18,7 +18,7 @@ Cập nhật lần cuối: **2026-12-01**
 | Chuẩn bị | P | Tài liệu, quy chuẩn, chốt quyết định | Đang làm | 10/13 |
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
-| GĐ 1 | M2 | Thực đơn | Đang làm | 3/16 |
+| GĐ 1 | M2 | Thực đơn | Đang làm | 4/16 |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Chưa bắt đầu | 0/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
@@ -124,7 +124,7 @@ Kết quả: tạo được thực đơn đầy đủ có tuỳ chọn, giá the
 - [x] **M2-01** Schema và migration nhóm `catalog` (tên hai ngôn ngữ `{vi, en}`, cột tìm kiếm bỏ dấu có chỉ mục) — *thêm bảng `branch_modifiers` cho tạm hết tuỳ chọn theo chi nhánh; mô tả ở 11 mục "Dữ liệu chính"*
 - [x] **M2-02** API nhóm món, sắp xếp — MENU-01, 02, 03 — *theo mockup TD1: màu chọn trong 6 màu thương hiệu, hai cờ hiện trên POS / kênh khách (migration `0012`). Tăng phiên bản thực đơn làm ở M2-07 (`TODO(M2-07)`); mục đích ảnh `menu` cho upload làm cùng màn hình ở M2-08; trạm chế biến mặc định của nhóm làm ở M4*
 - [x] **M2-03** API món và biến thể — MENU-10, 11, 12, 14, 15, 16 — *mockup form món (`admin-menu-edit`) chưa có loại món, đơn vị tính, thuế suất riêng: thêm vào mockup khi dựng form ở M2-10. Trạm chế biến (MENU-13) làm ở M4*
-- [ ] **M2-04** API nhóm tuỳ chọn, tuỳ chọn, gán cho món — MENU-20 → 25
+- [x] **M2-04** API nhóm tuỳ chọn, tuỳ chọn, gán cho món — MENU-20 → 25 — *MENU-24 (tạm hết tuỳ chọn) là theo chi nhánh, làm cùng M2-05; chọn lặp đặt ở cấp nhóm theo mockup TD2*
 - [ ] **M2-05** API bật/tắt, giá theo chi nhánh, tạm hết — MENU-30, 31, 32
 - [ ] **M2-06** Sao chép cấu hình giữa chi nhánh — MENU-33
 - [ ] **M2-07** Phiên bản thực đơn theo chi nhánh + API snapshot trả toàn bộ thực đơn của chi nhánh — MENU-40
@@ -395,3 +395,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-01 | Bắt đầu M2. Xong M2-01: schema `catalog` (9 bảng, thêm `branch_modifiers` so với plan), migration `0010_catalog-search` (extension `unaccent`, `pg_trgm`; hàm `fnb_unaccent`, `fnb_search_text` IMMUTABLE) và `0011_catalog`; cột sinh sẵn `name_search` có chỉ mục trigram. Ràng buộc trong CSDL: khoảng chọn của nhóm tuỳ chọn, SKU duy nhất trong món chưa xoá, một biến thể mặc định, giá chi nhánh đúng một đối tượng. Test `schema.int.test.ts`. Câu hỏi mở của 11 (giá theo kênh bán) chưa ai trả lời: làm theo mặc định của plan, chưa có giá theo kênh. |
 | 2026-12-01 | Xong M2-02: module `catalog` với `GET/POST/PATCH/DELETE /categories`, `PUT /categories/order`; khai báo `menu.view`, `menu.manage` (06 mục 4.2); mã lỗi `CATEGORY_NOT_EMPTY`; hành động audit `category.*`. Theo mockup TD1, `categories.is_hidden` đổi thành `show_on_pos` và `show_online` (migration `0012`), `color` là một trong 6 tên màu. Test `categories.int.test.ts`. |
 | 2026-12-01 | Xong M2-03: `GET/POST/PATCH/DELETE /products`, `POST /products/:id/duplicate`, `/deactivate`, `/activate`. Biến thể gửi theo cả danh sách; quy tắc giá `checkProductPricing` nằm trong contract để form Admin dùng lại; tìm không dấu qua `matchesNameSearch` (`src/db/search.ts`, `escapeLike` dùng chung với `users`). Mã lỗi `SKU_TAKEN`, hành động audit `product.*`. Pipe validate trả tên quy tắc từ `params.rule` của lỗi tự định nghĩa (40 mục 5). Test `products.int.test.ts`, `products.test.ts`. |
+| 2026-12-01 | Xong M2-04: `GET/POST/PATCH/DELETE /modifier-groups` (tuỳ chọn gửi theo cả danh sách, `usedBy` cho MENU-25), `PUT /products/:id/modifier-groups`; món trả về có `modifierGroupIds`. Quy tắc `checkModifierGroup` trong contract. Theo mockup TD2, chọn lặp một tuỳ chọn là cài đặt của nhóm: `modifier_groups.max_repeat` thay `modifiers.max_quantity` (migration `0013`). Mã lỗi `MODIFIER_GROUP_IN_USE`. |

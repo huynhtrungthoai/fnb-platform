@@ -3,14 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { createBranch } from '../../test/auth-helpers.js';
 import { createTestApp } from '../../test/test-app.js';
-import {
-  branchPrices,
-  categories,
-  modifierGroups,
-  modifiers,
-  products,
-  productVariants,
-} from './schema.js';
+import { branchPrices, categories, modifierGroups, products, productVariants } from './schema.js';
 
 import type { TestApp } from '../../test/test-app.js';
 
@@ -105,19 +98,13 @@ describe('constraints', () => {
     expect(await failureCode(insert(1, 1))).toBeUndefined();
   });
 
-  it('allows max_quantity above 1 but never below', async () => {
-    const [group] = await test.db
-      .insert(modifierGroups)
-      .values({ name: { vi: 'Thêm topping' }, maxSelect: 3 })
-      .returning({ id: modifierGroups.id });
-    const insert = (maxQuantity: number) =>
-      test.db.insert(modifiers).values({
-        groupId: group?.id ?? '',
-        name: { vi: 'Thêm phô mai' },
-        priceDelta: 10_000,
-        maxQuantity,
-      });
+  it('keeps max_repeat between 1 and 10', async () => {
+    const insert = (maxRepeat: number) =>
+      test.db
+        .insert(modifierGroups)
+        .values({ name: { vi: 'Thêm topping' }, maxSelect: 3, maxRepeat });
     expect(await failureCode(insert(0))).toBe('23514');
+    expect(await failureCode(insert(11))).toBe('23514');
     expect(await failureCode(insert(2))).toBeUndefined();
   });
 

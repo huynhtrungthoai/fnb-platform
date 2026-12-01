@@ -1,9 +1,10 @@
-import { Controller, Delete, Get, HttpCode, Patch, Post } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Patch, Post, Put } from '@nestjs/common';
 
 import {
   createProductSchema,
   productListQuerySchema,
   productSchema,
+  setProductModifierGroupsSchema,
   updateProductSchema,
 } from '@fnb/contract';
 
@@ -14,7 +15,13 @@ import { ProductsService } from './products.service.js';
 
 import type { AuthContext } from '../../common/decorators/access.decorators.js';
 import type { Paginated } from '../../common/http/pagination.js';
-import type { CreateProduct, Product, ProductListQuery, UpdateProduct } from '@fnb/contract';
+import type {
+  CreateProduct,
+  Product,
+  ProductListQuery,
+  SetProductModifierGroups,
+  UpdateProduct,
+} from '@fnb/contract';
 
 /** The shared menu is the same at every branch: reading it needs `menu.view` at any branch. */
 const ANY_BRANCH = { branch: 'any' } as const;
@@ -60,6 +67,17 @@ export class ProductsController {
     @ZBody(updateProductSchema) body: UpdateProduct,
   ): Promise<Product> {
     return this.products.update(id, body);
+  }
+
+  @RequirePermission('menu.manage')
+  @Audited('product.set_modifier_groups')
+  @ZResponse(productSchema, { summary: 'Set the modifier groups a product offers, in order' })
+  @Put(':id/modifier-groups')
+  setModifierGroups(
+    @UuidParam() id: string,
+    @ZBody(setProductModifierGroupsSchema) body: SetProductModifierGroups,
+  ): Promise<Product> {
+    return this.products.setModifierGroups(id, body.groupIds);
   }
 
   @RequirePermission('menu.manage')

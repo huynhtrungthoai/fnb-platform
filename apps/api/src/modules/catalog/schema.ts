@@ -137,7 +137,8 @@ export const productVariants = pgTable(
 
 /**
  * Modifier groups (MENU-20): "required, pick 1" is `min_select = 1, max_select = 1`. Required
- * means `min_select >= 1`; there is no separate flag to disagree with it.
+ * means `min_select >= 1`; there is no separate flag to disagree with it. `max_repeat > 1` lets
+ * one option be picked several times, "extra cheese x2" (MENU-22, mockup TD2).
  */
 export const modifierGroups = pgTable(
   'modifier_groups',
@@ -150,6 +151,7 @@ export const modifierGroups = pgTable(
       .generatedAlwaysAs((): SQL => nameSearch(modifierGroups.name)),
     minSelect: integer('min_select').notNull().default(0),
     maxSelect: integer('max_select').notNull().default(1),
+    maxRepeat: integer('max_repeat').notNull().default(1),
   },
   (table) => [
     index('modifier_groups_name_search_idx').using('gin', table.nameSearch.op('gin_trgm_ops')),
@@ -157,10 +159,11 @@ export const modifierGroups = pgTable(
       'modifier_groups_select_range',
       sql`${table.minSelect} >= 0 and ${table.maxSelect} >= 1 and ${table.minSelect} <= ${table.maxSelect}`,
     ),
+    check('modifier_groups_max_repeat', sql`${table.maxRepeat} between 1 and 10`),
   ],
 );
 
-/** Options of a modifier group (MENU-21, 22). `max_quantity > 1` allows "extra cheese x2". */
+/** Options of a modifier group (MENU-21). */
 export const modifiers = pgTable(
   'modifiers',
   {
@@ -172,13 +175,11 @@ export const modifiers = pgTable(
     name: localizedText('name').notNull(),
     priceDelta: moneyVnd('price_delta').notNull().default(0),
     isDefault: boolean('is_default').notNull().default(false),
-    maxQuantity: integer('max_quantity').notNull().default(1),
     sortOrder: integer('sort_order').notNull().default(0),
   },
   (table) => [
     index('modifiers_group_idx').on(table.groupId, table.sortOrder),
     check('modifiers_price_delta_not_negative', sql`${table.priceDelta} >= 0`),
-    check('modifiers_max_quantity', sql`${table.maxQuantity} >= 1`),
   ],
 );
 

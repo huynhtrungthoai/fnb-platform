@@ -46,6 +46,10 @@ export const AUDIT_ACTIONS = [
   'product.deactivate',
   'product.activate',
   'product.delete',
+  'product.set_modifier_groups',
+  'modifier_group.create',
+  'modifier_group.update',
+  'modifier_group.delete',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

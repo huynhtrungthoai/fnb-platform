@@ -7,6 +7,7 @@ import { Paginated } from '../../common/http/pagination.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../../db/errors.js';
 import { AuditService } from '../audit/audit.service.js';
 import { CategoriesRepository } from './categories.repository.js';
+import { ModifierGroupsService } from './modifier-groups.service.js';
 import { ProductsRepository } from './products.repository.js';
 
 import type { ProductRow, VariantRow, VariantValues } from './products.repository.js';
@@ -22,7 +23,11 @@ import type {
 const toBps = (percent: number): number => Math.round(percent * 100);
 const toPercent = (bps: number): number => bps / 100;
 
-function toProduct(row: ProductRow, variants: readonly VariantRow[]): Product {
+function toProduct(
+  row: ProductRow,
+  variants: readonly VariantRow[],
+  modifierGroupIds: readonly string[],
+): Product {
   return {
     id: row.id,
     categoryId: row.categoryId,
@@ -44,6 +49,7 @@ function toProduct(row: ProductRow, variants: readonly VariantRow[]): Product {
       isDefault: variant.isDefault,
       sortOrder: variant.sortOrder,
     })),
+    modifierGroupIds: [...modifierGroupIds],
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -74,17 +80,23 @@ export class ProductsService {
   constructor(
     private readonly repository: ProductsRepository,
     private readonly categories: CategoriesRepository,
+    private readonly modifierGroups: ModifierGroupsService,
     private readonly audit: AuditService,
   ) {}
 
   async list(query: ProductListQuery): Promise<Paginated<Product>> {
     const categoryIds = query.categoryId ? await this.categoryWithChildren(query.categoryId) : null;
     const { rows, total } = await this.repository.list(query, categoryIds);
-    const variants = await this.repository.variantsOf(rows.map((row) => row.id));
+    const ids = rows.map((row) => row.id);
+    const [variants, groups] = await Promise.all([
+      this.repository.variantsOf(ids),
+      this.repository.modifierGroupIdsByProduct(ids),
+    ]);
     const products = rows.map((row) =>
       toProduct(
         row,
         variants.filter((variant) => variant.productId === row.id),
+        groups.get(row.id) ?? [],
       ),
     );
     return new Paginated(products, total, query);
@@ -92,7 +104,11 @@ export class ProductsService {
 
   async getById(id: string): Promise<Product> {
     const row = await this.requireRow(id);
-    return toProduct(row, await this.repository.variantsOf([id]));
+    const [variants, groups] = await Promise.all([
+      this.repository.variantsOf([id]),
+      this.repository.modifierGroupIdsByProduct([id]),
+    ]);
+    return toProduct(row, variants, groups.get(id) ?? []);
   }
 
   async create(input: CreateProduct, createdBy: string): Promise<Product> {
@@ -196,7 +212,7 @@ export class ProductsService {
         price: variant.price,
         isDefault: variant.isDefault,
       })),
-      await this.repository.modifierGroupIdsOf(id),
+      (await this.repository.modifierGroupIdsByProduct([id])).get(id) ?? [],
     );
     const copy = await this.getById(row.id);
     this.audit.describe({
@@ -213,6 +229,21 @@ export class ProductsService {
   async setActive(id: string, isActive: boolean): Promise<Product> {
     const before = await this.getById(id);
     await this.repository.update(id, { isActive }, undefined);
+    const after = await this.getById(id);
+    this.audit.describe({ entityType: 'product', entityId: id, before, after, branchId: null });
+    // TODO(M2-07): bump the catalog version of every branch.
+    return after;
+  }
+
+  /** MENU-23: the modifier groups the product offers, in order. */
+  async setModifierGroups(id: string, groupIds: readonly string[]): Promise<Product> {
+    const before = await this.getById(id);
+    const duplicate = groupIds.findIndex((groupId, index) => groupIds.indexOf(groupId) !== index);
+    if (duplicate >= 0) {
+      throw invalid([{ path: `groupIds.${duplicate}`, rule: 'duplicate' }], 'Group listed twice');
+    }
+    await this.modifierGroups.assertExist(groupIds);
+    await this.repository.setModifierGroups(id, groupIds);
     const after = await this.getById(id);
     this.audit.describe({ entityType: 'product', entityId: id, before, after, branchId: null });
     // TODO(M2-07): bump the catalog version of every branch.

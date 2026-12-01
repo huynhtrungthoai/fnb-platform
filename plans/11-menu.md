@@ -46,7 +46,7 @@ Quản lý thực đơn một lần ở cấp doanh nghiệp, bán được ở 
 |---|---|
 | MENU-20 | Tạo nhóm tuỳ chọn: tên, bắt buộc hay không, chọn tối thiểu, chọn tối đa |
 | MENU-21 | Tuỳ chọn trong nhóm: tên, giá cộng thêm, mặc định được chọn, thứ tự |
-| MENU-22 | Cho phép chọn một tuỳ chọn nhiều lần (ví dụ thêm phô mai x2), có giới hạn |
+| MENU-22 | Cho phép chọn một tuỳ chọn nhiều lần (ví dụ thêm phô mai x2), có giới hạn; đặt ở cấp nhóm (`max_repeat`, mockup TD2) |
 | MENU-23 | Gán một nhóm tuỳ chọn cho nhiều món; một món có nhiều nhóm, có thứ tự |
 | MENU-24 | Tạm hết một tuỳ chọn mà không ảnh hưởng món |
 | MENU-25 | Xem nhóm tuỳ chọn đang được dùng ở những món nào |
@@ -90,8 +90,8 @@ Schema (M2-01, `apps/api/src/modules/catalog/schema.ts`, migration `0010_catalog
 | `categories` | `parent_id` (một cấp, service kiểm), `color` là **tên màu** trong `CATEGORY_COLORS` (`red`, `orange`, `amber`, `blue`, `green`, `brown`, mockup TD1) chứ không phải mã màu, `sort_order`, `show_on_pos` và `show_online` (hiện trên POS, trên kênh khách; migration `0012`), xoá mềm |
 | `products` | `kind`: `standard` / `open_price` (nhập giá lúc bán, `price` null) / `addon` (chỉ bán kèm); `price` là giá chung khi món không có biến thể; `sku` duy nhất trong các món chưa xoá; `tax_rate_bps` null = theo chi nhánh; `is_active = false` là ngừng bán vĩnh viễn |
 | `product_variants` | Giá riêng mỗi biến thể; tối đa một biến thể mặc định mỗi món |
-| `modifier_groups` | `min_select`, `max_select` có ràng buộc `0 ≤ min ≤ max`, `max ≥ 1`; bắt buộc = `min_select ≥ 1`, không có cờ riêng |
-| `modifiers` | `price_delta ≥ 0`, `max_quantity ≥ 1` (MENU-22) |
+| `modifier_groups` | `min_select`, `max_select` có ràng buộc `0 ≤ min ≤ max`, `max ≥ 1`; bắt buộc = `min_select ≥ 1`, không có cờ riêng; `max_repeat` 1–10: số lần tối đa chọn **một** tuỳ chọn (MENU-22, migration `0013`, trước là `modifiers.max_quantity`) |
+| `modifiers` | `price_delta ≥ 0` |
 | `branch_products`, `branch_modifiers` | Không có dòng = bán theo cấu hình chung. Tạm hết khi `sold_out_at` có giá trị và `sold_out_until` null (mở tay) hoặc còn ở tương lai (đầu ngày kinh doanh sau) |
 | `branch_prices` | Mỗi dòng đúng một trong `product_id`, `variant_id`, `modifier_id`; mỗi chi nhánh một giá cho mỗi đối tượng |
 | `catalog_versions` | Một dòng mỗi chi nhánh, `version` tăng khi thực đơn chi nhánh đó đổi |
@@ -112,6 +112,11 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 | `POST /products/:id/duplicate` | `menu.manage` | MENU-16: chép tên, giá, biến thể, nhóm tuỳ chọn; bỏ mã (vì phải duy nhất); bản sao ở trạng thái ngừng bán để không bán trước khi sửa |
 | `POST /products/:id/deactivate`, `/activate` | `menu.manage` | MENU-15: ngừng bán vĩnh viễn / bán lại ở mọi chi nhánh |
 | `DELETE /products/:id` | `menu.manage` | Xoá mềm món và biến thể; mã được giải phóng |
+| `PUT /products/:id/modifier-groups` | `menu.manage` | MENU-23: `{ groupIds }` theo thứ tự; món trả về có `modifierGroupIds` |
+| `GET /modifier-groups` | `menu.view` ở chi nhánh bất kỳ | Kèm tuỳ chọn, `isRequired`, `usedByCount` |
+| `GET /modifier-groups/:id` | `menu.view` ở chi nhánh bất kỳ | Thêm `usedBy`: các món đang dùng nhóm (MENU-25) |
+| `POST /modifier-groups`, `PATCH /modifier-groups/:id` | `menu.manage` | `modifiers` là toàn bộ danh sách (như biến thể). Quy tắc `checkModifierGroup` (contract) kiểm trên nhóm sau khi sửa: `min ≤ max`, `min` không quá số tuỳ chọn, số tuỳ chọn chọn sẵn không quá `max` |
+| `DELETE /modifier-groups/:id` | `menu.manage` | Xoá mềm; nhóm còn gán cho món trả `409 MODIFIER_GROUP_IN_USE` |
 
 ## Mã quyền
 

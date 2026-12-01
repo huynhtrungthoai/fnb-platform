@@ -57,6 +57,8 @@ export const productSchema = z.object({
   sortOrder: z.number().int(),
   /** In display order; empty when the product has a single price. */
   variants: z.array(productVariantSchema),
+  /** Modifier groups offered, in order (MENU-23). */
+  modifierGroupIds: z.array(z.uuid()),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

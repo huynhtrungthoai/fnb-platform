@@ -196,13 +196,36 @@ export class ProductsRepository {
     });
   }
 
-  /** Modifier groups offered by a product, in order. */
-  async modifierGroupIdsOf(productId: string): Promise<string[]> {
+  /** Modifier groups offered by each product, in order (MENU-23). */
+  async modifierGroupIdsByProduct(productIds: readonly string[]): Promise<Map<string, string[]>> {
+    const byProduct = new Map<string, string[]>();
+    if (productIds.length === 0) {
+      return byProduct;
+    }
     const rows = await this.db
-      .select({ groupId: productModifierGroups.groupId })
+      .select({
+        productId: productModifierGroups.productId,
+        groupId: productModifierGroups.groupId,
+      })
       .from(productModifierGroups)
-      .where(eq(productModifierGroups.productId, productId))
+      .where(inArray(productModifierGroups.productId, [...productIds]))
       .orderBy(asc(productModifierGroups.sortOrder));
-    return rows.map((row) => row.groupId);
+    for (const row of rows) {
+      byProduct.set(row.productId, [...(byProduct.get(row.productId) ?? []), row.groupId]);
+    }
+    return byProduct;
+  }
+
+  /** Makes the product offer exactly these groups, in this order. */
+  async setModifierGroups(productId: string, groupIds: readonly string[]): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.delete(productModifierGroups).where(eq(productModifierGroups.productId, productId));
+      if (groupIds.length > 0) {
+        await tx
+          .insert(productModifierGroups)
+          .values(groupIds.map((groupId, index) => ({ productId, groupId, sortOrder: index })));
+      }
+      await tx.update(products).set({ updatedAt: new Date() }).where(eq(products.id, productId));
+    });
   }
 }
