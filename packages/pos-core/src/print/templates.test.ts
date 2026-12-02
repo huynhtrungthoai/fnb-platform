@@ -249,6 +249,20 @@ describe('bill details', () => {
     expect(text(document)).toMatch(/Món\s+SL\s+Đơn giá\s+T\.Tiền/);
   });
 
+  it('prints a tip apart from the total, and cash tips on the shift report (PAY-05)', () => {
+    const output = text(
+      buildBillDocument(bill({ tipAmount: 20_000 }), { paper: 'k57' }, PRINT_TEXT, TEMPLATE),
+    );
+    expect(output).toMatch(/Tip\s+20\.000/);
+    expect(text(buildBillDocument(bill(), { paper: 'k57' }, PRINT_TEXT, TEMPLATE))).not.toMatch(
+      /Tip/,
+    );
+    const report = text(
+      buildShiftReportDocument({ ...SHIFT, cashTips: 30_000 }, { paper: 'k57' }, PRINT_TEXT),
+    );
+    expect(report).toMatch(/Tip tiền mặt\s+30\.000/);
+  });
+
   it('prints copies set on the template', () => {
     expect(
       buildBillDocument(bill(), { paper: 'k57' }, PRINT_TEXT, { ...TEMPLATE, copies: 2 }).copies,

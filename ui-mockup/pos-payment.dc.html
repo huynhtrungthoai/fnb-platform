@@ -68,6 +68,7 @@ a{color:#CA0404}a:hover{color:#9C0303}
             <span style="font-size: 13px; color: var(--text-muted)">Cần thu</span>
             <span class="num" style="font-size: 36px; font-weight: 700; line-height: 1.2">198.000 ₫</span>
             <span style="font-size: 13px; color: var(--text-muted)">Đã trừ giảm giá 10.000 ₫</span>
+            <span style="font-size: 13px; color: var(--text-muted)">Tip <span class="num">20.000 ₫</span> · không tính vào doanh thu (PAY-05, D-54)</span>
           </div>
 
           <span style="font-size: 14px; font-weight: 600">Phương thức</span>
@@ -96,17 +97,24 @@ a{color:#CA0404}a:hover{color:#9C0303}
             <button type="button" class="num" style="height: 56px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-size: 16px; font-weight: 600">500.000</button>
             <button type="button" style="height: 56px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-size: 15px; font-weight: 600">Chia nhiều cách</button>
           </div>
+          <!-- Tip (M3-37, D-54): "Thêm tip" mở ô MoneyInput "Tiền tip" với số gợi ý; bấm lại là "Bỏ tip" -->
+          <button type="button" aria-pressed="true" style="height: 56px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-size: 15px; font-weight: 600">Bỏ tip</button>
         </div>
 
         <!-- Right: MoneyInput + NumPad -->
         <div style="width: 360px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px">
+          <label style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 14px; font-weight: 600">Tiền tip</span>
+            <span class="num" style="height: 48px; display: flex; align-items: center; justify-content: flex-end; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 10px; font-size: 22px; font-weight: 700">20.000 ₫</span>
+            <span style="font-size: 12px; color: var(--text-muted)">Gợi ý 5.000 · 10.000 · 20.000 · 50.000</span>
+          </label>
           <label style="display: flex; flex-direction: column; gap: 6px">
             <span style="font-size: 14px; font-weight: 600">Khách đưa</span>
             <span class="num" style="height: 64px; display: flex; align-items: center; justify-content: flex-end; padding: 0 16px; border: 2px solid var(--primary); border-radius: 10px; font-size: 30px; font-weight: 700">300.000 ₫</span>
           </label>
           <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; border-radius: 10px; background: var(--success-subtle); color: var(--success-text)">
             <span style="font-size: 15px; font-weight: 600">Tiền thừa</span>
-            <span class="num" style="font-size: 26px; font-weight: 700">102.000 ₫</span>
+            <span class="num" style="font-size: 26px; font-weight: 700">82.000 ₫</span>
           </div>
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
             <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">

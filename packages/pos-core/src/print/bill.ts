@@ -84,6 +84,8 @@ export interface BillData {
   change: number | null;
   /** Cash rounding (`rounding_amount`), 0 when none. */
   roundingAmount: number;
+  /** Tips given with the payments (PAY-05), outside the total; 0 when none. */
+  tipAmount?: number;
   /** 0 for the first print; reprints are marked (PRINT-24). */
   reprintCount: number;
   /** Transfer QR payload for the provisional bill. */
@@ -234,6 +236,10 @@ function writePayments(doc: DocumentBuilder, data: BillData, text: PrintText) {
   }
   for (const payment of data.payments) {
     doc.pair(payment.method, format.money(payment.amount));
+  }
+  const tip = data.tipAmount ?? 0;
+  if (tip > 0) {
+    doc.pair(labels.tip, format.money(tip));
   }
   if (data.cashReceived !== null) {
     doc.pair(labels.cashReceived, format.money(data.cashReceived));

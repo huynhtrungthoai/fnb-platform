@@ -29,6 +29,8 @@ export interface ShiftReportData {
   refundTotal: number;
   openingCash: number;
   cashSales: number;
+  /** Cash tips kept in the drawer (PAY-05); counted in the expected cash. */
+  cashTips?: number;
   cashRefunds: number;
   payIns: number;
   payOuts: number;
@@ -79,6 +81,9 @@ export function buildShiftReportDocument(
 
   doc.pair(labels.openingCash, money(data.openingCash));
   doc.pair(labels.cashSales, money(data.cashSales));
+  if ((data.cashTips ?? 0) > 0) {
+    doc.pair(labels.cashTips, money(data.cashTips ?? 0));
+  }
   doc.pair(labels.cashRefunds, minus(data.cashRefunds));
   doc.pair(labels.payIns, money(data.payIns));
   doc.pair(labels.payOuts, minus(data.payOuts));

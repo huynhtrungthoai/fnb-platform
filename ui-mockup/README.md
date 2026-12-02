@@ -4,7 +4,7 @@ Bản thiết kế mẫu (mockup) của POS, KDS, Admin, web khách, app khách 
 
 Bản sống trên canvas (riêng tư, chủ sở hữu chia sẻ qua menu Share): https://claude.ai/artifact/B2DQi4zSqiw4iVURwHxkjw
 
-Lưu ngày 2026-11-26, khớp phiên bản canvas `1795706752-b8f6`, **trừ `pos-sale.dc.html`** (thêm hộp chọn tuỳ chọn khi chạm món), **`admin-login.dc.html`** (2026-11-27, M1-18: sáu ô PIN thay bằng một ô "PIN hoặc mật khẩu" theo plan 10) và **`admin-menu-edit.dc.html`** (2026-12-01, M2-10: thêm hàng Loại món, Thuế suất riêng, Đơn vị tính theo plan 11; ảnh tối đa 10 MB theo `MAX_UPLOAD_BYTES`): các file này đã sửa trong repo và chưa đưa lên canvas. Canvas có bốn trang: **Nền tảng**, **POS**, **Web**, **Mobile**. Mỗi trang nền tảng có hàng trên là đặc tả và bảng component, các hàng dưới là luồng màn hình đánh số theo thứ tự người dùng đi.
+Lưu ngày 2026-11-26, khớp phiên bản canvas `1795706752-b8f6`, **trừ `pos-payment.dc.html`** (2026-12-02, M3-37: ô tip), **`pos-sale.dc.html`** (thêm hộp chọn tuỳ chọn khi chạm món), **`admin-login.dc.html`** (2026-11-27, M1-18: sáu ô PIN thay bằng một ô "PIN hoặc mật khẩu" theo plan 10) và **`admin-menu-edit.dc.html`** (2026-12-01, M2-10: thêm hàng Loại món, Thuế suất riêng, Đơn vị tính theo plan 11; ảnh tối đa 10 MB theo `MAX_UPLOAD_BYTES`): các file này đã sửa trong repo và chưa đưa lên canvas. Canvas có bốn trang: **Nền tảng**, **POS**, **Web**, **Mobile**. Mỗi trang nền tảng có hàng trên là đặc tả và bảng component, các hàng dưới là luồng màn hình đánh số theo thứ tự người dùng đi.
 
 Cách đọc khi làm một component: mở `spec-<nền tảng>.dc.html` để lấy tên, props, biến thể, trạng thái và màn hình dùng; xem hình ở `ds-<nền tảng>-*.dc.html`; xem nó nằm trong luồng nào ở các màn đánh số.
 
@@ -53,7 +53,7 @@ Code POS web làm theo các màn trên; những điểm dưới đây khác mock
 | Màn | Khác biệt |
 |---|---|
 | `pos-sale` | Nút giảm giá cả đơn ghi "Giảm cả đơn" (dòng giỏ đã có nút "Giảm giá"); thêm nút "Phụ thu" và "Khách" ở chân giỏ; ghi chú món nhập tự do, chưa có ghi chú mẫu |
-| `pos-payment` | Có dòng "Làm tròn tiền mặt" khi khoản tiền mặt trả nốt bị làm tròn lên (D-46); chia nhiều cách nằm ngay trên màn thanh toán thay cho màn `pos-split-pay` riêng; chưa có ô tip |
+| `pos-payment` | Có dòng "Làm tròn tiền mặt" khi khoản tiền mặt trả nốt bị làm tròn lên (D-46); chia nhiều cách nằm ngay trên màn thanh toán thay cho màn `pos-split-pay` riêng. Ô tip (M3-37, D-54) đã vẽ trong file `pos-payment.dc.html` của repo (nút "Thêm tip"/"Bỏ tip", ô "Tiền tip", dòng Tip dưới "Cần thu"; tiền thừa trừ cả tip), chưa đưa lên canvas |
 | `pos-paid` | Nút "In lại" in bản có dấu BẢN IN LẠI; số thứ tự offline có tiền tố máy (`P01-015`). In lại cần `order.reprint`, thiếu thì mở `ApprovalDialog` như `pos-approval` (M3-36) |
 | `pos-shift-summary` | Thêm nút "Mở két" (quyền `order.open_drawer`) mở hộp nhập lý do; lần mở két được ghi nhật ký (M3-36, D-53) |
 | `pos-order-list` | Hai nguồn "Máy này" (offline) và "Cả chi nhánh" (cần mạng) |

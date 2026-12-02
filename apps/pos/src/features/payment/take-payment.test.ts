@@ -92,6 +92,7 @@ describe('payment figures (POS-30, D-46)', () => {
       paid: 0,
       due: 52_300,
       rounding: 700,
+      tip: 0,
       toCollect: 53_000,
       change: 47_000,
     });
@@ -99,6 +100,30 @@ describe('payment figures (POS-30, D-46)', () => {
       paymentFigures(draft, snapshot, { method: 'card', amount: 52_300, tendered: null }).rounding,
     ).toBe(0);
     expect(quickCashAmounts(53_000)).toEqual([53_000, 100_000, 200_000, 500_000]);
+  });
+});
+
+describe('tip (PAY-05, D-54)', () => {
+  it('adds the tip to what the customer pays, not to the order', async () => {
+    const draft = teaAndFish();
+    const figures = paymentFigures(draft, snapshot, {
+      method: 'cash',
+      amount: 52_300,
+      tendered: 100_000,
+      tip: 20_000,
+    });
+    expect(figures).toMatchObject({ total: 52_300, rounding: 700, tip: 20_000, toCollect: 73_000 });
+    expect(figures.change).toBe(27_000);
+    const result = await takePayment(
+      draft,
+      { method: 'cash', amount: 52_300, tendered: 100_000, tip: 20_000, reference: null },
+      context(),
+    );
+    const paid = result.ok ? result.paidOrder : null;
+    expect(paid?.total).toBe(52_300);
+    expect(paid?.payments[0]).toMatchObject({ tipAmount: 20_000, change: 27_000 });
+    const sent = (await engine.listOpen()).reverse();
+    expect(sent[1]?.payload).toMatchObject({ tipAmount: 20_000, roundingAmount: 700 });
   });
 });
 

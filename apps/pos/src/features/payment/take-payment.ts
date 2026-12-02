@@ -25,6 +25,8 @@ export interface PaymentInput {
   amount: number;
   /** Cash handed over; cash only. */
   tendered: number | null;
+  /** PAY-05: tip on top of the amount, outside the order total (D-54). */
+  tip?: number;
   reference: string | null;
 }
 
@@ -34,7 +36,8 @@ export interface PaymentFigures {
   paid: number;
   due: number;
   rounding: number;
-  /** What the customer hands over at least: amount + rounding. */
+  tip: number;
+  /** What the customer pays at least: amount + rounding + tip (15 "API thanh toán"). */
   toCollect: number;
   change: number;
 }
@@ -43,7 +46,7 @@ export interface PaymentFigures {
 export function paymentFigures(
   draft: DraftOrder,
   snapshot: SyncSnapshot | null,
-  input: Pick<PaymentInput, 'method' | 'amount' | 'tendered'>,
+  input: Pick<PaymentInput, 'method' | 'amount' | 'tendered' | 'tip'>,
 ): PaymentFigures {
   const total = draftTotals(draft, snapshot).total;
   const paid = draft.payments.reduce((sum, payment) => sum + payment.amount, 0);
@@ -52,17 +55,18 @@ export function paymentFigures(
     { method: input.method, amount: input.amount, due },
     cashRoundingFromBranch(snapshot?.settings),
   );
-  const toCollect = input.amount + rounding;
+  const tip = Math.max(input.tip ?? 0, 0);
+  const toCollect = input.amount + rounding + tip;
   const change =
     input.method === 'cash' && input.tendered !== null
       ? Math.max(input.tendered - toCollect, 0)
       : 0;
-  return { total, paid, due, rounding, toCollect, change };
+  return { total, paid, due, rounding, tip, toCollect, change };
 }
 
 /** Why a payment was not taken. */
 export type PaymentProblem =
-  'no_shift' | 'invalid_amount' | 'tendered_too_low' | 'method_unavailable';
+  'no_shift' | 'invalid_amount' | 'invalid_tip' | 'tendered_too_low' | 'method_unavailable';
 
 export interface TakePaymentContext {
   snapshot: SyncSnapshot | null;
@@ -106,6 +110,9 @@ export async function takePayment(
   if (!Number.isSafeInteger(input.amount) || input.amount <= 0 || input.amount > figures.due) {
     return { ok: false, problem: 'invalid_amount' };
   }
+  if (!Number.isSafeInteger(figures.tip)) {
+    return { ok: false, problem: 'invalid_tip' };
+  }
   const isCash = input.method === 'cash';
   const tendered = isCash ? (input.tendered ?? figures.toCollect) : null;
   if (tendered !== null && tendered < figures.toCollect) {
@@ -132,6 +139,7 @@ export async function takePayment(
     tendered,
     change: tendered === null ? 0 : tendered - figures.toCollect,
     roundingAmount: figures.rounding,
+    tipAmount: figures.tip,
     reference: isCash ? null : input.reference,
     at: now.toISOString(),
     cashSessionId: shift.id,
@@ -141,7 +149,7 @@ export async function takePayment(
     method: payment.method,
     amount: payment.amount,
     tendered: payment.tendered,
-    tipAmount: 0,
+    tipAmount: payment.tipAmount,
     roundingAmount: payment.roundingAmount,
     reference: payment.reference,
     actorUserId: session.userId,

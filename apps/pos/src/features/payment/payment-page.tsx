@@ -45,6 +45,8 @@ const METHODS: readonly { method: PaymentMethod; icon: IconName }[] = [
 
 /** Cash notes suggested above the amount to collect (POS-30). */
 const NOTES = [50_000, 100_000, 200_000, 500_000];
+/** Quick tip amounts (PAY-05); any amount can be typed. */
+const TIP_AMOUNTS = [5_000, 10_000, 20_000, 50_000];
 
 /** Quick cash amounts: the exact amount, then round notes above it. */
 export function quickCashAmounts(toCollect: number): number[] {
@@ -73,13 +75,16 @@ export function PaymentPage() {
   const [partAmount, setPartAmount] = useState(0);
   const [tendered, setTendered] = useState<number | null>(null);
   const [reference, setReference] = useState('');
+  const [hasTip, setHasTip] = useState(false);
+  const [tip, setTip] = useState(0);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const locale = i18n.language === 'en' ? 'en' : 'vi';
 
   const base = paymentFigures(draft, snapshot, { method, amount: 0, tendered: null });
   const amount = isSplit ? Math.min(partAmount, base.due) : base.due;
-  const figures = paymentFigures(draft, snapshot, { method, amount, tendered });
+  const tipAmount = hasTip ? tip : 0;
+  const figures = paymentFigures(draft, snapshot, { method, amount, tendered, tip: tipAmount });
   const cashGiven = tendered ?? figures.toCollect;
   const enabled = new Map(
     (snapshot?.paymentMethods ?? []).map((item) => [item.method, item.isEnabled]),
@@ -91,6 +96,8 @@ export function PaymentPage() {
         return t('payment.errors.noShift');
       case 'invalid_amount':
         return t('payment.errors.invalidAmount');
+      case 'invalid_tip':
+        return t('payment.errors.invalidTip');
       case 'tendered_too_low':
         return t('payment.errors.tenderedTooLow');
       case 'method_unavailable':
@@ -133,6 +140,7 @@ export function PaymentPage() {
           method,
           amount,
           tendered: method === 'cash' ? cashGiven : null,
+          tip: tipAmount,
           reference: reference.trim() === '' ? null : reference.trim(),
         },
         { snapshot, device, session, shift },
@@ -166,6 +174,8 @@ export function PaymentPage() {
       setPartAmount(0);
       setTendered(null);
       setReference('');
+      setHasTip(false);
+      setTip(0);
       toast({ tone: 'success', message: t('payment.partTaken') });
     } catch {
       toast({ tone: 'danger', message: t('sale.saveFailed') });
@@ -274,6 +284,11 @@ export function PaymentPage() {
                 {t('payment.rounding')} <Money amount={figures.rounding} />
               </span>
             ) : null}
+            {figures.tip > 0 ? (
+              <span className="text-text-muted">
+                {t('payment.tipLine')} <Money amount={figures.tip} />
+              </span>
+            ) : null}
           </div>
           <div
             role="radiogroup"
@@ -312,6 +327,15 @@ export function PaymentPage() {
           >
             {isSplit ? t('payment.payAll') : t('payment.split')}
           </Button>
+          <Button
+            icon={hasTip ? 'x' : 'plus'}
+            onClick={() => {
+              setHasTip((current) => !current);
+              setTip(0);
+            }}
+          >
+            {hasTip ? t('payment.removeTip') : t('payment.addTip')}
+          </Button>
           {draft.payments.length > 0 ? (
             <ul className="flex flex-col gap-1" aria-label={t('payment.parts')}>
               {draft.payments.map((payment) => (
@@ -331,6 +355,16 @@ export function PaymentPage() {
               onChange={setPartAmount}
               showPad={method !== 'cash'}
               error={partAmount > figures.due}
+            />
+          ) : null}
+          {hasTip ? (
+            <MoneyInput
+              label={t('payment.tip')}
+              value={tip}
+              onChange={setTip}
+              quickAmounts={TIP_AMOUNTS}
+              showPad={method !== 'cash'}
+              hint={t('payment.tipHint')}
             />
           ) : null}
           {method === 'cash' ? (

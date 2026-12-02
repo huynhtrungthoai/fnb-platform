@@ -27,6 +27,8 @@ export const localPaymentSchema = z.object({
   tendered: z.number().int().nullable(),
   change: z.number().int(),
   roundingAmount: z.number().int(),
+  /** PAY-05: tip given with the payment, outside the order total; 0 for older records. */
+  tipAmount: z.number().int().min(0).default(0),
   reference: z.string().nullable(),
   at: z.string(),
   cashSessionId: z.string().nullable(),

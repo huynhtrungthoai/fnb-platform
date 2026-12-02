@@ -38,6 +38,7 @@ function paidOrder(invoiceNumber: string, queueNumber: number): LocalOrder {
         tendered: 50_000,
         change: 21_000,
         roundingAmount: 0,
+        tipAmount: 0,
         reference: null,
         at: '2026-12-02T04:00:00.000Z',
         cashSessionId: null,

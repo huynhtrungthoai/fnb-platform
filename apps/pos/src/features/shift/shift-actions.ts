@@ -139,6 +139,9 @@ export interface ShiftSummary {
   revenue: number;
   byMethod: { method: PaymentMethod; amount: number }[];
   cashSales: number;
+  /** PAY-05: cash tips stay in the drawer until paid to the staff (14). */
+  cashTips: number;
+  tips: number;
   payIns: number;
   payOuts: number;
   /** Null when the opening float is unknown (a shift taken from the snapshot). */
@@ -149,6 +152,8 @@ export interface ShiftSummary {
 export function summarizeShift(shift: LocalShift, orders: readonly LocalOrder[]): ShiftSummary {
   const byMethod = new Map<PaymentMethod, number>();
   let cashSales = 0;
+  let cashTips = 0;
+  let tips = 0;
   let orderCount = 0;
   let revenue = 0;
   for (const order of orders) {
@@ -160,8 +165,10 @@ export function summarizeShift(shift: LocalShift, orders: readonly LocalOrder[])
     for (const payment of payments) {
       revenue += payment.amount;
       byMethod.set(payment.method, (byMethod.get(payment.method) ?? 0) + payment.amount);
+      tips += payment.tipAmount;
       if (payment.method === 'cash') {
         cashSales += payment.amount + payment.roundingAmount;
+        cashTips += payment.tipAmount;
       }
     }
   }
@@ -176,10 +183,14 @@ export function summarizeShift(shift: LocalShift, orders: readonly LocalOrder[])
     revenue,
     byMethod: [...byMethod.entries()].map(([method, amount]) => ({ method, amount })),
     cashSales,
+    cashTips,
+    tips,
     payIns,
     payOuts,
     expectedCash:
-      shift.openingFloat === null ? null : shift.openingFloat + cashSales + payIns - payOuts,
+      shift.openingFloat === null
+        ? null
+        : shift.openingFloat + cashSales + cashTips + payIns - payOuts,
   };
 }
 

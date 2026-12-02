@@ -247,6 +247,14 @@ export function ShiftPage() {
                   </dd>
                 </div>
               ))}
+              {(summary?.tips ?? 0) > 0 ? (
+                <>
+                  <dt className="text-text-muted">{t('shift.tips')}</dt>
+                  <dd className="text-right">
+                    <Money amount={summary?.tips ?? 0} />
+                  </dd>
+                </>
+              ) : null}
               <dt className="text-text-muted">{t('shift.openingFloat')}</dt>
               <dd className="text-right">
                 {shift.openingFloat === null ? '—' : <Money amount={shift.openingFloat} />}

@@ -30,6 +30,8 @@ export interface PrintLabels {
   cashReceived: string;
   change: string;
   rounding: string;
+  /** PAY-05: tip, outside the order total. */
+  tip: string;
   scanToPay: string;
   wifi: (text: string) => string;
 
@@ -45,6 +47,8 @@ export interface PrintLabels {
   refunds: string;
   openingCash: string;
   cashSales: string;
+  /** Cash tips kept in the drawer (14: expected cash). */
+  cashTips: string;
   cashRefunds: string;
   payIns: string;
   payOuts: string;

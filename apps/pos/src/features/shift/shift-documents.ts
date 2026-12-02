@@ -42,6 +42,7 @@ export function shiftReportDocument(
       refundTotal: 0,
       openingCash: shift.openingFloat ?? 0,
       cashSales: summary.cashSales,
+      cashTips: summary.cashTips,
       cashRefunds: 0,
       payIns: summary.payIns,
       payOuts: summary.payOuts,

@@ -83,6 +83,8 @@ export function billDocument(
       cash.length > 0 ? cash.reduce((sum, item) => sum + (item.tendered ?? 0), 0) : null,
     change: cash.length > 0 ? cash.reduce((sum, item) => sum + item.change, 0) : null,
     roundingAmount: payments.reduce((sum, payment) => sum + payment.roundingAmount, 0),
+    tipAmount:
+      options.kind === 'bill' ? payments.reduce((sum, item) => sum + item.tipAmount, 0) : 0,
     reprintCount: options.reprintCount ?? 0,
     transferQr: null,
   };
