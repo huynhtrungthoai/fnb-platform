@@ -67,6 +67,14 @@ export interface PrintLabels {
   signatureCashier: string;
   signatureOther: string;
 
+  /** Refund slip (M3-39). */
+  refundTitle: string;
+  /** "Hoàn cho HĐ Q1-P01-000123". */
+  refundFor: (invoiceNumber: string) => string;
+  refundFull: string;
+  refundTotal: string;
+  signatureCustomer: string;
+
   testPageTitle: string;
   printer: (name: string) => string;
   paper: (paper: string, charsPerLine: number) => string;
@@ -156,6 +164,11 @@ export function printLabelsFrom(t: PrintTranslate): PrintLabels {
     amount: t('amount'),
     signatureCashier: t('signatureCashier'),
     signatureOther: t('signatureOther'),
+    refundTitle: t('refundTitle'),
+    refundFor: (invoiceNumber) => t('refundFor', { number: invoiceNumber }),
+    refundFull: t('refundFull'),
+    refundTotal: t('refundTotal'),
+    signatureCustomer: t('signatureCustomer'),
     testPageTitle: t('testPageTitle'),
     printer: (name) => t('printer', { name }),
     paper: (paper, chars) => t('paper', { paper: paper.toUpperCase(), chars: String(chars) }),

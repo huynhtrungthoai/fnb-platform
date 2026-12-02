@@ -7,14 +7,26 @@ import type { PosDatabase } from '../../lib/db';
 
 export type { LocalPayment } from '../sale/draft-schema';
 
-/** A refund given on the device (M3-22). */
+/** A refund given on the device (POS-23, M3-39). */
 export const localRefundSchema = z.object({
   id: z.string(),
+  /** `HT-…`: provisional until the server answers its code (M3-41). */
+  code: z.string().nullable().default(null),
   amount: z.number().int(),
+  isFull: z.boolean().default(false),
+  /** Lines and quantities given back, with the money of each (`planRefund`). */
+  items: z
+    .array(z.object({ lineId: z.string(), quantity: z.number().int(), amount: z.number().int() }))
+    .default([]),
   reason: z.string(),
   at: z.string(),
+  byName: z.string().default(''),
+  approverName: z.string().nullable().default(null),
   cashSessionId: z.string().nullable(),
 });
+
+/** A refund given on the device. */
+export type LocalRefund = z.infer<typeof localRefundSchema>;
 
 /**
  * An order paid on this device, kept for the order list, reprints and the shift summary while
@@ -57,4 +69,26 @@ export async function listLocalOrders(database: PosDatabase = db): Promise<Local
     const parsed = localOrderSchema.safeParse(row);
     return parsed.success ? [parsed.data] : [];
   });
+}
+
+/** Puts the code the server gave a refund on the order kept on the device (M3-41). */
+export async function setRefundCode(
+  orderId: string,
+  refundId: string,
+  code: string,
+  database: PosDatabase = db,
+): Promise<void> {
+  const order = await getLocalOrder(orderId, database);
+  if (!order?.refunds.some((refund) => refund.id === refundId)) {
+    return;
+  }
+  await saveLocalOrder(
+    {
+      ...order,
+      refunds: order.refunds.map((refund) =>
+        refund.id === refundId ? { ...refund, code } : refund,
+      ),
+    },
+    database,
+  );
 }

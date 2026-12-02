@@ -1,11 +1,17 @@
-import { DEFAULT_RECEIPT_TEMPLATE, buildBillDocument, sampleBillData } from '@fnb/pos-core';
+import { localize } from '@fnb/i18n';
+import {
+  DEFAULT_RECEIPT_TEMPLATE,
+  buildBillDocument,
+  buildRefundSlipDocument,
+  sampleBillData,
+} from '@fnb/pos-core';
 
 import { i18n } from '../../lib/i18n';
 import { formatQueueNumber } from '../payment/queue-number';
 import { draftTotals } from '../sale/draft-store';
 import { createPrintText } from './print-text';
 
-import type { LocalOrder } from '../payment/order-history';
+import type { LocalOrder, LocalRefund } from '../payment/order-history';
 import type { DraftOrder } from '../sale/draft-schema';
 import type { PaymentMethod, SyncSnapshot } from '@fnb/contract';
 import type {
@@ -134,5 +140,37 @@ export function billDocument(
     options.paper ?? DEFAULT_PAPER,
     createPrintText('vi', options.snapshot?.settings.timezone),
     receiptTemplate(options.snapshot),
+  );
+}
+
+/** The slip of a refund given on the device (POS-23, M3-39): lines, cash given back, signatures. */
+export function refundSlipDocument(
+  order: LocalOrder,
+  refund: LocalRefund,
+  options: { snapshot: SyncSnapshot | null; deviceName: string; paper?: PaperSettings },
+): PrintDocument {
+  return buildRefundSlipDocument(
+    {
+      store: storeInfo(options.snapshot),
+      code: refund.code,
+      invoiceNumber: order.invoiceNumber ?? '',
+      createdAt: refund.at,
+      cashierName: refund.byName,
+      deviceName: options.deviceName,
+      approvedBy: refund.approverName,
+      reason: refund.reason,
+      isFull: refund.isFull,
+      lines: refund.items.map((item) => {
+        const line = order.cart.lines.find((row) => row.id === item.lineId);
+        return {
+          name: line ? localize(line.name, 'vi') : '',
+          quantity: item.quantity,
+          amount: item.amount,
+        };
+      }),
+      amount: refund.amount,
+    },
+    options.paper ?? DEFAULT_PAPER,
+    createPrintText('vi', options.snapshot?.settings.timezone),
   );
 }

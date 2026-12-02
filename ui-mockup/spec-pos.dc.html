@@ -107,14 +107,14 @@ class Component extends DCLogic {
       ]],
       ['Hành động', [
         ['Button', 'chung', 'Nút cảm ứng', "variant: 'primary' | 'secondary' | 'ghost'\nsize: 'lg' (56, mặc định) | 'md' (48)\nicon?, loading?, disabled?\ntrailing?: ReactNode (ví dụ số tiền)", 'không có hover; pressed rõ ràng', 'Mọi màn'],
-        ['DangerButton', 'chung', 'Huỷ đơn, huỷ món, đóng ca có chênh lệch', "variant: 'outline' | 'solid'\nicon (bắt buộc)", 'đặt xa nút chính', 'Bán hàng, ConfirmDialog'],
+        ['DangerButton', 'chung', 'Huỷ đơn, huỷ món, đóng ca có chênh lệch', "variant: 'outline' | 'solid'\nicon (bắt buộc)", 'đặt xa nút chính', 'Bán hàng, ConfirmDialog, nút Hoàn tiền ở chi tiết đơn'],
         ['IconButton', 'chung', 'Nút icon 56 px', 'icon, label (aria), variant', 'pressed, disabled', 'Gắn khách, ghi chú'],
         ['Menu', 'pos', 'Menu thiết bị', 'items: MenuItem[]', 'mục 52 px', 'Máy in, giao diện, ngôn ngữ, khoá máy']
       ]],
       ['Nhập liệu', [
         ['NumPad', 'pos', 'Bàn phím số 56 px', "mode: 'money' | 'pin' | 'qty'\nonKey: (key) => void", 'phím 000 ở mode money; ẩn ở mode pin', 'Thanh toán, PIN, đếm tiền'],
         ['MoneyInput', 'pos', 'Ô tiền khách đưa', 'value: number (VND)\nquickAmounts?: number[]\nonChange', 'đang nhập (viền primary), thiếu tiền', 'Thanh toán'],
-        ['QuantityStepper', 'chung', 'Tăng giảm số lượng', "value, min, max\nsize: 'lg' (56)", 'chạm giới hạn thì vô hiệu', 'CartLine, chọn tuỳ chọn'],
+        ['QuantityStepper', 'chung', 'Tăng giảm số lượng', "value, min, max\nsize: 'lg' (56)", 'chạm giới hạn thì vô hiệu', 'CartLine, chọn tuỳ chọn, chọn món hoàn tiền'],
         ['PinInput', 'pos', 'Nhập PIN 6 số', 'length: 6\nerror?, attemptsLeft?', 'sai, còn n lần, khoá', 'Đăng nhập POS, ApprovalDialog'],
         ['CashCountInput', 'pos', 'Đếm tiền theo mệnh giá', 'denominations: number[]\ncounts: Record<number, number>\nonChange', 'tổng tự tính, chênh lệch', 'Mở ca, đóng ca'],
         ['StaffPicker', 'đề xuất', 'Chọn nhân viên trước khi nhập PIN', 'staff: StaffSummary[]\nselectedId, onSelect', 'bị khoá, đang chọn', 'Đăng nhập POS']
@@ -134,8 +134,8 @@ class Component extends DCLogic {
         ['OfflineBanner', 'pos', 'Báo mất mạng', 'pendingCount?: number', 'hiện khi offline', 'Mọi màn POS'],
         ['SyncStatus', 'pos', 'Lệnh chờ / lỗi đồng bộ', 'pending, failed', 'đã đồng bộ, chờ, lỗi', 'PosShell'],
         ['PrinterStatus', 'pos', 'Trạng thái máy in', "state: 'ready' | 'queued' | 'offline'\nqueued?: number", 'sẵn sàng, còn lệnh chờ, mất kết nối', 'PosShell, thanh toán xong'],
-        ['Dialog · ConfirmDialog', 'chung', 'Hộp thoại, xác nhận', "tone: 'default' | 'danger'\nreasons?: Reason[] (chip chọn lý do)\nreasonRequired?", 'danger: nút cuối tô đặc', 'Huỷ món, huỷ đơn'],
-        ['ApprovalDialog', 'pos', 'Quản lý duyệt tại chỗ bằng PIN', 'action: ApprovalAction\nonApprove: (pin) => Promise', 'sai PIN, hết lượt', 'Giảm giá vượt hạn mức, huỷ món đã gửi'],
+        ['Dialog · ConfirmDialog', 'chung', 'Hộp thoại, xác nhận', "tone: 'default' | 'danger'\nreasons?: Reason[] (chip chọn lý do)\nreasonRequired?", 'danger: nút cuối tô đặc', 'Huỷ món, huỷ đơn, hoàn tiền (M3-39)'],
+        ['ApprovalDialog', 'pos', 'Quản lý duyệt tại chỗ bằng PIN', 'action: ApprovalAction\nonApprove: (pin) => Promise', 'sai PIN, hết lượt', 'Giảm giá vượt hạn mức, huỷ món đã gửi, hoàn tiền thiếu quyền hoặc vượt hạn mức'],
         ['Toast · Skeleton · Spinner', 'chung', 'Phản hồi, đang tải', 'như bộ Web, cỡ lớn hơn một bậc', 'tôn trọng giảm chuyển động', 'Mọi màn'],
         ['EmptyState · ErrorState · NoPermission', 'chung', 'Rỗng, lỗi, không quyền', 'title, description, action? / onRetry / permission', 'không dùng hoạ tiết', 'Giỏ rỗng, gọi số rỗng']
       ]],

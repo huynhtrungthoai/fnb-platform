@@ -15,6 +15,7 @@ import {
   type ReceiptTemplate,
 } from './bill.js';
 import { buildCashMovementDocument, type CashMovementData } from './cash-movement.js';
+import { buildRefundSlipDocument, type RefundSlipData } from './refund-slip.js';
 import { sampleBillData } from './sample.js';
 import { buildShiftReportDocument, type ShiftReportData } from './shift-report.js';
 import { buildTestPageDocument } from './test-page.js';
@@ -129,6 +130,23 @@ const SLIP: CashMovementData = {
   amount: 2_000_000,
 };
 
+const REFUND: RefundSlipData = {
+  store: STORE,
+  code: 'HT-Q1-0003',
+  invoiceNumber: 'Q1-P01-000123',
+  createdAt: '2026-11-26T06:10:00.000Z',
+  cashierName: 'Nguyễn Lan',
+  deviceName: 'POS-Q1-01',
+  approvedBy: 'Lê Hà',
+  reason: 'Khách đổi ý',
+  isFull: false,
+  lines: [
+    { name: 'Hotdog phô mai xúc xích Đức', quantity: 1, amount: 45_000 },
+    { name: 'Trà đào cam sả', quantity: 2, amount: 70_000 },
+  ],
+  amount: 115_000,
+};
+
 /** Every text line fits the paper at its size; no renderer ever has to wrap. */
 function expectFits(document: PrintDocument) {
   for (const block of document.blocks) {
@@ -190,6 +208,14 @@ describe.each(PAPERS)('templates on %s', (paper) => {
     expectFits(document);
     await expect(printDocumentToText(document)).toMatchFileSnapshot(
       `./snapshots/pay-out-${paper}.txt`,
+    );
+  });
+
+  it('refund slip (M3-39)', async () => {
+    const document = buildRefundSlipDocument(REFUND, settings, PRINT_TEXT);
+    expectFits(document);
+    await expect(printDocumentToText(document)).toMatchFileSnapshot(
+      `./snapshots/refund-${paper}.txt`,
     );
   });
 

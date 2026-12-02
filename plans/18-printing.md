@@ -66,7 +66,7 @@ Thu ngân tự ghép máy in ngay trên POS, in thử được, biết máy in �
 
 | Mã | Chức năng |
 |---|---|
-| PRINT-20 | Danh sách mẫu in: bill thanh toán, tạm tính, phiếu chế biến, phiếu huỷ, báo cáo ca, phiếu nộp/rút tiền, trang in thử |
+| PRINT-20 | Danh sách mẫu in: bill thanh toán, tạm tính, phiếu chế biến, phiếu huỷ, báo cáo ca, phiếu nộp/rút tiền, phiếu hoàn tiền (M3-39), trang in thử |
 | PRINT-21 | Cấu hình mẫu theo chi nhánh bằng cách bật/tắt khối: logo, tên và địa chỉ quán, mã số thuế, dòng VAT (mặc định tắt, D-28), lời chào, wifi, QR chuyển khoản, chân trang; nhập nội dung chữ hai ngôn ngữ |
 | PRINT-22 | Tuỳ chọn theo mẫu: cỡ chữ (thường, lớn), số bản in, ngôn ngữ (bill cho khách mặc định và hiện chỉ dùng `vi`, D-39; cơ chế vẫn nhận `en` và song ngữ), có in giá trên phiếu chế biến hay không |
 | PRINT-23 | Xem trước mẫu ở cả K57 và K80 trên Admin và POS, dùng dữ liệu mẫu |
@@ -108,7 +108,8 @@ pos-core                         app (web / Android)
 | Bill, tạm tính | `buildBillDocument(data, paper, text, template)`; `BillData` (`kind` `bill`/`provisional`, `store`, `invoiceNumber`, `queueNumber`, `orderType`, `cashierName`, `createdAt`, `lines`, `surcharges`, `totals` từ `calculateTotals`, `payments`, `cashReceived`, `change`, `roundingAmount`, `reprintCount`, `transferQr`) | K57: tên món một dòng, dưới là "SL x đơn giá" và thành tiền. Từ 40 ký tự trở lên (K80, máy 42 ký tự): bốn cột Món, SL, Đơn giá, Thành tiền, độ rộng cột số theo số dài nhất. Tuỳ chọn (`+ tên xN`), ghi chú (`* …`), giảm giá món in dưới món; món đã huỷ không in. Tạm tính có QR chuyển khoản; bill có thanh toán, tip (`tipAmount`, M3-37), khách đưa, tiền thừa, làm tròn. In lại có dòng `reprint(count)` (PRINT-24) |
 | Mẫu | `ReceiptTemplate { blocks, greeting, wifi, language, copies }`, `DEFAULT_RECEIPT_TEMPLATE` | Khối: `logo`, `storeInfo`, `taxCode`, `vat` (tắt, D-28), `queueNumber`, `wifi`, `transferQr` (chỉ tạm tính), `greeting`. `language` `vi` (mặc định, D-39), `en` hoặc `both` chỉ áp cho tên món, tuỳ chọn, lời chào. `fontSize` `large` (PRINT-22, M3-32): tên món và tổng tiền in cỡ lớn, mọi khổ dùng bố cục K57 |
 | Báo cáo ca | `buildShiftReportDocument(ShiftReportData, …)` | Theo mockup `pos-shift-summary`: số đơn, doanh thu theo phương thức, giảm giá, huỷ món, hoàn; đầu ca, thu và hoàn tiền mặt, nộp, rút; tiền dự kiến (ẩn khi `expectedCash` null: thiếu `cash.view_expected` hoặc đếm mù), tiền đếm, chênh lệch. Ca chưa đóng in tiêu đề "tạm" |
-| Phiếu nộp/rút | `buildCashMovementDocument(CashMovementData, …)` | Số phiếu, giờ, thu ngân, máy, người duyệt, lý do, số tiền, hai chỗ ký |
+| Phiếu nộp/rút | `buildCashMovementDocument(CashMovementData, …)` | Số phiếu (`NT-…`/`RT-…`, M3-41), giờ, thu ngân, máy, người duyệt, lý do, số tiền, hai chỗ ký |
+| Phiếu hoàn tiền (M3-39) | `buildRefundSlipDocument(RefundSlipData, …)` | Mã phiếu `HT-…` (mã tạm của máy khi offline), giờ, số hoá đơn của đơn, thu ngân, máy, người duyệt; "Hoàn toàn bộ đơn" hoặc từng món "SL x tên" và tiền; lý do; tiền hoàn; chỗ ký thu ngân và khách. Bố cục cố định, snapshot K57/K80 `refund-k57.txt`, `refund-k80.txt`. Job in loại `refund` ra máy in bill |
 | Trang in thử | `buildTestPageDocument(TestPageData, …)`, `ruler(width)` | PRINT-14: logo, tên máy in, khổ và số ký tự, thước `1234567890…` đúng một dòng, câu đủ dấu tiếng Việt (thường và đậm), chữ lớn, QR, cắt giấy |
 | Chữ | `PrintText { labels: PrintLabels, format: PrintFormatters }`; `printLabelsFrom(t)` (M3-32) dựng nhãn từ chuỗi `print` qua `t` của app nên POS và bản xem trước trên Admin in cùng chữ | `pos-core` không import i18n: app truyền nhãn đã dịch (ngôn ngữ của bill) và hàm định dạng tiền (không ký hiệu ₫, như mockup), ngày giờ theo múi giờ chi nhánh, số. Namespace i18n `print` thêm khi app nối vào (M3-26, M3-32) |
 | Xem trước | `printDocumentToText(document)` | Bản chữ thuần, mỗi dòng giấy một dòng; dùng cho test snapshot và có thể cho `ReceiptPreview` |
@@ -161,7 +162,7 @@ Máy POS tự in và tự mở két, có mạng hay không. Server chỉ **ghi n
 
 | Phần | Cách làm |
 |---|---|
-| Phạm vi | Mẫu "Bill thanh toán và tạm tính" tuỳ biến theo chi nhánh. Phiếu chế biến, phiếu huỷ có ở M4; báo cáo ca, phiếu nộp/rút, trang in thử giữ bố cục cố định của `pos-core` |
+| Phạm vi | Mẫu "Bill thanh toán và tạm tính" tuỳ biến theo chi nhánh. Phiếu chế biến, phiếu huỷ có ở M4; báo cáo ca, phiếu nộp/rút, phiếu hoàn tiền, trang in thử giữ bố cục cố định của `pos-core` |
 | Dữ liệu | Bảng `print_templates` (module `devices`, migration `0020`): `branch_id`, `type` (`receipt`), `settings` jsonb theo `receiptTemplateSchema` (khối bật/tắt, lời chào `{vi,en}`, wifi, `language`, `copies` 1–3, `fontSize`); duy nhất theo (chi nhánh, loại). Không có dòng = `DEFAULT_RECEIPT_TEMPLATE_SETTINGS` |
 | API | `GET /print-templates/receipt`, `PUT /print-templates/receipt` cho chi nhánh trong `X-Branch-Id`, quyền `printer.manage`, audit `print_template.update` |
 | POS | Snapshot có `receiptTemplate` (null = mặc định); bill và tạm tính in theo mẫu đó từ lần in kế tiếp. Màn Máy in có "Xem trước mẫu in": bill mẫu (`sampleBillData` của `pos-core`) ở K57 và K80 |

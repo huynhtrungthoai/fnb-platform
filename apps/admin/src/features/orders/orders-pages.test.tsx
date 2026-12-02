@@ -87,6 +87,33 @@ function api(request: FakeRequest) {
   if (path === `/orders/${ORDER.id}`) {
     return { status: 200, body: { data: ORDER } };
   }
+  if (path === `/orders/${ORDER.id}/refunds`) {
+    return {
+      status: 200,
+      body: {
+        data: [
+          {
+            id: '01930000-0000-7000-8000-0000000000f1',
+            code: 'HT-Q1-0003',
+            provisionalCode: 'HT-Q1-P01-0042',
+            orderId: ORDER.id,
+            cashSessionId: null,
+            method: 'cash',
+            amount: 29_000,
+            isFull: false,
+            reason: 'Khách đổi ý',
+            returnToStock: false,
+            approvedBy: null,
+            isOffline: true,
+            items: [],
+            businessDate: '2026-12-02',
+            occurredAt: '2026-12-02T12:30:00.000Z',
+            createdBy: null,
+          },
+        ],
+      },
+    };
+  }
   if (path === `/orders/${ORDER.id}/events`) {
     return {
       status: 200,
@@ -147,5 +174,8 @@ describe('Admin orders (M3-27)', () => {
     expect(screen.getByText('Tip (ngoài doanh thu)')).toBeTruthy();
     expect(await screen.findByText(/In lại bill: lần 1/)).toBeTruthy();
     expect(screen.getByText(/duyệt bởi Lê Hà/)).toBeTruthy();
+    // M3-39, M3-41: refunds made on the POS show with their code and the provisional one.
+    expect(await screen.findByText(/HT-Q1-0003/)).toBeTruthy();
+    expect(screen.getByText(/số tạm trên máy HT-Q1-P01-0042/)).toBeTruthy();
   });
 });

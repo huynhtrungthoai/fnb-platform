@@ -264,6 +264,14 @@ export function ShiftPage() {
               <dd className="text-right">
                 {shift.openingFloat === null ? '—' : <Money amount={shift.openingFloat} />}
               </dd>
+              {(summary?.cashRefunds ?? 0) > 0 ? (
+                <>
+                  <dt className="text-text-muted">{t('shift.cashRefunds')}</dt>
+                  <dd className="text-right">
+                    <Money amount={-(summary?.cashRefunds ?? 0)} />
+                  </dd>
+                </>
+              ) : null}
               <dt className="text-text-muted">{t('shift.payIns')}</dt>
               <dd className="text-right">
                 <Money amount={summary?.payIns ?? 0} />

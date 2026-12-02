@@ -1,6 +1,7 @@
 import { formatProvisionalCode, isDocumentCode } from '@fnb/contract';
 
 import { db } from '../../lib/db';
+import { setRefundCode } from '../payment/order-history';
 import { setMovementCode, setShiftCode } from '../shift/shift-store';
 
 import type { PosDatabase } from '../../lib/db';
@@ -28,7 +29,8 @@ const idOf = (command: SyncCommand): string =>
 
 /**
  * Puts the codes the server gave in a push on what the device stored (M3-41): the session for
- * `cash_session.open`, the pay-in or pay-out for `cash_session.movement`.
+ * `cash_session.open`, the pay-in or pay-out for `cash_session.movement`, the refund kept on
+ * its order for `order.refund`.
  */
 export async function applyDocumentCodes(
   commands: readonly SyncCommand[],
@@ -48,6 +50,9 @@ export async function applyDocumentCodes(
         break;
       case 'cash_session.movement':
         await setMovementCode(idOf(command), code, database);
+        break;
+      case 'order.refund':
+        await setRefundCode(command.aggregateId ?? '', idOf(command), code, database);
         break;
       default:
         break;

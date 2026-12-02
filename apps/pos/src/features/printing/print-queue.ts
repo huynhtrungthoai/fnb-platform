@@ -27,6 +27,7 @@ export const printJobKindSchema = z.enum([
   'provisional',
   'shift_report',
   'cash_movement',
+  'refund',
   'test',
   'drawer',
 ]);

@@ -3,14 +3,18 @@ import { useTranslation } from 'react-i18next';
 
 import { localize, resolveLocale } from '@fnb/i18n';
 import { printDocumentToText } from '@fnb/pos-core';
-import { Button, Can, DateTime, Dialog, Money, ReceiptPreview } from '@fnb/ui-pos';
+import { Button, Can, DangerButton, DateTime, Dialog, Money, ReceiptPreview } from '@fnb/ui-pos';
 
 import { useStore } from '../../lib/store';
+import { DocumentCode } from '../../shared-components/document-code';
 import { formatQueueNumber } from '../payment/queue-number';
 import { billDocument, DEFAULT_PAPER, methodName } from '../printing/documents';
 import { lineDetails } from '../sale/cart-panel';
 import { draftTotals } from '../sale/draft-store';
+import { isFinalCode } from '../sync/document-codes';
 import { snapshotStore } from '../sync/snapshot-store';
+import { canRefund } from './refund';
+import { RefundDialog } from './refund-dialog';
 import { useReprint } from './use-reprint';
 
 import type { LocalOrder } from '../payment/order-history';
@@ -27,6 +31,7 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
   const locale = resolveLocale(i18n.language);
   const snapshot = useStore(snapshotStore);
   const [preview, setPreview] = useState<LocalOrder | null>(null);
+  const [isRefunding, setRefunding] = useState(false);
   const reprinter = useReprint((next) => {
     onChanged(next);
     setPreview(next);
@@ -43,6 +48,19 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
       footer={
         <>
           <Button onClick={onClose}>{t('orders.close')}</Button>
+          {/* `order.refund` is approvable: without it a manager approves on the spot (M3-39). */}
+          {canRefund(order) ? (
+            <Can permission="order.view">
+              <DangerButton
+                icon="retry"
+                onClick={() => {
+                  setRefunding(true);
+                }}
+              >
+                {t('refund.action')}
+              </DangerButton>
+            </Can>
+          ) : null}
           {/* `order.reprint` is approvable: without it a manager approves on the spot. */}
           <Can permission="order.view">
             <Button
@@ -98,7 +116,40 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
             </li>
           ))}
         </ul>
+        {order.refunds.length > 0 ? (
+          <section aria-label={t('refund.listTitle')} className="flex flex-col gap-2">
+            <h3 className="font-semibold">{t('refund.listTitle')}</h3>
+            <ul className="flex flex-col gap-2">
+              {order.refunds.map((refund) => (
+                <li key={refund.id} className="flex flex-col gap-1">
+                  <span className="flex justify-between gap-3">
+                    <span>{refund.isFull ? t('refund.full') : t('refund.lines')}</span>
+                    <Money amount={-refund.amount} />
+                  </span>
+                  {refund.code ? (
+                    <DocumentCode code={refund.code} isProvisional={!isFinalCode(refund.code)} />
+                  ) : null}
+                  <span className="text-text-muted text-sm">
+                    <DateTime value={refund.at} /> · {refund.reason}
+                    {refund.approverName
+                      ? ` · ${t('refund.approvedBy', { name: refund.approverName })}`
+                      : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </div>
+      {isRefunding ? (
+        <RefundDialog
+          order={order}
+          onClose={() => {
+            setRefunding(false);
+          }}
+          onRefunded={onChanged}
+        />
+      ) : null}
       {preview ? (
         <Dialog
           open

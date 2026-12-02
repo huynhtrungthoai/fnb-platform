@@ -170,6 +170,8 @@ export interface ShiftSummary {
   tips: number;
   payIns: number;
   payOuts: number;
+  /** Cash given back from the drawer during the shift (PAY-20, M3-39). */
+  cashRefunds: number;
   /** Null when the opening float is unknown (a shift taken from the snapshot). */
   expectedCash: number | null;
 }
@@ -182,7 +184,11 @@ export function summarizeShift(shift: LocalShift, orders: readonly LocalOrder[])
   let tips = 0;
   let orderCount = 0;
   let revenue = 0;
+  let cashRefunds = 0;
   for (const order of orders) {
+    cashRefunds += order.refunds
+      .filter((refund) => refund.cashSessionId === shift.id)
+      .reduce((sum, refund) => sum + refund.amount, 0);
     const payments = order.payments.filter((payment) => payment.cashSessionId === shift.id);
     if (payments.length === 0) {
       continue;
@@ -213,10 +219,11 @@ export function summarizeShift(shift: LocalShift, orders: readonly LocalOrder[])
     tips,
     payIns,
     payOuts,
+    cashRefunds,
     expectedCash:
       shift.openingFloat === null
         ? null
-        : shift.openingFloat + cashSales + cashTips + payIns - payOuts,
+        : shift.openingFloat + cashSales + cashTips - cashRefunds + payIns - payOuts,
   };
 }
 

@@ -149,7 +149,8 @@ Tự ghi sổ (CASH-24) ở M3: bán hàng và tip (M3-10), hoàn tiền (M3-11)
 | Xem nhanh (CASH-03) | Tính trên máy từ đơn đã thu của máy (bảng `orders`) và phiếu nộp/rút: số đơn, doanh thu theo phương thức, tip (M3-37, không tính vào doanh thu), nộp, rút, tiền mặt dự kiến (gồm tip tiền mặt; báo cáo ca in dòng "Tip tiền mặt") (chỉ hiện với `cash.view_expected`). `PosShell` hiện "Ca của …", chạm để mở màn ca |
 | Nộp/rút (CASH-04) | Hộp nộp/rút (`cash.pay_in_out`); rút vượt `maxPayOutAmount` thì `ApprovalDialog`; lệnh `cash_session.movement` kèm `approval`; xem trước phiếu nộp/rút |
 | Đóng ca (CASH-05 → 08) | Còn đơn tạm thì cảnh báo và cho chuyển sang ca sau (`cash_session.carry_over`, quyền `cash.carry_over_orders`); đếm theo mệnh giá; người có `cash.view_expected` thấy dự kiến và chênh lệch; có chênh lệch thì bắt buộc ghi chú (D-47; người đếm mù chỉ biết là có chênh lệch, không thấy số); `ConfirmDialog` kiểu nguy hiểm; lệnh `cash_session.close` mang `lastSeq` = số outbox cuối trước lệnh đóng; xem trước báo cáo ca |
-| Chưa có | Báo cáo ca từ server (`GET /cash-sessions/:id`) trên POS; giảm giá, huỷ, hoàn trong báo cáo ca in từ máy đang để 0 (máy chưa có hoàn tiền) |
+| Hoàn tiền (M3-39) | Hoàn tiền mặt trên máy (12 mục "POS web", dòng "Hoàn tiền") trừ vào tiền mặt dự kiến của ca; xem nhanh có dòng "Hoàn tiền mặt", báo cáo ca in hoàn tiền và hoàn tiền mặt |
+| Chưa có | Báo cáo ca từ server (`GET /cash-sessions/:id`) trên POS; giảm giá, huỷ trong báo cáo ca in từ máy đang để 0 |
 
 ## Admin (M3-28)
 
