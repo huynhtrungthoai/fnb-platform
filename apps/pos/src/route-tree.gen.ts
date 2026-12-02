@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LockRouteImport } from './routes/lock'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AppOrdersRouteImport } from './routes/_app/orders'
 import { Route as AppPaymentRouteImport } from './routes/_app/payment'
 import { Route as AppSaleRouteImport } from './routes/_app/sale'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
@@ -36,6 +37,11 @@ const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppOrdersRoute = AppOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppPaymentRoute = AppPaymentRouteImport.update({
   id: '/payment',
@@ -62,6 +68,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/lock': typeof LockRoute
   '/register': typeof RegisterRoute
+  '/orders': typeof AppOrdersRoute
   '/payment': typeof AppPaymentRoute
   '/sale': typeof AppSaleRoute
   '/dev/components': typeof DevComponentsRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/lock': typeof LockRoute
   '/register': typeof RegisterRoute
+  '/orders': typeof AppOrdersRoute
   '/payment': typeof AppPaymentRoute
   '/sale': typeof AppSaleRoute
   '/dev/components': typeof DevComponentsRoute
@@ -82,6 +90,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/lock': typeof LockRoute
   '/register': typeof RegisterRoute
+  '/_app/orders': typeof AppOrdersRoute
   '/_app/payment': typeof AppPaymentRoute
   '/_app/sale': typeof AppSaleRoute
   '/dev/components': typeof DevComponentsRoute
@@ -93,6 +102,7 @@ export interface FileRouteTypes {
     | '/'
     | '/lock'
     | '/register'
+    | '/orders'
     | '/payment'
     | '/sale'
     | '/dev/components'
@@ -102,6 +112,7 @@ export interface FileRouteTypes {
     | '/'
     | '/lock'
     | '/register'
+    | '/orders'
     | '/payment'
     | '/sale'
     | '/dev/components'
@@ -112,6 +123,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/lock'
     | '/register'
+    | '/_app/orders'
     | '/_app/payment'
     | '/_app/sale'
     | '/dev/components'
@@ -156,6 +168,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/orders': {
+      id: '/_app/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof AppOrdersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/payment': {
       id: '/_app/payment'
       path: '/payment'
@@ -188,12 +207,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppOrdersRoute: typeof AppOrdersRoute
   AppPaymentRoute: typeof AppPaymentRoute
   AppSaleRoute: typeof AppSaleRoute
   AppPaidIdRoute: typeof AppPaidIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppOrdersRoute: AppOrdersRoute,
   AppPaymentRoute: AppPaymentRoute,
   AppSaleRoute: AppSaleRoute,
   AppPaidIdRoute: AppPaidIdRoute,
