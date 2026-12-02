@@ -363,6 +363,10 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | Thông tin máy in (hãng, K57/K80, LAN/Bluetooth), mẫu máy cầm tay; cho mượn một máy in thật để làm spike | M3-00 |
 | Mở tài khoản SePay và tài khoản ngân hàng nhận tiền (D-44) | M5-01 |
 | Thử thủ công trên máy POS thật: tắt mạng giữa ca, bán, thu tiền, đóng ca rồi bật mạng và xem đồng bộ; in thử bill, tạm tính, báo cáo ca trên máy in thật ở khổ K57 và K80 (cần máy in của spike M3-00) | M3-30 |
+| POS chưa có màn hoàn tiền (POS-23; API `POST /orders/:id/refunds` có từ M3-11) và Admin chỉ xem đơn. Có thêm task hoàn tiền trên POS (chi tiết đơn → hoàn toàn bộ/một phần, `order.refund`, duyệt tại chỗ) vào M3 không? | M3 / M5 |
+| `order.manage_reasons` đang là quyền cấp doanh nghiệp, không nhóm mặc định nào có (chỉ Chủ). Quản lý chi nhánh có cần tự thêm lý do riêng của chi nhánh không? | M3-29 |
+| Phiếu thu chi trên Admin hiện mã phiếu rút gọn; có cần số phiếu tăng dần kiểu `PT-0012`, `PC-0033` như mockup không? | M3-28 |
+| Đưa các file mockup đã sửa trong repo lên canvas: `pos-payment`, `pos-modifier`, `spec-pos`, màn mới `admin-note-presets` và các khác biệt ghi ở `ui-mockup/README.md` | Mockup |
 
 ## Nhật ký
 
