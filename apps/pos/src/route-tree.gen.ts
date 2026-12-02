@@ -15,6 +15,7 @@ import { Route as LockRouteImport } from './routes/lock'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppOrdersRouteImport } from './routes/_app/orders'
 import { Route as AppPaymentRouteImport } from './routes/_app/payment'
+import { Route as AppPrintersRouteImport } from './routes/_app/printers'
 import { Route as AppSaleRouteImport } from './routes/_app/sale'
 import { Route as AppShiftRouteImport } from './routes/_app/shift'
 import { Route as AppSyncRouteImport } from './routes/_app/sync'
@@ -50,6 +51,11 @@ const AppPaymentRoute = AppPaymentRouteImport.update({
   path: '/payment',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPrintersRoute = AppPrintersRouteImport.update({
+  id: '/printers',
+  path: '/printers',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSaleRoute = AppSaleRouteImport.update({
   id: '/sale',
   path: '/sale',
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/orders': typeof AppOrdersRoute
   '/payment': typeof AppPaymentRoute
+  '/printers': typeof AppPrintersRoute
   '/sale': typeof AppSaleRoute
   '/shift': typeof AppShiftRoute
   '/sync': typeof AppSyncRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/orders': typeof AppOrdersRoute
   '/payment': typeof AppPaymentRoute
+  '/printers': typeof AppPrintersRoute
   '/sale': typeof AppSaleRoute
   '/shift': typeof AppShiftRoute
   '/sync': typeof AppSyncRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/_app/orders': typeof AppOrdersRoute
   '/_app/payment': typeof AppPaymentRoute
+  '/_app/printers': typeof AppPrintersRoute
   '/_app/sale': typeof AppSaleRoute
   '/_app/shift': typeof AppShiftRoute
   '/_app/sync': typeof AppSyncRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/orders'
     | '/payment'
+    | '/printers'
     | '/sale'
     | '/shift'
     | '/sync'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/orders'
     | '/payment'
+    | '/printers'
     | '/sale'
     | '/shift'
     | '/sync'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/_app/orders'
     | '/_app/payment'
+    | '/_app/printers'
     | '/_app/sale'
     | '/_app/shift'
     | '/_app/sync'
@@ -206,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPaymentRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/printers': {
+      id: '/_app/printers'
+      path: '/printers'
+      fullPath: '/printers'
+      preLoaderRoute: typeof AppPrintersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/sale': {
       id: '/_app/sale'
       path: '/sale'
@@ -247,6 +266,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppOrdersRoute: typeof AppOrdersRoute
   AppPaymentRoute: typeof AppPaymentRoute
+  AppPrintersRoute: typeof AppPrintersRoute
   AppSaleRoute: typeof AppSaleRoute
   AppShiftRoute: typeof AppShiftRoute
   AppSyncRoute: typeof AppSyncRoute
@@ -256,6 +276,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppOrdersRoute: AppOrdersRoute,
   AppPaymentRoute: AppPaymentRoute,
+  AppPrintersRoute: AppPrintersRoute,
   AppSaleRoute: AppSaleRoute,
   AppShiftRoute: AppShiftRoute,
   AppSyncRoute: AppSyncRoute,

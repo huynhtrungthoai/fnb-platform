@@ -69,6 +69,14 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
       },
     },
     {
+      key: 'printers',
+      label: t('app.printers'),
+      icon: 'printer',
+      onSelect: () => {
+        void navigate({ to: '/printers' });
+      },
+    },
+    {
       key: 'sync',
       label: t('app.sync'),
       icon: 'refresh',
@@ -107,6 +115,9 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
         void navigate({ to: '/sync' });
       }}
       printer={{ state: printerState, queued: printing.queued }}
+      onPrinterClick={() => {
+        void navigate({ to: '/printers' });
+      }}
       end={
         <Menu
           trigger={<IconButton icon="menu" label={t('app.menu')} />}

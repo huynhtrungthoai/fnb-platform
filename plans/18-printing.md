@@ -140,6 +140,7 @@ Kết quả spike ghi vào 05 (O-03, O-18) và sửa bảng trên.
 | Hàng đợi (PRINT-06, 18) | Bảng Dexie `printJobs` (DB phiên bản 4): lưu trước rồi in; lỗi thì thử lại tối đa 3 lần rồi `failed`; `not_supported` không thử lại; in lại, chuyển sang máy khác, huỷ; tải lại trang thì in tiếp lệnh dở. In không chặn bán hàng |
 | Ngăn kéo (PRINT-07) | Lệnh mở két (`ESC p`) gửi kèm bill của đơn có trả tiền mặt nếu máy in có `hasDrawer`. Nút mở két không qua bán hàng chưa làm (cần `order.open_drawer`) |
 | Nơi in | Bill tự in khi thu đủ; tạm tính, in lại (từ màn "Thanh toán xong" và chi tiết đơn), báo cáo ca, phiếu nộp/rút in ra máy có vai trò `bill` của thiết bị; không có máy in thì báo "Chưa có máy in" |
+| Màn "Máy in" (PRINT-10 → 18, M3-31) | `/printers`: danh sách máy in của thiết bị (lưu ở `kv`, chưa có bảng `printers` trên server: M3-29), thêm/sửa (kết nối xem trước/LAN/Bluetooth, địa chỉ IP mặc định cổng 9100, khổ K57/K80, ảnh/chữ, số ký tự mỗi dòng, vai trò bill chính/dự phòng, ngăn kéo), lưu xong in thử, gỡ qua `ConfirmDialog` nguy hiểm, kết nối lại, hàng đợi in (in lại, in ở máy dự phòng, huỷ). Thêm/sửa/gỡ tạm cần `device.manage` vì `printer.manage` chưa khai báo (cùng lý do với `order.reprint`). Quét Bluetooth và gửi qua LAN chờ M3-00 |
 | Trạng thái (PRINT-15) | `PrinterStatus` trên `PosShell`: chưa có máy, sẵn sàng, đang chờ n lệnh, lỗi (có lệnh `failed`) |
 
 ## Quy tắc nghiệp vụ
@@ -193,7 +194,7 @@ Tick ở `90-roadmap.md`.
 - [ ] M3-00: spike in ấn (ba rủi ro ở mục Thiết kế).
 - [x] M3-05: `PrintDocument` và các mẫu bill, tạm tính, báo cáo ca, phiếu nộp/rút, trang in thử.
 - [~] M3-26: renderer, đường truyền, hàng đợi in, mở ngăn kéo — phần không phụ thuộc máy in đã có; LAN/Bluetooth chờ M3-00.
-- [ ] M3-31: màn hình Máy in trên POS.
+- [~] M3-31: màn hình Máy in trên POS — xong phần không cần phần cứng; quét Bluetooth, LAN thật chờ M3-00.
 - [ ] M3-32: mẫu in theo chi nhánh và xem trước.
 - [ ] M4-14: mẫu phiếu chế biến, phiếu huỷ; máy in theo trạm.
 - [ ] M8-06: renderer và đường truyền native cho POS Android.

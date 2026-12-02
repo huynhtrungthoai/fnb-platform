@@ -46,6 +46,19 @@ Màn POS bổ sung (tablet 1280×800; máy cầm tay 400×860 theo D-35; KDS 192
 
 Mã QR trong mockup là hình minh hoạ, vẽ bằng màu cố định tối trên nền sáng ở cả hai chế độ; khi làm thật cần token riêng cho QR.
 
+### POS web (M3-16 → M3-31): chỗ code khác mockup, chờ sửa trên canvas
+
+Code POS web làm theo các màn trên; những điểm dưới đây khác mockup vì quyết định mới hoặc chưa có dữ liệu. Plan đã ghi (12 mục "POS web", 14 mục "POS web", 18 mục "POS web"); lần sửa canvas tới cần vẽ lại cho khớp:
+
+| Màn | Khác biệt |
+|---|---|
+| `pos-sale` | Nút giảm giá cả đơn ghi "Giảm cả đơn" (dòng giỏ đã có nút "Giảm giá"); thêm nút "Phụ thu" và "Khách" ở chân giỏ; ghi chú món nhập tự do, chưa có ghi chú mẫu |
+| `pos-payment` | Có dòng "Làm tròn tiền mặt" khi khoản tiền mặt trả nốt bị làm tròn lên (D-46); chia nhiều cách nằm ngay trên màn thanh toán thay cho màn `pos-split-pay` riêng; chưa có ô tip |
+| `pos-paid` | Nút "In lại" in bản có dấu BẢN IN LẠI; số thứ tự offline có tiền tố máy (`P01-015`) |
+| `pos-order-list` | Hai nguồn "Máy này" (offline) và "Cả chi nhánh" (cần mạng) |
+| `pos-close-shift` | Người không có `cash.view_expected` không thấy tiền dự kiến nhưng vẫn phải ghi chú khi có chênh lệch (D-47) |
+| `pos-printers` | Thêm kết nối "Xem trước trên màn hình" và cảnh báo LAN/Bluetooth chưa dùng được trên web (chờ M3-00) |
+
 ## Web · `@fnb/ui-web` (Admin + web khách)
 
 | File | Nội dung | Kích thước |
