@@ -9,8 +9,10 @@ import { DB } from '../../db/database.js';
 import { isUniqueViolation } from '../../db/errors.js';
 import { REDIS } from '../../redis/redis.module.js';
 import { PermissionGate } from '../approvals/permission-gate.js';
+import { CashDrawerService } from '../cash/cash-drawer.service.js';
 import { CashSessionsService } from '../cash/cash-sessions.service.js';
 import { OrderAdjustmentsService } from '../orders/order-adjustments.service.js';
+import { OrderPrintsService } from '../orders/order-prints.service.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { RefundsService } from '../payments/refunds.service.js';
@@ -41,8 +43,8 @@ const CLOCK_SKEW_MS = 5 * 60_000;
 const PUSH_LOCK_SECONDS = 120;
 
 /**
- * Permission each command needs before its service runs. Discounts, voids, refunds and pay-outs
- * check their own permission and limit inside the service (`PermissionGate`).
+ * Permission each command needs before its service runs. Discounts, voids, refunds, pay-outs,
+ * prints and the drawer check their own permission inside the service (`PermissionGate`).
  */
 const BASE_PERMISSION: Partial<Record<SyncCommandType, PermissionCode>> = {
   'order.create': 'order.create',
@@ -87,6 +89,8 @@ export class SyncPushService {
     private readonly refunds: RefundsService,
     private readonly sessions: CashSessionsService,
     private readonly credentials: UserCredentialsService,
+    private readonly prints: OrderPrintsService,
+    private readonly drawer: CashDrawerService,
   ) {}
 
   async push(device: PushingDevice, commands: readonly SyncCommand[]): Promise<SyncPushResult> {
@@ -330,6 +334,19 @@ export class SyncPushService {
         return;
       case 'cash_session.close':
         await this.sessions.close(context, aggregateId, SYNC_PAYLOAD_SCHEMAS[type].parse(data));
+        return;
+      case 'order.print':
+        await this.prints.recordPrint(context, aggregateId, SYNC_PAYLOAD_SCHEMAS[type].parse(data));
+        return;
+      case 'order.reprint':
+        await this.prints.recordReprint(
+          context,
+          aggregateId,
+          SYNC_PAYLOAD_SCHEMAS[type].parse(data),
+        );
+        return;
+      case 'cash_drawer.open':
+        await this.drawer.recordOpening(context, SYNC_PAYLOAD_SCHEMAS[type].parse(data));
         return;
       case 'staff.pin_failed': {
         const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);

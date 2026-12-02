@@ -56,6 +56,8 @@ interface PricingContext {
 
 /** A change of an order's money, recorded as one history row. */
 export interface OrderChange {
+  /** Id the device made for the event (prints): recorded once however often it is sent. */
+  id?: string;
   type: OrderEventType;
   reason?: string | null;
   approverUserId?: string | null;
@@ -334,7 +336,22 @@ export class OrdersService {
     orderId: string,
     change: OrderChange,
   ): Promise<void> {
-    await this.repository.insertEvent(tx, {
+    await this.repository.insertEvent(tx, this.eventRow(context, orderId, change));
+  }
+
+  /** Records an event with the device's id; false when it was already recorded (a retry). */
+  recordEventOnce(
+    tx: Executor,
+    context: CommandContext,
+    orderId: string,
+    change: OrderChange & { id: string },
+  ): Promise<boolean> {
+    return this.repository.insertEventOnce(tx, this.eventRow(context, orderId, change));
+  }
+
+  private eventRow(context: CommandContext, orderId: string, change: OrderChange) {
+    return {
+      ...(change.id ? { id: change.id } : {}),
       branchId: context.branchId,
       orderId,
       type: change.type,
@@ -345,7 +362,7 @@ export class OrdersService {
       data: change.data ?? null,
       isOffline: context.mode === 'offline',
       occurredAt: context.occurredAt,
-    });
+    };
   }
 
   /**

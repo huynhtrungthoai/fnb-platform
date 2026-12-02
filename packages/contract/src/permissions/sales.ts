@@ -2,8 +2,8 @@ import { definePermissions } from './define.js';
 
 /**
  * Sales permissions (plans/06-permissions.md section 4.3, plans/12-pos-sales.md). Each code is
- * declared together with the endpoints that use it; printing and the drawer come with the POS
- * screens that need them.
+ * declared together with the endpoints that use it. Printing and the drawer happen on the device;
+ * their endpoints record what the device did (D-53, M3-36).
  */
 export const salesPermissions = definePermissions('sales', {
   'order.create': {
@@ -15,6 +15,26 @@ export const salesPermissions = definePermissions('sales', {
     scope: 'branch',
     surfaces: ['admin', 'pos'],
     defaultRoles: ['manager', 'cashier', 'staff', 'accountant'],
+  },
+  'order.print_bill': {
+    scope: 'branch',
+    surfaces: ['pos'],
+    requires: ['order.view'],
+    defaultRoles: ['manager', 'cashier'],
+  },
+  'order.reprint': {
+    scope: 'branch',
+    surfaces: ['pos'],
+    sensitive: true,
+    approvable: true,
+    requires: ['order.view'],
+    defaultRoles: ['manager', 'cashier'],
+  },
+  'order.open_drawer': {
+    scope: 'branch',
+    surfaces: ['pos'],
+    sensitive: true,
+    defaultRoles: ['manager', 'cashier'],
   },
   'order.discount_item': {
     scope: 'branch',

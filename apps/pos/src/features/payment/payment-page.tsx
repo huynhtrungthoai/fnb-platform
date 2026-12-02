@@ -6,6 +6,7 @@ import { printDocumentToText } from '@fnb/pos-core';
 import {
   ActionBar,
   Button,
+  Can,
   Dialog,
   EmptyState,
   Input,
@@ -19,7 +20,9 @@ import {
 import { networkStore } from '../../lib/network';
 import { useStore } from '../../lib/store';
 import { deviceStore } from '../device/device-store';
+import { sendDraft } from '../orders/order-commands';
 import { billDocument, DEFAULT_PAPER, methodName } from '../printing/documents';
+import { recordOrderPrint } from '../printing/print-records';
 import { announcePrint } from '../printing/print-toast';
 import { printOnReceiptPrinter } from '../printing/printing';
 import { createDraft, draftStore } from '../sale/draft-store';
@@ -95,6 +98,29 @@ export function PaymentPage() {
     }
   };
 
+  /**
+   * POS-32: the provisional bill. The order goes to the outbox first so the server can record
+   * the print against it (D-53).
+   */
+  const printProvisional = async () => {
+    if (!device || !session) {
+      return;
+    }
+    const sent = await sendDraft(draft, {
+      snapshot,
+      deviceCode: device.code,
+      actorUserId: session.userId,
+    });
+    draftStore.set(sent);
+    announcePrint(
+      await printOnReceiptPrinter('provisional', (paper) =>
+        billDocument(sent, { kind: 'provisional', snapshot, cashierName: session.fullName, paper }),
+      ),
+      t,
+    );
+    await recordOrderPrint(sent.id, 'provisional', false, { actorUserId: session.userId });
+  };
+
   const confirm = async () => {
     if (!device || !session) {
       return;
@@ -117,13 +143,20 @@ export function PaymentPage() {
       }
       if (result.paidOrder) {
         const paid = result.paidOrder;
-        // PRINT-07: the drawer opens with the receipt of a cash sale.
-        void printOnReceiptPrinter(
-          'bill',
-          (paper) =>
-            billDocument(paid, { kind: 'bill', snapshot, cashierName: paid.cashierName, paper }),
-          { openDrawer: paid.payments.some((payment) => payment.method === 'cash') },
-        );
+        if (session.permissions.includes('order.print_bill')) {
+          // PRINT-07: the drawer opens with the receipt of a cash sale.
+          const withCash = paid.payments.some((payment) => payment.method === 'cash');
+          void printOnReceiptPrinter(
+            'bill',
+            (paper) =>
+              billDocument(paid, { kind: 'bill', snapshot, cashierName: paid.cashierName, paper }),
+            { openDrawer: withCash },
+          ).then((printed) =>
+            recordOrderPrint(paid.id, 'bill', printed.ok && withCash && printed.printer.hasDrawer, {
+              actorUserId: session.userId,
+            }),
+          );
+        }
         draftStore.set(createDraft(draft.orderType));
         await navigate({ to: '/paid/$id', params: { id: result.paidOrder.id } });
         return;
@@ -192,24 +225,18 @@ export function PaymentPage() {
               <Button icon="chevron-left" onClick={back} disabled={isBusy}>
                 {t('payment.back')}
               </Button>
-              <Button
-                icon="receipt"
-                onClick={() => {
-                  setIsPreviewOpen(true);
-                  void printOnReceiptPrinter('provisional', (paper) =>
-                    billDocument(draft, {
-                      kind: 'provisional',
-                      snapshot,
-                      cashierName: session?.fullName ?? '',
-                      paper,
-                    }),
-                  ).then((result) => {
-                    announcePrint(result, t);
-                  });
-                }}
-              >
-                {t('payment.provisional')}
-              </Button>
+              <Can permission="order.print_bill">
+                <Button
+                  icon="receipt"
+                  disabled={isBusy}
+                  onClick={() => {
+                    setIsPreviewOpen(true);
+                    void printProvisional();
+                  }}
+                >
+                  {t('payment.provisional')}
+                </Button>
+              </Can>
             </>
           }
           end={

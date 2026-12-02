@@ -113,7 +113,7 @@ Bảng này là giá trị lúc cài đặt; sau đó chủ quán sửa trên gi
 
 ### 4.1 Nền tảng (10)
 
-Khai báo trong code ở M1-10 (`packages/contract/src/permissions/foundation.ts`, module hiển thị `foundation`): 11 mã dưới đây trừ `printer.manage`. `printer.manage` được khai báo cùng tính năng máy in ở M3 (18), vì M1 chưa có endpoint nào dùng nó.
+Khai báo trong code ở M1-10 (`packages/contract/src/permissions/foundation.ts`, module hiển thị `foundation`): 11 mã dưới đây trừ `printer.manage`. `printer.manage` là quyền thật (D-53), khai báo ở M3-29 cùng bảng `printers` và endpoint máy in của chi nhánh (18); trước đó màn Máy in của POS tạm dùng `device.manage`.
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
@@ -144,7 +144,7 @@ Khai báo trong code ở `packages/contract/src/permissions/menu.ts` (module hi�
 
 ### 4.3 Bán hàng (12)
 
-Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hiển thị `sales`), mỗi mã cùng endpoint dùng nó: `order.create`, `order.view` từ M3-08; `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order` từ M3-09; `order.refund` từ M3-11. `order.print_bill`, `order.reprint`, `order.open_drawer` khai báo khi màn hình POS cần (in và két nằm trên máy).
+Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hiển thị `sales`), mỗi mã cùng endpoint dùng nó: `order.create`, `order.view` từ M3-08; `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order` từ M3-09; `order.refund` từ M3-11. `order.print_bill`, `order.reprint`, `order.open_drawer` khai báo ở M3-36 (D-53): in và két nằm trên máy, nên endpoint của chúng ghi nhận việc máy đã làm (`POST /orders/:id/prints`, `POST /orders/:id/reprints`, `POST /cash-drawer/openings`; offline là lệnh `order.print`, `order.reprint`, `cash_drawer.open`), 18 mục "Ghi nhận in và mở két".
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|

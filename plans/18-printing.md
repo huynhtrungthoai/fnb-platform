@@ -138,10 +138,24 @@ Kết quả spike ghi vào 05 (O-03, O-18) và sửa bảng trên.
 | Renderer ảnh (mặc định, D-24) | `renderRaster`: vẽ `PrintDocument` lên canvas theo `dotsPerLine` của khổ, đổi sang `GS v 0` (`rasterCommand`, test được không cần canvas). Logo và QR chưa vẽ (M3-32, M5). Tốc độ trên máy thật đo ở M3-00 |
 | Đường truyền | Giao diện `PrintTransport` (`connect`, `send`). `preview`: máy in "xem trước" ghi nhận lệnh, dùng để thử hàng đợi và in thử khi chưa có phần cứng. `lan`, `bluetooth`: **chưa làm** (`TODO(M3-00)`), trả lỗi `not_supported` |
 | Hàng đợi (PRINT-06, 18) | Bảng Dexie `printJobs` (DB phiên bản 4): lưu trước rồi in; lỗi thì thử lại tối đa 3 lần rồi `failed`; `not_supported` không thử lại; in lại, chuyển sang máy khác, huỷ; tải lại trang thì in tiếp lệnh dở. In không chặn bán hàng |
-| Ngăn kéo (PRINT-07) | Lệnh mở két (`ESC p`) gửi kèm bill của đơn có trả tiền mặt nếu máy in có `hasDrawer`. Nút mở két không qua bán hàng chưa làm (cần `order.open_drawer`) |
-| Nơi in | Bill tự in khi thu đủ; tạm tính, in lại (từ màn "Thanh toán xong" và chi tiết đơn), báo cáo ca, phiếu nộp/rút in ra máy có vai trò `bill` của thiết bị; không có máy in thì báo "Chưa có máy in" |
-| Màn "Máy in" (PRINT-10 → 18, M3-31) | `/printers`: danh sách máy in của thiết bị (lưu ở `kv`, chưa có bảng `printers` trên server: M3-29), thêm/sửa (kết nối xem trước/LAN/Bluetooth, địa chỉ IP mặc định cổng 9100, khổ K57/K80, ảnh/chữ, số ký tự mỗi dòng, vai trò bill chính/dự phòng, ngăn kéo), lưu xong in thử, gỡ qua `ConfirmDialog` nguy hiểm, kết nối lại, hàng đợi in (in lại, in ở máy dự phòng, huỷ). Thêm/sửa/gỡ tạm cần `device.manage` vì `printer.manage` chưa khai báo (cùng lý do với `order.reprint`). Quét Bluetooth và gửi qua LAN chờ M3-00 |
+| Ngăn kéo (PRINT-07) | Lệnh mở két (`ESC p`) gửi kèm bill của đơn có trả tiền mặt nếu máy in có `hasDrawer`. Nút "Mở két" không qua bán hàng ở màn Ca (`OpenDrawerButton`, quyền `order.open_drawer`, bắt buộc lý do): lệnh `drawer` không có nội dung in tới máy in bill có ngăn kéo |
+| Nơi in | Bill tự in khi thu đủ (chỉ khi người bán có `order.print_bill`); nút "In tạm tính" cần `order.print_bill`, gửi đơn lên outbox trước để server ghi nhận được; tạm tính, in lại (từ màn "Thanh toán xong" và chi tiết đơn), báo cáo ca, phiếu nộp/rút in ra máy có vai trò `bill` của thiết bị; không có máy in thì báo "Chưa có máy in" |
+| Màn "Máy in" (PRINT-10 → 18, M3-31) | `/printers`: danh sách máy in của thiết bị (lưu ở `kv`, chưa có bảng `printers` trên server: M3-29), thêm/sửa (kết nối xem trước/LAN/Bluetooth, địa chỉ IP mặc định cổng 9100, khổ K57/K80, ảnh/chữ, số ký tự mỗi dòng, vai trò bill chính/dự phòng, ngăn kéo), lưu xong in thử, gỡ qua `ConfirmDialog` nguy hiểm, kết nối lại, hàng đợi in (in lại, in ở máy dự phòng, huỷ). Thêm/sửa/gỡ tạm cần `device.manage` cho tới khi `printer.manage` được khai báo cùng bảng `printers` ở M3-29 (D-53). Quét Bluetooth và gửi qua LAN chờ M3-00 |
 | Trạng thái (PRINT-15) | `PrinterStatus` trên `PosShell`: chưa có máy, sẵn sàng, đang chờ n lệnh, lỗi (có lệnh `failed`) |
+
+### Ghi nhận in và mở két (M3-36, D-53)
+
+Máy POS tự in và tự mở két, có mạng hay không. Server chỉ **ghi nhận** việc máy đã làm, để Admin thấy ai in, in lại, mở két; nhờ vậy `order.print_bill`, `order.reprint`, `order.open_drawer` là quyền thật có endpoint.
+
+| Việc | Endpoint (quyền) | Lệnh outbox | Ghi vào |
+|---|---|---|---|
+| In bill hoặc tạm tính | `POST /orders/:id/prints` (`order.print_bill`) `{ id, kind: bill \| provisional, openedDrawer }` | `order.print` (aggregate = đơn) | `order_events` loại `printed`, `data: { kind, openedDrawer }` (két mở kèm bill tiền mặt) |
+| In lại bill (PRINT-24) | `POST /orders/:id/reprints` (`order.reprint`, duyệt tại chỗ được: `X-Approval-Token` online, `approval` trong lệnh offline) `{ id, reprintCount }` | `order.reprint` | `order_events` loại `reprinted` kèm người duyệt; audit `order.reprint` |
+| Mở két không qua bán hàng (PRINT-07) | `POST /cash-drawer/openings` (`order.open_drawer`) `{ id, reason, cashSessionId? }` | `cash_drawer.open` (không có aggregate) | audit `cash_drawer.open` (entity `cash_drawer_opening`, id do máy sinh) |
+
+- `id` do máy sinh (`deviceEventResultSchema` trả `{ id, isDuplicate }`): gửi lại cùng `id`, kể cả qua `/sync/push`, chỉ ghi một lần (`order_events` chèn theo id, két kiểm audit theo entity).
+- Lệnh offline của người không có quyền vẫn được nhận và gắn cờ `OFFLINE_PERMISSION_VIOLATION` (06 mục 7.3).
+- POS: in lại từ màn "Thanh toán xong" và chi tiết đơn qua `useReprint` (thiếu `order.reprint` thì mở `ApprovalDialog`); bill tự in và tạm tính ghi `order.print`; nút "Mở két" ở màn Ca.
 
 ## Quy tắc nghiệp vụ
 
@@ -168,7 +182,7 @@ Hàng đợi in (`print_jobs`) chỉ nằm ở DB cục bộ của thiết bị,
 | Mã | Dùng cho |
 |---|---|
 | `printer.manage` | Khai báo, sửa, gỡ máy in; gán vai trò; sửa mẫu in (Admin và POS) |
-| `order.print_bill`, `order.reprint`, `order.open_drawer` | In bill, in lại, mở ngăn kéo (12) |
+| `order.print_bill`, `order.reprint`, `order.open_drawer` | In bill và tạm tính, in lại (duyệt tại chỗ được), mở ngăn kéo không qua bán hàng (12); khai báo ở M3-36 cùng endpoint ghi nhận (D-53) |
 
 In thử, kết nối lại và xử lý hàng đợi in không cần quyền riêng (chỉ cần đăng nhập thiết bị). Bảng nhóm mặc định: 06 mục 4.1.
 
@@ -194,6 +208,7 @@ Tick ở `90-roadmap.md`.
 - [ ] M3-00: spike in ấn (ba rủi ro ở mục Thiết kế).
 - [x] M3-05: `PrintDocument` và các mẫu bill, tạm tính, báo cáo ca, phiếu nộp/rút, trang in thử.
 - [~] M3-26: renderer, đường truyền, hàng đợi in, mở ngăn kéo — phần không phụ thuộc máy in đã có; LAN/Bluetooth chờ M3-00.
+- [x] M3-36: quyền in bill, in lại, mở két thành quyền thật; endpoint và lệnh outbox ghi nhận (D-53).
 - [~] M3-31: màn hình Máy in trên POS — xong phần không cần phần cứng; quét Bluetooth, LAN thật chờ M3-00.
 - [ ] M3-32: mẫu in theo chi nhánh và xem trước.
 - [ ] M4-14: mẫu phiếu chế biến, phiếu huỷ; máy in theo trạm.

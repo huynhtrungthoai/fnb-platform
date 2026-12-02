@@ -8,12 +8,10 @@ import { Button, Can, DateTime, Dialog, Money, ReceiptPreview } from '@fnb/ui-po
 import { useStore } from '../../lib/store';
 import { formatQueueNumber } from '../payment/queue-number';
 import { billDocument, DEFAULT_PAPER, methodName } from '../printing/documents';
-import { announcePrint } from '../printing/print-toast';
-import { printOnReceiptPrinter } from '../printing/printing';
 import { lineDetails } from '../sale/cart-panel';
 import { draftTotals } from '../sale/draft-store';
 import { snapshotStore } from '../sync/snapshot-store';
-import { markReprinted } from './reprint';
+import { useReprint } from './use-reprint';
 
 import type { LocalOrder } from '../payment/order-history';
 
@@ -29,6 +27,10 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
   const locale = resolveLocale(i18n.language);
   const snapshot = useStore(snapshotStore);
   const [preview, setPreview] = useState<LocalOrder | null>(null);
+  const reprinter = useReprint((next) => {
+    onChanged(next);
+    setPreview(next);
+  });
   const totals = draftTotals(order, snapshot);
   const queue = formatQueueNumber(order.queueNumber, order.queuePrefix);
 
@@ -41,28 +43,12 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
       footer={
         <>
           <Button onClick={onClose}>{t('orders.close')}</Button>
-          {/* TODO(M3-26): `order.reprint` is not declared yet (it needs an API endpoint, see the
-              roadmap questions); until then reprinting needs `order.view`. */}
+          {/* `order.reprint` is approvable: without it a manager approves on the spot. */}
           <Can permission="order.view">
             <Button
               icon="printer"
               onClick={() => {
-                void markReprinted(order).then(async (next) => {
-                  onChanged(next);
-                  setPreview(next);
-                  announcePrint(
-                    await printOnReceiptPrinter('bill', (paper) =>
-                      billDocument(next, {
-                        kind: 'bill',
-                        snapshot,
-                        cashierName: next.cashierName,
-                        paper,
-                        reprintCount: next.reprintCount,
-                      }),
-                    ),
-                    t,
-                  );
-                });
+                reprinter.reprint(order);
               }}
             >
               {t('orders.reprint')}
@@ -135,6 +121,7 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
           />
         </Dialog>
       ) : null}
+      {reprinter.dialog}
     </Dialog>
   );
 }

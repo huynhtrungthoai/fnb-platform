@@ -9,6 +9,8 @@ import {
   OrderReasonsController,
 } from './order-adjustments.controller.js';
 import { OrderAdjustmentsService } from './order-adjustments.service.js';
+import { OrderPrintsController } from './order-prints.controller.js';
+import { OrderPrintsService } from './order-prints.service.js';
 import { OrderSettlementService } from './order-settlement.service.js';
 import { OrdersController } from './orders.controller.js';
 import { OrdersRepository } from './orders.repository.js';
@@ -17,8 +19,19 @@ import { OrdersService } from './orders.service.js';
 /** Orders of the POS: cart, totals, discounts, voids (plans/12-pos-sales.md). */
 @Module({
   imports: [ApprovalsModule, BranchesModule, CatalogModule, RealtimeModule],
-  controllers: [OrdersController, OrderAdjustmentsController, OrderReasonsController],
-  providers: [OrdersRepository, OrdersService, OrderAdjustmentsService, OrderSettlementService],
-  exports: [OrdersService, OrderAdjustmentsService, OrderSettlementService],
+  controllers: [
+    OrdersController,
+    OrderAdjustmentsController,
+    OrderReasonsController,
+    OrderPrintsController,
+  ],
+  providers: [
+    OrdersRepository,
+    OrdersService,
+    OrderAdjustmentsService,
+    OrderSettlementService,
+    OrderPrintsService,
+  ],
+  exports: [OrdersService, OrderAdjustmentsService, OrderSettlementService, OrderPrintsService],
 })
 export class OrdersModule {}

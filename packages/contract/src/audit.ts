@@ -59,6 +59,8 @@ export const AUDIT_ACTIONS = [
   'order.void_item',
   'order.void',
   'order.refund',
+  'order.reprint',
+  'cash_drawer.open',
   'cash_session.open',
   'cash_session.pay_in',
   'cash_session.pay_out',

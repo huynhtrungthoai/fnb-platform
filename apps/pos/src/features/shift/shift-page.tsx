@@ -24,6 +24,7 @@ import { useStore } from '../../lib/store';
 import { useApproval } from '../approval/use-approval';
 import { deviceStore } from '../device/device-store';
 import { DEFAULT_PAPER, methodName } from '../printing/documents';
+import { OpenDrawerButton } from '../printing/open-drawer-button';
 import { announcePrint } from '../printing/print-toast';
 import { printOnReceiptPrinter } from '../printing/printing';
 import { parkedStore, loadParked } from '../sale/parked-drafts';
@@ -291,6 +292,7 @@ export function ShiftPage() {
             >
               {t('shift.provisionalReport')}
             </Button>
+            <OpenDrawerButton />
             <Can permission="cash.close_session">
               <DangerButton
                 icon="lock"

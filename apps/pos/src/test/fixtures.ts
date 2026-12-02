@@ -222,6 +222,9 @@ export const MENU: MenuSnapshot = {
 const ALL_POS_PERMISSIONS = [
   'order.create',
   'order.view',
+  'order.print_bill',
+  'order.reprint',
+  'order.open_drawer',
   'payment.take',
   'cash.open_session',
   'cash.close_session',

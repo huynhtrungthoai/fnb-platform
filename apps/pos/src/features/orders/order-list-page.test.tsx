@@ -91,4 +91,24 @@ describe('OrderListPage (POS-40, 41)', () => {
       expect(stored).not.toBeNull();
     });
   });
+
+  it('asks a manager to approve a reprint when the cashier lacks order.reprint', async () => {
+    sessionStore.set({
+      userId: staff.userId,
+      fullName: staff.fullName,
+      roleName: staff.roleName,
+      permissions: staff.permissions.filter((code) => code !== 'order.reprint'),
+      limits: staff.limits,
+      isOffline: false,
+      unlockedAt: '2026-12-02T03:00:00.000Z',
+    });
+    await renderPage(OrderListPage, { path: '/orders', permissions: ['order.view'] });
+    const user = userEvent.setup();
+    await screen.findByText(/Q1-P01-000002/);
+    await user.click(screen.getAllByRole('button', { name: 'Xem' })[0] ?? document.body);
+    const dialog = await screen.findByRole('dialog', { name: /Đơn Q1-P01-00000/ });
+    await user.click(within(dialog).getByRole('button', { name: 'In lại hoá đơn' }));
+    expect(await screen.findByText(/In lại bill/)).toBeTruthy();
+    expect(screen.queryByLabelText(/Xem trước bill/)).toBeNull();
+  });
 });

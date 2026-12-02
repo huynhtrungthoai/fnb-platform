@@ -6,6 +6,7 @@ import { printDocumentToText } from '@fnb/pos-core';
 import {
   ActionBar,
   Button,
+  Can,
   Dialog,
   EmptyState,
   Money,
@@ -15,10 +16,8 @@ import {
 } from '@fnb/ui-pos';
 
 import { useStore } from '../../lib/store';
-import { markReprinted } from '../orders/reprint';
+import { useReprint } from '../orders/use-reprint';
 import { billDocument, DEFAULT_PAPER, methodName } from '../printing/documents';
-import { announcePrint } from '../printing/print-toast';
-import { printOnReceiptPrinter } from '../printing/printing';
 import { PosScreen } from '../shell/pos-screen';
 import { snapshotStore } from '../sync/snapshot-store';
 import { getLocalOrder } from './order-history';
@@ -39,6 +38,10 @@ export function PaidPage({ orderId }: PaidPageProps) {
   const snapshot = useStore(snapshotStore);
   const [order, setOrder] = useState<LocalOrder | null | undefined>(undefined);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const reprinter = useReprint((next) => {
+    setOrder(next);
+    setIsPreviewOpen(true);
+  });
 
   useEffect(() => {
     let isActive = true;
@@ -96,29 +99,16 @@ export function PaidPage({ orderId }: PaidPageProps) {
       actionBar={
         <ActionBar
           start={
-            <Button
-              icon="printer"
-              onClick={() => {
-                void markReprinted(order).then(async (next) => {
-                  setOrder(next);
-                  setIsPreviewOpen(true);
-                  announcePrint(
-                    await printOnReceiptPrinter('bill', (paper) =>
-                      billDocument(next, {
-                        kind: 'bill',
-                        snapshot,
-                        cashierName: next.cashierName,
-                        paper,
-                        reprintCount: next.reprintCount,
-                      }),
-                    ),
-                    t,
-                  );
-                });
-              }}
-            >
-              {t('paid.reprint')}
-            </Button>
+            <Can permission="order.view">
+              <Button
+                icon="printer"
+                onClick={() => {
+                  reprinter.reprint(order);
+                }}
+              >
+                {t('paid.reprint')}
+              </Button>
+            </Can>
           }
           end={
             <Button variant="primary" icon="plus" onClick={newOrder}>
@@ -177,6 +167,7 @@ export function PaidPage({ orderId }: PaidPageProps) {
           )}
         />
       </Dialog>
+      {reprinter.dialog}
     </PosScreen>
   );
 }

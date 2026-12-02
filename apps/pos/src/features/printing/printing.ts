@@ -36,6 +36,24 @@ export async function printOnReceiptPrinter(
   return { ok: true, printer };
 }
 
+/** Result of opening the drawer: sent to a printer with a drawer, or none is wired. */
+export type DrawerRequest = { ok: true; printer: Printer } | { ok: false; reason: 'no_drawer' };
+
+/** PRINT-07: opens the drawer without a sale, on the first receipt printer that has one. */
+export async function openCashDrawer(): Promise<DrawerRequest> {
+  const printer = billPrinters(printersStore.get()).find((item) => item.hasDrawer);
+  if (!printer) {
+    return { ok: false, reason: 'no_drawer' };
+  }
+  await printQueue.enqueue({
+    printerId: printer.id,
+    kind: 'drawer',
+    document: null,
+    openDrawer: true,
+  });
+  return { ok: true, printer };
+}
+
 /** PRINT-14: the test page of one printer. */
 export async function printTestPage(printer: Printer, timeZone?: string): Promise<void> {
   await printQueue.enqueue({

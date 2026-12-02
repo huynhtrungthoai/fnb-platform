@@ -127,6 +127,9 @@ describe('default groups', () => {
     expect(sales('manager')).toEqual([
       'order.create',
       'order.view',
+      'order.print_bill',
+      'order.reprint',
+      'order.open_drawer',
       'order.discount_item',
       'order.discount_order',
       'order.void_item',
@@ -136,6 +139,9 @@ describe('default groups', () => {
     expect(sales('cashier')).toEqual([
       'order.create',
       'order.view',
+      'order.print_bill',
+      'order.reprint',
+      'order.open_drawer',
       'order.discount_item',
       'order.discount_order',
     ]);

@@ -72,6 +72,27 @@ export class AuditService {
     });
   }
 
+  /** True when a row of this action already names the entity (records sent again by a device). */
+  async has(
+    action: string,
+    entityType: string,
+    entityId: string,
+    executor: Executor = this.db,
+  ): Promise<boolean> {
+    const [row] = await executor
+      .select({ id: auditLogs.id })
+      .from(auditLogs)
+      .where(
+        and(
+          eq(auditLogs.action, action),
+          eq(auditLogs.entityType, entityType),
+          eq(auditLogs.entityId, entityId),
+        ),
+      )
+      .limit(1);
+    return row !== undefined;
+  }
+
   /**
    * Searches the log, newest first. `branchId` limits the rows to one branch; `null` returns the
    * business-level rows.

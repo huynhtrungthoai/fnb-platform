@@ -17,6 +17,8 @@ export const orderEventTypeSchema = z.enum([
   'sent_to_kitchen',
   'carried_over',
   'offline_adjustment',
+  'printed',
+  'reprinted',
 ]);
 
 /** What happened to an order. */

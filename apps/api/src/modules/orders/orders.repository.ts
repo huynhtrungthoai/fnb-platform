@@ -150,6 +150,16 @@ export class OrdersRepository {
     await executor.insert(orderEvents).values(values);
   }
 
+  /** Inserts an event whose id the device made; false when that id is already recorded. */
+  async insertEventOnce(executor: Executor, values: NewOrderEventRow): Promise<boolean> {
+    const rows = await executor
+      .insert(orderEvents)
+      .values(values)
+      .onConflictDoNothing({ target: orderEvents.id })
+      .returning({ id: orderEvents.id });
+    return rows.length > 0;
+  }
+
   /** History of an order, oldest first. */
   events(orderId: string): Promise<(typeof orderEvents.$inferSelect)[]> {
     return this.db

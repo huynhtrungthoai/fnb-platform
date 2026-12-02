@@ -54,7 +54,8 @@ Code POS web làm theo các màn trên; những điểm dưới đây khác mock
 |---|---|
 | `pos-sale` | Nút giảm giá cả đơn ghi "Giảm cả đơn" (dòng giỏ đã có nút "Giảm giá"); thêm nút "Phụ thu" và "Khách" ở chân giỏ; ghi chú món nhập tự do, chưa có ghi chú mẫu |
 | `pos-payment` | Có dòng "Làm tròn tiền mặt" khi khoản tiền mặt trả nốt bị làm tròn lên (D-46); chia nhiều cách nằm ngay trên màn thanh toán thay cho màn `pos-split-pay` riêng; chưa có ô tip |
-| `pos-paid` | Nút "In lại" in bản có dấu BẢN IN LẠI; số thứ tự offline có tiền tố máy (`P01-015`) |
+| `pos-paid` | Nút "In lại" in bản có dấu BẢN IN LẠI; số thứ tự offline có tiền tố máy (`P01-015`). In lại cần `order.reprint`, thiếu thì mở `ApprovalDialog` như `pos-approval` (M3-36) |
+| `pos-shift-summary` | Thêm nút "Mở két" (quyền `order.open_drawer`) mở hộp nhập lý do; lần mở két được ghi nhật ký (M3-36, D-53) |
 | `pos-order-list` | Hai nguồn "Máy này" (offline) và "Cả chi nhánh" (cần mạng) |
 | `pos-close-shift` | Người không có `cash.view_expected` không thấy tiền dự kiến nhưng vẫn phải ghi chú khi có chênh lệch (D-47) |
 | `pos-printers` | Thêm kết nối "Xem trước trên màn hình" và cảnh báo LAN/Bluetooth chưa dùng được trên web (chờ M3-00) |

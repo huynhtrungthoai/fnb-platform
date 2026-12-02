@@ -11,6 +11,11 @@ import {
   updateOrderSchema,
   voidSchema,
 } from './orders/orders.js';
+import {
+  recordDrawerOpeningSchema,
+  recordPrintSchema,
+  recordReprintSchema,
+} from './orders/print-events.js';
 import { createPaymentSchema, createRefundSchema } from './payments.js';
 
 /**
@@ -30,7 +35,8 @@ const orderDraftPayload = updateOrderSchema.omit({ catalogVersion: true, calcVer
 
 /**
  * Payload of each command type of `/sync/push` (M3-14). The command's `aggregateId` is the order
- * of `order.*`, `payment.create` and `order.refund`, and the session of `cash_session.*`.
+ * of `order.*`, `payment.create` and `order.refund`, and the session of `cash_session.*`;
+ * `cash_drawer.open` and `staff.pin_failed` have none.
  */
 export const SYNC_PAYLOAD_SCHEMAS = {
   'order.create': createOrderSchema
@@ -72,6 +78,12 @@ export const SYNC_PAYLOAD_SCHEMAS = {
   'cash_session.movement': cashMovementSchema.extend(actorFields),
   'cash_session.carry_over': z.object(actorFields),
   'cash_session.close': closeCashSessionSchema.and(z.object(actorFields)),
+  /** A bill or provisional bill printed (D-53); the history of the order records it. */
+  'order.print': recordPrintSchema.extend(actorFields),
+  /** A copy of a bill (PRINT-24); needs `order.reprint`, approvable on the device. */
+  'order.reprint': recordReprintSchema.extend(actorFields),
+  /** The drawer opened without a sale (PRINT-07); written to the audit log. */
+  'cash_drawer.open': recordDrawerOpeningSchema.extend(actorFields),
   /** Wrong PINs typed offline for one person (06 section 7.3); they count towards the lockout. */
   'staff.pin_failed': z.object({
     ...actorFields,
