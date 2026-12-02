@@ -17,6 +17,7 @@ import { Route as AppOrdersRouteImport } from './routes/_app/orders'
 import { Route as AppPaymentRouteImport } from './routes/_app/payment'
 import { Route as AppSaleRouteImport } from './routes/_app/sale'
 import { Route as AppShiftRouteImport } from './routes/_app/shift'
+import { Route as AppSyncRouteImport } from './routes/_app/sync'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as AppPaidIdRouteImport } from './routes/_app/paid/$id'
 
@@ -59,6 +60,11 @@ const AppShiftRoute = AppShiftRouteImport.update({
   path: '/shift',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSyncRoute = AppSyncRouteImport.update({
+  id: '/sync',
+  path: '/sync',
+  getParentRoute: () => AppRoute,
+} as any)
 const DevComponentsRoute = DevComponentsRouteImport.update({
   id: '/dev/components',
   path: '/dev/components',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/payment': typeof AppPaymentRoute
   '/sale': typeof AppSaleRoute
   '/shift': typeof AppShiftRoute
+  '/sync': typeof AppSyncRoute
   '/dev/components': typeof DevComponentsRoute
   '/paid/$id': typeof AppPaidIdRoute
 }
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/payment': typeof AppPaymentRoute
   '/sale': typeof AppSaleRoute
   '/shift': typeof AppShiftRoute
+  '/sync': typeof AppSyncRoute
   '/dev/components': typeof DevComponentsRoute
   '/paid/$id': typeof AppPaidIdRoute
 }
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/_app/payment': typeof AppPaymentRoute
   '/_app/sale': typeof AppSaleRoute
   '/_app/shift': typeof AppShiftRoute
+  '/_app/sync': typeof AppSyncRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/paid/$id': typeof AppPaidIdRoute
 }
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/payment'
     | '/sale'
     | '/shift'
+    | '/sync'
     | '/dev/components'
     | '/paid/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/payment'
     | '/sale'
     | '/shift'
+    | '/sync'
     | '/dev/components'
     | '/paid/$id'
   id:
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/_app/payment'
     | '/_app/sale'
     | '/_app/shift'
+    | '/_app/sync'
     | '/dev/components'
     | '/_app/paid/$id'
   fileRoutesById: FileRoutesById
@@ -208,6 +220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppShiftRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/sync': {
+      id: '/_app/sync'
+      path: '/sync'
+      fullPath: '/sync'
+      preLoaderRoute: typeof AppSyncRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/dev/components': {
       id: '/dev/components'
       path: '/dev/components'
@@ -230,6 +249,7 @@ interface AppRouteChildren {
   AppPaymentRoute: typeof AppPaymentRoute
   AppSaleRoute: typeof AppSaleRoute
   AppShiftRoute: typeof AppShiftRoute
+  AppSyncRoute: typeof AppSyncRoute
   AppPaidIdRoute: typeof AppPaidIdRoute
 }
 
@@ -238,6 +258,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPaymentRoute: AppPaymentRoute,
   AppSaleRoute: AppSaleRoute,
   AppShiftRoute: AppShiftRoute,
+  AppSyncRoute: AppSyncRoute,
   AppPaidIdRoute: AppPaidIdRoute,
 }
 

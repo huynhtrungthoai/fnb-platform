@@ -57,6 +57,14 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
       },
     },
     {
+      key: 'sync',
+      label: t('app.sync'),
+      icon: 'refresh',
+      onSelect: () => {
+        void navigate({ to: '/sync' });
+      },
+    },
+    {
       key: 'lock',
       label: t('app.lock'),
       icon: 'lock',
@@ -83,6 +91,9 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
           }
         : {})}
       sync={{ pending: sync.waiting, failed: sync.failed }}
+      onSyncClick={() => {
+        void navigate({ to: '/sync' });
+      }}
       end={
         <Menu
           trigger={<IconButton icon="menu" label={t('app.menu')} />}

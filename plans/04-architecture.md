@@ -202,6 +202,7 @@ Việc của M3-14: (1) server xử lý theo `seq` và "thiếu số thì chờ"
 | Outbox | `createDexieOutboxStorage` qua `outboxStorageContract`; `append` cấp `seq` và ghi trong một transaction |
 | Đẩy lệnh | `syncEngine` (`features/sync/sync-engine.ts`): ghi outbox rồi đẩy ngay; lô 50 lệnh; mất mạng thì chờ theo giãn cách của `pos-core`, thêm một lần đẩy mỗi 30 giây và khi có mạng lại. `/sync/push` cần phiên nhân viên online: sau khi đăng nhập offline, lệnh chờ tới lần đăng nhập online kế tiếp (`needsOnlineSignIn`). Số lần sai PIN offline gửi bằng lệnh `staff.pin_failed` |
 | Snapshot | Tải khi đăng nhập online và mỗi 5 phút khi có mạng, thay cả bản (SYNC-02). Chưa dùng `/branches/:id/menu/version` vì endpoint đó cần `menu.view` mà thu ngân không có |
+| Trạng thái (SYNC-05, M3-24) | `SyncStatus` trên `PosShell` (chạm mở `/sync`); `/sync` hiện mạng, lần đồng bộ cuối, phiên bản thực đơn và hạn snapshot, lệnh chưa lên server (trạng thái, số lần thử, mã lỗi đã dịch), "Đồng bộ ngay" (lệnh đang chờ giãn cách thành đến hạn), "Gửi lại" cho lệnh bị từ chối, nhắc đăng nhập online khi phiên hiện tại là offline. Ai đang đăng nhập cũng gửi lại được (an toàn nhờ idempotency); lệnh không tự xoá |
 | Bộ đếm | Sau mỗi lần tải snapshot: `ensureSeqAtLeast(counters.lastSeq)` và nâng bộ đếm số hoá đơn tới `counters.lastInvoiceNumber` (SYNC-06) |
 
 ### Đồng bộ trên server (M3-14)

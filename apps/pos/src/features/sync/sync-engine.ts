@@ -199,6 +199,17 @@ export function createSyncEngine({
     return done;
   }
 
+  /** "Đồng bộ ngay": commands waiting to retry become due now, then a push runs (SYNC-05). */
+  async function pushNow(): Promise<void> {
+    const due = now().toISOString();
+    for (const entry of await storage.listOpen()) {
+      if (entry.status === 'waiting_retry') {
+        await storage.put({ ...entry, nextAttemptAt: due });
+      }
+    }
+    await push();
+  }
+
   /** Commands not accepted yet, newest first, for the sync screen (SYNC-05). */
   async function listOpen(): Promise<OutboxEntry[]> {
     return (await storage.listOpen()).reverse();
@@ -241,10 +252,14 @@ export function createSyncEngine({
         void refreshSnapshot();
       }
     }, SNAPSHOT_REFRESH_MS);
+    let wasOnline = networkStore.get() === 'online';
     const stopNetwork = networkStore.subscribe(() => {
-      if (networkStore.get() === 'online') {
-        void push();
+      const isOnline = networkStore.get() === 'online';
+      // Back online: commands waiting out a back-off go now instead of minutes later.
+      if (isOnline && !wasOnline) {
+        void pushNow();
       }
+      wasOnline = isOnline;
     });
     return () => {
       clearInterval(pushTimer);
@@ -272,6 +287,7 @@ export function createSyncEngine({
     enqueue,
     push,
     retryFailed,
+    pushNow,
     listOpen,
     refreshStats,
     restoreCounters,
