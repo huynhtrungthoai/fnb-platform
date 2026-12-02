@@ -308,7 +308,10 @@ export class SyncPushService {
         return;
       case 'payment.create': {
         const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);
-        await this.payments.take(context, aggregateId, input, { sessionId: input.cashSessionId });
+        await this.payments.take(context, aggregateId, input, {
+          sessionId: input.cashSessionId,
+          queueNumber: input.queueNumber,
+        });
         return;
       }
       case 'order.refund': {

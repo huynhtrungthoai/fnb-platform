@@ -49,6 +49,17 @@ export const SYNC_PAYLOAD_SCHEMAS = {
       .uuid()
       .nullish()
       .transform((value) => value ?? null),
+    /**
+     * Call number the device gave while offline (POS-09); kept with the device prefix so it
+     * never collides with numbers the server gives. Null: the server gives one.
+     */
+    queueNumber: z
+      .number()
+      .int()
+      .min(1)
+      .max(99_999)
+      .nullish()
+      .transform((value) => value ?? null),
   }),
   'order.refund': createRefundSchema.extend({
     ...actorFields,

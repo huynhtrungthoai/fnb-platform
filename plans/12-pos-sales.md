@@ -284,6 +284,14 @@ Server kiểm chứng (12 "Kiểm chứng ở server"):
 - Phí dịch vụ và VAT lấy từ `pricingSettingsFromBranch(branchSettings)`: chưa có cấu hình bật VAT, giá chưa gồm thuế, phí dịch vụ theo loại đơn nên dùng mặc định của `pos-core` (D-28; O-05 mặc định 0).
 - Mỗi thay đổi ghi `order_events` và phát `order.updated` `{ orderId }` cho room chi nhánh.
 
+### Số hoá đơn và số thứ tự (M3-15)
+
+| Phần | Quy tắc |
+|---|---|
+| Số hoá đơn (SYNC-06) | `<mã thiết bị>-<6 chữ số>`, ví dụ `Q1-P01-000123` (`INVOICE_NUMBER_PATTERN`, `formatInvoiceNumber`, `parseInvoiceNumber` trong contract). Máy tự đếm, kể cả khi offline. Online: số không đúng mã của máy hoặc sai dạng trả `400 INVOICE_NUMBER_INVALID` (`params.deviceCode`), số đã dùng trả `409 INVOICE_NUMBER_TAKEN` (`params.lastNumber`). Offline: bill đã in nên đơn nhận số trống kế tiếp của máy, gắn cờ cùng mã, `order_events` (`created`) giữ số máy đã in trong `data.deviceInvoiceNumber` |
+| Khôi phục bộ đếm | `invoice_counters.last_number` = số lớn nhất server đã nhận của máy (cập nhật trong transaction tạo đơn); trả về ở `GET /sync/snapshot` (`counters.lastInvoiceNumber`, cùng `counters.lastSeq` cho outbox). Máy bị xoá dữ liệu đếm tiếp từ đó; máy đăng ký lại nhận mã mới nên bắt đầu từ 1 |
+| Số thứ tự gọi món (POS-09) | Cấp khi đơn được trả đủ (cùng lúc chuyển `sent`), đếm từ 1 theo chi nhánh và `business_date` của đơn (`queue_counters`, tăng nguyên tử). Lệnh `payment.create` offline mang `queueNumber` máy đã cấp: lưu kèm `queue_prefix` = phần mã máy sau mã chi nhánh (`P01`), in là `P01-15`, không trùng số server cấp. Offline không mang số thì server cấp |
+
 ## Mã quyền
 
 `order.create`, `order.view`, `order.print_bill`, `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order`, `order.refund`, `order.reprint`, `order.open_drawer`.

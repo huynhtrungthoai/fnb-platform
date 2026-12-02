@@ -69,5 +69,6 @@
   "SYNC_BUSY": "Máy đang đồng bộ ở một kết nối khác; sẽ tự thử lại.",
   "SYNC_UNKNOWN_COMMAND": "Máy chủ không hiểu loại lệnh này. Cập nhật ứng dụng POS.",
   "SYNC_SEQ_CONFLICT": "Hai lệnh của máy trùng số thứ tự. Báo quản lý kiểm tra.",
-  "SYNC_CLOCK_SKEW": "Giờ của máy lệch với máy chủ; lệnh đã được đánh dấu để kiểm tra."
+  "SYNC_CLOCK_SKEW": "Giờ của máy lệch với máy chủ; lệnh đã được đánh dấu để kiểm tra.",
+  "INVOICE_NUMBER_INVALID": "Số hoá đơn không đúng dạng mã máy và số thứ tự của máy này. Đồng bộ lại máy."
 }

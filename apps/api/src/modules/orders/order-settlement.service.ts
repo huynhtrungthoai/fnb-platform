@@ -17,6 +17,8 @@ export interface PaymentApplied {
   amount: number;
   tipAmount: number;
   cashSessionId: string | null;
+  /** Call number the device gave offline (POS-09); null: the server gives one. */
+  deviceQueueNumber?: number | null;
 }
 
 /** A refund as the order sees it. */
@@ -68,7 +70,12 @@ export class OrderSettlementService {
             aggregate.items,
           )
         : null;
+    const queue =
+      sent?.ok && order.queueNumber === null
+        ? await this.queueNumber(tx, context, order, payment)
+        : {};
     await this.repository.updateOrder(tx, order.id, {
+      ...queue,
       paidAmount,
       tipAmount: order.tipAmount + payment.tipAmount,
       ...(isVoided ? {} : { paymentStatus }),
@@ -141,5 +148,27 @@ export class OrderSettlementService {
       approverUserId: refund.approverUserId,
       data: { refundId: refund.refundId, amount: refund.amount, ...refund.data },
     });
+  }
+
+  /**
+   * POS-09: the call number is given when the order is paid, counting from 1 each business day
+   * of the branch. A number the device gave offline keeps the device prefix (the part of its code
+   * after the branch, `P01`) so it never collides with the server's.
+   */
+  private async queueNumber(
+    tx: Executor,
+    context: CommandContext,
+    order: OrderAggregate['order'],
+    payment: PaymentApplied,
+  ): Promise<{ queueNumber: number; queuePrefix: string | null }> {
+    const fromDevice = payment.deviceQueueNumber ?? null;
+    if (context.mode === 'offline' && fromDevice !== null && context.deviceId) {
+      const code = (await this.repository.deviceCode(context.deviceId, tx)) ?? '';
+      return { queueNumber: fromDevice, queuePrefix: code.split('-').pop() ?? code };
+    }
+    return {
+      queueNumber: await this.repository.nextQueueNumber(tx, order.branchId, order.businessDate),
+      queuePrefix: null,
+    };
   }
 }

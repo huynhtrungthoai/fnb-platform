@@ -3,13 +3,16 @@ import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from 'driz
 
 import { DB } from '../../db/database.js';
 import { cashSessions } from '../cash/schema.js';
+import { devices } from '../devices/schema.js';
 import {
+  invoiceCounters,
   orderEvents,
   orderItemModifiers,
   orderItems,
   orderReasons,
   orders,
   orderSurcharges,
+  queueCounters,
 } from './schema.js';
 
 import type { Database, Executor } from '../../db/database.js';
@@ -243,5 +246,67 @@ export class OrdersRepository {
         .set({ cashSessionId: null })
         .where(inArray(orders.id, [...orderIds]));
     }
+  }
+
+  /** Code of a device (read only: the `devices` module owns devices). */
+  async deviceCode(deviceId: string, executor: Executor = this.db): Promise<string | null> {
+    const [row] = await executor
+      .select({ code: devices.code })
+      .from(devices)
+      .where(eq(devices.id, deviceId));
+    return row?.code ?? null;
+  }
+
+  async invoiceTaken(invoiceNumber: string, executor: Executor = this.db): Promise<boolean> {
+    const [row] = await executor
+      .select({ id: orders.id })
+      .from(orders)
+      .where(eq(orders.invoiceNumber, invoiceNumber));
+    return row !== undefined;
+  }
+
+  /** Highest invoice number received from a device (SYNC-06). */
+  async lastInvoiceNumber(deviceId: string, executor: Executor = this.db): Promise<number> {
+    const [row] = await executor
+      .select({ last: invoiceCounters.lastNumber })
+      .from(invoiceCounters)
+      .where(eq(invoiceCounters.deviceId, deviceId));
+    return row?.last ?? 0;
+  }
+
+  /** Raises the device's counter to `number` if it is higher. */
+  async recordInvoiceNumber(
+    executor: Executor,
+    deviceId: string,
+    branchId: string,
+    number: number,
+  ): Promise<void> {
+    await executor
+      .insert(invoiceCounters)
+      .values({ deviceId, branchId, lastNumber: number })
+      .onConflictDoUpdate({
+        target: invoiceCounters.deviceId,
+        set: {
+          lastNumber: sql`greatest(${invoiceCounters.lastNumber}, ${number})`,
+          updatedAt: new Date(),
+        },
+      });
+  }
+
+  /** Next call number of a branch and business day (POS-09), atomic. */
+  async nextQueueNumber(
+    executor: Executor,
+    branchId: string,
+    businessDate: string,
+  ): Promise<number> {
+    const [row] = await executor
+      .insert(queueCounters)
+      .values({ branchId, businessDate, lastNumber: 1 })
+      .onConflictDoUpdate({
+        target: [queueCounters.branchId, queueCounters.businessDate],
+        set: { lastNumber: sql`${queueCounters.lastNumber} + 1`, updatedAt: new Date() },
+      })
+      .returning({ number: queueCounters.lastNumber });
+    return row?.number ?? 1;
   }
 }

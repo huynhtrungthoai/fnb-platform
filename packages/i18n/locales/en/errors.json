@@ -69,5 +69,6 @@
   "SYNC_BUSY": "This device is already syncing; it will try again.",
   "SYNC_UNKNOWN_COMMAND": "The server does not know this command. Update the POS app.",
   "SYNC_SEQ_CONFLICT": "Two commands of this device have the same number. Ask a manager to check.",
-  "SYNC_CLOCK_SKEW": "The device clock differs from the server; the command was marked for review."
+  "SYNC_CLOCK_SKEW": "The device clock differs from the server; the command was marked for review.",
+  "INVOICE_NUMBER_INVALID": "The invoice number is not this device's code and running number. Sync the device again."
 }

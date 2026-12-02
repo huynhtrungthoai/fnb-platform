@@ -66,6 +66,27 @@ export type OrderDraft = z.infer<typeof orderDraftSchema>;
 /** The editable part of an order before parsing. */
 export type OrderDraftInput = z.input<typeof orderDraftSchema>;
 
+/** Digits of the running number of an invoice (SYNC-06). */
+export const INVOICE_NUMBER_DIGITS = 6;
+
+/**
+ * An invoice number: the device code and a running number of the device, `Q1-P02-000123`
+ * (04 "Offline POS"). The device counts by itself, offline included.
+ */
+export const INVOICE_NUMBER_PATTERN = /^([A-Z0-9]{2,6}-[PHK]\d{2,})-(\d{6})$/;
+
+/** Builds an invoice number from a device code and its running number. */
+export function formatInvoiceNumber(deviceCode: string, number: number): string {
+  return `${deviceCode}-${String(number).padStart(INVOICE_NUMBER_DIGITS, '0')}`;
+}
+
+/** Device code and running number of an invoice number, or null when it is not one. */
+export function parseInvoiceNumber(value: string): { deviceCode: string; number: number } | null {
+  const match = INVOICE_NUMBER_PATTERN.exec(value);
+  const number = Number(match?.[2] ?? '0');
+  return match?.[1] && number > 0 ? { deviceCode: match[1], number } : null;
+}
+
 /** Body of `POST /orders`. The POS makes the id (UUID v7) and the invoice number (SYNC-06). */
 export const createOrderSchema = orderDraftSchema.extend({
   id: z.uuid(),

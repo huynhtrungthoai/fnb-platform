@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { formatInvoiceNumber, parseInvoiceNumber } from '@fnb/contract';
 import {
   CALC_VERSION,
   calculateTotals,
@@ -106,6 +107,7 @@ export class OrdersService {
       discountReasons: new Map(),
       surcharges: input.surcharges,
     });
+    const invoice = await this.invoiceFor(context, deviceId, input.invoiceNumber);
     try {
       await this.db.transaction(async (tx) => {
         await this.repository.insertOrder(tx, {
@@ -114,7 +116,7 @@ export class OrdersService {
           deviceId,
           // 14: an order belongs to the session open on its device, if any.
           cashSessionId: await this.repository.openSessionId(deviceId, tx),
-          invoiceNumber: input.invoiceNumber,
+          invoiceNumber: invoice.invoiceNumber,
           orderType: input.orderType,
           status: 'draft',
           paymentStatus: 'unpaid',
@@ -134,7 +136,13 @@ export class OrdersService {
         });
         await this.repository.replaceLines(tx, input.id, rows.items, rows.modifiers);
         await this.repository.replaceSurcharges(tx, input.id, rows.surcharges);
-        await this.recordEvent(tx, context, input.id, { type: 'created' });
+        await this.repository.recordInvoiceNumber(tx, deviceId, context.branchId, invoice.number);
+        await this.recordEvent(tx, context, input.id, {
+          type: 'created',
+          ...(invoice.invoiceNumber === input.invoiceNumber
+            ? {}
+            : { data: { deviceInvoiceNumber: input.invoiceNumber } }),
+        });
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -398,6 +406,46 @@ export class OrdersService {
       pricing: pricingSettingsFromBranch(settings),
       menu: createMenuIndex(snapshot),
     };
+  }
+
+  /**
+   * SYNC-06: the invoice number must be the device's code and a running number. Online a wrong
+   * or used number is refused (the POS takes its counter back from the snapshot); offline the
+   * bill is printed, so the order gets the next free number of the device and is flagged, and
+   * the history keeps the number the device printed.
+   */
+  private async invoiceFor(
+    context: CommandContext,
+    deviceId: string,
+    sent: string,
+  ): Promise<{ invoiceNumber: string; number: number }> {
+    const code = (await this.repository.deviceCode(deviceId)) ?? '';
+    const parsed = parseInvoiceNumber(sent);
+    if (parsed?.deviceCode !== code) {
+      violation(
+        context,
+        new AppError('INVOICE_NUMBER_INVALID', 'Not an invoice number of this device', {
+          params: { deviceCode: code },
+        }),
+      );
+    } else if (await this.repository.invoiceTaken(sent)) {
+      violation(
+        context,
+        new AppError('INVOICE_NUMBER_TAKEN', 'Invoice number already used', {
+          params: {
+            invoiceNumber: sent,
+            lastNumber: await this.repository.lastInvoiceNumber(deviceId),
+          },
+        }),
+      );
+    } else {
+      return { invoiceNumber: sent, number: parsed?.number ?? 0 };
+    }
+    let number = (await this.repository.lastInvoiceNumber(deviceId)) + 1;
+    while (await this.repository.invoiceTaken(formatInvoiceNumber(code, number))) {
+      number += 1;
+    }
+    return { invoiceNumber: formatInvoiceNumber(code, number), number };
   }
 
   private replay(context: CommandContext, existing: OrderAggregate, invoiceNumber: string): Order {

@@ -67,7 +67,7 @@ export class PaymentsService {
     context: CommandContext,
     orderId: string,
     input: CreatePayment,
-    options: { sessionId?: string | null } = {},
+    options: { sessionId?: string | null; queueNumber?: number | null } = {},
   ): Promise<Order> {
     const deviceId = requireDevice(context);
     const [existing] = await this.db.select().from(payments).where(eq(payments.id, input.id));
@@ -137,6 +137,7 @@ export class PaymentsService {
         amount: input.amount,
         tipAmount: input.tipAmount,
         cashSessionId: session?.id ?? null,
+        deviceQueueNumber: options.queueNumber ?? null,
       });
       const accountId = isCash
         ? session?.cashAccountId
