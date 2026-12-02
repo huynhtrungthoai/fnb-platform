@@ -117,6 +117,22 @@ Module `apps/api/src/modules/cash`: `CashSessionsService` (ca), `CashLedgerServi
 | Báo cáo (CASH-07) | Số đơn đã trả, doanh thu theo phương thức, tip, giảm giá, số đơn huỷ, hoàn tiền mặt, nộp, rút, số đơn chưa trả, số tờ theo mệnh giá |
 | Audit | `cash_session.open`, `pay_in`, `pay_out`, `carry_over`, `close`, `approve` |
 
+## API sổ quỹ (M3-13)
+
+`CashbookService` (module `cash`); mọi dòng ghi qua `CashLedgerService.post`, số dư quỹ cập nhật trong cùng transaction, `cash_entries` có trigger chỉ ghi thêm.
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /cash-accounts` | `cashbook.view` | Quỹ của chi nhánh kèm số dư (CASH-22) |
+| `POST /cash-accounts`, `PATCH /cash-accounts/:id` | `cashbook.manage_accounts` (DN) | Tạo quỹ `safe` hoặc `bank` (két `drawer` tự tạo theo máy); sửa tên, ngừng dùng (`is_active`). Quỹ đã dùng không xoá |
+| `GET /cash-categories` | `cashbook.view` | Loại thu chi cấp doanh nghiệp, kể cả loại đã ngừng (`isActive: false`) |
+| `POST /cash-categories`, `PATCH /cash-categories/:id` | `cashbook.manage_accounts` (DN) | Loại của hệ thống (`code`: `sale`, `refund`, `tip`, `pay_in`, `pay_out`, `transfer`, tự tạo khi dùng lần đầu) không sửa được (`409 CASH_CATEGORY_SYSTEM`); ngừng dùng là xoá mềm |
+| `POST /cash-vouchers` | `cashbook.create` | CASH-20, 23. `{ id, kind: receipt \| payment \| transfer, accountId, toAccountId?, amount, categoryId?, counterparty, note, attachmentMediaId }`. Phiếu thu cần loại thu, phiếu chi cần loại chi (`400 CASH_CATEGORY_MISMATCH`); quỹ ngừng dùng: `409 CASH_ACCOUNT_INACTIVE`. Chuyển quỹ ghi hai dòng `transfer_out` (âm) và `transfer_in` (dương) cùng `voucher_id` (rút tiền két về két chính dùng phiếu này). `id` của phiếu là `voucher_id`; gửi lại trả các dòng đã ghi |
+| `POST /cash-vouchers/:id/void` | `cashbook.void` | CASH-26. `{ reason }`: mỗi dòng của phiếu thêm một dòng `reversal` số đối, `reverses_entry_id` trỏ về dòng gốc (mỗi dòng đảo tối đa một lần). Chỉ phiếu thu, chi, chuyển quỹ chưa huỷ (`409 CASH_ENTRY_NOT_VOIDABLE`); bán hàng, hoàn tiền sửa bằng chứng từ của chúng |
+| `GET /cash-book?accountId&from&to&categoryId` | `cashbook.view` | CASH-25 theo ngày kinh doanh: tồn đầu (trước `from`), các dòng (lọc loại nếu có), tổng thu, tổng chi của các dòng hiện, tồn cuối (mọi dòng) |
+
+Tự ghi sổ (CASH-24) ở M3: bán hàng và tip (M3-10), hoàn tiền (M3-11), nộp/rút trong ca (M3-12). Thanh toán nhà cung cấp (M6) và trả lương (M9) ghi khi có các mốc đó. Audit: `cash_account.create`, `update`, `cash_category.create`, `update`, `cash_voucher.create`, `void`.
+
 ## Mã quyền
 
 `cash.open_session`, `cash.close_session`, `cash.pay_in_out`, `cash.carry_over_orders`, `cash.view_expected`, `cash.approve_session`, `cashbook.view`, `cashbook.create`, `cashbook.void`, `cashbook.manage_accounts`.

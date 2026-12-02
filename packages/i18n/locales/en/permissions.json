@@ -146,6 +146,24 @@
         "name": "Approve sessions",
         "description": "Review and approve closed sessions, including those with a difference."
       }
+    },
+    "cashbook": {
+      "view": {
+        "name": "View the cash book",
+        "description": "See the branch's funds, balances and daily cash book."
+      },
+      "create": {
+        "name": "Make vouchers",
+        "description": "Make receipts, payments and transfers between the branch's funds."
+      },
+      "void": {
+        "name": "Void vouchers",
+        "description": "Void vouchers with reversal lines."
+      },
+      "manage_accounts": {
+        "name": "Manage funds and categories",
+        "description": "Create and edit branch funds and the shared cash categories."
+      }
     }
   }
 }

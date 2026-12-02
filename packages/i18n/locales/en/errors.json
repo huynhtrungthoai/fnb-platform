@@ -60,5 +60,9 @@
   "CASH_SESSION_APPROVED": "This session is approved and locked; the money is booked outside it for review.",
   "CASH_SESSION_HAS_UNPAID_ORDERS": "{{count}} orders are still unpaid. Take payment or carry them to the next session before closing.",
   "CASH_DIFFERENCE_NOTE_REQUIRED": "The counted cash differs from what is expected. Add a note explaining the difference.",
-  "CASH_SESSION_NOT_APPROVABLE": "This session is not closed yet, or still waits for data from the device, and cannot be approved."
+  "CASH_SESSION_NOT_APPROVABLE": "This session is not closed yet, or still waits for data from the device, and cannot be approved.",
+  "CASH_ACCOUNT_INACTIVE": "This fund is no longer in use.",
+  "CASH_CATEGORY_MISMATCH": "The category does not fit the voucher (receipts need an income category, payments an expense one).",
+  "CASH_CATEGORY_SYSTEM": "System categories cannot be changed.",
+  "CASH_ENTRY_NOT_VOIDABLE": "Only a receipt, payment or transfer not yet voided can be voided. Sales and refunds are corrected by their own documents."
 }

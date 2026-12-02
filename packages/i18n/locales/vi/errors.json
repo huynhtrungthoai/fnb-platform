@@ -60,5 +60,9 @@
   "CASH_SESSION_APPROVED": "Ca này đã được duyệt và khoá; tiền ghi ngoài ca để kiểm tra.",
   "CASH_SESSION_HAS_UNPAID_ORDERS": "Còn {{count}} đơn chưa thanh toán. Thu tiền hoặc chuyển sang ca sau trước khi đóng ca.",
   "CASH_DIFFERENCE_NOTE_REQUIRED": "Tiền đếm lệch với số dự kiến. Ghi chú lý do chênh lệch.",
-  "CASH_SESSION_NOT_APPROVABLE": "Ca chưa đóng hoặc chưa nhận đủ dữ liệu từ máy nên chưa duyệt được."
+  "CASH_SESSION_NOT_APPROVABLE": "Ca chưa đóng hoặc chưa nhận đủ dữ liệu từ máy nên chưa duyệt được.",
+  "CASH_ACCOUNT_INACTIVE": "Quỹ này đã ngừng dùng.",
+  "CASH_CATEGORY_MISMATCH": "Loại thu chi không khớp với phiếu (phiếu thu cần loại thu, phiếu chi cần loại chi).",
+  "CASH_CATEGORY_SYSTEM": "Loại thu chi của hệ thống không sửa được.",
+  "CASH_ENTRY_NOT_VOIDABLE": "Chỉ huỷ được phiếu thu, chi, chuyển quỹ chưa bị huỷ. Tiền bán hàng và hoàn tiền sửa bằng chứng từ của chúng."
 }

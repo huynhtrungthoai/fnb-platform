@@ -8,12 +8,14 @@ import { CashLedgerService } from './cash-ledger.service.js';
 import { CashReportRepository } from './cash-report.repository.js';
 import { CashSessionsController } from './cash-sessions.controller.js';
 import { CashSessionsService } from './cash-sessions.service.js';
+import { CashbookController } from './cashbook.controller.js';
+import { CashbookService } from './cashbook.service.js';
 
 /** Cashier sessions, funds and the cash book (plans/14-cash.md). */
 @Module({
   imports: [ApprovalsModule, BranchesModule, OrdersModule, RbacModule],
-  controllers: [CashSessionsController],
-  providers: [CashLedgerService, CashReportRepository, CashSessionsService],
+  controllers: [CashSessionsController, CashbookController],
+  providers: [CashLedgerService, CashReportRepository, CashSessionsService, CashbookService],
   exports: [CashLedgerService, CashSessionsService],
 })
 export class CashModule {}

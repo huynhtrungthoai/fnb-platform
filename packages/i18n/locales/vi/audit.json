@@ -26,7 +26,10 @@
     "modifier_group": "Nhóm tuỳ chọn",
     "branch_menu": "Thực đơn chi nhánh",
     "order": "Đơn hàng",
-    "cash_session": "Ca thu ngân"
+    "cash_session": "Ca thu ngân",
+    "cash_account": "Quỹ",
+    "cash_category": "Loại thu chi",
+    "cash_voucher": "Phiếu thu chi"
   },
   "columns": {
     "time": "Thời gian",
@@ -134,6 +137,18 @@
       "carry_over": "Chuyển đơn sang ca sau",
       "close": "Đóng ca",
       "approve": "Duyệt ca"
+    },
+    "cash_account": {
+      "create": "Tạo quỹ",
+      "update": "Sửa quỹ"
+    },
+    "cash_category": {
+      "create": "Tạo loại thu chi",
+      "update": "Sửa loại thu chi"
+    },
+    "cash_voucher": {
+      "create": "Lập phiếu thu chi",
+      "void": "Huỷ phiếu thu chi"
     }
   },
   "staffTab": "Nhật ký",

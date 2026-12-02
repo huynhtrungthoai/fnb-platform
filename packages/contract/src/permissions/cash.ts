@@ -1,6 +1,6 @@
 import { definePermissions } from './define.js';
 
-/** Cashier session permissions (plans/06-permissions.md section 4.5, plans/14-cash.md). */
+/** Cashier session and cash book permissions (plans/06-permissions.md section 4.5, plans/14-cash.md). */
 export const cashPermissions = definePermissions('cash', {
   'cash.open_session': {
     scope: 'branch',
@@ -38,5 +38,31 @@ export const cashPermissions = definePermissions('cash', {
     sensitive: true,
     requires: ['cash.view_expected'],
     defaultRoles: ['manager', 'accountant'],
+  },
+  'cashbook.view': {
+    scope: 'branch',
+    surfaces: ['admin'],
+    defaultRoles: ['manager', 'accountant'],
+  },
+  'cashbook.create': {
+    scope: 'branch',
+    surfaces: ['admin'],
+    sensitive: true,
+    requires: ['cashbook.view'],
+    defaultRoles: ['manager', 'accountant'],
+  },
+  'cashbook.void': {
+    scope: 'branch',
+    surfaces: ['admin'],
+    sensitive: true,
+    requires: ['cashbook.view'],
+    defaultRoles: ['accountant'],
+  },
+  'cashbook.manage_accounts': {
+    // Categories are business-wide, so funds and categories are kept by all-branches groups.
+    scope: 'business',
+    surfaces: ['admin'],
+    requires: ['cashbook.view'],
+    defaultRoles: ['accountant'],
   },
 });

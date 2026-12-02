@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-02**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 12/34 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 13/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -162,7 +162,7 @@ API
 - [x] **M3-10** Thanh toán tiền mặt và nhiều phương thức, tip — PAY-01 → 05 — *`POST /orders/:id/payments`; trả đủ thì đơn tự xuống bếp; ghi sổ quỹ tự động; chưa làm tròn tiền mặt (chờ chốt); thiết kế ở 15 mục "API thanh toán"*
 - [x] **M3-11** Hoàn tiền toàn bộ và một phần — POS-23, PAY-20, 22 — *`POST /orders/:id/refunds`, tiền mặt từ két của ca; hoàn chuyển khoản (PAY-21) làm ở M5; thiết kế ở 15 mục "API thanh toán"*
 - [x] **M3-12** Ca thu ngân: mở, nộp/rút, đóng, chuyển đơn sang ca sau, duyệt; ca gắn với két và quỹ; ca chỉ duyệt được khi đã nhận đủ lệnh — CASH-01 → 10 — *thiết kế ở 14 mục "API ca thu ngân"; ngưỡng ghi chú chênh lệch tạm là 0 (mọi chênh lệch cần ghi chú) chờ chốt*
-- [ ] **M3-13** Sổ quỹ: quỹ, loại, phiếu thu chi, tự ghi sổ — CASH-20 → 26
+- [x] **M3-13** Sổ quỹ: quỹ, loại, phiếu thu chi, tự ghi sổ — CASH-20 → 26 — *thiết kế ở 14 mục "API sổ quỹ"; huỷ phiếu bằng dòng đảo; thanh toán nhà cung cấp và trả lương tự ghi sổ ở M6, M9*
 - [ ] **M3-14** `/sync/snapshot` (kèm nhân viên, quyền, hạn mức, mã băm PIN của chi nhánh) và `/sync/push` idempotent theo `seq`, `catalogVersion`, `calcVersion`; đánh dấu lệnh offline trái quyền; quy tắc đồng bộ ở 04 — SYNC-01, 02, 07; 06 mục 7.3
 - [ ] **M3-15** Sinh số hoá đơn theo thiết bị, khôi phục bộ đếm từ server; số thứ tự gọi món theo ngày — SYNC-06, POS-09
 
@@ -422,3 +422,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | Xong M3-10: module `payments` (`POST /orders/:id/payments`, `GET /orders/:id/payments`, quyền `payment.take`), `OrderSettlementService` (module `orders`) cộng tiền vào đơn và chuyển đơn trả đủ sang `sent` (D-26), `CashLedgerService` (module `cash`) là nơi duy nhất ghi `cash_entries` cùng số dư quỹ: tiền mặt và tip vào két của ca, phương thức khác vào quỹ ngân hàng. Một đơn nhiều lần, nhiều phương thức, trả một phần; `qr` chờ M5. Làm tròn tiền mặt chưa bật vì chưa chốt bước và chiều. |
 | 2026-12-02 | Xong M3-11: `POST /orders/:id/refunds` (quyền `order.refund`, hạn mức `max_refund_amount` tính trên tổng đã hoàn của đơn) và `GET /orders/:id/refunds`. Hoàn hết (`items: null`) hoặc từng dòng theo `getLineRefundAmount`; tiền mặt từ két của ca đang mở, ghi dòng sổ quỹ số âm; dòng hoàn hết khi chưa ra món chuyển `voided`; lưu `return_to_stock` cho M6. GĐ 1 chỉ hoàn tiền mặt; hoàn chuyển khoản (PAY-21) làm cùng M5. Đơn hoàn một phần dừng ở `served` theo đúng chữ của 12 (câu hỏi mở). |
 | 2026-12-02 | Xong M3-12: `CashSessionsService` và 8 endpoint `/cash-sessions` (mở, ca hiện tại, nộp/rút, chuyển đơn chưa trả sang ca sau, đóng có đếm theo mệnh giá, duyệt, danh sách, báo cáo); khai báo sáu quyền `cash.*`. Két của máy tự tạo ở ca đầu tiên; máy không phải `pos` không mở ca. Tiền dự kiến = đầu ca + dòng sổ quỹ của ca trong két, ẩn với người không có `cash.view_expected`. Đóng ca mang `lastSeq`: ca ở `syncing` tới khi nhận đủ lệnh. Tiền về muộn của ca đã duyệt ghi ngoài ca và gắn cờ. Thêm vào "Việc đang chờ bạn": ngưỡng ghi chú chênh lệch (đang 0) và đếm mù. |
+| 2026-12-02 | Xong M3-13: `CashbookService` với quỹ (`/cash-accounts`), loại thu chi (`/cash-categories`, loại của hệ thống không sửa được), phiếu thu, chi, chuyển quỹ (`/cash-vouchers`, chuyển quỹ là hai dòng cùng `voucher_id`), huỷ phiếu bằng dòng `reversal` (`/cash-vouchers/:id/void`), sổ quỹ theo ngày (`/cash-book`: tồn đầu, thu, chi, tồn cuối). Khai báo `cashbook.view`, `cashbook.create`, `cashbook.void`, `cashbook.manage_accounts` (cấp doanh nghiệp vì loại thu chi dùng chung). |

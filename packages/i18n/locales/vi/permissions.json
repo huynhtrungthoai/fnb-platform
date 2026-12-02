@@ -146,6 +146,24 @@
         "name": "Duyệt ca",
         "description": "Xem và duyệt ca đã đóng, kể cả ca có chênh lệch."
       }
+    },
+    "cashbook": {
+      "view": {
+        "name": "Xem sổ quỹ",
+        "description": "Xem quỹ, số dư và sổ quỹ theo ngày của chi nhánh."
+      },
+      "create": {
+        "name": "Lập phiếu thu chi",
+        "description": "Lập phiếu thu, phiếu chi, chuyển tiền giữa các quỹ của chi nhánh."
+      },
+      "void": {
+        "name": "Huỷ phiếu thu chi",
+        "description": "Huỷ phiếu thu chi bằng bút toán đảo."
+      },
+      "manage_accounts": {
+        "name": "Quản lý quỹ và loại thu chi",
+        "description": "Tạo, sửa quỹ của chi nhánh và loại thu chi dùng chung."
+      }
     }
   }
 }

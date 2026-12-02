@@ -26,7 +26,10 @@
     "modifier_group": "Option groups",
     "branch_menu": "Branch menu",
     "order": "Orders",
-    "cash_session": "Cashier sessions"
+    "cash_session": "Cashier sessions",
+    "cash_account": "Funds",
+    "cash_category": "Cash categories",
+    "cash_voucher": "Cash vouchers"
   },
   "columns": {
     "time": "Time",
@@ -134,6 +137,18 @@
       "carry_over": "Carry orders to the next session",
       "close": "Close a session",
       "approve": "Approve a session"
+    },
+    "cash_account": {
+      "create": "Create a fund",
+      "update": "Edit a fund"
+    },
+    "cash_category": {
+      "create": "Create a cash category",
+      "update": "Edit a cash category"
+    },
+    "cash_voucher": {
+      "create": "Make a cash voucher",
+      "void": "Void a cash voucher"
     }
   },
   "staffTab": "Activity",

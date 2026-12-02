@@ -65,6 +65,12 @@ export const AUDIT_ACTIONS = [
   'cash_session.carry_over',
   'cash_session.close',
   'cash_session.approve',
+  'cash_account.create',
+  'cash_account.update',
+  'cash_category.create',
+  'cash_category.update',
+  'cash_voucher.create',
+  'cash_voucher.void',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

@@ -173,7 +173,7 @@ Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hi
 
 ### 4.5 Ca thu ngân và sổ quỹ (14)
 
-Khai báo trong code ở `packages/contract/src/permissions/cash.ts` (module hiển thị `cash`): sáu mã `cash.*` từ M3-12.
+Khai báo trong code ở `packages/contract/src/permissions/cash.ts` (module hiển thị `cash`): sáu mã `cash.*` từ M3-12, bốn mã `cashbook.*` từ M3-13.
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
