@@ -85,6 +85,7 @@ Module `apps/api/src/modules/payments`; số tiền của đơn đổi qua `Orde
 | Sổ quỹ (CASH-24) | Tiền mặt: dòng `sale` (+ dòng `tip` nếu có) vào két của ca. Phương thức khác: vào quỹ đặt ở `branch_payment_methods.cash_account_id`, không có thì quỹ `bank` đầu tiên của chi nhánh, không có quỹ nào thì không ghi sổ. Loại thu chi của hệ thống (`sale`, `tip`…) tự tạo khi dùng lần đầu |
 | Làm tròn (POS-15, D-46) | Khoản **tiền mặt trả nốt số còn lại** của đơn được làm tròn **lên** tới bội số của `cashRoundingStep` của chi nhánh (mặc định 1.000đ). POS gửi `roundingAmount` (tính bằng `cashPaymentRounding` của `pos-core`), server tính lại: online lệch thì `409 PAYMENT_ROUNDING_MISMATCH` (`params.roundingAmount`), offline giữ số của máy và gắn cờ. `amount` vẫn là phần tính vào đơn; tiền khách đưa phải ≥ `amount + roundingAmount + tip`, tiền thừa = `tendered − amount − roundingAmount − tip`. Lưu `payments.rounding_amount`, cộng vào `orders.rounding_amount`; dòng sổ quỹ `sale` của két = `amount + roundingAmount` để tiền dự kiến khớp tiền đếm. Thẻ, chuyển khoản và tiền mặt trả một phần không làm tròn |
 | Offline | Tiền đã thu thật nên luôn được ghi; các lỗi trên thành cờ trên đơn (M3-14) |
+| POS web (M3-21) | Mọi thanh toán đi qua outbox (`payment.create`, có `cashSessionId` của ca trên máy và `roundingAmount`); màn hình ở 12 mục "POS web" |
 
 Hoàn tiền (M3-11):
 

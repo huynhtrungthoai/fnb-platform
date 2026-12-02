@@ -19,6 +19,8 @@ export type PosDatabase = Dexie & {
   outbox: EntityTable<OutboxEntry, 'id'>;
   /** Parked drafts (POS-05), parsed with `draftOrderSchema` when read. */
   drafts: EntityTable<{ id: string; updatedAt: string }, 'id'>;
+  /** Orders paid on this device (POS-40, 41), parsed with `localOrderSchema` when read. */
+  orders: EntityTable<{ id: string; paidAt: string }, 'id'>;
 };
 
 /** Name of the database in the browser. */
@@ -32,6 +34,7 @@ export function createPosDatabase(name: string = POS_DB_NAME): PosDatabase {
     outbox: 'id, &seq, status',
   });
   db.version(2).stores({ drafts: 'id, updatedAt' });
+  db.version(3).stores({ orders: 'id, paidAt, cashSessionId' });
   return db;
 }
 

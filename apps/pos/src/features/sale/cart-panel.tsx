@@ -22,6 +22,8 @@ export interface CartPanelProps {
   onDiscount?: (line: OrderLine) => void;
   /** Rows under the lines: discounts, customer, guests. */
   extra?: ReactNode;
+  /** Part of the order is paid: nothing can change any more (12, "Quy tắc nghiệp vụ"). */
+  isLocked?: boolean;
 }
 
 /** Text of a line's variant and options, as printed on the cart. */
@@ -47,6 +49,7 @@ export function CartPanel({
   onEditOptions,
   onDiscount,
   extra,
+  isLocked = false,
 }: CartPanelProps) {
   const { t, i18n } = useTranslation('pos');
   const locale = resolveLocale(i18n.language);
@@ -79,7 +82,7 @@ export function CartPanel({
                           amount: formatMoney(amounts?.itemDiscount ?? 0, locale),
                         })
                       : null,
-                  isEditable: isLineEditable(line),
+                  isEditable: !isLocked && isLineEditable(line),
                 }}
                 onQty={(quantity) => {
                   onQuantity(line.id, quantity);

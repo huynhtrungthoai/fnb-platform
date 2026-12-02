@@ -19,6 +19,22 @@ export const appliedDiscountSchema = z.object({
 /** A discount with its reason and approver. */
 export type AppliedDiscount = z.infer<typeof appliedDiscountSchema>;
 
+/** A payment taken on the device (PAY-01 → 04). */
+export const localPaymentSchema = z.object({
+  id: z.string(),
+  method: z.enum(['cash', 'qr', 'bank_transfer', 'card', 'ewallet', 'other']),
+  amount: z.number().int(),
+  tendered: z.number().int().nullable(),
+  change: z.number().int(),
+  roundingAmount: z.number().int(),
+  reference: z.string().nullable(),
+  at: z.string(),
+  cashSessionId: z.string().nullable(),
+});
+
+/** A payment taken on the device. */
+export type LocalPayment = z.infer<typeof localPaymentSchema>;
+
 /** What the server already holds of an order, to send only what changed (SYNC-03). */
 export const syncedOrderSchema = z.object({
   /** Signature of the cart part last sent with `order.create` or `order.update`. */
@@ -46,6 +62,8 @@ export const draftOrderSchema = z.object({
   lineDiscounts: z.record(z.string(), appliedDiscountSchema),
   orderDiscount: appliedDiscountSchema.nullable(),
   synced: syncedOrderSchema.nullable(),
+  /** Part payments (POS-31); once one is taken the cart is locked (12: paid orders are not edited). */
+  payments: z.array(localPaymentSchema).default([]),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

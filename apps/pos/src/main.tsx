@@ -7,6 +7,7 @@ import { ApiProvider } from '@fnb/api-client';
 
 import { loadDevice } from './features/device/device-store';
 import { loadActiveDraft, persistActiveDraft } from './features/sale/draft-store';
+import { adoptShiftFromSnapshot, loadShift } from './features/shift/shift-store';
 import { loadSnapshot } from './features/sync/snapshot-store';
 import { syncEngine } from './features/sync/sync-engine';
 import { api, queryClient } from './lib/api';
@@ -31,7 +32,13 @@ if (!rootElement) {
 
 // The registration and the offline snapshot are read before the first screen, so the routes can
 // decide between registration, the lock screen and work without flashing.
-await Promise.all([loadDevice(), loadSnapshot(), loadActiveDraft()]);
+const [, snapshot] = await Promise.all([
+  loadDevice(),
+  loadSnapshot(),
+  loadActiveDraft(),
+  loadShift(),
+]);
+await adoptShiftFromSnapshot(snapshot);
 persistActiveDraft();
 watchBrowserNetwork();
 syncEngine.start();

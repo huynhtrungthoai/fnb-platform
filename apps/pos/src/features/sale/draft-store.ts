@@ -48,6 +48,7 @@ export function createDraft(orderType: OrderType = 'takeaway', now: Date = new D
     lineDiscounts: {},
     orderDiscount: null,
     synced: null,
+    payments: [],
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
   };

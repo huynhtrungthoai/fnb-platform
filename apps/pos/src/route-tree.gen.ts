@@ -13,8 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LockRouteImport } from './routes/lock'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AppPaymentRouteImport } from './routes/_app/payment'
 import { Route as AppSaleRouteImport } from './routes/_app/sale'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
+import { Route as AppPaidIdRouteImport } from './routes/_app/paid/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,6 +37,11 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppPaymentRoute = AppPaymentRouteImport.update({
+  id: '/payment',
+  path: '/payment',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSaleRoute = AppSaleRouteImport.update({
   id: '/sale',
   path: '/sale',
@@ -45,20 +52,29 @@ const DevComponentsRoute = DevComponentsRouteImport.update({
   path: '/dev/components',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppPaidIdRoute = AppPaidIdRouteImport.update({
+  id: '/paid/$id',
+  path: '/paid/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/lock': typeof LockRoute
   '/register': typeof RegisterRoute
+  '/payment': typeof AppPaymentRoute
   '/sale': typeof AppSaleRoute
   '/dev/components': typeof DevComponentsRoute
+  '/paid/$id': typeof AppPaidIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/lock': typeof LockRoute
   '/register': typeof RegisterRoute
+  '/payment': typeof AppPaymentRoute
   '/sale': typeof AppSaleRoute
   '/dev/components': typeof DevComponentsRoute
+  '/paid/$id': typeof AppPaidIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -66,22 +82,40 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/lock': typeof LockRoute
   '/register': typeof RegisterRoute
+  '/_app/payment': typeof AppPaymentRoute
   '/_app/sale': typeof AppSaleRoute
   '/dev/components': typeof DevComponentsRoute
+  '/_app/paid/$id': typeof AppPaidIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/lock' | '/register' | '/sale' | '/dev/components'
+  fullPaths:
+    | '/'
+    | '/lock'
+    | '/register'
+    | '/payment'
+    | '/sale'
+    | '/dev/components'
+    | '/paid/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/lock' | '/register' | '/sale' | '/dev/components'
+  to:
+    | '/'
+    | '/lock'
+    | '/register'
+    | '/payment'
+    | '/sale'
+    | '/dev/components'
+    | '/paid/$id'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/lock'
     | '/register'
+    | '/_app/payment'
     | '/_app/sale'
     | '/dev/components'
+    | '/_app/paid/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -122,6 +156,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/payment': {
+      id: '/_app/payment'
+      path: '/payment'
+      fullPath: '/payment'
+      preLoaderRoute: typeof AppPaymentRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/sale': {
       id: '/_app/sale'
       path: '/sale'
@@ -136,15 +177,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevComponentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/paid/$id': {
+      id: '/_app/paid/$id'
+      path: '/paid/$id'
+      fullPath: '/paid/$id'
+      preLoaderRoute: typeof AppPaidIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
+  AppPaymentRoute: typeof AppPaymentRoute
   AppSaleRoute: typeof AppSaleRoute
+  AppPaidIdRoute: typeof AppPaidIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppPaymentRoute: AppPaymentRoute,
   AppSaleRoute: AppSaleRoute,
+  AppPaidIdRoute: AppPaidIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

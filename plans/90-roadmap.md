@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-02**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 22/35 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 23/35 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -174,7 +174,7 @@ POS web
 - [x] **M3-33** Đơn tạm và nhiều đơn song song, gắn khách vào đơn, số khách, nhập giá món thời giá — POS-05 → 08 — *đơn trên màn hình lưu cục bộ, `sendDraft` gửi `order.create`/`order.update`/giảm giá qua outbox; đơn tạm ở bảng Dexie `drafts`; thiết kế ở 12 mục "POS web"*
 - [x] **M3-19** Hộp chọn biến thể và tuỳ chọn: mở khi chạm món có biến thể hoặc tuỳ chọn, chọn 1 hoặc chọn nhiều theo tối thiểu/tối đa, sửa lại từ dòng giỏ (12 mục "Thêm món vào đơn") — POS-02, 04 — *`ProductPicker`; ghi chú món nhập tự do vì chưa có danh mục ghi chú mẫu*
 - [x] **M3-20** Giảm giá, phụ thu, hạn mức, duyệt tại chỗ bằng PIN (chạy được khi offline) — *`DiscountDialog`, `SurchargeDialog`, `useApproval`; PIN người duyệt kiểm trên máy bằng snapshot cả khi có mạng, lệnh mang `approval`*
-- [ ] **M3-21** Màn hình thanh toán — POS-30, 31, 32
+- [x] **M3-21** Màn hình thanh toán — POS-30, 31, 32 — *`/payment` và `/paid/$id`; làm tròn lên theo D-46; số thứ tự offline có tiền tố máy, online lấy số server cấp sau khi đẩy outbox; chưa có ô tip*
 - [ ] **M3-22** Danh sách và chi tiết đơn, in lại — POS-40, 41
 - [ ] **M3-23** Mở ca, xem nhanh ca, nộp/rút, đóng ca và đếm tiền theo mệnh giá, in báo cáo ca; chạy được khi offline — 14 mục "Luồng trên POS", CASH-10
 - [ ] **M3-24** Thanh trạng thái đồng bộ, xử lý lệnh lỗi — SYNC-05
@@ -432,3 +432,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | Xong M3-33: `DraftOrder` (giỏ, khách, số khách, phụ thu, giảm giá kèm lý do, phần server đã có) lưu trong `kv` để tải lại không mất; `sendDraft` cấp số hoá đơn và gửi lệnh `order.create` rồi chỉ phần đổi (`order.update`, `order.discount_*`) với `clientTotal` đúng cách server tính; "Lưu tạm" và "Đơn đang làm" (bảng Dexie `drafts`, DB lên phiên bản 2), bỏ đơn đã gửi bằng `order.discard`; hộp Khách (POS-06, 07) và hộp nhập giá món thời giá (POS-08). |
 | 2026-12-02 | Xong M3-19: hộp chọn `ProductPicker` mở khi chạm món có từ hai biến thể, có nhóm tuỳ chọn hoặc là món thời giá có lựa chọn: biến thể là nhóm bắt buộc đầu tiên chọn sẵn cỡ mặc định, nhóm chọn một/chọn nhiều theo tối thiểu/tối đa và chọn lặp, tuỳ chọn tạm hết mờ, nút "Thêm vào đơn" hiện tiền dòng và chỉ bật khi đủ nhóm bắt buộc; "Sửa tuỳ chọn" trên dòng chưa gửi bếp mở lại hộp với lựa chọn cũ, nút thành "Cập nhật" và giữ id, vị trí, giảm giá của dòng. Ghi chú món nhập tự do: mockup có ghi chú mẫu nhưng chưa có dữ liệu cấu hình (câu hỏi mới). |
 | 2026-12-02 | Xong M3-20: giảm giá dòng (nút trên `CartLine`) và cả đơn (nút "Giảm cả đơn") theo % hoặc số tiền, lý do có sẵn hoặc gõ tay; phụ thu tuỳ ý; vượt hạn mức `maxDiscountPercent` hoặc thiếu quyền thì `ApprovalDialog` (người duyệt lấy từ snapshot, PIN kiểm offline bằng Argon2id + khoá thiết bị, sai 5 lần khoá trên máy); lệnh `order.discount_*` mang lý do và `approval.approverUserId`. Khác 06 mục 6: không xin token duyệt online vì mọi lệnh đi qua outbox, server kiểm lại người duyệt khi nhận lệnh (đã ghi vào 12 mục "POS web"). |
+| 2026-12-02 | Xong M3-21: màn thanh toán (`PaymentMethodTile`, `MoneyInput` có số gợi ý, tiền thừa, làm tròn tiền mặt lên theo bước của chi nhánh, chia nhiều lần nhiều phương thức, QR vô hiệu chờ M5, cần ca đang mở), `takePayment` gửi đơn rồi `payment.create` qua outbox; thu đủ thì lưu đơn vào bảng Dexie `orders` (DB phiên bản 3) và mở màn "Thanh toán xong" với số thứ tự (offline: máy cấp theo ngày, tiền tố `P01`; online: đọc lại số server cấp). Xem trước tạm tính và hoá đơn bằng `buildBillDocument` + `ReceiptPreview`; chuỗi in ở namespace `print` (tiếng Việt theo D-39). Chưa có: ô tip (PAY-05) trên POS — ghi vào câu hỏi mới. |

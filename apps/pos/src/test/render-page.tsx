@@ -16,7 +16,16 @@ import type { PermissionCode } from '@fnb/contract';
 import type { RouteComponent } from '@tanstack/react-router';
 
 /** Paths screens navigate to; each renders a marker so tests can see where they went. */
-const OTHER_PATHS = ['/lock', '/sale', '/payment', '/orders', '/shift', '/sync', '/printers'];
+const OTHER_PATHS = [
+  '/lock',
+  '/sale',
+  '/payment',
+  '/paid/$id',
+  '/orders',
+  '/shift',
+  '/sync',
+  '/printers',
+];
 
 /**
  * Renders a screen inside a memory router with i18n (Vietnamese), the POS theme, toasts and

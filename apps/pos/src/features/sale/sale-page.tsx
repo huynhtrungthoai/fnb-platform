@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -74,6 +75,7 @@ const ORDER_TYPES: readonly OrderType[] = ['dine_in', 'takeaway', 'delivery'];
  */
 export function SalePage() {
   const { t, i18n } = useTranslation('pos');
+  const navigate = useNavigate();
   const locale = resolveLocale(i18n.language);
   const snapshot = useStore(snapshotStore);
   const draft = useStore(draftStore);
@@ -193,6 +195,7 @@ export function SalePage() {
   const cart = (
     <CartPanel
       draft={draft}
+      isLocked={draft.payments.length > 0}
       totals={totals}
       onQuantity={(lineId, quantity) => {
         changeLineQuantity(lineId, quantity);
@@ -292,8 +295,14 @@ export function SalePage() {
         </>
       }
       end={
-        // TODO(M3-21): open the payment screen.
-        <Button variant="primary" disabled trailing={<Money amount={totals.total} />}>
+        <Button
+          variant="primary"
+          disabled={draft.cart.lines.length === 0 || isBusy}
+          trailing={<Money amount={totals.total} />}
+          onClick={() => {
+            void navigate({ to: '/payment' });
+          }}
+        >
           {t('sale.pay')}
         </Button>
       }
