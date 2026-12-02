@@ -44,7 +44,8 @@
     "groups": {
       "people": "Nhân sự",
       "system": "Hệ thống",
-      "menu": "Thực đơn"
+      "menu": "Thực đơn",
+      "sales": "Bán hàng"
     },
     "home": "Tổng quan",
     "staff": "Nhân viên",
@@ -56,7 +57,14 @@
     "products": "Món",
     "modifierGroups": "Tuỳ chọn",
     "branchPrices": "Giá theo chi nhánh",
-    "menuPreview": "Xem trước POS"
+    "menuPreview": "Xem trước POS",
+    "notePresets": "Ghi chú mẫu",
+    "orders": "Đơn hàng",
+    "cashSessions": "Ca thu ngân",
+    "cashBook": "Sổ quỹ",
+    "payments": "Thanh toán",
+    "orderReasons": "Lý do",
+    "printTemplates": "Mẫu in"
   },
   "home": {
     "title": "Tổng quan",

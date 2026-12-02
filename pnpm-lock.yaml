@@ -260,6 +260,9 @@ importers:
       '@fnb/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@fnb/pos-core':
+        specifier: workspace:*
+        version: link:../../packages/pos-core
       '@fnb/ui-web':
         specifier: workspace:*
         version: link:../../packages/ui-web

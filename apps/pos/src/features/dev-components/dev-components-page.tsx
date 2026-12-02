@@ -9,6 +9,7 @@ import {
   CartLine,
   CashCountInput,
   CategoryTabs,
+  ChipGroup,
   DangerButton,
   Dialog,
   EmptyState,
@@ -66,6 +67,7 @@ export function DevComponentsPage({ onLocaleChange }: DevComponentsPageProps) {
   const [cash, setCash] = useState(200_000);
   const [counts, setCounts] = useState<Record<number, number>>({ 100_000: 2 });
   const [qty, setQty] = useState(2);
+  const [notes, setNotes] = useState<string[]>(['less-spicy']);
 
   return (
     <main className="max-w-content-max mx-auto flex flex-col gap-6 p-6">
@@ -272,6 +274,21 @@ export function DevComponentsPage({ onLocaleChange }: DevComponentsPageProps) {
               onChange={setCounts}
             />
           </div>
+          <ChipGroup
+            label={t('pos.noteChips')}
+            options={[
+              { value: 'less-spicy', label: t('pos.noteLessSpicy') },
+              { value: 'no-onion', label: t('pos.noteNoOnion') },
+            ]}
+            selected={notes}
+            onToggle={(value) => {
+              setNotes((current) =>
+                current.includes(value)
+                  ? current.filter((item) => item !== value)
+                  : [...current, value],
+              );
+            }}
+          />
         </div>
       </Card>
     </main>

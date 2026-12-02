@@ -86,3 +86,5 @@ export { StaffPicker } from './components/staff-picker';
 export type { StaffPickerProps, StaffSummary } from './components/staff-picker';
 export { SyncStatus } from './components/sync-status';
 export type { SyncStatusProps } from './components/sync-status';
+export { ChipGroup } from './components/chip-group';
+export type { ChipGroupProps, ChipOption } from './components/chip-group';

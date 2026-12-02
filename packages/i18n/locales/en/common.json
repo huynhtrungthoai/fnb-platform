@@ -163,5 +163,8 @@
       "pinOf": "PIN of {{name}}",
       "checking": "Checking the PIN"
     }
+  },
+  "receipt": {
+    "label": "Receipt preview, {{paper}} paper"
   }
 }

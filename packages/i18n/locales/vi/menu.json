@@ -347,5 +347,44 @@
       "title": "POS chưa có món nào để bán",
       "description": "Thêm món, bật nhóm hiện trên POS và bật bán ở chi nhánh này."
     }
+  },
+  "notePresets": {
+    "title": "Ghi chú mẫu",
+    "summary": "{{count}} ghi chú · thu ngân chọn nhanh trong hộp chọn món; kéo để đổi thứ tự",
+    "add": "Thêm ghi chú",
+    "listLabel": "Danh sách ghi chú mẫu",
+    "missingEn": "Chưa có tên tiếng Anh",
+    "status": {
+      "active": "Hiện trên POS",
+      "hidden": "Đang ẩn"
+    },
+    "actions": {
+      "edit": "Sửa {{name}}",
+      "delete": "Xoá {{name}}"
+    },
+    "empty": {
+      "title": "Chưa có ghi chú mẫu",
+      "description": "Thêm các ghi chú hay dùng như \"ít cay\", \"không hành\" để thu ngân chọn nhanh."
+    },
+    "dialog": {
+      "createTitle": "Thêm ghi chú mẫu",
+      "editTitle": "Sửa ghi chú {{name}}",
+      "description": "Ngắn gọn, tối đa {{max}} ký tự; ghi chú được ghép vào ghi chú của món.",
+      "name": "Nội dung ghi chú",
+      "tooLong": "Tối đa {{max}} ký tự.",
+      "active": "Hiện trên POS",
+      "activeHint": "Tắt để ẩn khỏi hộp chọn món mà không xoá."
+    },
+    "confirmDelete": {
+      "title": "Xoá ghi chú {{name}}?",
+      "body": "Ghi chú biến mất khỏi POS ở lần đồng bộ tới. Đơn cũ vẫn giữ chữ đã ghi.",
+      "confirm": "Xoá ghi chú"
+    },
+    "toast": {
+      "created": "Đã thêm ghi chú {{name}}.",
+      "saved": "Đã lưu ghi chú {{name}}.",
+      "deleted": "Đã xoá ghi chú {{name}}.",
+      "reordered": "Đã lưu thứ tự ghi chú."
+    }
   }
 }

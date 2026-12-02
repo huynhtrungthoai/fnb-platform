@@ -16,6 +16,7 @@
     "@fnb/contract": "workspace:*",
     "@fnb/design-tokens": "workspace:*",
     "@fnb/i18n": "workspace:*",
+    "@fnb/pos-core": "workspace:*",
     "@fnb/ui-web": "workspace:*",
     "@fnb/utils": "workspace:*",
     "@hookform/resolvers": "catalog:",

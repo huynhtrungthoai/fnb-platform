@@ -29,7 +29,13 @@
     "cash_session": "Cashier sessions",
     "cash_account": "Funds",
     "cash_category": "Cash categories",
-    "cash_voucher": "Cash vouchers"
+    "cash_voucher": "Cash vouchers",
+    "cash_drawer": "Cash drawer",
+    "note_preset": "Preset notes",
+    "order_reason": "Reasons",
+    "payment_method": "Payment methods",
+    "printer": "Printers",
+    "print_template": "Print templates"
   },
   "columns": {
     "time": "Time",
@@ -128,7 +134,8 @@
       "discount_order": "Discount an order",
       "void_item": "Void an item sent to the kitchen",
       "void": "Void an order",
-      "refund": "Refund an order"
+      "refund": "Refund an order",
+      "reprint": "Reprint receipt"
     },
     "cash_session": {
       "open": "Open a session",
@@ -149,6 +156,31 @@
     "cash_voucher": {
       "create": "Make a cash voucher",
       "void": "Void a cash voucher"
+    },
+    "cash_drawer": {
+      "open": "Open drawer without a sale"
+    },
+    "note_preset": {
+      "create": "Add preset note",
+      "update": "Edit preset note",
+      "delete": "Delete preset note",
+      "reorder": "Reorder preset notes"
+    },
+    "order_reason": {
+      "create": "Add reason",
+      "update": "Edit reason",
+      "delete": "Delete reason"
+    },
+    "payment_method": {
+      "update": "Edit payment method"
+    },
+    "printer": {
+      "create": "Declare printer",
+      "update": "Edit printer",
+      "delete": "Remove printer"
+    },
+    "print_template": {
+      "update": "Edit print template"
     }
   },
   "staffTab": "Activity",

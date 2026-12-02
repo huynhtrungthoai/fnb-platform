@@ -2,6 +2,7 @@ import { createAuditApi } from './audit/audit-api';
 import { createAuthApi } from './auth/auth-api';
 import { createBranchesApi } from './branches/branches-api';
 import { createCashSessionsApi } from './cash/cash-sessions-api';
+import { createCashbookApi } from './cash/cashbook-api';
 import { createBranchMenuApi } from './catalog/branch-menu-api';
 import { createCategoriesApi } from './catalog/categories-api';
 import { createModifierGroupsApi } from './catalog/modifier-groups-api';
@@ -20,6 +21,7 @@ import type { AuditApi } from './audit/audit-api';
 import type { AuthApi } from './auth/auth-api';
 import type { BranchesApi } from './branches/branches-api';
 import type { CashSessionsApi } from './cash/cash-sessions-api';
+import type { CashbookApi } from './cash/cashbook-api';
 import type { BranchMenuApi } from './catalog/branch-menu-api';
 import type { CategoriesApi } from './catalog/categories-api';
 import type { ModifierGroupsApi } from './catalog/modifier-groups-api';
@@ -53,6 +55,7 @@ export interface ApiClient {
   sync: SyncApi;
   orders: OrdersApi;
   cashSessions: CashSessionsApi;
+  cashbook: CashbookApi;
   /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
   realtime: RealtimeClient;
 }
@@ -83,6 +86,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     sync: createSyncApi(http),
     orders: createOrdersApi(http),
     cashSessions: createCashSessionsApi(http),
+    cashbook: createCashbookApi(http),
     realtime: createRealtimeClient({
       baseUrl: options.baseUrl,
       http,

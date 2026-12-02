@@ -1,6 +1,8 @@
 import type {
   AuditLogQuery,
   BranchListQuery,
+  CashBookQuery,
+  CashSessionListQuery,
   DeviceListQuery,
   OrderListQuery,
   ProductListQuery,
@@ -50,11 +52,21 @@ export const queryKeys = {
     all: ['orders'] as const,
     list: (query: Partial<OrderListQuery>) => ['orders', 'list', query] as const,
     detail: (id: string) => ['orders', 'detail', id] as const,
+    payments: (id: string) => ['orders', 'payments', id] as const,
+    refunds: (id: string) => ['orders', 'refunds', id] as const,
+    reasons: (kind: string) => ['orders', 'reasons', kind] as const,
   },
   cashSessions: {
     all: ['cash-sessions'] as const,
     current: ['cash-sessions', 'current'] as const,
     report: (id: string) => ['cash-sessions', 'report', id] as const,
+    list: (query: Partial<CashSessionListQuery>) => ['cash-sessions', 'list', query] as const,
+  },
+  cashbook: {
+    all: ['cashbook'] as const,
+    accounts: ['cashbook', 'accounts'] as const,
+    categories: ['cashbook', 'categories'] as const,
+    book: (query: CashBookQuery | null) => ['cashbook', 'book', query] as const,
   },
   audit: {
     all: ['audit'] as const,

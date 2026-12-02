@@ -29,7 +29,13 @@
     "cash_session": "Ca thu ngân",
     "cash_account": "Quỹ",
     "cash_category": "Loại thu chi",
-    "cash_voucher": "Phiếu thu chi"
+    "cash_voucher": "Phiếu thu chi",
+    "cash_drawer": "Két tiền",
+    "note_preset": "Ghi chú mẫu",
+    "order_reason": "Lý do",
+    "payment_method": "Phương thức thanh toán",
+    "printer": "Máy in",
+    "print_template": "Mẫu in"
   },
   "columns": {
     "time": "Thời gian",
@@ -128,7 +134,8 @@
       "discount_order": "Giảm giá đơn",
       "void_item": "Huỷ món đã gửi bếp",
       "void": "Huỷ đơn",
-      "refund": "Hoàn tiền đơn"
+      "refund": "Hoàn tiền đơn",
+      "reprint": "In lại bill"
     },
     "cash_session": {
       "open": "Mở ca",
@@ -149,6 +156,31 @@
     "cash_voucher": {
       "create": "Lập phiếu thu chi",
       "void": "Huỷ phiếu thu chi"
+    },
+    "cash_drawer": {
+      "open": "Mở két không qua bán hàng"
+    },
+    "note_preset": {
+      "create": "Thêm ghi chú mẫu",
+      "update": "Sửa ghi chú mẫu",
+      "delete": "Xoá ghi chú mẫu",
+      "reorder": "Đổi thứ tự ghi chú mẫu"
+    },
+    "order_reason": {
+      "create": "Thêm lý do",
+      "update": "Sửa lý do",
+      "delete": "Xoá lý do"
+    },
+    "payment_method": {
+      "update": "Sửa phương thức thanh toán"
+    },
+    "printer": {
+      "create": "Khai báo máy in",
+      "update": "Sửa máy in",
+      "delete": "Gỡ máy in"
+    },
+    "print_template": {
+      "update": "Sửa mẫu in"
     }
   },
   "staffTab": "Nhật ký",

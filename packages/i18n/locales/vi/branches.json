@@ -49,12 +49,16 @@
     "bankCode": "Mã ngân hàng",
     "bankCodeHint": "Ví dụ: VCB, TCB, MB.",
     "accountNumber": "Số tài khoản",
-    "accountName": "Tên chủ tài khoản"
+    "accountName": "Tên chủ tài khoản",
+    "serviceChargeHint": "Mặc định 0% (D-46); cộng vào đơn theo cấu hình chi nhánh.",
+    "cashRoundingStep": "Bước làm tròn tiền mặt (đồng)",
+    "cashRoundingHint": "Khoản tiền mặt trả nốt đơn được làm tròn lên tới bội số của bước này (D-46). Mặc định 1.000; nhập 1 để tắt làm tròn."
   },
   "errors": {
     "coordinate": "Toạ độ không hợp lệ",
     "percent": "Từ 0 đến 100, tối đa hai chữ số thập phân",
-    "bankIncomplete": "Nhập đủ ba ô hoặc để trống cả ba"
+    "bankIncomplete": "Nhập đủ ba ô hoặc để trống cả ba",
+    "roundingStep": "Số nguyên từ 1 đến 10.000"
   },
   "actions": {
     "save": "Lưu thay đổi",

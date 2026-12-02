@@ -44,7 +44,8 @@
     "groups": {
       "people": "People",
       "system": "System",
-      "menu": "Menu"
+      "menu": "Menu",
+      "sales": "Sales"
     },
     "home": "Overview",
     "staff": "Staff",
@@ -56,7 +57,14 @@
     "products": "Products",
     "modifierGroups": "Options",
     "branchPrices": "Branch prices",
-    "menuPreview": "POS preview"
+    "menuPreview": "POS preview",
+    "notePresets": "Preset notes",
+    "orders": "Orders",
+    "cashSessions": "Cashier sessions",
+    "cashBook": "Cash book",
+    "payments": "Payments",
+    "orderReasons": "Reasons",
+    "printTemplates": "Print templates"
   },
   "home": {
     "title": "Overview",

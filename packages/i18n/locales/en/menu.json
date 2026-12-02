@@ -347,5 +347,44 @@
       "title": "POS has nothing to sell yet",
       "description": "Add products, show their category on POS and sell them at this branch."
     }
+  },
+  "notePresets": {
+    "title": "Preset notes",
+    "summary": "{{count}} notes · cashiers pick them in the product picker; drag to reorder",
+    "add": "Add a note",
+    "listLabel": "Preset notes",
+    "missingEn": "No English name yet",
+    "status": {
+      "active": "Shown on POS",
+      "hidden": "Hidden"
+    },
+    "actions": {
+      "edit": "Edit {{name}}",
+      "delete": "Delete {{name}}"
+    },
+    "empty": {
+      "title": "No preset notes yet",
+      "description": "Add the notes cashiers type most, such as \"less spicy\" or \"no onion\", to pick them in one tap."
+    },
+    "dialog": {
+      "createTitle": "Add a preset note",
+      "editTitle": "Edit note {{name}}",
+      "description": "Keep it short, at most {{max}} characters; the note is added to the item's note.",
+      "name": "Note text",
+      "tooLong": "At most {{max}} characters.",
+      "active": "Shown on POS",
+      "activeHint": "Turn off to hide it from the product picker without deleting it."
+    },
+    "confirmDelete": {
+      "title": "Delete note {{name}}?",
+      "body": "The note disappears from the POS at the next sync. Old orders keep the text they had.",
+      "confirm": "Delete note"
+    },
+    "toast": {
+      "created": "Note {{name}} added.",
+      "saved": "Note {{name}} saved.",
+      "deleted": "Note {{name}} deleted.",
+      "reordered": "Note order saved."
+    }
   }
 }

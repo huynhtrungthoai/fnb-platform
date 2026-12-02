@@ -134,7 +134,8 @@
     "add": "Thêm vào đơn",
     "update": "Cập nhật",
     "note": "Ghi chú món",
-    "quantity": "Số lượng"
+    "quantity": "Số lượng",
+    "notePresets": "Ghi chú nhanh"
   },
   "discount": {
     "kind": "Kiểu giảm",
@@ -198,8 +199,14 @@
       "noShift": "Chưa mở ca thu ngân",
       "invalidAmount": "Số tiền không hợp lệ hoặc lớn hơn số còn phải thu.",
       "tenderedTooLow": "Khách đưa chưa đủ.",
-      "methodUnavailable": "Phương thức này chưa dùng được."
-    }
+      "methodUnavailable": "Phương thức này chưa dùng được.",
+      "invalidTip": "Số tiền tip không hợp lệ."
+    },
+    "addTip": "Thêm tip",
+    "removeTip": "Bỏ tip",
+    "tip": "Tiền tip",
+    "tipHint": "Tip thu cùng lần này, không tính vào doanh thu của đơn.",
+    "tipLine": "Tip"
   },
   "paid": {
     "collected": "Đã thu · {{methods}}",
@@ -269,7 +276,8 @@
     "noteHint": "Có chênh lệch tiền: ghi lý do trước khi đóng ca.",
     "closeConfirm": "Đóng ca này?",
     "closeConfirmHint": "Sau khi đóng không thu tiền vào ca này được nữa. Báo cáo ca sẽ chờ quản lý duyệt.",
-    "closed": "Đã đóng ca."
+    "closed": "Đã đóng ca.",
+    "tips": "Tip"
   },
   "sync": {
     "title": "Đồng bộ dữ liệu",
@@ -300,7 +308,16 @@
   },
   "printing": {
     "sent": "Đã gửi lệnh in tới {{name}}.",
-    "noPrinter": "Chưa có máy in hoá đơn trên máy này. Thêm ở màn Máy in."
+    "noPrinter": "Chưa có máy in hoá đơn trên máy này. Thêm ở màn Máy in.",
+    "reprintReason": "In lại bill",
+    "noDrawer": "Không có máy in nào nối két tiền trên máy này. Đặt \"Ngăn kéo tiền nối với máy in\" ở màn Máy in.",
+    "drawerOpened": "Đã mở két và ghi nhật ký.",
+    "openDrawer": "Mở két",
+    "openDrawerTitle": "Mở két không qua bán hàng",
+    "openDrawerHint": "Lần mở két được ghi vào nhật ký cùng lý do.",
+    "openDrawerReason": "Lý do mở két",
+    "openDrawerConfirm": "Mở két",
+    "cancel": "Huỷ"
   },
   "printers": {
     "title": "Máy in",
@@ -375,6 +392,9 @@
       "notSupported": "Kết nối này chưa dùng được trên POS web",
       "notConnected": "Máy in chưa kết nối",
       "sendFailed": "Gửi lệnh in thất bại"
-    }
+    },
+    "fromBranch": "Lấy từ máy in đã khai báo ở Admin",
+    "templatePreview": "Xem trước mẫu in",
+    "templatePreviewHint": "Mẫu bill của chi nhánh (sửa ở Admin) với dữ liệu mẫu, ở khổ K57 và K80."
   }
 }

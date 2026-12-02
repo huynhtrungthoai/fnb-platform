@@ -64,5 +64,17 @@
     "card": "Card",
     "ewallet": "E-wallet",
     "other": "Other"
+  },
+  "tip": "Tip",
+  "cashTips": "Cash tips",
+  "sample": {
+    "store": "BANHKEPCHONONG BURGER&CO",
+    "address": "12 Le Loi, District 1",
+    "phone": "028 3822 1234",
+    "cashier": "Lan Nguyen",
+    "item1": "Cheese hotdog",
+    "item2": "Beef burger",
+    "item3": "Peach lemongrass tea",
+    "note": "No onion"
   }
 }

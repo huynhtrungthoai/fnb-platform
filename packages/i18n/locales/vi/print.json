@@ -64,5 +64,17 @@
     "card": "Thẻ",
     "ewallet": "Ví điện tử",
     "other": "Khác"
+  },
+  "tip": "Tip",
+  "cashTips": "Tip tiền mặt",
+  "sample": {
+    "store": "BANHKEPCHONONG BURGER&CO",
+    "address": "12 Lê Lợi, Q.1",
+    "phone": "028 3822 1234",
+    "cashier": "Nguyễn Lan",
+    "item1": "Hotdog phô mai",
+    "item2": "Burger bò",
+    "item3": "Trà đào cam sả",
+    "note": "Không hành"
   }
 }

@@ -65,6 +65,8 @@ App bọc cây giao diện bằng `I18nextProvider` (instance từ `createI18n` 
 | `Textarea` | Ô nhập nhiều dòng (mô tả món) | `label`, `value`, `onChange(value)`, `hint?`, `error?`, `rows?` |
 | `MoneyInput` | Nhập tiền VND số nguyên: tự nhóm chữ số theo ngôn ngữ, canh phải, ký hiệu tiền phía sau; bỏ ký tự không phải số | `label`, `value: number \| null`, `onChange(number \| null)`, `hint?`, `error?`, `disabled?` |
 | `ImageUpload` | Tải một ảnh: kéo thả hoặc chọn file; có ảnh thì đổi hoặc bỏ; đang tải thì khoá. Không gọi API: màn hình tự tải file lên rồi đặt `src` | `label`, `src: string \| null`, `onSelect(file)`, `onRemove?`, `aspect?: '1:1' \| '4:3'`, `uploading?`, `hint?`, `error?`, `accept?`, `disabled?` |
+| `StatCard` | Một con số kèm nhãn trong hàng số liệu trên danh sách (đơn hàng, sổ quỹ); có `onSelect` thì thành nút bật/tắt (chọn quỹ) | `label`, `value`, `note?`, `icon?`, `onSelect?`, `selected?` |
+| `ReceiptPreview` | Xem trước bill dạng chữ, cột rộng đúng khổ giấy K57/K80 (PRINT-23); cùng tên và props với bản POS | `text` (`printDocumentToText` của `pos-core`), `paper: 'k57' \| 'k80'`, `caption?` |
 | `ThemeProvider`, `useThemeMode()` | Gắn `data-theme`, `data-mode` lên `<html>`, lưu lựa chọn trên thiết bị (`localStorage`), theo hệ điều hành khi chọn "Theo hệ thống" | `theme: 'admin'`, `storageKey?` |
 
 

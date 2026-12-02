@@ -163,5 +163,8 @@
       "pinOf": "Mã PIN của {{name}}",
       "checking": "Đang kiểm tra PIN"
     }
+  },
+  "receipt": {
+    "label": "Xem trước bill khổ {{paper}}"
   }
 }

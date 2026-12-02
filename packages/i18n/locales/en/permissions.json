@@ -113,12 +113,32 @@
       "refund": {
         "name": "Refund orders",
         "description": "Decide returns and refund a paid order in full or in part, within the limit."
+      },
+      "print_bill": {
+        "name": "Print provisional bills and receipts",
+        "description": "Print the provisional bill before payment and the receipt after it on the POS."
+      },
+      "reprint": {
+        "name": "Reprint receipts",
+        "description": "Print a copy of a receipt (marked REPRINT); logged, can be approved on the spot."
+      },
+      "open_drawer": {
+        "name": "Open the drawer without a sale",
+        "description": "Open the cash drawer without a cash payment, with a reason; logged."
+      },
+      "manage_reasons": {
+        "name": "Manage reasons",
+        "description": "Add, edit and delete void, discount and refund reasons, shared or per branch."
       }
     },
     "payment": {
       "take": {
         "name": "Take payments",
         "description": "Take money for orders in cash and other methods, record tips."
+      },
+      "manage_methods": {
+        "name": "Set up payment methods",
+        "description": "Turn methods on or off per branch and pick their fund; set up payment gateways (M5)."
       }
     },
     "cash": {
@@ -163,6 +183,12 @@
       "manage_accounts": {
         "name": "Manage funds and categories",
         "description": "Create and edit branch funds and the shared cash categories."
+      }
+    },
+    "printer": {
+      "manage": {
+        "name": "Manage printers",
+        "description": "Declare, edit and remove the branch printers; add printers and roles on the POS; edit print templates."
       }
     }
   }

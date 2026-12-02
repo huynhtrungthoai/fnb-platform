@@ -74,3 +74,7 @@ export { MoneyInput } from './components/money-input';
 export type { MoneyInputProps } from './components/money-input';
 export { ImageUpload } from './components/image-upload';
 export type { ImageUploadProps } from './components/image-upload';
+export { StatCard } from './components/stat-card';
+export type { StatCardProps } from './components/stat-card';
+export { ReceiptPreview } from './components/receipt-preview';
+export type { ReceiptPreviewProps } from './components/receipt-preview';

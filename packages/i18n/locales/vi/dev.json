@@ -112,7 +112,12 @@
     "price": "Giá bán (MoneyInput)",
     "image": "Ảnh món (ImageUpload)",
     "imageHint": "JPG, PNG, WebP · tối đa 10 MB",
-    "description": "Mô tả (Textarea)"
+    "description": "Mô tả (Textarea)",
+    "statOrders": "Số đơn",
+    "statOrdersNote": "174 POS · 12 kênh khách",
+    "statDrawer": "Két POS-Q1-01",
+    "statSafe": "Két chính",
+    "receiptSample": "BANHKEPCHONONG\nHOÁ ĐƠN THANH TOÁN\n--------------------------------\nHotdog phô mai\n  2 x 55.000             110.000\n--------------------------------\nTỔNG                     110.000"
   },
   "pos": {
     "title": "Component bán hàng (M3)",
@@ -125,6 +130,9 @@
     "cash": "Tiền mặt",
     "qr": "Chuyển khoản QR",
     "needsNetwork": "Cần kết nối mạng",
-    "queue": "SỐ THỨ TỰ"
+    "queue": "SỐ THỨ TỰ",
+    "noteChips": "Ghi chú nhanh",
+    "noteLessSpicy": "Ít cay",
+    "noteNoOnion": "Không hành"
   }
 }

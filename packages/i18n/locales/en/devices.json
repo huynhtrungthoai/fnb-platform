@@ -51,5 +51,121 @@
     "description": "The device is signed out now and can no longer be used; the code {{code}} is never reissued. Orders not yet synced on it can no longer be sent."
   },
   "revoked": "Revoked {{name}}.",
-  "branchTab": "Devices · {{count}}"
+  "branchTab": "Devices · {{count}}",
+  "printers": {
+    "title": "Printers · {{branch}}",
+    "hint": "Declare LAN printers by address; Bluetooth printers are paired on each POS. The POS gets the printers in use with its snapshot; print roles stay on each device (18).",
+    "listLabel": "Printers of the branch",
+    "add": "Declare a printer",
+    "edit": "Edit printer {{name}}",
+    "delete": "Remove printer {{name}}",
+    "saved": "Printer {{name}} saved.",
+    "deleted": "Printer removed.",
+    "empty": "No printer declared yet",
+    "activeLabel": "Printer {{name}} in use",
+    "withDrawer": "Cash drawer",
+    "paperWithChars": "{{paper}} · {{chars}} characters per line",
+    "columns": {
+      "name": "Printer name",
+      "connection": "Connection",
+      "paper": "Paper",
+      "mode": "Command type",
+      "active": "In use",
+      "actions": "Actions"
+    },
+    "connections": {
+      "lan": "LAN",
+      "bluetooth": "Bluetooth",
+      "usb": "USB"
+    },
+    "modes": {
+      "raster": "Image (exact accents)",
+      "text": "Text (fast, needs a Vietnamese code page)"
+    },
+    "address": "IP address and port",
+    "addressPlaceholder": "192.168.1.50:9100",
+    "addressHint": "Without a port the POS uses 9100.",
+    "chars": "Characters per line",
+    "charsHint": "Empty: as the paper (K57: 32, K80: 48). Some K80 printers print 42.",
+    "drawer": "Cash drawer on this printer",
+    "posNote": "Add the printer to each POS on the POS Printers screen.",
+    "errors": {
+      "name": "Enter the printer name.",
+      "address": "Enter an address like 192.168.1.50 or 192.168.1.50:9100.",
+      "chars": "A whole number from 16 to 64, or empty."
+    },
+    "confirmDelete": {
+      "title": "Remove printer {{name}}?",
+      "body": "The printer leaves the POS list at the next sync; a POS that added it keeps its own settings.",
+      "confirm": "Remove printer"
+    }
+  },
+  "templates": {
+    "crumb": "System",
+    "title": "Print templates",
+    "description": "Turn the blocks of the receipt on or off at {{branch}} and preview them on K57 and K80 with sample data (PRINT-21 → 23)",
+    "save": "Save template",
+    "saved": "Template saved. The POS uses it from its next sync.",
+    "unsaved": "Not saved",
+    "listTitle": "Templates",
+    "names": {
+      "receipt": "Receipt and provisional bill",
+      "kitchen": "Kitchen ticket",
+      "void": "Void ticket",
+      "shiftReport": "Shift report",
+      "cashMovement": "Pay-in/out slip",
+      "testPage": "Test page"
+    },
+    "notes": {
+      "receipt": "Set per branch",
+      "kitchen": "Comes with the kitchen (M4)",
+      "void": "Comes with the kitchen (M4)",
+      "shiftReport": "Fixed layout",
+      "cashMovement": "Fixed layout",
+      "testPage": "Fixed layout"
+    },
+    "blocksTitle": "Receipt · blocks",
+    "blocks": {
+      "logo": "Logo",
+      "storeInfo": "Store name and address",
+      "taxCode": "Tax code",
+      "vat": "VAT line",
+      "queueNumber": "Large call number",
+      "wifi": "Wifi details",
+      "transferQr": "Transfer QR",
+      "greeting": "Closing greeting"
+    },
+    "blockNotes": {
+      "logo": "Black and white, printed as an image",
+      "storeInfo": "From the branch settings",
+      "taxCode": "Optional for a household business",
+      "vat": "Off: prices include tax (D-28)",
+      "queueNumber": "For customers to match the call",
+      "wifi": "Text below",
+      "transferQr": "Provisional bill only (M5)",
+      "greeting": "Text below"
+    },
+    "greeting": "Greeting",
+    "wifi": "Wifi details",
+    "wifiPlaceholder": "Network name · password",
+    "fontSize": "Size of items and total",
+    "sizes": {
+      "normal": "Normal",
+      "large": "Large"
+    },
+    "copies": "Copies",
+    "language": "Language of item names and greeting",
+    "languages": {
+      "vi": "Vietnamese",
+      "en": "English",
+      "both": "Both"
+    },
+    "languageHint": "Customer receipts print in Vietnamese (D-39); English and both only apply to item names, options and the greeting.",
+    "previewTitle": "Preview",
+    "previewHint": "Thermal paper is always white and prints one colour; the logo and QR print as images, so this text preview leaves them out.",
+    "papers": {
+      "k57": "K57 · 32 characters per line",
+      "k80": "K80 · 48 characters per line"
+    }
+  }
 }

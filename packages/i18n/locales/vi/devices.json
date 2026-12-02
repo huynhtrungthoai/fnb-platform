@@ -50,5 +50,121 @@
     "description": "Máy bị đăng xuất ngay và không dùng được nữa; mã {{code}} không được cấp lại. Đơn chưa đồng bộ trên máy sẽ không gửi lên được."
   },
   "revoked": "Đã thu hồi {{name}}.",
-  "branchTab": "Thiết bị · {{count}}"
+  "branchTab": "Thiết bị · {{count}}",
+  "printers": {
+    "title": "Máy in · {{branch}}",
+    "hint": "Khai báo máy in LAN theo địa chỉ; máy Bluetooth ghép trên từng máy POS. POS lấy danh sách máy đang dùng qua bản đồng bộ, việc gán vai trò in nằm trên từng máy (18).",
+    "listLabel": "Máy in của chi nhánh",
+    "add": "Khai báo máy in",
+    "edit": "Sửa máy in {{name}}",
+    "delete": "Gỡ máy in {{name}}",
+    "saved": "Đã lưu máy in {{name}}.",
+    "deleted": "Đã gỡ máy in.",
+    "empty": "Chưa khai báo máy in nào",
+    "activeLabel": "Đang dùng máy in {{name}}",
+    "withDrawer": "Có ngăn kéo tiền",
+    "paperWithChars": "{{paper}} · {{chars}} ký tự/dòng",
+    "columns": {
+      "name": "Tên máy in",
+      "connection": "Kết nối",
+      "paper": "Khổ giấy",
+      "mode": "Kiểu dựng lệnh",
+      "active": "Đang dùng",
+      "actions": "Thao tác"
+    },
+    "connections": {
+      "lan": "LAN",
+      "bluetooth": "Bluetooth",
+      "usb": "USB"
+    },
+    "modes": {
+      "raster": "Ảnh (in đúng dấu)",
+      "text": "Chữ (nhanh, cần bảng mã tiếng Việt)"
+    },
+    "address": "Địa chỉ IP và cổng",
+    "addressPlaceholder": "192.168.1.50:9100",
+    "addressHint": "Bỏ trống cổng thì POS dùng 9100.",
+    "chars": "Số ký tự mỗi dòng",
+    "charsHint": "Để trống thì theo khổ giấy (K57: 32, K80: 48). Một số máy K80 chỉ in 42.",
+    "drawer": "Ngăn kéo tiền nối với máy in",
+    "posNote": "Thêm máy in vào từng POS ở màn Máy in của POS.",
+    "errors": {
+      "name": "Nhập tên máy in.",
+      "address": "Nhập địa chỉ dạng 192.168.1.50 hoặc 192.168.1.50:9100.",
+      "chars": "Số nguyên từ 16 đến 64, hoặc để trống."
+    },
+    "confirmDelete": {
+      "title": "Gỡ máy in {{name}}?",
+      "body": "Máy in biến mất khỏi danh sách của POS ở lần đồng bộ tới; máy POS đã thêm nó vẫn giữ cấu hình riêng.",
+      "confirm": "Gỡ máy in"
+    }
+  },
+  "templates": {
+    "crumb": "Hệ thống",
+    "title": "Mẫu in",
+    "description": "Bật/tắt từng khối của bill ở {{branch}}, xem trước ở khổ K57 và K80 bằng dữ liệu mẫu (PRINT-21 → 23)",
+    "save": "Lưu mẫu",
+    "saved": "Đã lưu mẫu in. POS dùng mẫu mới từ lần đồng bộ tới.",
+    "unsaved": "Chưa lưu",
+    "listTitle": "Danh sách mẫu in",
+    "names": {
+      "receipt": "Bill thanh toán và tạm tính",
+      "kitchen": "Phiếu chế biến",
+      "void": "Phiếu huỷ",
+      "shiftReport": "Báo cáo ca",
+      "cashMovement": "Phiếu nộp/rút tiền",
+      "testPage": "Trang in thử"
+    },
+    "notes": {
+      "receipt": "Tuỳ biến theo chi nhánh",
+      "kitchen": "Có ở mốc bếp (M4)",
+      "void": "Có ở mốc bếp (M4)",
+      "shiftReport": "Bố cục cố định",
+      "cashMovement": "Bố cục cố định",
+      "testPage": "Bố cục cố định"
+    },
+    "blocksTitle": "Bill thanh toán · các khối",
+    "blocks": {
+      "logo": "Logo",
+      "storeInfo": "Tên và địa chỉ quán",
+      "taxCode": "Mã số thuế",
+      "vat": "Dòng VAT",
+      "queueNumber": "Số thứ tự cỡ lớn",
+      "wifi": "Thông tin wifi",
+      "transferQr": "QR chuyển khoản",
+      "greeting": "Lời chào cuối bill"
+    },
+    "blockNotes": {
+      "logo": "Bản đen trắng, in dạng ảnh",
+      "storeInfo": "Lấy từ cấu hình chi nhánh",
+      "taxCode": "Hộ kinh doanh, không bắt buộc",
+      "vat": "Tắt: giá đã gồm thuế (D-28)",
+      "queueNumber": "Để khách đối chiếu khi gọi số",
+      "wifi": "Nội dung nhập bên dưới",
+      "transferQr": "Chỉ in trên tạm tính (M5)",
+      "greeting": "Nội dung nhập bên dưới"
+    },
+    "greeting": "Lời chào",
+    "wifi": "Thông tin wifi",
+    "wifiPlaceholder": "Tên mạng · mật khẩu",
+    "fontSize": "Cỡ chữ món và tổng tiền",
+    "sizes": {
+      "normal": "Thường",
+      "large": "Lớn"
+    },
+    "copies": "Số bản in",
+    "language": "Ngôn ngữ tên món và lời chào",
+    "languages": {
+      "vi": "Tiếng Việt",
+      "en": "Tiếng Anh",
+      "both": "Song ngữ"
+    },
+    "languageHint": "Bill cho khách in tiếng Việt (D-39); tiếng Anh và song ngữ chỉ áp cho tên món, tuỳ chọn và lời chào.",
+    "previewTitle": "Xem trước",
+    "previewHint": "Giấy nhiệt luôn trắng, in một màu; logo và QR in dạng ảnh nên không hiện ở bản chữ này.",
+    "papers": {
+      "k57": "K57 · 32 ký tự/dòng",
+      "k80": "K80 · 48 ký tự/dòng"
+    }
+  }
 }

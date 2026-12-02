@@ -9,10 +9,13 @@ import {
   FilterBar,
   ImageUpload,
   LocalizedInput,
+  Money,
   MoneyInput,
   Pagination,
+  ReceiptPreview,
   Select,
   SortableList,
+  StatCard,
   Switch,
 } from '@fnb/ui-web';
 
@@ -44,6 +47,7 @@ export function DevDataSamples() {
   const [price, setPrice] = useState<number | null>(45_000);
   const [description, setDescription] = useState<LocalizedText>({ vi: '' });
   const [image, setImage] = useState<string | null>(null);
+  const [fund, setFund] = useState('drawer');
 
   const columns: Column<SampleRow>[] = [
     { key: 'name', header: t('data.name'), cell: (row) => row.name },
@@ -169,6 +173,28 @@ export function DevDataSamples() {
             </div>
           )}
         />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatCard label={t('data.statOrders')} value="186" note={t('data.statOrdersNote')} />
+          <StatCard
+            label={t('data.statDrawer')}
+            value={<Money amount={1_215_000} />}
+            icon="wallet"
+            selected={fund === 'drawer'}
+            onSelect={() => {
+              setFund('drawer');
+            }}
+          />
+          <StatCard
+            label={t('data.statSafe')}
+            value={<Money amount={18_870_000} />}
+            icon="wallet"
+            selected={fund === 'safe'}
+            onSelect={() => {
+              setFund('safe');
+            }}
+          />
+        </div>
+        <ReceiptPreview paper="k57" caption="K57" text={t('data.receiptSample')} />
       </div>
     </Card>
   );

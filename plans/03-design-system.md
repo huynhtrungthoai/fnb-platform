@@ -193,7 +193,7 @@ Component làm cùng một việc thì mang **cùng tên** ở mọi nền tản
 | Nhập liệu | `Input`, `Textarea`, `Select`, `Combobox`, `Checkbox`, `Radio`, `Switch`, `DatePicker`, `DateRangePicker`, `ImageUpload`, `LocalizedInput` | Web |
 | | `MoneyInput`, `QuantityStepper`, `NumPad`, `PinInput`, `CashCountInput` | POS (`QuantityStepper`, `PinInput` cả ở Web và Mobile) |
 | Form | `Form`, `FormField`, `FormSection`, `FormActions` | Web, Mobile |
-| Dữ liệu | `DataTable`, `FilterBar`, `Pagination`, `SortableList`, `StatCard`, `Chart` | Web |
+| Dữ liệu | `DataTable`, `FilterBar`, `Pagination`, `SortableList`, `StatCard`, `Chart`, `ReceiptPreview` (xem trước mẫu in, 18) | Web |
 | | `Card`, `List`, `Badge`, `StatusBadge`, `Tabs` | Cả ba |
 | Phản hồi | `Dialog`, `ConfirmDialog`, `Drawer`, `Toast`, `Tooltip`, `Skeleton`, `Spinner` | Cả ba (`Tooltip` không dùng ở POS) |
 | | `ApprovalDialog` | POS |
@@ -201,7 +201,7 @@ Component làm cùng một việc thì mang **cùng tên** ở mọi nền tản
 | | `OfflineBanner`, `SyncStatus`, `PrinterStatus` | POS |
 | Định dạng | `Money`, `DateTime`, `Duration`, `Icon`, `ProductImage` | Cả ba |
 | Quyền | `Can` | Web, POS |
-| POS/KDS | `ProductTile`, `CategoryTabs`, `CartLine`, `ModifierGroupPicker`, `TicketCard`, `PaymentMethodTile`, `QrDisplay`, `ReceiptPreview`, `StaffPicker` (chọn nhân viên trước PIN), `QueueNumber` (số thứ tự lớn), `ItemTotals` (KDS: tổng món đang chờ) (`TableTile` hoãn theo D-26) | POS |
+| POS/KDS | `ProductTile`, `CategoryTabs`, `CartLine`, `ModifierGroupPicker`, `TicketCard`, `PaymentMethodTile`, `QrDisplay`, `ReceiptPreview`, `StaffPicker` (chọn nhân viên trước PIN), `QueueNumber` (số thứ tự lớn), `ChipGroup` (chip bật/tắt: ghi chú mẫu, M3-38), `ItemTotals` (KDS: tổng món đang chờ) (`TableTile` hoãn theo D-26) | POS |
 | Kênh khách | `ProductCard`, `CategoryChips`, `ModifierGroupPicker`, `VoucherCard`, `OrderTracker`, `QrDisplay` | Web (customer), Mobile |
 | | `CartPanel` (cột giỏ trên máy tính) | Web (customer) |
 | | `MemberCard` (điểm thành viên), `PermissionCard` (Zalo xin quyền số điện thoại) | Mobile |
@@ -266,7 +266,7 @@ Mọi nền tảng hiển thị các trạng thái sau bằng component cùng t�
 - [ ] M3 (`ui-pos`): `PosShell`, `ActionBar`, `ProductTile`, `CategoryTabs`, `CartLine`, `ModifierGroupPicker`, `NumPad`, `PinInput`, `ApprovalDialog`, `OfflineBanner`, `SyncStatus`, `PaymentMethodTile`, `Money`, `ConfirmDialog`, `Can`, `CashCountInput`, `PrinterStatus`, `ReceiptPreview`.
 - [ ] M4 (`ui-pos`): theme `kds`, `KdsShell`, `TicketCard` (`TableTile` hoãn theo D-26).
 - [ ] M5 (`ui-pos`): `QrDisplay`.
-- [ ] M7 (`ui-web`): `StatCard`, `Chart`, `DateRangePicker`.
+- [ ] M7 (`ui-web`): `Chart`, `DateRangePicker`. *`StatCard` và `ReceiptPreview` (web) làm sớm ở M3 cho màn Đơn hàng, Sổ quỹ, Mẫu in; `ChipGroup` (POS) cho ghi chú mẫu.*
 - [ ] M8 (pos-mobile): bản native của các component nền tảng POS, cùng tên với `ui-pos`, bố cục tablet và máy cầm tay (D-03, D-35).
 - [ ] M10 (`ui-web`): theme `customer`, `CustomerShell`, `BottomBar`, `ProductCard`, `CategoryChips`, `VoucherCard`, `OrderTracker`, hoạ tiết sóng.
 - [ ] M11 (app khách): vỏ WebView, không có bộ component riêng (D-42).

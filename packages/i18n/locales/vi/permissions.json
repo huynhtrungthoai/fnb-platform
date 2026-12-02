@@ -113,12 +113,32 @@
       "refund": {
         "name": "Hoàn tiền",
         "description": "Quyết định trả hàng, hoàn tiền toàn bộ hoặc một phần trên đơn đã thanh toán, trong hạn mức."
+      },
+      "print_bill": {
+        "name": "In tạm tính và bill",
+        "description": "In tạm tính trước khi thanh toán và bill sau khi thanh toán trên máy POS."
+      },
+      "reprint": {
+        "name": "In lại bill",
+        "description": "In lại bill đã in (có dấu BẢN IN LẠI); ghi nhật ký, xin duyệt tại chỗ được."
+      },
+      "open_drawer": {
+        "name": "Mở két không qua bán hàng",
+        "description": "Mở ngăn kéo tiền khi không có thanh toán tiền mặt, có lý do; ghi nhật ký."
+      },
+      "manage_reasons": {
+        "name": "Quản lý lý do",
+        "description": "Thêm, sửa, xoá lý do huỷ, giảm giá, hoàn tiền dùng chung hoặc theo chi nhánh."
       }
     },
     "payment": {
       "take": {
         "name": "Nhận thanh toán",
         "description": "Nhận tiền của đơn bằng tiền mặt và các phương thức khác, ghi tiền tip."
+      },
+      "manage_methods": {
+        "name": "Cấu hình phương thức thanh toán",
+        "description": "Bật/tắt phương thức theo chi nhánh và chọn quỹ ghi sổ; cấu hình cổng thanh toán (M5)."
       }
     },
     "cash": {
@@ -163,6 +183,12 @@
       "manage_accounts": {
         "name": "Quản lý quỹ và loại thu chi",
         "description": "Tạo, sửa quỹ của chi nhánh và loại thu chi dùng chung."
+      }
+    },
+    "printer": {
+      "manage": {
+        "name": "Quản lý máy in",
+        "description": "Khai báo, sửa, gỡ máy in của chi nhánh; thêm máy in, gán vai trò trên POS; sửa mẫu in."
       }
     }
   }

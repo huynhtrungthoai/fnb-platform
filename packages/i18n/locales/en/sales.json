@@ -1,0 +1,407 @@
+{
+  "crumb": "Sales",
+  "orderType": {
+    "dine_in": "Dine in",
+    "takeaway": "Takeaway",
+    "delivery": "Delivery"
+  },
+  "orderStatus": {
+    "draft": "Draft",
+    "sent": "In the kitchen",
+    "served": "Served",
+    "completed": "Completed",
+    "voided": "Voided"
+  },
+  "paymentStatus": {
+    "unpaid": "Awaiting payment",
+    "partially_paid": "Partly paid",
+    "paid": "Paid",
+    "partially_refunded": "Partly refunded",
+    "refunded": "Refunded"
+  },
+  "method": {
+    "cash": "Cash",
+    "qr": "QR transfer",
+    "bank_transfer": "Bank transfer",
+    "card": "Card",
+    "ewallet": "E-wallet",
+    "other": "Other"
+  },
+  "orders": {
+    "title": "Orders",
+    "description": "Business day {{date}} · {{branch}} · orders from the POS",
+    "listLabel": "Orders",
+    "searchLabel": "Find an order",
+    "searchPlaceholder": "Call number, order code, customer phone",
+    "date": "Business day",
+    "filters": {
+      "type": "Order type",
+      "allTypes": "Order type: All",
+      "payment": "Payment",
+      "allPayments": "Payment: All",
+      "status": "Kitchen",
+      "allStatuses": "Kitchen: All"
+    },
+    "columns": {
+      "queue": "No.",
+      "invoice": "Order code · time",
+      "type": "Order type",
+      "source": "Source",
+      "who": "Cashier / customer",
+      "total": "Total",
+      "payment": "Payment",
+      "status": "Kitchen"
+    },
+    "stats": {
+      "orders": "Paid orders",
+      "ordersNote": "Orders with money taken that day",
+      "collected": "Revenue collected",
+      "collectedNote": "Refunds deducted; tips excluded",
+      "kitchen": "In the kitchen",
+      "kitchenNote": "Paid, not fully served",
+      "voids": "Voids and refunds",
+      "voidsNote": "{{voided}} voided, {{refunded}} with a refund"
+    },
+    "sourcePos": "POS · {{device}}",
+    "noQueue": "—",
+    "walkIn": "Walk-in customer",
+    "offline": "Offline",
+    "open": "Open order {{number}}",
+    "empty": {
+      "title": "No orders on this day",
+      "filtered": "No orders match the filters"
+    }
+  },
+  "order": {
+    "crumb": "Orders",
+    "title": "Order {{number}}",
+    "titleWithQueue": "Order #{{queue}} · {{number}}",
+    "notFound": "This order is not at the branch you are working in.",
+    "back": "Back to orders",
+    "items": "Items",
+    "itemsLabel": "Items of the order",
+    "voidedItem": "Voided",
+    "refundedItem": "{{quantity}} refunded",
+    "totals": {
+      "itemsGross": "Items",
+      "discount": "Discount",
+      "serviceCharge": "Service charge",
+      "surcharge": "Surcharge",
+      "total": "Total",
+      "paid": "Paid",
+      "refunded": "Refunded",
+      "tip": "Tip (not revenue)",
+      "rounding": "Cash rounding",
+      "taxNote": "Prices include tax; receipts have no VAT line (D-28)."
+    },
+    "info": {
+      "title": "Details",
+      "type": "Order type",
+      "source": "Source",
+      "cashier": "Created by",
+      "session": "Cashier session",
+      "businessDate": "Business day",
+      "customer": "Customer",
+      "noCustomer": "No customer attached",
+      "guests": "Guests",
+      "catalogVersion": "Menu version",
+      "note": "Order note",
+      "offline": "Made offline",
+      "flags": "To review",
+      "voidReason": "Void reason"
+    },
+    "payments": {
+      "title": "Payments",
+      "empty": "No payment yet",
+      "tendered": "Tendered / change",
+      "tip": "Tip",
+      "rounding": "Rounding",
+      "reference": "Transaction code"
+    },
+    "refunds": {
+      "title": "Refunds",
+      "empty": "No refund",
+      "full": "Full refund",
+      "partial": "Partial refund",
+      "toStock": "Back to stock"
+    },
+    "history": {
+      "title": "History",
+      "empty": "No history yet",
+      "by": "{{name}}",
+      "system": "System",
+      "approvedBy": "approved by {{name}}",
+      "offline": "offline",
+      "types": {
+        "created": "Order created",
+        "updated": "Items changed",
+        "discount_item": "Item discount",
+        "discount_order": "Order discount",
+        "void_item": "Item voided",
+        "voided": "Order voided",
+        "discarded": "Draft discarded",
+        "payment": "Payment taken",
+        "refund": "Refund",
+        "sent_to_kitchen": "Sent to the kitchen",
+        "carried_over": "Moved to the next session",
+        "offline_adjustment": "Adjusted from an offline command",
+        "printed": "Receipt printed",
+        "reprinted": "Receipt reprinted"
+      },
+      "printKind": {
+        "bill": "receipt",
+        "provisional": "provisional bill"
+      },
+      "drawer": "drawer opened",
+      "reprintCount": "copy {{count}}"
+    },
+    "actionsNote": "Refunds and reprints are done on the POS; transfer refunds come with QR payments (M5)."
+  },
+  "sessions": {
+    "title": "Cashier sessions",
+    "description": "One open session per drawer; a closed session waits for a manager's approval and is locked once approved (CASH-09)",
+    "listLabel": "Cashier sessions",
+    "status": {
+      "open": "Open",
+      "syncing": "Syncing",
+      "pending_approval": "Awaiting approval",
+      "approved": "Approved"
+    },
+    "filters": {
+      "status": "Session state",
+      "date": "Business day"
+    },
+    "columns": {
+      "session": "Session · drawer",
+      "time": "Opened → closed",
+      "revenue": "Revenue",
+      "difference": "Difference",
+      "status": "State"
+    },
+    "stillOpen": "still open",
+    "panelTitle": "Session {{date}} · {{device}}",
+    "panelPeople": "{{opened}} opened {{openedAt}} · closed: {{closed}}",
+    "closePanel": "Close the session details",
+    "report": {
+      "orders": "Paid orders",
+      "revenue": "Revenue",
+      "discounts": "Discounts",
+      "voided": "Voided orders",
+      "unpaid": "Unpaid orders",
+      "openingFloat": "Opening float",
+      "cashSales": "Cash sales",
+      "tips": "Tips",
+      "cashRefunds": "Cash refunds",
+      "payIn": "Paid in",
+      "payOut": "Paid out",
+      "expected": "Expected cash",
+      "counted": "Counted",
+      "difference": "Difference",
+      "counts": "Count by denomination",
+      "countLine": "{{quantity}} notes"
+    },
+    "closeNote": "Cashier's note at closing: \"{{note}}\"",
+    "approvalNote": "Approved by {{name}}: \"{{note}}\"",
+    "approveNote": "Approval note",
+    "approveNotePlaceholder": "For example: talked it through with the cashier",
+    "approve": "Approve and lock",
+    "approved": "Session approved and locked.",
+    "syncingHint": "The session waits for the POS to send every command; it can be approved once they are all in.",
+    "confirmApprove": {
+      "title": "Approve and lock this session?",
+      "body": "An approved session is locked and cannot be adjusted. Late commands are recorded outside it."
+    },
+    "empty": {
+      "open": "No open session",
+      "syncing": "No session is syncing",
+      "pending_approval": "No session awaits approval",
+      "approved": "No approved session yet"
+    }
+  },
+  "cashBook": {
+    "title": "Cash book",
+    "description": "An append-only ledger: nothing is edited or deleted; mistakes are fixed with reversal lines (CASH-26)",
+    "tabsLabel": "Cash book",
+    "tabs": {
+      "book": "Book by day",
+      "setup": "Funds and categories"
+    },
+    "transfer": "Transfer between funds",
+    "newVoucher": "New receipt or payment",
+    "noFunds": "The branch has no fund yet",
+    "noFundsHint": "A counter drawer is created when a POS opens its first session; add the main safe and bank accounts on the \"Funds and categories\" tab.",
+    "from": "From",
+    "to": "To",
+    "category": "Category",
+    "allCategories": "Category: All",
+    "listLabel": "Cash book lines",
+    "empty": "No lines in this period",
+    "opening": "Opening balance",
+    "totalIn": "Total in",
+    "totalOut": "Total out",
+    "closing": "Closing balance",
+    "columns": {
+      "time": "Time",
+      "doc": "Document",
+      "desc": "Description",
+      "category": "Category",
+      "in": "In",
+      "out": "Out",
+      "balance": "Balance",
+      "actions": "Actions"
+    },
+    "entryKinds": {
+      "sale": "Sale",
+      "refund": "Refund",
+      "tip": "Tip",
+      "pay_in": "Paid into drawer",
+      "pay_out": "Paid out of drawer",
+      "receipt": "Receipt",
+      "payment": "Payment",
+      "transfer_in": "Transfer in",
+      "transfer_out": "Transfer out",
+      "reversal": "Reversal",
+      "adjustment": "Adjustment"
+    },
+    "reversed": "Reversed",
+    "reversal": "Reversal",
+    "offline": "offline",
+    "active": "In use",
+    "inactive": "Retired",
+    "void": {
+      "action": "Void voucher {{id}}",
+      "title": "Void voucher {{id}}?",
+      "body": "The book deletes nothing: each line of the voucher gets a reversal line for the opposite amount. This cannot be undone.",
+      "confirm": "Void voucher",
+      "reason": "Reason for voiding",
+      "done": "Voucher voided with reversal lines."
+    },
+    "voucher": {
+      "title": "New receipt or payment",
+      "description": "A voucher adds lines to the cash book; to change one, void it and make a new one.",
+      "kind": "Voucher type",
+      "kinds": {
+        "receipt": "Receipt",
+        "payment": "Payment",
+        "transfer": "Transfer"
+      },
+      "fund": "Fund",
+      "fromFund": "From fund",
+      "toFund": "To fund",
+      "pickFund": "Choose the receiving fund",
+      "category": "Category",
+      "pickCategory": "Choose a category",
+      "amount": "Amount",
+      "payer": "Paid by",
+      "payee": "Paid to",
+      "note": "Note",
+      "save": "Record voucher",
+      "errors": {
+        "fund": "Choose a fund.",
+        "toFund": "Choose a receiving fund other than the source.",
+        "amount": "Enter an amount above 0.",
+        "category": "Choose a category."
+      },
+      "saved": {
+        "receipt": "Receipt recorded.",
+        "payment": "Payment recorded.",
+        "transfer": "Transfer recorded."
+      }
+    },
+    "funds": {
+      "title": "Funds of the branch",
+      "add": "Add a fund",
+      "rename": "Rename fund {{name}}",
+      "saved": "Fund {{name}} saved.",
+      "empty": "No fund yet",
+      "activeLabel": "Fund {{name}} in use",
+      "columns": {
+        "name": "Fund name",
+        "kind": "Fund type",
+        "balance": "Balance",
+        "active": "In use"
+      },
+      "kinds": {
+        "drawer": "Counter drawer",
+        "safe": "Main safe",
+        "bank": "Bank account"
+      }
+    },
+    "categories": {
+      "title": "Receipt and payment categories",
+      "add": "Add a category",
+      "edit": "Edit category {{name}}",
+      "saved": "Category {{name}} saved.",
+      "empty": "No category yet",
+      "system": "Written by the system",
+      "activeLabel": "Category {{name}} in use",
+      "columns": {
+        "name": "Category name",
+        "kind": "In or out",
+        "active": "In use"
+      },
+      "kinds": {
+        "income": "In",
+        "expense": "Out"
+      }
+    }
+  },
+  "payments": {
+    "title": "Payments",
+    "description": "Methods taken at {{branch}} and the fund each one is written to (PAY-01, 02)",
+    "methodsTitle": "Payment methods",
+    "saved": "Method {{method}} saved.",
+    "empty": "No method",
+    "columns": {
+      "method": "Method",
+      "fund": "Written to fund",
+      "enabled": "Taken at {{branch}}"
+    },
+    "notes": {
+      "cash": "Change, suggested notes, rounded up",
+      "qr": "VietQR confirmed automatically, comes with QR payments (M5)",
+      "bank_transfer": "Transfer recorded by hand, to reconcile",
+      "card": "Swiped on the bank terminal, recorded by hand",
+      "ewallet": "Recorded by hand, not integrated",
+      "other": "For example a partner's paper voucher"
+    },
+    "drawerFund": "Counter drawer of the session",
+    "defaultFund": "Default: first bank account",
+    "fundLabel": "Fund of {{method}}",
+    "enabledLabel": "Take {{method}}",
+    "laterTitle": "QR gateway, reconciliation and transfer refunds",
+    "later": "The QR gateway per branch, bank reconciliation and transfer refund requests come with QR payments (M5, D-44)."
+  },
+  "reasons": {
+    "title": "Void, discount and refund reasons",
+    "description": "Cashiers pick them on the POS and can still type another (POS-24). A reason is for every branch or only the branch you are working in.",
+    "add": "Add a reason",
+    "kindLabel": "Reason type",
+    "listLabel": "{{kind}} reasons",
+    "empty": "No reason yet",
+    "missingEn": "No English name yet",
+    "kinds": {
+      "void": "Void",
+      "discount": "Discount",
+      "refund": "Refund"
+    },
+    "columns": {
+      "name": "Reason",
+      "scope": "Applies to",
+      "actions": "Actions"
+    },
+    "everyBranch": "Every branch",
+    "thisBranch": "Only {{branch}}",
+    "edit": "Edit reason {{name}}",
+    "delete": "Delete reason {{name}}",
+    "addTitle": "Add a {{kind}} reason",
+    "editTitle": "Edit reason",
+    "saved": "Reason saved.",
+    "deleted": "Reason deleted.",
+    "confirmDelete": {
+      "title": "Delete reason {{name}}?",
+      "body": "The reason leaves the POS at the next sync. Old orders keep the text they had.",
+      "confirm": "Delete reason"
+    }
+  }
+}

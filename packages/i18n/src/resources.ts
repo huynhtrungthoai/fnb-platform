@@ -10,6 +10,7 @@ import enPermissions from '../locales/en/permissions.json' with { type: 'json' }
 import enPos from '../locales/en/pos.json' with { type: 'json' };
 import enPrint from '../locales/en/print.json' with { type: 'json' };
 import enRoles from '../locales/en/roles.json' with { type: 'json' };
+import enSales from '../locales/en/sales.json' with { type: 'json' };
 import enStaff from '../locales/en/staff.json' with { type: 'json' };
 import viAdmin from '../locales/vi/admin.json' with { type: 'json' };
 import viAudit from '../locales/vi/audit.json' with { type: 'json' };
@@ -23,6 +24,7 @@ import viPermissions from '../locales/vi/permissions.json' with { type: 'json' }
 import viPos from '../locales/vi/pos.json' with { type: 'json' };
 import viPrint from '../locales/vi/print.json' with { type: 'json' };
 import viRoles from '../locales/vi/roles.json' with { type: 'json' };
+import viSales from '../locales/vi/sales.json' with { type: 'json' };
 import viStaff from '../locales/vi/staff.json' with { type: 'json' };
 
 import type { Locale } from '@fnb/contract';
@@ -44,6 +46,7 @@ export const NAMESPACES = [
   'pos',
   'print',
   'roles',
+  'sales',
   'staff',
 ] as const;
 
@@ -58,6 +61,7 @@ export const resources = {
   // `admin` holds the shell, sign-in and overview of the Admin app; feature screens get their own.
   // `dev` holds the labels of the development-only component sample page.
   // `permissions` has `codes.<module>.<action>.name|description` for every permission code (06 section 3.1).
+  // `sales` holds the Admin sales screens: orders, cashier sessions, cash book, payments (M3-27 → 29).
   // `pos` holds the screens of the POS app; `print` the text printed on receipts and slips (M3-26).
   // `errors` has one key per error code of `@fnb/contract`, plus `generic` and `network`.
   vi: {
@@ -73,6 +77,7 @@ export const resources = {
     pos: viPos,
     print: viPrint,
     roles: viRoles,
+    sales: viSales,
     staff: viStaff,
   },
   en: {
@@ -88,6 +93,7 @@ export const resources = {
     pos: enPos,
     print: enPrint,
     roles: enRoles,
+    sales: enSales,
     staff: enStaff,
   },
 } as const satisfies Record<Locale, Record<Namespace, unknown>>;

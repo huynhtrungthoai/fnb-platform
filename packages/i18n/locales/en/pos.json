@@ -134,7 +134,8 @@
     "add": "Add to order",
     "update": "Update",
     "note": "Item note",
-    "quantity": "Quantity"
+    "quantity": "Quantity",
+    "notePresets": "Quick notes"
   },
   "discount": {
     "kind": "Discount type",
@@ -198,8 +199,14 @@
       "noShift": "No cashier shift is open",
       "invalidAmount": "The amount is invalid or more than what is due.",
       "tenderedTooLow": "Not enough cash received.",
-      "methodUnavailable": "This method cannot be used yet."
-    }
+      "methodUnavailable": "This method cannot be used yet.",
+      "invalidTip": "The tip amount is not valid."
+    },
+    "addTip": "Add a tip",
+    "removeTip": "Remove the tip",
+    "tip": "Tip",
+    "tipHint": "The tip is taken with this payment and is not part of the order's revenue.",
+    "tipLine": "Tip"
   },
   "paid": {
     "collected": "Collected · {{methods}}",
@@ -269,7 +276,8 @@
     "noteHint": "The cash differs: give a reason before closing.",
     "closeConfirm": "Close this shift?",
     "closeConfirmHint": "No more money can go into this shift. The report waits for a manager to approve it.",
-    "closed": "Shift closed."
+    "closed": "Shift closed.",
+    "tips": "Tips"
   },
   "sync": {
     "title": "Data sync",
@@ -300,7 +308,16 @@
   },
   "printing": {
     "sent": "Sent to {{name}}.",
-    "noPrinter": "No receipt printer on this device yet. Add one on the Printers screen."
+    "noPrinter": "No receipt printer on this device yet. Add one on the Printers screen.",
+    "reprintReason": "Reprint receipt",
+    "noDrawer": "No printer on this device has a cash drawer. Set \"Cash drawer on this printer\" on the Printers screen.",
+    "drawerOpened": "Drawer opened and logged.",
+    "openDrawer": "Open drawer",
+    "openDrawerTitle": "Open the drawer without a sale",
+    "openDrawerHint": "The opening is logged together with the reason.",
+    "openDrawerReason": "Reason for opening",
+    "openDrawerConfirm": "Open drawer",
+    "cancel": "Cancel"
   },
   "printers": {
     "title": "Printers",
@@ -375,6 +392,9 @@
       "notSupported": "This connection does not work on POS web yet",
       "notConnected": "The printer is not connected",
       "sendFailed": "Sending to the printer failed"
-    }
+    },
+    "fromBranch": "Start from a printer declared on Admin",
+    "templatePreview": "Preview the template",
+    "templatePreviewHint": "The branch's receipt template (edited on Admin) with sample data, on K57 and K80."
   }
 }

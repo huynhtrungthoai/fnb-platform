@@ -1,0 +1,407 @@
+{
+  "crumb": "Bán hàng",
+  "orderType": {
+    "dine_in": "Ăn tại quán",
+    "takeaway": "Mang đi",
+    "delivery": "Giao hàng"
+  },
+  "orderStatus": {
+    "draft": "Nháp",
+    "sent": "Đang làm",
+    "served": "Đã ra đủ",
+    "completed": "Hoàn tất",
+    "voided": "Đã huỷ"
+  },
+  "paymentStatus": {
+    "unpaid": "Chờ thanh toán",
+    "partially_paid": "Trả một phần",
+    "paid": "Đã thanh toán",
+    "partially_refunded": "Hoàn một phần",
+    "refunded": "Đã hoàn"
+  },
+  "method": {
+    "cash": "Tiền mặt",
+    "qr": "Chuyển khoản QR",
+    "bank_transfer": "Chuyển khoản",
+    "card": "Thẻ",
+    "ewallet": "Ví điện tử",
+    "other": "Khác"
+  },
+  "orders": {
+    "title": "Đơn hàng",
+    "description": "Ngày kinh doanh {{date}} · {{branch}} · đơn từ POS",
+    "listLabel": "Danh sách đơn hàng",
+    "searchLabel": "Tìm đơn",
+    "searchPlaceholder": "Số thứ tự, mã đơn, SĐT khách",
+    "date": "Ngày kinh doanh",
+    "filters": {
+      "type": "Loại đơn",
+      "allTypes": "Loại đơn: Tất cả",
+      "payment": "Thanh toán",
+      "allPayments": "Thanh toán: Tất cả",
+      "status": "Chế biến",
+      "allStatuses": "Chế biến: Tất cả"
+    },
+    "columns": {
+      "queue": "Số TT",
+      "invoice": "Mã đơn · giờ",
+      "type": "Loại đơn",
+      "source": "Nguồn",
+      "who": "Thu ngân / khách",
+      "total": "Tổng",
+      "payment": "Thanh toán",
+      "status": "Chế biến"
+    },
+    "stats": {
+      "orders": "Số đơn đã thu",
+      "ordersNote": "Đơn có thu tiền trong ngày",
+      "collected": "Doanh thu đã thu",
+      "collectedNote": "Đã trừ hoàn tiền; không gồm tip",
+      "kitchen": "Đang ở bếp",
+      "kitchenNote": "Đã thu, chưa ra đủ món",
+      "voids": "Huỷ và hoàn",
+      "voidsNote": "{{voided}} đơn huỷ, {{refunded}} đơn có hoàn"
+    },
+    "sourcePos": "POS · {{device}}",
+    "noQueue": "—",
+    "walkIn": "Khách vãng lai",
+    "offline": "Offline",
+    "open": "Xem đơn {{number}}",
+    "empty": {
+      "title": "Không có đơn nào trong ngày này",
+      "filtered": "Không có đơn khớp bộ lọc"
+    }
+  },
+  "order": {
+    "crumb": "Đơn hàng",
+    "title": "Đơn {{number}}",
+    "titleWithQueue": "Đơn #{{queue}} · {{number}}",
+    "notFound": "Không tìm thấy đơn này ở chi nhánh đang làm việc.",
+    "back": "Về danh sách đơn",
+    "items": "Món",
+    "itemsLabel": "Món trong đơn",
+    "voidedItem": "Đã huỷ",
+    "refundedItem": "Đã hoàn {{quantity}}",
+    "totals": {
+      "itemsGross": "Tiền món",
+      "discount": "Giảm giá",
+      "serviceCharge": "Phí dịch vụ",
+      "surcharge": "Phụ thu",
+      "total": "Tổng cộng",
+      "paid": "Đã thu",
+      "refunded": "Đã hoàn",
+      "tip": "Tip (ngoài doanh thu)",
+      "rounding": "Làm tròn tiền mặt",
+      "taxNote": "Giá đã gồm thuế; bill không có dòng VAT (D-28)."
+    },
+    "info": {
+      "title": "Thông tin",
+      "type": "Loại đơn",
+      "source": "Nguồn",
+      "cashier": "Người tạo",
+      "session": "Ca thu ngân",
+      "businessDate": "Ngày kinh doanh",
+      "customer": "Khách",
+      "noCustomer": "Không gắn khách",
+      "guests": "Số khách",
+      "catalogVersion": "Phiên bản thực đơn",
+      "note": "Ghi chú đơn",
+      "offline": "Tạo khi mất mạng",
+      "flags": "Cần kiểm tra",
+      "voidReason": "Lý do huỷ"
+    },
+    "payments": {
+      "title": "Thanh toán",
+      "empty": "Chưa có lần thu nào",
+      "tendered": "Khách đưa / tiền thừa",
+      "tip": "Tip",
+      "rounding": "Làm tròn",
+      "reference": "Mã giao dịch"
+    },
+    "refunds": {
+      "title": "Hoàn tiền",
+      "empty": "Chưa hoàn tiền",
+      "full": "Hoàn toàn bộ",
+      "partial": "Hoàn một phần",
+      "toStock": "Hoàn kho"
+    },
+    "history": {
+      "title": "Lịch sử",
+      "empty": "Chưa có lịch sử",
+      "by": "{{name}}",
+      "system": "Hệ thống",
+      "approvedBy": "duyệt bởi {{name}}",
+      "offline": "offline",
+      "types": {
+        "created": "Tạo đơn",
+        "updated": "Sửa món",
+        "discount_item": "Giảm giá món",
+        "discount_order": "Giảm giá đơn",
+        "void_item": "Huỷ món",
+        "voided": "Huỷ đơn",
+        "discarded": "Bỏ đơn nháp",
+        "payment": "Thu tiền",
+        "refund": "Hoàn tiền",
+        "sent_to_kitchen": "Gửi bếp",
+        "carried_over": "Chuyển sang ca sau",
+        "offline_adjustment": "Điều chỉnh từ lệnh offline",
+        "printed": "In bill",
+        "reprinted": "In lại bill"
+      },
+      "printKind": {
+        "bill": "bill thanh toán",
+        "provisional": "tạm tính"
+      },
+      "drawer": "mở két",
+      "reprintCount": "lần {{count}}"
+    },
+    "actionsNote": "Hoàn tiền và in lại làm trên POS; hoàn chuyển khoản làm ở mốc thanh toán QR (M5)."
+  },
+  "sessions": {
+    "title": "Ca thu ngân",
+    "description": "Mỗi két một ca đang mở; ca đóng xong chờ quản lý duyệt, đã duyệt thì khoá (CASH-09)",
+    "listLabel": "Danh sách ca thu ngân",
+    "status": {
+      "open": "Đang mở",
+      "syncing": "Đang đồng bộ",
+      "pending_approval": "Chờ duyệt",
+      "approved": "Đã duyệt"
+    },
+    "filters": {
+      "status": "Trạng thái ca",
+      "date": "Ngày kinh doanh"
+    },
+    "columns": {
+      "session": "Ca · két",
+      "time": "Mở → đóng",
+      "revenue": "Doanh thu",
+      "difference": "Chênh lệch",
+      "status": "Trạng thái"
+    },
+    "stillOpen": "đang mở",
+    "panelTitle": "Ca {{date}} · {{device}}",
+    "panelPeople": "{{opened}} mở {{openedAt}} · đóng: {{closed}}",
+    "closePanel": "Đóng chi tiết ca",
+    "report": {
+      "orders": "Số đơn đã trả",
+      "revenue": "Doanh thu",
+      "discounts": "Giảm giá",
+      "voided": "Đơn huỷ",
+      "unpaid": "Đơn chưa trả",
+      "openingFloat": "Tiền đầu ca",
+      "cashSales": "Bán tiền mặt",
+      "tips": "Tip",
+      "cashRefunds": "Hoàn tiền mặt",
+      "payIn": "Nộp vào két",
+      "payOut": "Rút ra",
+      "expected": "Tiền mặt dự kiến",
+      "counted": "Đếm được",
+      "difference": "Chênh lệch",
+      "counts": "Đếm theo mệnh giá",
+      "countLine": "{{quantity}} tờ"
+    },
+    "closeNote": "Ghi chú của thu ngân khi đóng ca: \"{{note}}\"",
+    "approvalNote": "{{name}} duyệt: \"{{note}}\"",
+    "approveNote": "Ghi chú duyệt",
+    "approveNotePlaceholder": "Ví dụ: đã trao đổi với thu ngân",
+    "approve": "Duyệt và khoá ca",
+    "approved": "Đã duyệt và khoá ca.",
+    "syncingHint": "Ca đang chờ máy POS gửi đủ lệnh; duyệt được khi đã nhận đủ.",
+    "confirmApprove": {
+      "title": "Duyệt và khoá ca này?",
+      "body": "Ca đã duyệt thì khoá, không điều chỉnh được nữa. Lệnh về muộn sẽ ghi ngoài ca."
+    },
+    "empty": {
+      "open": "Không có ca nào đang mở",
+      "syncing": "Không có ca nào đang đồng bộ",
+      "pending_approval": "Không có ca nào chờ duyệt",
+      "approved": "Chưa có ca nào đã duyệt"
+    }
+  },
+  "cashBook": {
+    "title": "Sổ quỹ",
+    "description": "Sổ cái chỉ ghi thêm: không sửa, không xoá; sửa sai bằng bút toán đảo (CASH-26)",
+    "tabsLabel": "Sổ quỹ",
+    "tabs": {
+      "book": "Sổ theo ngày",
+      "setup": "Quỹ và loại thu chi"
+    },
+    "transfer": "Chuyển quỹ",
+    "newVoucher": "Tạo phiếu thu chi",
+    "noFunds": "Chi nhánh chưa có quỹ nào",
+    "noFundsHint": "Két quầy tự tạo khi máy POS mở ca đầu tiên; két chính và tài khoản ngân hàng thêm ở tab \"Quỹ và loại thu chi\".",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "category": "Loại thu chi",
+    "allCategories": "Loại: Tất cả",
+    "listLabel": "Các dòng sổ quỹ",
+    "empty": "Không có dòng nào trong khoảng này",
+    "opening": "Tồn đầu",
+    "totalIn": "Tổng thu",
+    "totalOut": "Tổng chi",
+    "closing": "Tồn cuối",
+    "columns": {
+      "time": "Giờ",
+      "doc": "Chứng từ",
+      "desc": "Diễn giải",
+      "category": "Loại",
+      "in": "Thu",
+      "out": "Chi",
+      "balance": "Số dư",
+      "actions": "Thao tác"
+    },
+    "entryKinds": {
+      "sale": "Bán hàng",
+      "refund": "Hoàn tiền",
+      "tip": "Tip",
+      "pay_in": "Nộp vào két",
+      "pay_out": "Rút khỏi két",
+      "receipt": "Phiếu thu",
+      "payment": "Phiếu chi",
+      "transfer_in": "Chuyển quỹ đến",
+      "transfer_out": "Chuyển quỹ đi",
+      "reversal": "Bút toán đảo",
+      "adjustment": "Điều chỉnh"
+    },
+    "reversed": "Đã đảo",
+    "reversal": "Bút toán đảo",
+    "offline": "offline",
+    "active": "Đang dùng",
+    "inactive": "Ngừng dùng",
+    "void": {
+      "action": "Huỷ phiếu {{id}}",
+      "title": "Huỷ phiếu {{id}}?",
+      "body": "Sổ không xoá dòng nào: mỗi dòng của phiếu được ghi thêm một bút toán đảo số đối. Không hoàn tác được.",
+      "confirm": "Huỷ phiếu",
+      "reason": "Lý do huỷ",
+      "done": "Đã huỷ phiếu bằng bút toán đảo."
+    },
+    "voucher": {
+      "title": "Tạo phiếu thu chi",
+      "description": "Phiếu ghi thêm dòng vào sổ quỹ; muốn sửa thì huỷ phiếu rồi tạo lại.",
+      "kind": "Loại phiếu",
+      "kinds": {
+        "receipt": "Phiếu thu",
+        "payment": "Phiếu chi",
+        "transfer": "Chuyển quỹ"
+      },
+      "fund": "Quỹ",
+      "fromFund": "Từ quỹ",
+      "toFund": "Đến quỹ",
+      "pickFund": "Chọn quỹ nhận",
+      "category": "Loại thu chi",
+      "pickCategory": "Chọn loại",
+      "amount": "Số tiền",
+      "payer": "Người nộp",
+      "payee": "Người nhận",
+      "note": "Ghi chú",
+      "save": "Ghi phiếu",
+      "errors": {
+        "fund": "Chọn quỹ.",
+        "toFund": "Chọn quỹ nhận khác quỹ chuyển.",
+        "amount": "Nhập số tiền lớn hơn 0.",
+        "category": "Chọn loại thu chi."
+      },
+      "saved": {
+        "receipt": "Đã ghi phiếu thu.",
+        "payment": "Đã ghi phiếu chi.",
+        "transfer": "Đã ghi phiếu chuyển quỹ."
+      }
+    },
+    "funds": {
+      "title": "Quỹ của chi nhánh",
+      "add": "Thêm quỹ",
+      "rename": "Đổi tên quỹ {{name}}",
+      "saved": "Đã lưu quỹ {{name}}.",
+      "empty": "Chưa có quỹ",
+      "activeLabel": "Đang dùng quỹ {{name}}",
+      "columns": {
+        "name": "Tên quỹ",
+        "kind": "Loại quỹ",
+        "balance": "Số dư",
+        "active": "Đang dùng"
+      },
+      "kinds": {
+        "drawer": "Két tại quầy",
+        "safe": "Két chính",
+        "bank": "Tài khoản ngân hàng"
+      }
+    },
+    "categories": {
+      "title": "Loại thu chi",
+      "add": "Thêm loại",
+      "edit": "Sửa loại {{name}}",
+      "saved": "Đã lưu loại {{name}}.",
+      "empty": "Chưa có loại thu chi",
+      "system": "Hệ thống tự ghi",
+      "activeLabel": "Đang dùng loại {{name}}",
+      "columns": {
+        "name": "Tên loại",
+        "kind": "Thu hay chi",
+        "active": "Đang dùng"
+      },
+      "kinds": {
+        "income": "Thu",
+        "expense": "Chi"
+      }
+    }
+  },
+  "payments": {
+    "title": "Thanh toán",
+    "description": "Phương thức nhận ở {{branch}} và quỹ ghi sổ của từng phương thức (PAY-01, 02)",
+    "methodsTitle": "Phương thức thanh toán",
+    "saved": "Đã lưu phương thức {{method}}.",
+    "empty": "Không có phương thức",
+    "columns": {
+      "method": "Phương thức",
+      "fund": "Ghi vào quỹ",
+      "enabled": "Nhận ở {{branch}}"
+    },
+    "notes": {
+      "cash": "Tính tiền thừa, gợi ý mệnh giá, làm tròn lên",
+      "qr": "VietQR tự xác nhận, có ở mốc thanh toán QR (M5)",
+      "bank_transfer": "Chuyển khoản ghi nhận tay, chờ đối soát",
+      "card": "Quẹt trên máy POS ngân hàng, ghi nhận tay",
+      "ewallet": "Ghi nhận tay, không tích hợp",
+      "other": "Ví dụ voucher giấy của đối tác"
+    },
+    "drawerFund": "Két tại quầy của ca",
+    "defaultFund": "Mặc định: tài khoản ngân hàng đầu tiên",
+    "fundLabel": "Quỹ của {{method}}",
+    "enabledLabel": "Nhận {{method}}",
+    "laterTitle": "Cổng QR, đối soát và hoàn chuyển khoản",
+    "later": "Cấu hình cổng QR theo chi nhánh, đối soát giao dịch ngân hàng và yêu cầu hoàn chuyển khoản làm ở mốc thanh toán QR (M5, D-44)."
+  },
+  "reasons": {
+    "title": "Lý do huỷ, giảm giá, hoàn",
+    "description": "Thu ngân chọn nhanh trên POS, vẫn gõ được lý do khác (POS-24). Lý do dùng chung cho mọi chi nhánh hoặc riêng chi nhánh đang làm việc.",
+    "add": "Thêm lý do",
+    "kindLabel": "Loại lý do",
+    "listLabel": "Lý do {{kind}}",
+    "empty": "Chưa có lý do nào",
+    "missingEn": "Chưa có tên tiếng Anh",
+    "kinds": {
+      "void": "Huỷ",
+      "discount": "Giảm giá",
+      "refund": "Hoàn tiền"
+    },
+    "columns": {
+      "name": "Lý do",
+      "scope": "Áp dụng",
+      "actions": "Thao tác"
+    },
+    "everyBranch": "Mọi chi nhánh",
+    "thisBranch": "Riêng {{branch}}",
+    "edit": "Sửa lý do {{name}}",
+    "delete": "Xoá lý do {{name}}",
+    "addTitle": "Thêm lý do {{kind}}",
+    "editTitle": "Sửa lý do",
+    "saved": "Đã lưu lý do.",
+    "deleted": "Đã xoá lý do.",
+    "confirmDelete": {
+      "title": "Xoá lý do {{name}}?",
+      "body": "Lý do không còn trên POS ở lần đồng bộ tới. Đơn cũ vẫn giữ chữ đã ghi.",
+      "confirm": "Xoá lý do"
+    }
+  }
+}

@@ -1,17 +1,31 @@
-import { cashSessionReportSchema, currentCashSessionSchema } from '@fnb/contract';
+import {
+  cashSessionReportSchema,
+  cashSessionSchema,
+  currentCashSessionSchema,
+} from '@fnb/contract';
 
 import type { HttpClient } from '../http-client';
-import type { CashSessionReport } from '@fnb/contract';
+import type {
+  ApproveCashSession,
+  CashSession,
+  CashSessionListQuery,
+  CashSessionReport,
+  Page,
+} from '@fnb/contract';
 
-/** Reading cashier sessions (CASH-03, 07). POS opens and closes them through `/sync/push`. */
+/** Cashier sessions (CASH-03, 07, 09). POS opens and closes them through `/sync/push`. */
 export interface CashSessionsApi {
   /** The device's open session with its figures, or null. */
   current(signal?: AbortSignal): Promise<CashSessionReport | null>;
   /** The report of one session; needs `cash.view_expected`. */
   report(id: string, signal?: AbortSignal): Promise<CashSessionReport>;
+  /** Sessions of the working branch; needs `cash.approve_session`. */
+  list(query?: Partial<CashSessionListQuery>, signal?: AbortSignal): Promise<Page<CashSession>>;
+  /** Approves a closed session and locks it (CASH-09). */
+  approve(id: string, input: ApproveCashSession): Promise<CashSessionReport>;
 }
 
-/** Binds the cashier session reads to an HTTP client. */
+/** Binds the cashier session calls to an HTTP client. */
 export function createCashSessionsApi(http: HttpClient): CashSessionsApi {
   return {
     current: (signal) =>
@@ -22,5 +36,14 @@ export function createCashSessionsApi(http: HttpClient): CashSessionsApi {
         cashSessionReportSchema,
         signal ? { signal } : {},
       ),
+    list: (query, signal) =>
+      http.getPage('/cash-sessions', cashSessionSchema, {
+        query: { ...query },
+        ...(signal ? { signal } : {}),
+      }),
+    approve: (id, input) =>
+      http.post(`/cash-sessions/${encodeURIComponent(id)}/approve`, cashSessionReportSchema, {
+        body: input,
+      }),
   };
 }

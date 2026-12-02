@@ -112,7 +112,12 @@
     "price": "Price (MoneyInput)",
     "image": "Product photo (ImageUpload)",
     "imageHint": "JPG, PNG, WebP · up to 10 MB",
-    "description": "Description (Textarea)"
+    "description": "Description (Textarea)",
+    "statOrders": "Orders",
+    "statOrdersNote": "174 POS · 12 customer channels",
+    "statDrawer": "Drawer POS-Q1-01",
+    "statSafe": "Main safe",
+    "receiptSample": "BANHKEPCHONONG\nRECEIPT\n--------------------------------\nCheese hotdog\n  2 x 55,000             110,000\n--------------------------------\nTOTAL                    110,000"
   },
   "pos": {
     "title": "Sale components (M3)",
@@ -125,6 +130,9 @@
     "cash": "Cash",
     "qr": "QR transfer",
     "needsNetwork": "Needs a connection",
-    "queue": "CALL NUMBER"
+    "queue": "CALL NUMBER",
+    "noteChips": "Quick notes",
+    "noteLessSpicy": "Less spicy",
+    "noteNoOnion": "No onion"
   }
 }
