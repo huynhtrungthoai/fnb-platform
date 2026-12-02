@@ -8,6 +8,8 @@ import { networkStore } from '../../lib/network';
 import { useStore } from '../../lib/store';
 import { SettingsBar } from '../../shared-components/settings-bar';
 import { deviceStore } from '../device/device-store';
+import { printersStore } from '../printing/printer-store';
+import { printQueue } from '../printing/printing';
 import { lockDevice, sessionStore } from '../session/session-store';
 import { shiftStore } from '../shift/shift-store';
 import { syncEngine } from '../sync/sync-engine';
@@ -30,6 +32,16 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
   const network = useStore(networkStore);
   const sync = useStore(syncEngine.state);
   const shift = useStore(shiftStore);
+  const printers = useStore(printersStore);
+  const printing = useStore(printQueue.state);
+  const printerState =
+    printers.length === 0
+      ? 'none'
+      : printing.failed > 0
+        ? 'offline'
+        : printing.queued > 0
+          ? 'queued'
+          : 'ready';
 
   const items: MenuItem[] = [
     {
@@ -94,6 +106,7 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
       onSyncClick={() => {
         void navigate({ to: '/sync' });
       }}
+      printer={{ state: printerState, queued: printing.queued }}
       end={
         <Menu
           trigger={<IconButton icon="menu" label={t('app.menu')} />}

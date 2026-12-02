@@ -15,7 +15,10 @@ import {
 } from '@fnb/ui-pos';
 
 import { useStore } from '../../lib/store';
+import { markReprinted } from '../orders/reprint';
 import { billDocument, DEFAULT_PAPER, methodName } from '../printing/documents';
+import { announcePrint } from '../printing/print-toast';
+import { printOnReceiptPrinter } from '../printing/printing';
 import { PosScreen } from '../shell/pos-screen';
 import { snapshotStore } from '../sync/snapshot-store';
 import { getLocalOrder } from './order-history';
@@ -96,10 +99,25 @@ export function PaidPage({ orderId }: PaidPageProps) {
             <Button
               icon="printer"
               onClick={() => {
-                setIsPreviewOpen(true);
+                void markReprinted(order).then(async (next) => {
+                  setOrder(next);
+                  setIsPreviewOpen(true);
+                  announcePrint(
+                    await printOnReceiptPrinter('bill', (paper) =>
+                      billDocument(next, {
+                        kind: 'bill',
+                        snapshot,
+                        cashierName: next.cashierName,
+                        paper,
+                        reprintCount: next.reprintCount,
+                      }),
+                    ),
+                    t,
+                  );
+                });
               }}
             >
-              {t('paid.receipt')}
+              {t('paid.reprint')}
             </Button>
           }
           end={
@@ -150,7 +168,12 @@ export function PaidPage({ orderId }: PaidPageProps) {
         <ReceiptPreview
           paper={DEFAULT_PAPER.paper}
           text={printDocumentToText(
-            billDocument(order, { kind: 'bill', snapshot, cashierName: order.cashierName }),
+            billDocument(order, {
+              kind: 'bill',
+              snapshot,
+              cashierName: order.cashierName,
+              reprintCount: order.reprintCount,
+            }),
           )}
         />
       </Dialog>

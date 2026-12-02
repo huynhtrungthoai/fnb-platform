@@ -130,6 +130,18 @@ Rủi ro đã biết với POS web, phải giải bằng spike **M3-00** trướ
 
 Kết quả spike ghi vào 05 (O-03, O-18) và sửa bảng trên.
 
+### POS web: phần không phụ thuộc máy in (M3-26, M3-31)
+
+| Phần | Cách làm (`apps/pos/src/features/printing`) |
+|---|---|
+| Renderer chữ (PRINT-08, 09) | `renderText`: ESC/POS (`ESC @`, canh lề, đậm, cỡ đôi, kẻ, đẩy giấy, cắt), lặp theo số bản. Chưa biết bảng mã tiếng Việt của máy in nên chữ bỏ dấu (`toPrinterText`); logo và QR chỉ có ở kiểu ảnh |
+| Renderer ảnh (mặc định, D-24) | `renderRaster`: vẽ `PrintDocument` lên canvas theo `dotsPerLine` của khổ, đổi sang `GS v 0` (`rasterCommand`, test được không cần canvas). Logo và QR chưa vẽ (M3-32, M5). Tốc độ trên máy thật đo ở M3-00 |
+| Đường truyền | Giao diện `PrintTransport` (`connect`, `send`). `preview`: máy in "xem trước" ghi nhận lệnh, dùng để thử hàng đợi và in thử khi chưa có phần cứng. `lan`, `bluetooth`: **chưa làm** (`TODO(M3-00)`), trả lỗi `not_supported` |
+| Hàng đợi (PRINT-06, 18) | Bảng Dexie `printJobs` (DB phiên bản 4): lưu trước rồi in; lỗi thì thử lại tối đa 3 lần rồi `failed`; `not_supported` không thử lại; in lại, chuyển sang máy khác, huỷ; tải lại trang thì in tiếp lệnh dở. In không chặn bán hàng |
+| Ngăn kéo (PRINT-07) | Lệnh mở két (`ESC p`) gửi kèm bill của đơn có trả tiền mặt nếu máy in có `hasDrawer`. Nút mở két không qua bán hàng chưa làm (cần `order.open_drawer`) |
+| Nơi in | Bill tự in khi thu đủ; tạm tính, in lại (từ màn "Thanh toán xong" và chi tiết đơn), báo cáo ca, phiếu nộp/rút in ra máy có vai trò `bill` của thiết bị; không có máy in thì báo "Chưa có máy in" |
+| Trạng thái (PRINT-15) | `PrinterStatus` trên `PosShell`: chưa có máy, sẵn sàng, đang chờ n lệnh, lỗi (có lệnh `failed`) |
+
 ## Quy tắc nghiệp vụ
 
 - In không chặn bán hàng: thanh toán xong là xong, lệnh in vào hàng đợi; in lỗi thì báo và cho in lại.
@@ -180,7 +192,7 @@ Tick ở `90-roadmap.md`.
 
 - [ ] M3-00: spike in ấn (ba rủi ro ở mục Thiết kế).
 - [x] M3-05: `PrintDocument` và các mẫu bill, tạm tính, báo cáo ca, phiếu nộp/rút, trang in thử.
-- [ ] M3-26: renderer, đường truyền, hàng đợi in, mở ngăn kéo.
+- [~] M3-26: renderer, đường truyền, hàng đợi in, mở ngăn kéo — phần không phụ thuộc máy in đã có; LAN/Bluetooth chờ M3-00.
 - [ ] M3-31: màn hình Máy in trên POS.
 - [ ] M3-32: mẫu in theo chi nhánh và xem trước.
 - [ ] M4-14: mẫu phiếu chế biến, phiếu huỷ; máy in theo trạm.

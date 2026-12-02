@@ -20,6 +20,8 @@ import { networkStore } from '../../lib/network';
 import { useStore } from '../../lib/store';
 import { deviceStore } from '../device/device-store';
 import { billDocument, DEFAULT_PAPER, methodName } from '../printing/documents';
+import { announcePrint } from '../printing/print-toast';
+import { printOnReceiptPrinter } from '../printing/printing';
 import { createDraft, draftStore } from '../sale/draft-store';
 import { sessionStore } from '../session/session-store';
 import { PosScreen } from '../shell/pos-screen';
@@ -114,6 +116,14 @@ export function PaymentPage() {
         return;
       }
       if (result.paidOrder) {
+        const paid = result.paidOrder;
+        // PRINT-07: the drawer opens with the receipt of a cash sale.
+        void printOnReceiptPrinter(
+          'bill',
+          (paper) =>
+            billDocument(paid, { kind: 'bill', snapshot, cashierName: paid.cashierName, paper }),
+          { openDrawer: paid.payments.some((payment) => payment.method === 'cash') },
+        );
         draftStore.set(createDraft(draft.orderType));
         await navigate({ to: '/paid/$id', params: { id: result.paidOrder.id } });
         return;
@@ -186,6 +196,16 @@ export function PaymentPage() {
                 icon="receipt"
                 onClick={() => {
                   setIsPreviewOpen(true);
+                  void printOnReceiptPrinter('provisional', (paper) =>
+                    billDocument(draft, {
+                      kind: 'provisional',
+                      snapshot,
+                      cashierName: session?.fullName ?? '',
+                      paper,
+                    }),
+                  ).then((result) => {
+                    announcePrint(result, t);
+                  });
                 }}
               >
                 {t('payment.provisional')}

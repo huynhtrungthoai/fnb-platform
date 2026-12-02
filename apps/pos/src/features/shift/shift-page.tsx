@@ -24,6 +24,8 @@ import { useStore } from '../../lib/store';
 import { useApproval } from '../approval/use-approval';
 import { deviceStore } from '../device/device-store';
 import { DEFAULT_PAPER, methodName } from '../printing/documents';
+import { announcePrint } from '../printing/print-toast';
+import { printOnReceiptPrinter } from '../printing/printing';
 import { parkedStore, loadParked } from '../sale/parked-drafts';
 import { sessionStore } from '../session/session-store';
 import { PosScreen } from '../shell/pos-screen';
@@ -42,7 +44,7 @@ import { shiftStore } from './shift-store';
 
 import type { ShiftSummary } from './shift-actions';
 import type { LocalShift, ShiftMovement } from './shift-store';
-import type { PrintDocument } from '@fnb/pos-core';
+import type { PaperSettings, PrintDocument } from '@fnb/pos-core';
 
 type Mode = 'view' | 'close';
 
@@ -95,13 +97,26 @@ export function ShiftPage() {
     }
   };
 
-  const reportOf = (target: LocalShift, figures: ShiftSummary) =>
+  const reportOf = (target: LocalShift, figures: ShiftSummary, paper?: PaperSettings) =>
     shiftReportDocument(target, figures, {
       snapshot,
       cashierName: session?.fullName ?? '',
       deviceName: device?.name ?? '',
       canViewExpected,
+      ...(paper ? { paper } : {}),
     });
+
+  /** Shows the document and queues it on the receipt printer (CASH-07, PRINT-20). */
+  const showAndPrint = (
+    title: string,
+    kind: 'shift_report' | 'cash_movement',
+    build: (paper?: PaperSettings) => PrintDocument,
+  ) => {
+    setPreview({ title, document: build() });
+    void printOnReceiptPrinter(kind, (paper) => build(paper)).then((result) => {
+      announcePrint(result, t);
+    });
+  };
 
   const counted = countTotal(counts);
   const expected = summary?.expectedCash ?? null;
@@ -141,14 +156,17 @@ export function ShiftPage() {
           setMovementReason('');
           if (added) {
             const approver = snapshot?.staff.find((person) => person.userId === approverUserId);
-            setPreview({
-              title: added.kind === 'pay_in' ? t('shift.payIn') : t('shift.payOut'),
-              document: movementDocument(added, {
-                snapshot,
-                deviceName: device?.name ?? '',
-                approverName: approver?.fullName ?? null,
-              }),
-            });
+            showAndPrint(
+              added.kind === 'pay_in' ? t('shift.payIn') : t('shift.payOut'),
+              'cash_movement',
+              (paper) =>
+                movementDocument(added, {
+                  snapshot,
+                  deviceName: device?.name ?? '',
+                  approverName: approver?.fullName ?? null,
+                  ...(paper ? { paper } : {}),
+                }),
+            );
           }
         });
       },
@@ -170,7 +188,7 @@ export function ShiftPage() {
       setCounts({});
       setNote('');
       const figures = await loadShiftSummary(closed);
-      setPreview({ title: t('shift.report'), document: reportOf(closed, figures) });
+      showAndPrint(t('shift.report'), 'shift_report', (paper) => reportOf(closed, figures, paper));
       toast({ tone: 'success', message: t('shift.closed') });
     });
 
@@ -265,7 +283,9 @@ export function ShiftPage() {
               icon="printer"
               onClick={() => {
                 if (summary) {
-                  setPreview({ title: t('shift.report'), document: reportOf(shift, summary) });
+                  showAndPrint(t('shift.report'), 'shift_report', (paper) =>
+                    reportOf(shift, summary, paper),
+                  );
                 }
               }}
             >

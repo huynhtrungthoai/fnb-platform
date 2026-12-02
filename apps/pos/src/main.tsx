@@ -6,6 +6,8 @@ import { I18nextProvider } from 'react-i18next';
 import { ApiProvider } from '@fnb/api-client';
 
 import { loadDevice } from './features/device/device-store';
+import { loadPrinters } from './features/printing/printer-store';
+import { printQueue } from './features/printing/printing';
 import { loadActiveDraft, persistActiveDraft } from './features/sale/draft-store';
 import { adoptShiftFromSnapshot, loadShift } from './features/shift/shift-store';
 import { loadSnapshot } from './features/sync/snapshot-store';
@@ -37,7 +39,9 @@ const [, snapshot] = await Promise.all([
   loadSnapshot(),
   loadActiveDraft(),
   loadShift(),
+  loadPrinters(),
 ]);
+void printQueue.recover();
 await adoptShiftFromSnapshot(snapshot);
 persistActiveDraft();
 watchBrowserNetwork();

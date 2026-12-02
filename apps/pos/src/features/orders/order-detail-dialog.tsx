@@ -8,6 +8,8 @@ import { Button, Can, DateTime, Dialog, Money, ReceiptPreview } from '@fnb/ui-po
 import { useStore } from '../../lib/store';
 import { formatQueueNumber } from '../payment/queue-number';
 import { billDocument, DEFAULT_PAPER, methodName } from '../printing/documents';
+import { announcePrint } from '../printing/print-toast';
+import { printOnReceiptPrinter } from '../printing/printing';
 import { lineDetails } from '../sale/cart-panel';
 import { draftTotals } from '../sale/draft-store';
 import { snapshotStore } from '../sync/snapshot-store';
@@ -45,9 +47,21 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
             <Button
               icon="printer"
               onClick={() => {
-                void markReprinted(order).then((next) => {
+                void markReprinted(order).then(async (next) => {
                   onChanged(next);
                   setPreview(next);
+                  announcePrint(
+                    await printOnReceiptPrinter('bill', (paper) =>
+                      billDocument(next, {
+                        kind: 'bill',
+                        snapshot,
+                        cashierName: next.cashierName,
+                        paper,
+                        reprintCount: next.reprintCount,
+                      }),
+                    ),
+                    t,
+                  );
                 });
               }}
             >
