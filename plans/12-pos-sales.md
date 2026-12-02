@@ -304,6 +304,7 @@ App `apps/pos`. Mọi thao tác ghi đi qua outbox (SYNC-03, 04 mục "Đồng b
 | Đơn tạm (POS-05) | "Lưu tạm" gửi đơn lên outbox (để không mất), cất vào bảng `drafts` và mở đơn mới; "Đơn đang làm" mở lại hoặc bỏ đơn tạm. Bỏ đơn đã gửi thì gửi `order.discard` (D-49, qua `ConfirmDialog` nguy hiểm) |
 | Khách, số khách (POS-06, 07) | Hộp "Khách": số điện thoại, tên, địa chỉ (đơn giao hàng), số khách; lưu trên đơn |
 | Món thời giá (POS-08) | Món `open_price` không có lựa chọn mở hộp nhập giá (`MoneyInput`); món có lựa chọn nhập giá trong hộp chọn (M3-19) |
+| Hộp chọn (POS-02, 04) | `ProductPicker` (`features/sale/product-picker.tsx`): `Dialog` + `ModifierGroupPicker`; biến thể là nhóm đầu (giá hiện là phần chênh so với cỡ rẻ nhất), quy tắc chọn dùng `toggleModifier`/`setModifierQuantity`/`getGroupState` của `pos-core`; nút chính hiện tiền dòng và chỉ bật khi `buildOrderLine` hợp lệ. Ghi chú món nhập tự do (chưa có danh mục ghi chú mẫu) |
 
 ## Mã quyền
 

@@ -2,7 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { localize, formatMoney, resolveLocale } from '@fnb/i18n';
-import { createMenuIndex, getDefaultSelection, getProductQuantity } from '@fnb/pos-core';
+import {
+  createMenuIndex,
+  getDefaultSelection,
+  getProductQuantity,
+  requiresPicker,
+} from '@fnb/pos-core';
 import {
   ActionBar,
   Button,
@@ -36,6 +41,7 @@ import {
   changeLineQuantity,
   changeOrderType,
   draftStore,
+  replaceSelection,
   draftTotals,
   removeCartLine,
   resetDraft,
@@ -44,9 +50,10 @@ import { listSaleProducts } from './menu-view';
 import { OpenPriceDialog } from './open-price-dialog';
 import { ParkedDialog } from './parked-dialog';
 import { discardParked, loadParked, parkDraft, parkedStore, resumeDraft } from './parked-drafts';
+import { ProductPicker } from './product-picker';
 
 import type { OrderCommandContext } from '../orders/order-commands';
-import type { OrderType } from '@fnb/contract';
+import type { OrderLine, OrderType } from '@fnb/contract';
 import type { MenuProduct } from '@fnb/pos-core';
 
 /** "All" tab of the category bar. */
@@ -71,6 +78,9 @@ export function SalePage() {
   const [isParkedOpen, setIsParkedOpen] = useState(false);
   const [parkedToDiscard, setParkedToDiscard] = useState<string | null>(null);
   const [openPriceProduct, setOpenPriceProduct] = useState<MenuProduct | null>(null);
+  const [picker, setPicker] = useState<{ product: MenuProduct; line: OrderLine | null } | null>(
+    null,
+  );
   const [isBusy, setIsBusy] = useState(false);
   const parked = useStore(parkedStore);
   const device = useStore(deviceStore);
@@ -129,7 +139,11 @@ export function SalePage() {
       setOpenPriceProduct(product);
       return;
     }
-    const result = addProductWithDefaults(menu, product, entry.needsPicker);
+    if (entry.needsPicker) {
+      setPicker({ product, line: null });
+      return;
+    }
+    const result = addProductWithDefaults(menu, product, false);
     if (!result.ok) {
       toast({ tone: 'danger', message: t('sale.cannotAdd', { name: entry.name }) });
     }
@@ -147,6 +161,12 @@ export function SalePage() {
       }}
       onNote={(lineId, note) => {
         changeLineNote(lineId, note);
+      }}
+      onEditOptions={(line) => {
+        const product = menu?.products.get(line.productId);
+        if (product && requiresPicker(product)) {
+          setPicker({ product, line });
+        }
       }}
       extra={
         <div className="flex items-center justify-between gap-3 pb-2">
@@ -369,6 +389,24 @@ export function SalePage() {
           }}
           onDiscard={(id) => {
             setParkedToDiscard(id);
+          }}
+        />
+      ) : null}
+      {picker && menu ? (
+        <ProductPicker
+          menu={menu}
+          product={picker.product}
+          line={picker.line}
+          onClose={() => {
+            setPicker(null);
+          }}
+          onConfirm={(selection) => {
+            const done = picker.line
+              ? replaceSelection(menu, picker.line, selection)
+              : addSelection(menu, selection);
+            if (done) {
+              setPicker(null);
+            }
           }}
         />
       ) : null}
