@@ -323,4 +323,5 @@ Bán hàng (lưới món + giỏ) · Chọn tuỳ chọn · Thanh toán · Danh 
 
 - Máy in đang dùng loại gì? (O-03)
 - Có cần màn hình phụ hiển thị cho khách không?
-- Đã chốt ngày 2026-12-02: phí dịch vụ mặc định 0%, làm tròn tiền mặt lên tới bước của chi nhánh (D-46; bước mặc định 1.000đ chờ chủ quán xác nhận); đơn hoàn một phần dừng ở `served` (D-48); bỏ đơn nháp không cần quyền riêng, huỷ đơn có lý do cần `order.void_order` (D-49).
+- Đã chốt ngày 2026-12-02: ô tip trên màn thanh toán (D-54, M3-37), danh mục ghi chú mẫu cho món (D-55, M3-38), in bill/in lại/mở két là quyền thật có endpoint ghi nhận (D-53, M3-36).
+- Đã chốt ngày 2026-12-02: phí dịch vụ mặc định 0%, làm tròn tiền mặt lên tới bước của chi nhánh (D-46; bước mặc định 1.000đ, chủ quán xác nhận cùng ngày); đơn hoàn một phần dừng ở `served` (D-48); bỏ đơn nháp không cần quyền riêng, huỷ đơn có lý do cần `order.void_order` (D-49).

@@ -80,6 +80,7 @@ Mỗi plan tính năng có cùng bố cục: mục tiêu, chức năng (có mã 
 24. Chấm công GPS trên trang web nhân viên `/me` trong Admin (D-37); lương theo giờ và theo tháng, có phụ cấp, phạt (D-38).
 25. Kênh khách: web responsive trước, app là vỏ WebView (D-42); `ui-mobile` là thiết kế chung, mỗi công nghệ một bản code (D-43).
 26. NestJS 12, TypeScript 6.0, pnpm 11.29 (D-10, D-11, D-12).
+27. Làm tròn tiền mặt lên, bước mặc định 1.000đ (D-46). POS web dùng `hash-wasm`, `fake-indexeddb`, `vite-plugin-pwa` (D-50 → D-52). In bill, in lại, mở két và máy in là quyền thật có endpoint ghi nhận (D-53). POS có ô tip (D-54) và ghi chú mẫu cho món (D-55).
 
 Danh sách đầy đủ kèm lý do: [05-decisions.md](05-decisions.md).
 

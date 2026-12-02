@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-02**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 27/35 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 27/38 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -165,7 +165,10 @@ API
 - [x] **M3-13** Sổ quỹ: quỹ, loại, phiếu thu chi, tự ghi sổ — CASH-20 → 26 — *thiết kế ở 14 mục "API sổ quỹ"; huỷ phiếu bằng dòng đảo; thanh toán nhà cung cấp và trả lương tự ghi sổ ở M6, M9*
 - [x] **M3-14** `/sync/snapshot` (kèm nhân viên, quyền, hạn mức, mã băm PIN của chi nhánh) và `/sync/push` idempotent theo `seq`, `catalogVersion`, `calcVersion`; đánh dấu lệnh offline trái quyền; quy tắc đồng bộ ở 04 — SYNC-01, 02, 07; 06 mục 7.3 — *thiết kế ở 04 mục "Đồng bộ trên server"; lệnh sau số `seq` còn thiếu nhận `retry` `SYNC_SEQ_GAP`; PIN offline = HMAC của mã băm bằng khoá thiết bị (06 mục 7.3)*
 - [x] **M3-15** Sinh số hoá đơn theo thiết bị, khôi phục bộ đếm từ server; số thứ tự gọi món theo ngày — SYNC-06, POS-09 — *thiết kế ở 12 mục "Số hoá đơn và số thứ tự"*
-- [x] **M3-35** Phí dịch vụ và làm tròn tiền mặt theo chi nhánh (D-46): cấu hình `cashRoundingStep` (mặc định 1.000đ, làm tròn lên), `pos-core` `cashRoundingFromBranch`/`cashPaymentRounding`, server kiểm `roundingAmount` của thanh toán — POS-12, POS-15 — *phí dịch vụ đã có từ M1 (`serviceChargePercent`, mặc định 0); màn cấu hình Admin ở M3-29; **bước 1.000đ chờ chủ quán xác nhận***
+- [x] **M3-35** Phí dịch vụ và làm tròn tiền mặt theo chi nhánh (D-46): cấu hình `cashRoundingStep` (mặc định 1.000đ, làm tròn lên; chủ quán xác nhận ngày 2026-12-02), `pos-core` `cashRoundingFromBranch`/`cashPaymentRounding`, server kiểm `roundingAmount` của thanh toán — POS-12, POS-15 — *phí dịch vụ đã có từ M1 (`serviceChargePercent`, mặc định 0); màn cấu hình Admin ở M3-29; bước 1.000đ đã xác nhận*
+- [ ] **M3-36** Quyền `order.print_bill`, `order.reprint`, `order.open_drawer` thành quyền thật (D-53): endpoint và lệnh outbox ghi nhận in bill, in lại, mở két không qua bán hàng vào nhật ký đơn và audit log; POS đổi khỏi quyền tạm — PRINT-07, 24; 06 mục 4.3
+- [ ] **M3-37** Ô tip trên màn thanh toán POS, tip trên bill và báo cáo ca (D-54) — PAY-05
+- [ ] **M3-38** Danh mục ghi chú mẫu cho món (D-55): Admin quản lý, đi trong snapshot, chọn bằng chip trên POS — POS-03
 
 POS web
 - [x] **M3-16** Đăng ký thiết bị, màn hình khoá (chọn nhân viên, nhập PIN), hạn offline của snapshot — CORE-33 — *thiết bị lưu đăng ký và khoá bí mật dạng `CryptoKey` không xuất được trong IndexedDB; mở khoá online qua `/devices/session` rồi tải snapshot, mất mạng thì kiểm PIN bằng Argon2id (`hash-wasm`) + HMAC khoá thiết bị; sai 5 lần offline thì khoá trên máy, số lần sai báo lên server sau; phiên nhân viên chỉ trong bộ nhớ*
@@ -178,7 +181,7 @@ POS web
 - [x] **M3-22** Danh sách và chi tiết đơn, in lại — POS-40, 41 — *`/orders`: đơn của máy (offline) và cả chi nhánh (online); in lại có dấu bản in lại; quyền `order.reprint` chưa khai báo (câu hỏi mới)*
 - [x] **M3-23** Mở ca, xem nhanh ca, nộp/rút, đóng ca và đếm tiền theo mệnh giá, in báo cáo ca; chạy được khi offline — 14 mục "Luồng trên POS", CASH-10 — *`/shift`; tính nhanh trên máy từ đơn và phiếu của máy; đếm mù và ghi chú chênh lệch theo D-47; thiết kế ở 14 mục "POS web"*
 - [x] **M3-24** Thanh trạng thái đồng bộ, xử lý lệnh lỗi — SYNC-05 — *`/sync`; gửi lại lệnh bị từ chối, đồng bộ ngay, nhắc đăng nhập online*
-- [x] **M3-25** PWA: cài đặt, chạy khi không có mạng — SYNC-08 — *`vite-plugin-pwa` + `workbox-window` (đề xuất D-52); bản mới chờ thu ngân tải lại*
+- [x] **M3-25** PWA: cài đặt, chạy khi không có mạng — SYNC-08 — *`vite-plugin-pwa` + `workbox-window` (D-52); bản mới chờ thu ngân tải lại*
 - [~] **M3-26** In: renderer ảnh và chữ, đường truyền LAN và Bluetooth theo kết quả M3-00, hàng đợi in lưu cục bộ, mở két — PRINT-04 → 09 — ***đã làm phần không phụ thuộc máy in**: renderer chữ ESC/POS và ảnh (canvas → `GS v 0`), giao diện `PrintTransport` + máy in xem trước, hàng đợi in Dexie, mở két kèm bill tiền mặt; **còn lại**: đường truyền LAN và Bluetooth, bảng mã tiếng Việt, đo tốc độ ảnh — chờ spike M3-00 (O-03, O-18); thiết kế ở 18 mục "POS web"*
 - [~] **M3-31** POS: màn hình Máy in (thêm Bluetooth/LAN, khổ K57/K80, gán vai trò, in thử, trạng thái, tự kết nối lại, hàng đợi in) — PRINT-10 → 18 — ***đã làm**: `/printers` (danh sách, thêm/sửa/gỡ, khổ, kiểu dựng lệnh, vai trò bill chính/dự phòng, ngăn kéo, in thử, kết nối lại, hàng đợi in với in lại/chuyển máy dự phòng/huỷ), `PrinterStatus` mở màn này; **còn lại**: quét và ghép Bluetooth, in LAN thật, trạng thái hết giấy/mở nắp, tự kết nối lại theo sự kiện của máy in — chờ M3-00; cấu hình máy in lưu trên thiết bị, chưa đồng bộ lên server (M3-29)*
 
@@ -359,8 +362,6 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | Bật Docker Desktop trên máy dev | M0-03 |
 | Thông tin máy in (hãng, K57/K80, LAN/Bluetooth), mẫu máy cầm tay; cho mượn một máy in thật để làm spike | M3-00 |
 | Mở tài khoản SePay và tài khoản ngân hàng nhận tiền (D-44) | M5-01 |
-| Quyền `order.reprint`, `order.print_bill`, `order.open_drawer` (06 mục 4.3) và `printer.manage` (18) chỉ dùng trên máy POS, nhưng `check-permissions` đòi mỗi quyền có một endpoint API. Chọn: (a) thêm endpoint ghi nhận in lại/mở két vào nhật ký, hoặc (b) cho phép quyền chỉ dùng trên thiết bị (sửa script). Đang tạm dùng `order.view` cho in lại và `device.manage` cho thêm/sửa máy in | M3-22, M3-26, M3-31 |
-| Xác nhận bước làm tròn tiền mặt mặc định 1.000đ (D-46: làm tròn lên; dev chọn bước vì chưa có câu trả lời, đổi được theo chi nhánh) | M3-21, M3-29 |
 
 ## Nhật ký
 
@@ -441,3 +442,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | M3-26 làm phần không phụ thuộc máy in (giữ `[~]`): `renderText` (ESC/POS, bỏ dấu khi chưa biết bảng mã), `renderRaster` (canvas → `GS v 0`), `PrintTransport` với máy in "xem trước" và hai bản LAN/Bluetooth trả `not_supported` (`TODO(M3-00)`), hàng đợi in trong bảng Dexie `printJobs` (thử lại 3 lần, in lại, chuyển máy, huỷ, khôi phục sau khi tải lại), lệnh mở két kèm bill có tiền mặt; bill tự in khi thu đủ, in lại, tạm tính, báo cáo ca, phiếu nộp/rút đều vào hàng đợi; `PrinterStatus` trên `PosShell`. Còn lại chờ máy in thật và spike M3-00. |
 | 2026-12-02 | M3-31 làm phần không cần phần cứng (giữ `[~]`): màn `/printers` (máy in lưu trên thiết bị: kết nối xem trước/LAN/Bluetooth, địa chỉ IP cổng mặc định 9100, K57/K80, ảnh/chữ, số ký tự mỗi dòng, vai trò bill chính hoặc dự phòng, ngăn kéo; lưu xong in thử; gỡ qua `ConfirmDialog`; kết nối lại; hàng đợi in với in lại, in ở máy dự phòng, huỷ). Thêm/sửa/gỡ tạm cần `device.manage` (`printer.manage` chưa khai báo, câu hỏi chung với `order.reprint`). Còn lại chờ M3-00: quét Bluetooth, in LAN thật, trạng thái giấy/nắp, tự kết nối lại. |
 | 2026-12-02 | Chạy thử POS web thật (bản build + API dev): đăng ký máy `Q1-P03`, mở khoá bằng PIN, bán 2 món, mở ca 500.000đ, thu tiền mặt 74.300đ làm tròn lên 75.000đ (server nhận, `rounding_amount = 700`, số thứ tự 002 do server cấp), tắt mạng bán thêm một đơn (số `P03-001`, 2 lệnh chờ), có mạng lại thì đồng bộ không cờ, đóng ca đếm 600.000đ so với dự kiến 604.000đ, ghi chú chênh lệch, ca sang `pending_approval`. Sửa sau lần chạy: khi có mạng lại, lệnh đang chờ giãn cách được đẩy ngay. |
+| 2026-12-02 | Chủ quán trả lời các câu hỏi của phần C: bước làm tròn tiền mặt mặc định 1.000đ được xác nhận (D-46); xác nhận thư viện `hash-wasm` (D-50), `fake-indexeddb` (D-51), `vite-plugin-pwa` + `workbox-window` (D-52), 05 không còn đề xuất chờ; quyền chỉ dùng trên máy POS theo phương án (a): thêm endpoint ghi nhận in và mở két (D-53, task mới M3-36; `printer.manage` khai báo cùng bảng `printers` ở M3-29); muốn có ô tip trên POS (D-54, M3-37) và danh mục ghi chú mẫu (D-55, M3-38). Bỏ hai dòng tương ứng khỏi "Việc đang chờ bạn". |
