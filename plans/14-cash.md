@@ -91,6 +91,32 @@ Tạo ở M3-07, module `cash` (`apps/api/src/modules/cash/schema.ts`):
 | `cash_session_counts` | số tờ theo mệnh giá khi đóng ca |
 | `cash_entries` | sổ cái **chỉ ghi thêm** (trigger): `amount` có dấu (dương thu vào, âm chi ra), `kind` (`cashEntryKindSchema`), `category_id`, `voucher_id` (gom hai dòng của một phiếu chuyển quỹ), nguồn (`source_type`, `source_id`), `counterparty`, `note`, ảnh chứng từ, `reverses_entry_id` (dòng bị bút toán đảo, mỗi dòng đảo tối đa một lần), `cash_session_id`, `business_date` |
 
+## API ca thu ngân (M3-12)
+
+Module `apps/api/src/modules/cash`: `CashSessionsService` (ca), `CashLedgerService` (nơi duy nhất ghi `cash_entries` và số dư), `CashReportRepository` (đọc số liệu bán hàng của ca, chỉ đọc bảng của `orders` và `payments`).
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `POST /cash-sessions` | `cash.open_session` | CASH-01, 02. `{ id, openingFloat }`, id do POS sinh. Cần phiên trên thiết bị loại `pos` (`409 DEVICE_HAS_NO_DRAWER` với máy cầm tay, màn bếp); mỗi máy một ca mở (`409 CASH_SESSION_ALREADY_OPEN`). Két của máy (`cash_accounts.kind = drawer`, tên `Két <mã máy>`) tự tạo ở ca đầu tiên. Đơn chưa trả đã chuyển từ ca trước của máy nhập vào ca mới |
+| `GET /cash-sessions/current` | đăng nhập | CASH-03: ca đang mở của máy kèm số liệu, `null` nếu chưa mở |
+| `POST /cash-sessions/:id/movements` | `cash.pay_in_out` | CASH-04. `{ id, kind: pay_in \| pay_out, amount, reason }`; dòng sổ quỹ `pay_in`/`pay_out` vào két của ca, id dòng = id gửi lên. Rút vượt `max_pay_out_amount` cần token duyệt |
+| `POST /cash-sessions/:id/carry-over` | `cash.carry_over_orders` | CASH-08: gỡ các đơn chưa trả (`unpaid`, `partially_paid`, chưa huỷ) khỏi ca, ghi `order_events` `carried_over`; duyệt tại chỗ được |
+| `POST /cash-sessions/:id/close` | `cash.close_session` | CASH-05 → 08. `{ counts? (mệnh giá, số tờ) \| countedAmount?, note, lastSeq? }`. Còn đơn chưa trả: `409 CASH_SESSION_HAS_UNPAID_ORDERS` (`params.count`). Lệch mà không ghi chú: `400 CASH_DIFFERENCE_NOTE_REQUIRED` |
+| `POST /cash-sessions/:id/approve` | `cash.approve_session` | CASH-09. Chỉ ca `pending_approval` (`409 CASH_SESSION_NOT_APPROVABLE`, `params.status`); duyệt xong thì khoá |
+| `GET /cash-sessions` | `cash.approve_session` | Ca của chi nhánh, lọc `status`, `businessDate`, `deviceId`; phân trang |
+| `GET /cash-sessions/:id` | `cash.view_expected` | Báo cáo ca (CASH-07) |
+
+| Quy tắc | Chi tiết |
+|---|---|
+| Tiền dự kiến | `opening_float` + tổng dòng sổ quỹ của ca trong két (bán tiền mặt, tip tiền mặt, hoàn tiền mặt âm, nộp, rút âm). Chuyển khoản, thẻ không vào két (ghi vào quỹ ngân hàng, không gắn ca). Chốt vào `expected_amount` lúc đóng |
+| Đếm mù | `expectedAmount`, `difference`, `expectedCash` trả `null` cho người không có `cash.view_expected` (cả lúc đóng ca); bật/tắt đếm mù theo cấu hình còn là câu hỏi mở, hiện luôn ẩn với người không có quyền |
+| Ngưỡng ghi chú | `CASH_DIFFERENCE_NOTE_THRESHOLD = 0` (`cash-sessions.service.ts`): mọi chênh lệch đều cần ghi chú cho tới khi chủ quán chốt ngưỡng (câu hỏi mở bên dưới) |
+| Đủ lệnh | Đóng ca mang `lastSeq` (số outbox của lệnh cuối của ca). `device_sync_states.contiguous_seq` < `lastSeq` thì ca ở `syncing`; mỗi lần `/sync/push` xong, `promoteSynced` chuyển ca đủ lệnh sang `pending_approval` |
+| Lệnh về muộn | Tiền của ca đã duyệt (thanh toán, hoàn, nộp/rút offline) vẫn ghi sổ nhưng không gắn ca (`cash_session_id` null; nộp/rút ghi loại `adjustment`), đơn gắn cờ `CASH_SESSION_APPROVED` |
+| Đơn thuộc ca | Đơn tạo trên máy đang có ca mở thì thuộc ca đó; đơn tạo khi chưa mở ca nhận ca lúc được thanh toán |
+| Báo cáo (CASH-07) | Số đơn đã trả, doanh thu theo phương thức, tip, giảm giá, số đơn huỷ, hoàn tiền mặt, nộp, rút, số đơn chưa trả, số tờ theo mệnh giá |
+| Audit | `cash_session.open`, `pay_in`, `pay_out`, `carry_over`, `close`, `approve` |
+
 ## Mã quyền
 
 `cash.open_session`, `cash.close_session`, `cash.pay_in_out`, `cash.carry_over_orders`, `cash.view_expected`, `cash.approve_session`, `cashbook.view`, `cashbook.create`, `cashbook.void`, `cashbook.manage_accounts`.

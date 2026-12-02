@@ -3,6 +3,7 @@ export * from './audit.js';
 export * from './auth.js';
 export * from './branches.js';
 export * from './cash.js';
+export * from './cash-sessions.js';
 export * from './catalog/index.js';
 export * from './devices.js';
 export * from './errors.js';

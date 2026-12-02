@@ -40,6 +40,8 @@ export type SystemCategoryCode = keyof typeof SYSTEM_CATEGORIES;
 
 /** One line to add to the cash book. */
 export interface NewCashEntry {
+  /** Set when the client made the id (a pay-in or pay-out); a retry is then harmless. */
+  id?: string;
   branchId: string;
   cashAccountId: string;
   cashSessionId: string | null;
@@ -139,6 +141,7 @@ export class CashLedgerService {
     const [row] = await tx
       .insert(cashEntries)
       .values({
+        ...(entry.id ? { id: entry.id } : {}),
         branchId: entry.branchId,
         cashAccountId: entry.cashAccountId,
         cashSessionId: entry.cashSessionId,
@@ -203,6 +206,15 @@ export class CashLedgerService {
     if (!session || (context.mode === 'online' && session.status !== 'open')) {
       violation(context, new AppError('CASH_SESSION_REQUIRED', 'No open cashier session'));
     }
+    if (session?.status === 'approved') {
+      // 14: a command of an approved session arrived late; it is booked outside the session.
+      violation(context, new AppError('CASH_SESSION_APPROVED', 'The session is already approved'));
+    }
     return session;
+  }
+
+  /** The session a line is booked to: none once the session is approved (14). */
+  bookingSessionId(session: CashSessionRow | undefined): string | null {
+    return session && session.status !== 'approved' ? session.id : null;
   }
 }

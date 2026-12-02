@@ -25,7 +25,8 @@
     "product": "Products",
     "modifier_group": "Option groups",
     "branch_menu": "Branch menu",
-    "order": "Orders"
+    "order": "Orders",
+    "cash_session": "Cashier sessions"
   },
   "columns": {
     "time": "Time",
@@ -125,6 +126,14 @@
       "void_item": "Void an item sent to the kitchen",
       "void": "Void an order",
       "refund": "Refund an order"
+    },
+    "cash_session": {
+      "open": "Open a session",
+      "pay_in": "Put cash in the drawer",
+      "pay_out": "Take cash out of the drawer",
+      "carry_over": "Carry orders to the next session",
+      "close": "Close a session",
+      "approve": "Approve a session"
     }
   },
   "staffTab": "Activity",

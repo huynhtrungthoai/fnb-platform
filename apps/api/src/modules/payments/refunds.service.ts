@@ -173,7 +173,7 @@ export class RefundsService {
         await this.ledger.post(tx, {
           branchId: context.branchId,
           cashAccountId: session.cashAccountId,
-          cashSessionId: session.id,
+          cashSessionId: this.ledger.bookingSessionId(session),
           kind: 'refund',
           systemCategory: 'refund',
           amount: -amount,

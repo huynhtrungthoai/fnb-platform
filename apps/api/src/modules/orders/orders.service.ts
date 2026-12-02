@@ -112,6 +112,8 @@ export class OrdersService {
           id: input.id,
           branchId: context.branchId,
           deviceId,
+          // 14: an order belongs to the session open on its device, if any.
+          cashSessionId: await this.repository.openSessionId(deviceId, tx),
           invoiceNumber: input.invoiceNumber,
           orderType: input.orderType,
           status: 'draft',
@@ -201,6 +203,38 @@ export class OrdersService {
       await this.recordEvent(tx, context, id, { type: 'updated' });
     });
     return this.publish(context.branchId, id);
+  }
+
+  /** CASH-08: orders carried over from a closed session join the device's new session. */
+  async adoptCarriedOrders(
+    tx: Executor,
+    context: CommandContext,
+    deviceId: string,
+    sessionId: string,
+  ): Promise<void> {
+    const ids = await this.repository.attachUnassigned(tx, deviceId, sessionId);
+    for (const id of ids) {
+      await this.recordEvent(tx, context, id, {
+        type: 'carried_over',
+        data: { toSessionId: sessionId },
+      });
+    }
+  }
+
+  /** CASH-08: takes unpaid orders off a session that is about to close. */
+  async carryOver(
+    tx: Executor,
+    context: CommandContext,
+    sessionId: string,
+    orderIds: readonly string[],
+  ): Promise<void> {
+    await this.repository.detach(tx, orderIds);
+    for (const id of orderIds) {
+      await this.recordEvent(tx, context, id, {
+        type: 'carried_over',
+        data: { fromSessionId: sessionId },
+      });
+    }
   }
 
   /** One order of the branch. */

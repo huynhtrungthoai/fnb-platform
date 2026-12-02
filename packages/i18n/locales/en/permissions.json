@@ -3,7 +3,8 @@
     "foundation": "Foundation",
     "menu": "Menu",
     "sales": "Sales",
-    "payments": "Payments"
+    "payments": "Payments",
+    "cash": "Cashier sessions"
   },
   "labels": {
     "sensitive": "Sensitive",
@@ -118,6 +119,32 @@
       "take": {
         "name": "Take payments",
         "description": "Take money for orders in cash and other methods, record tips."
+      }
+    },
+    "cash": {
+      "open_session": {
+        "name": "Open sessions",
+        "description": "Open a cashier session on a POS device with the opening float."
+      },
+      "close_session": {
+        "name": "Close sessions",
+        "description": "Count the drawer and close the cashier session."
+      },
+      "pay_in_out": {
+        "name": "Cash in and out",
+        "description": "Put cash in or take it out of the drawer during an open session, within the limit."
+      },
+      "carry_over_orders": {
+        "name": "Carry orders over",
+        "description": "Close a session with unpaid orders by carrying them to the next session."
+      },
+      "view_expected": {
+        "name": "See expected cash",
+        "description": "See the cash the system expects in the drawer."
+      },
+      "approve_session": {
+        "name": "Approve sessions",
+        "description": "Review and approve closed sessions, including those with a difference."
       }
     }
   }

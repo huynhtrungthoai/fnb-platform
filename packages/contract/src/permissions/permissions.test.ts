@@ -144,6 +144,14 @@ describe('default groups', () => {
     expect(sales('kitchen')).toEqual([]);
   });
 
+  it('gives the cashier session permissions to the groups of 06 section 4.5', () => {
+    const cash = (role: Parameters<typeof defaultPermissionsOf>[0]) =>
+      defaultPermissionsOf(role).filter((code) => code.startsWith('cash.'));
+    expect(cash('cashier')).toEqual(['cash.open_session', 'cash.close_session', 'cash.pay_in_out']);
+    expect(cash('accountant')).toEqual(['cash.view_expected', 'cash.approve_session']);
+    expect(cash('staff')).toEqual([]);
+  });
+
   it('gives every default group the permissions its own permissions require', () => {
     for (const role of DEFAULT_ROLE_CODES) {
       const held = defaultPermissionsOf(role);

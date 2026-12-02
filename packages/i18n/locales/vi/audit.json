@@ -25,7 +25,8 @@
     "product": "Món",
     "modifier_group": "Nhóm tuỳ chọn",
     "branch_menu": "Thực đơn chi nhánh",
-    "order": "Đơn hàng"
+    "order": "Đơn hàng",
+    "cash_session": "Ca thu ngân"
   },
   "columns": {
     "time": "Thời gian",
@@ -125,6 +126,14 @@
       "void_item": "Huỷ món đã gửi bếp",
       "void": "Huỷ đơn",
       "refund": "Hoàn tiền đơn"
+    },
+    "cash_session": {
+      "open": "Mở ca",
+      "pay_in": "Nộp tiền vào két",
+      "pay_out": "Rút tiền khỏi két",
+      "carry_over": "Chuyển đơn sang ca sau",
+      "close": "Đóng ca",
+      "approve": "Duyệt ca"
     }
   },
   "staffTab": "Nhật ký",

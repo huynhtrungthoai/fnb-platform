@@ -53,5 +53,12 @@
   "ORDER_NOT_PAYABLE": "Đơn đã trả đủ hoặc đã huỷ nên không nhận thêm tiền.",
   "NOTHING_TO_REFUND": "Đơn chưa thu tiền hoặc đã hoàn hết.",
   "REFUND_EXCEEDS_PAID": "Số hoàn lớn hơn số tiền còn lại đã thu của đơn.",
-  "REFUND_QUANTITY_INVALID": "Số lượng hoàn vượt số món còn lại của dòng."
+  "REFUND_QUANTITY_INVALID": "Số lượng hoàn vượt số món còn lại của dòng.",
+  "DEVICE_HAS_NO_DRAWER": "Máy này không có két tiền nên không mở ca được. Thanh toán ở máy thu ngân.",
+  "CASH_SESSION_ALREADY_OPEN": "Máy này đang có ca mở. Đóng ca đó trước.",
+  "CASH_SESSION_NOT_OPEN": "Ca này đã đóng.",
+  "CASH_SESSION_APPROVED": "Ca này đã được duyệt và khoá; tiền ghi ngoài ca để kiểm tra.",
+  "CASH_SESSION_HAS_UNPAID_ORDERS": "Còn {{count}} đơn chưa thanh toán. Thu tiền hoặc chuyển sang ca sau trước khi đóng ca.",
+  "CASH_DIFFERENCE_NOTE_REQUIRED": "Tiền đếm lệch với số dự kiến. Ghi chú lý do chênh lệch.",
+  "CASH_SESSION_NOT_APPROVABLE": "Ca chưa đóng hoặc chưa nhận đủ dữ liệu từ máy nên chưa duyệt được."
 }

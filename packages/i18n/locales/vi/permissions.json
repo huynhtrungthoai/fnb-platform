@@ -3,7 +3,8 @@
     "foundation": "Nền tảng",
     "menu": "Thực đơn",
     "sales": "Bán hàng",
-    "payments": "Thanh toán"
+    "payments": "Thanh toán",
+    "cash": "Ca thu ngân"
   },
   "labels": {
     "sensitive": "Nhạy cảm",
@@ -118,6 +119,32 @@
       "take": {
         "name": "Nhận thanh toán",
         "description": "Nhận tiền của đơn bằng tiền mặt và các phương thức khác, ghi tiền tip."
+      }
+    },
+    "cash": {
+      "open_session": {
+        "name": "Mở ca",
+        "description": "Mở ca thu ngân trên máy POS, nhập tiền đầu ca."
+      },
+      "close_session": {
+        "name": "Đóng ca",
+        "description": "Đếm tiền và đóng ca thu ngân."
+      },
+      "pay_in_out": {
+        "name": "Nộp, rút tiền két",
+        "description": "Nộp tiền vào hoặc rút tiền khỏi két trong ca đang mở, trong hạn mức."
+      },
+      "carry_over_orders": {
+        "name": "Chuyển đơn sang ca sau",
+        "description": "Đóng ca khi còn đơn chưa thanh toán bằng cách chuyển các đơn đó sang ca sau."
+      },
+      "view_expected": {
+        "name": "Xem tiền dự kiến",
+        "description": "Xem số tiền mặt hệ thống tính phải có trong két."
+      },
+      "approve_session": {
+        "name": "Duyệt ca",
+        "description": "Xem và duyệt ca đã đóng, kể cả ca có chênh lệch."
       }
     }
   }

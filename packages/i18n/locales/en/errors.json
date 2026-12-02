@@ -53,5 +53,12 @@
   "ORDER_NOT_PAYABLE": "This order is fully paid or voided and takes no more payments.",
   "NOTHING_TO_REFUND": "Nothing has been paid on this order, or it is fully refunded.",
   "REFUND_EXCEEDS_PAID": "The refund is more than what is left of the money paid.",
-  "REFUND_QUANTITY_INVALID": "The quantity to refund is more than what is left on the line."
+  "REFUND_QUANTITY_INVALID": "The quantity to refund is more than what is left on the line.",
+  "DEVICE_HAS_NO_DRAWER": "This device has no cash drawer and cannot open a session. Take payment at a cashier device.",
+  "CASH_SESSION_ALREADY_OPEN": "This device already has an open session. Close it first.",
+  "CASH_SESSION_NOT_OPEN": "This session is already closed.",
+  "CASH_SESSION_APPROVED": "This session is approved and locked; the money is booked outside it for review.",
+  "CASH_SESSION_HAS_UNPAID_ORDERS": "{{count}} orders are still unpaid. Take payment or carry them to the next session before closing.",
+  "CASH_DIFFERENCE_NOTE_REQUIRED": "The counted cash differs from what is expected. Add a note explaining the difference.",
+  "CASH_SESSION_NOT_APPROVABLE": "This session is not closed yet, or still waits for data from the device, and cannot be approved."
 }

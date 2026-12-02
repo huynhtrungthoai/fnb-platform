@@ -146,7 +146,7 @@ export class PaymentsService {
         const base = {
           branchId: context.branchId,
           cashAccountId: accountId,
-          cashSessionId: isCash ? (session?.id ?? null) : null,
+          cashSessionId: isCash ? this.ledger.bookingSessionId(session) : null,
           sourceType: 'payment',
           sourceId: input.id,
           isOffline: context.mode === 'offline',

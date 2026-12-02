@@ -59,6 +59,12 @@ export const AUDIT_ACTIONS = [
   'order.void_item',
   'order.void',
   'order.refund',
+  'cash_session.open',
+  'cash_session.pay_in',
+  'cash_session.pay_out',
+  'cash_session.carry_over',
+  'cash_session.close',
+  'cash_session.approve',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

@@ -1,0 +1,115 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, eq, inArray, sql, sum } from 'drizzle-orm';
+
+import { DB } from '../../db/database.js';
+import { orders } from '../orders/schema.js';
+import { payments, refunds } from '../payments/schema.js';
+import { deviceSyncStates } from '../sync/schema.js';
+import { cashEntries, cashSessionCounts } from './schema.js';
+
+import type { Database, Executor } from '../../db/database.js';
+import type { PaymentMethod } from '@fnb/contract';
+
+/** Figures of one session, read from the sales tables (read only: other modules own them). */
+export interface SessionFigures {
+  orderCount: number;
+  revenue: number;
+  byMethod: { method: PaymentMethod; amount: number }[];
+  tips: number;
+  discounts: number;
+  voidedOrders: number;
+  cashRefunds: number;
+  payIn: number;
+  payOut: number;
+  unpaidOrders: number;
+  /** Sum of the session's cash book lines: what the drawer moved by since it opened. */
+  drawerMovement: number;
+  counts: { denomination: number; quantity: number }[];
+}
+
+const toNumber = (value: unknown): number => Number(value ?? 0);
+
+/** Statuses of an order still waiting for money (CASH-08). */
+export const UNPAID_STATUSES = ['unpaid', 'partially_paid'] as const;
+
+/** Reads what a session took in, for its report and its expected cash (CASH-03, 05, 07). */
+@Injectable()
+export class CashReportRepository {
+  constructor(@Inject(DB) private readonly db: Database) {}
+
+  async figures(sessionId: string, executor: Executor = this.db): Promise<SessionFigures> {
+    const methodRows = await executor
+      .select({
+        method: payments.method,
+        amount: sum(payments.amount),
+        tips: sum(payments.tipAmount),
+      })
+      .from(payments)
+      .where(eq(payments.cashSessionId, sessionId))
+      .groupBy(payments.method);
+    const [orderRow] = await executor
+      .select({
+        paid: sql<number>`count(*) filter (where ${orders.paymentStatus} not in ('unpaid', 'partially_paid') and ${orders.status} <> 'voided')`,
+        voided: sql<number>`count(*) filter (where ${orders.status} = 'voided')`,
+        unpaid: sql<number>`count(*) filter (where ${orders.paymentStatus} in ('unpaid', 'partially_paid') and ${orders.status} <> 'voided')`,
+        discounts: sql<number>`coalesce(sum(${orders.itemDiscount} + ${orders.orderDiscountAmount}) filter (where ${orders.status} <> 'voided'), 0)`,
+      })
+      .from(orders)
+      .where(eq(orders.cashSessionId, sessionId));
+    const [refundRow] = await executor
+      .select({ amount: sum(refunds.amount) })
+      .from(refunds)
+      .where(and(eq(refunds.cashSessionId, sessionId), eq(refunds.method, 'cash')));
+    const entryRows = await executor
+      .select({ kind: cashEntries.kind, amount: sum(cashEntries.amount) })
+      .from(cashEntries)
+      .where(eq(cashEntries.cashSessionId, sessionId))
+      .groupBy(cashEntries.kind);
+    const counts = await executor
+      .select({
+        denomination: cashSessionCounts.denomination,
+        quantity: cashSessionCounts.quantity,
+      })
+      .from(cashSessionCounts)
+      .where(eq(cashSessionCounts.cashSessionId, sessionId));
+    const byKind = new Map(entryRows.map((row) => [row.kind, toNumber(row.amount)]));
+    return {
+      orderCount: toNumber(orderRow?.paid),
+      revenue: methodRows.reduce((total, row) => total + toNumber(row.amount), 0),
+      byMethod: methodRows.map((row) => ({ method: row.method, amount: toNumber(row.amount) })),
+      tips: methodRows.reduce((total, row) => total + toNumber(row.tips), 0),
+      discounts: toNumber(orderRow?.discounts),
+      voidedOrders: toNumber(orderRow?.voided),
+      cashRefunds: toNumber(refundRow?.amount),
+      payIn: byKind.get('pay_in') ?? 0,
+      payOut: -(byKind.get('pay_out') ?? 0),
+      unpaidOrders: toNumber(orderRow?.unpaid),
+      drawerMovement: entryRows.reduce((total, row) => total + toNumber(row.amount), 0),
+      counts: counts.sort((a, b) => b.denomination - a.denomination),
+    };
+  }
+
+  /** Unpaid orders still on a session (CASH-08). */
+  async unpaidOrderIds(sessionId: string, executor: Executor = this.db): Promise<string[]> {
+    const rows = await executor
+      .select({ id: orders.id })
+      .from(orders)
+      .where(
+        and(
+          eq(orders.cashSessionId, sessionId),
+          inArray(orders.paymentStatus, [...UNPAID_STATUSES]),
+          sql`${orders.status} <> 'voided'`,
+        ),
+      );
+    return rows.map((row) => row.id);
+  }
+
+  /** Highest `seq` of a device up to which every command has arrived (04). */
+  async contiguousSeq(deviceId: string, executor: Executor = this.db): Promise<number> {
+    const [row] = await executor
+      .select({ seq: deviceSyncStates.contiguousSeq })
+      .from(deviceSyncStates)
+      .where(eq(deviceSyncStates.deviceId, deviceId));
+    return row?.seq ?? 0;
+  }
+}

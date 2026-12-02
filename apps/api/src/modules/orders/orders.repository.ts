@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import { DB } from '../../db/database.js';
+import { cashSessions } from '../cash/schema.js';
 import {
   orderEvents,
   orderItemModifiers,
@@ -202,5 +203,45 @@ export class OrdersRepository {
       .from(orderReasons)
       .where(and(...conditions))
       .orderBy(asc(orderReasons.kind), asc(orderReasons.sortOrder), asc(orderReasons.createdAt));
+  }
+
+  /** Open session of a device (read only: the `cash` module owns sessions). */
+  async openSessionId(deviceId: string, executor: Executor = this.db): Promise<string | null> {
+    const [row] = await executor
+      .select({ id: cashSessions.id })
+      .from(cashSessions)
+      .where(and(eq(cashSessions.deviceId, deviceId), eq(cashSessions.status, 'open')));
+    return row?.id ?? null;
+  }
+
+  /** Puts the device's unpaid orders without a session on a session (carried over, CASH-08). */
+  async attachUnassigned(
+    executor: Executor,
+    deviceId: string,
+    sessionId: string,
+  ): Promise<string[]> {
+    const rows = await executor
+      .update(orders)
+      .set({ cashSessionId: sessionId })
+      .where(
+        and(
+          eq(orders.deviceId, deviceId),
+          isNull(orders.cashSessionId),
+          inArray(orders.paymentStatus, ['unpaid', 'partially_paid']),
+          sql`${orders.status} <> 'voided'`,
+        ),
+      )
+      .returning({ id: orders.id });
+    return rows.map((row) => row.id);
+  }
+
+  /** Takes orders off their session (CASH-08). */
+  async detach(executor: Executor, orderIds: readonly string[]): Promise<void> {
+    if (orderIds.length > 0) {
+      await executor
+        .update(orders)
+        .set({ cashSessionId: null })
+        .where(inArray(orders.id, [...orderIds]));
+    }
   }
 }
