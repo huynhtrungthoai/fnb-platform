@@ -13,7 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LockRouteImport } from './routes/lock'
 import { Route as RegisterRouteImport } from './routes/register'
-import { Route as AppHomeRouteImport } from './routes/_app/home'
+import { Route as AppSaleRouteImport } from './routes/_app/sale'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,9 +35,9 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppHomeRoute = AppHomeRouteImport.update({
-  id: '/home',
-  path: '/home',
+const AppSaleRoute = AppSaleRouteImport.update({
+  id: '/sale',
+  path: '/sale',
   getParentRoute: () => AppRoute,
 } as any)
 const DevComponentsRoute = DevComponentsRouteImport.update({
@@ -50,14 +50,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/lock': typeof LockRoute
   '/register': typeof RegisterRoute
-  '/home': typeof AppHomeRoute
+  '/sale': typeof AppSaleRoute
   '/dev/components': typeof DevComponentsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/lock': typeof LockRoute
   '/register': typeof RegisterRoute
-  '/home': typeof AppHomeRoute
+  '/sale': typeof AppSaleRoute
   '/dev/components': typeof DevComponentsRoute
 }
 export interface FileRoutesById {
@@ -66,21 +66,21 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/lock': typeof LockRoute
   '/register': typeof RegisterRoute
-  '/_app/home': typeof AppHomeRoute
+  '/_app/sale': typeof AppSaleRoute
   '/dev/components': typeof DevComponentsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/lock' | '/register' | '/home' | '/dev/components'
+  fullPaths: '/' | '/lock' | '/register' | '/sale' | '/dev/components'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/lock' | '/register' | '/home' | '/dev/components'
+  to: '/' | '/lock' | '/register' | '/sale' | '/dev/components'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/lock'
     | '/register'
-    | '/_app/home'
+    | '/_app/sale'
     | '/dev/components'
   fileRoutesById: FileRoutesById
 }
@@ -122,11 +122,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/home': {
-      id: '/_app/home'
-      path: '/home'
-      fullPath: '/home'
-      preLoaderRoute: typeof AppHomeRouteImport
+    '/_app/sale': {
+      id: '/_app/sale'
+      path: '/sale'
+      fullPath: '/sale'
+      preLoaderRoute: typeof AppSaleRouteImport
       parentRoute: typeof AppRoute
     }
     '/dev/components': {
@@ -140,11 +140,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppHomeRoute: typeof AppHomeRoute
+  AppSaleRoute: typeof AppSaleRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppHomeRoute: AppHomeRoute,
+  AppSaleRoute: AppSaleRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

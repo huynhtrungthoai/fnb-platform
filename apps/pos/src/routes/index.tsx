@@ -12,6 +12,6 @@ export const Route = createFileRoute('/')({
     if (!sessionStore.get()) {
       redirect({ to: '/lock', throw: true });
     }
-    redirect({ to: '/home', throw: true });
+    redirect({ to: '/sale', throw: true });
   },
 });

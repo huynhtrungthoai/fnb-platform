@@ -1,0 +1,67 @@
+import { act, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { DEVICE, makeSnapshot, makeStaff } from '../../test/fixtures';
+import { renderPage } from '../../test/render-page';
+import { deviceStore } from '../device/device-store';
+import { sessionStore } from '../session/session-store';
+import { snapshotStore } from '../sync/snapshot-store';
+import { createDraft, draftStore } from './draft-store';
+import { SalePage } from './sale-page';
+
+beforeEach(() => {
+  deviceStore.set(DEVICE);
+  const staff = makeStaff();
+  sessionStore.set({
+    userId: staff.userId,
+    fullName: staff.fullName,
+    roleName: staff.roleName,
+    permissions: staff.permissions,
+    limits: staff.limits,
+    isOffline: false,
+    unlockedAt: '2026-12-02T03:00:00.000Z',
+  });
+  snapshotStore.set(makeSnapshot());
+  draftStore.set(createDraft());
+});
+
+describe('SalePage', () => {
+  it('adds a simple product, counts it on the tile and totals the cart', async () => {
+    await renderPage(SalePage);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Trà đào cam sả' }));
+    await user.click(screen.getByRole('button', { name: 'Trà đào cam sả, đã có 1 trong đơn' }));
+    expect(screen.getByRole('button', { name: 'Trà đào cam sả, đã có 2 trong đơn' })).toBeTruthy();
+    expect(draftStore.get().cart.lines).toHaveLength(1);
+    expect(draftStore.get().cart.lines[0]?.quantity).toBe(2);
+    expect(screen.getAllByText(/58\.000/).length).toBeGreaterThan(0);
+  });
+
+  it('filters by category and by an accent-free search', async () => {
+    await renderPage(SalePage);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('tab', { name: 'Đồ uống' }));
+    expect(screen.queryByRole('button', { name: /Burger bò/ })).toBeNull();
+    await user.type(screen.getByLabelText('Tìm món theo tên hoặc mã'), 'burger bo');
+    expect(screen.getByRole('button', { name: /Burger bò/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Trà đào/ })).toBeNull();
+  });
+
+  it('shows sold-out products as inert and discards the draft after a confirmation', async () => {
+    await renderPage(SalePage);
+    const user = userEvent.setup();
+    expect(screen.getByRole('button', { name: /Khoai tây chiên/ }).hasAttribute('disabled')).toBe(
+      true,
+    );
+    await user.click(screen.getByRole('button', { name: 'Trà đào cam sả' }));
+    const draftId = draftStore.get().id;
+    await user.click(screen.getByRole('button', { name: 'Huỷ đơn' }));
+    const dialog = await screen.findByRole('dialog');
+    await act(async () => {
+      await user.click(within(dialog).getByRole('button', { name: 'Huỷ đơn' }));
+    });
+    expect(draftStore.get().cart.lines).toHaveLength(0);
+    expect(draftStore.get().id).not.toBe(draftId);
+  });
+});
