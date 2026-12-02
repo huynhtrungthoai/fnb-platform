@@ -1,0 +1,256 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, asc, eq, inArray } from 'drizzle-orm';
+
+import { getLineRefundAmount } from '@fnb/pos-core';
+
+import { requireDevice, violation } from '../../common/commands/command-context.js';
+import { AppError, notFound } from '../../common/errors/app-error.js';
+import { DB } from '../../db/database.js';
+import { PermissionGate } from '../approvals/permission-gate.js';
+import { AuditService } from '../audit/audit.service.js';
+import { BranchesService } from '../branches/branches.service.js';
+import { CashLedgerService } from '../cash/cash-ledger.service.js';
+import { OrderSettlementService } from '../orders/order-settlement.service.js';
+import { OrdersService } from '../orders/orders.service.js';
+import { refundItems, refunds } from './schema.js';
+
+import type { CommandContext } from '../../common/commands/command-context.js';
+import type { Database } from '../../db/database.js';
+import type { OrderAggregate } from '../orders/orders.repository.js';
+import type { CreateRefund, Order, Refund } from '@fnb/contract';
+
+/** One line of a refund with its money. */
+interface RefundLine {
+  itemId: string;
+  quantity: number;
+  amount: number;
+}
+
+/**
+ * The lines a refund gives back and their money (12, "Hoàn một phần"): each line at its share
+ * of the order, `getLineRefundAmount`, so successive refunds add up to the line exactly.
+ * `items: null` takes what is left of every line.
+ */
+export function refundLines(
+  context: CommandContext,
+  aggregate: OrderAggregate,
+  items: CreateRefund['items'],
+): RefundLine[] {
+  const wanted =
+    items ??
+    aggregate.items
+      .filter((item) => item.status !== 'voided' && item.refundedQuantity < item.quantity)
+      .map((item) => ({ itemId: item.id, quantity: item.quantity - item.refundedQuantity }));
+  return wanted.flatMap((line) => {
+    const item = aggregate.items.find((row) => row.id === line.itemId);
+    if (!item) {
+      throw notFound('order_item', line.itemId);
+    }
+    const left = item.quantity - item.refundedQuantity;
+    const quantity = Math.min(line.quantity, left);
+    if (line.quantity > left || item.status === 'voided') {
+      violation(
+        context,
+        new AppError('REFUND_QUANTITY_INVALID', 'More than is left on the line', {
+          params: { itemId: item.id, left },
+        }),
+      );
+    }
+    if (quantity <= 0) {
+      return [];
+    }
+    return [
+      {
+        itemId: item.id,
+        quantity,
+        amount: getLineRefundAmount(
+          { total: item.lineTotal },
+          item.quantity,
+          item.refundedQuantity,
+          quantity,
+        ),
+      },
+    ];
+  });
+}
+
+/**
+ * Refunds of paid orders (POS-23, PAY-20, 22). Needs `order.refund`; the group's
+ * `max_refund_amount` caps what one order may get back, above it a holder approves. Phase 1 gives
+ * cash back from the drawer of the device's open session and books it to the cash book.
+ */
+@Injectable()
+export class RefundsService {
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    private readonly orders: OrdersService,
+    private readonly settlement: OrderSettlementService,
+    private readonly ledger: CashLedgerService,
+    private readonly branches: BranchesService,
+    private readonly gate: PermissionGate,
+    private readonly audit: AuditService,
+  ) {}
+
+  async refund(
+    context: CommandContext,
+    orderId: string,
+    input: CreateRefund,
+    options: { sessionId?: string | null } = {},
+  ): Promise<Order> {
+    const deviceId = requireDevice(context);
+    const [existing] = await this.db.select().from(refunds).where(eq(refunds.id, input.id));
+    if (existing) {
+      if (existing.orderId !== orderId) {
+        throw new AppError('CONFLICT', 'Another refund already has this id');
+      }
+      return this.orders.get(context.branchId, orderId);
+    }
+    const settings = await this.branches.getSettings(context.branchId);
+    await this.db.transaction(async (tx) => {
+      const aggregate = await this.orders.requireAggregate(context, orderId, tx);
+      const { order } = aggregate;
+      const left = order.paidAmount - order.refundedAmount;
+      const lines = refundLines(context, aggregate, input.items);
+      const isFull = input.items === null;
+      // A full refund gives back all the money left, surcharges included; a partial one its lines.
+      const amount = isFull ? left : lines.reduce((sum, line) => sum + line.amount, 0);
+      if (left <= 0 || amount <= 0) {
+        violation(context, new AppError('NOTHING_TO_REFUND', `Nothing to refund on ${orderId}`));
+      }
+      if (amount > left) {
+        violation(
+          context,
+          new AppError('REFUND_EXCEEDS_PAID', 'Refund above the money left', { params: { left } }),
+        );
+      }
+      if (amount <= 0) {
+        return;
+      }
+      const gate = await this.gate.authorize(context, 'order.refund', {
+        key: 'maxRefundAmount',
+        value: order.refundedAmount + amount,
+      });
+      const session = await this.ledger.sessionForMoney(tx, context, deviceId, options.sessionId);
+      const businessDate = this.orders.businessDate(settings, context.occurredAt);
+      await tx.insert(refunds).values({
+        id: input.id,
+        branchId: context.branchId,
+        orderId,
+        deviceId,
+        cashSessionId: session?.id ?? null,
+        method: input.method,
+        amount,
+        isFull,
+        reason: input.reason,
+        reasonId: input.reasonId,
+        returnToStock: input.returnToStock,
+        approvedBy: gate.approverUserId,
+        isOffline: context.mode === 'offline',
+        businessDate,
+        occurredAt: context.occurredAt,
+        createdBy: context.actorUserId,
+      });
+      if (lines.length > 0) {
+        await tx.insert(refundItems).values(
+          lines.map((line) => ({
+            branchId: context.branchId,
+            refundId: input.id,
+            orderItemId: line.itemId,
+            quantity: line.quantity,
+            amount: line.amount,
+          })),
+        );
+      }
+      await this.settlement.applyRefund(tx, context, aggregate, {
+        refundId: input.id,
+        amount,
+        items: lines,
+        reason: input.reason,
+        approverUserId: gate.approverUserId,
+        data: { reasonId: input.reasonId, returnToStock: input.returnToStock, isFull },
+      });
+      if (session) {
+        await this.ledger.post(tx, {
+          branchId: context.branchId,
+          cashAccountId: session.cashAccountId,
+          cashSessionId: session.id,
+          kind: 'refund',
+          systemCategory: 'refund',
+          amount: -amount,
+          sourceType: 'refund',
+          sourceId: input.id,
+          isOffline: context.mode === 'offline',
+          businessDate,
+          occurredAt: context.occurredAt,
+          createdBy: context.actorUserId,
+        });
+      }
+      await this.audit.record(
+        {
+          action: 'order.refund',
+          actorUserId: context.actorUserId,
+          branchId: context.branchId,
+          deviceId: context.deviceId,
+          entityType: 'order',
+          entityId: orderId,
+          before: { paidAmount: order.paidAmount, refundedAmount: order.refundedAmount },
+          after: { refundId: input.id, amount, isFull, items: lines },
+          metadata: {
+            reason: input.reason,
+            invoiceNumber: order.invoiceNumber,
+            isOffline: context.mode === 'offline',
+            ...(gate.approverUserId
+              ? { approval: { approverUserId: gate.approverUserId, reason: gate.reason } }
+              : {}),
+          },
+        },
+        tx,
+      );
+    });
+    return this.orders.publish(context.branchId, orderId);
+  }
+
+  /** Refunds of an order of the branch, oldest first, with their lines. */
+  async list(branchId: string, orderId: string): Promise<Refund[]> {
+    await this.orders.get(branchId, orderId);
+    const rows = await this.db
+      .select()
+      .from(refunds)
+      .where(and(eq(refunds.orderId, orderId), eq(refunds.branchId, branchId)))
+      .orderBy(asc(refunds.occurredAt), asc(refunds.id));
+    const lines =
+      rows.length === 0
+        ? []
+        : await this.db
+            .select()
+            .from(refundItems)
+            .where(
+              inArray(
+                refundItems.refundId,
+                rows.map((row) => row.id),
+              ),
+            );
+    return rows.map((row) => ({
+      id: row.id,
+      orderId: row.orderId,
+      cashSessionId: row.cashSessionId,
+      method: row.method,
+      amount: row.amount,
+      isFull: row.isFull,
+      reason: row.reason,
+      returnToStock: row.returnToStock,
+      approvedBy: row.approvedBy,
+      isOffline: row.isOffline,
+      items: lines
+        .filter((line) => line.refundId === row.id)
+        .map((line) => ({
+          itemId: line.orderItemId,
+          quantity: line.quantity,
+          amount: line.amount,
+        })),
+      businessDate: row.businessDate,
+      occurredAt: row.occurredAt.toISOString(),
+      createdBy: row.createdBy,
+    }));
+  }
+}

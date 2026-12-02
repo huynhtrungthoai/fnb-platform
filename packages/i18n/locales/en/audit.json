@@ -123,7 +123,8 @@
       "discount_item": "Discount an item",
       "discount_order": "Discount an order",
       "void_item": "Void an item sent to the kitchen",
-      "void": "Void an order"
+      "void": "Void an order",
+      "refund": "Refund an order"
     }
   },
   "staffTab": "Activity",

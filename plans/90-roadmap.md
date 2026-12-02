@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-02**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 10/34 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 11/34 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -160,7 +160,7 @@ API
 - [x] **M3-08** Tạo/sửa đơn, server tính lại tiền, snapshot món — *`POST /orders`, `PUT /orders/:id`, `GET /orders`, `GET /orders/:id`; online lệch tổng thì `ORDER_TOTAL_MISMATCH`, offline giữ số của máy và gắn cờ; thiết kế ở 12 mục "API đơn hàng"*
 - [x] **M3-09** Giảm giá, huỷ món, huỷ đơn, lý do, hạn mức theo nhóm quyền — POS-20 → 24 — *`PermissionGate` kiểm quyền và hạn mức trong service (online cần token duyệt, offline gắn cờ); bỏ đơn nháp qua `/discard` không cần quyền; lý do mặc định qua bước seed*
 - [x] **M3-10** Thanh toán tiền mặt và nhiều phương thức, tip — PAY-01 → 05 — *`POST /orders/:id/payments`; trả đủ thì đơn tự xuống bếp; ghi sổ quỹ tự động; chưa làm tròn tiền mặt (chờ chốt); thiết kế ở 15 mục "API thanh toán"*
-- [ ] **M3-11** Hoàn tiền toàn bộ và một phần — POS-23, PAY-20, 22
+- [x] **M3-11** Hoàn tiền toàn bộ và một phần — POS-23, PAY-20, 22 — *`POST /orders/:id/refunds`, tiền mặt từ két của ca; hoàn chuyển khoản (PAY-21) làm ở M5; thiết kế ở 15 mục "API thanh toán"*
 - [ ] **M3-12** Ca thu ngân: mở, nộp/rút, đóng, chuyển đơn sang ca sau, duyệt; ca gắn với két và quỹ; ca chỉ duyệt được khi đã nhận đủ lệnh — CASH-01 → 10
 - [ ] **M3-13** Sổ quỹ: quỹ, loại, phiếu thu chi, tự ghi sổ — CASH-20 → 26
 - [ ] **M3-14** `/sync/snapshot` (kèm nhân viên, quyền, hạn mức, mã băm PIN của chi nhánh) và `/sync/push` idempotent theo `seq`, `catalogVersion`, `calcVersion`; đánh dấu lệnh offline trái quyền; quy tắc đồng bộ ở 04 — SYNC-01, 02, 07; 06 mục 7.3
@@ -419,3 +419,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | Xong M3-08: module `orders` (`OrdersService` dùng chung cho request online và lệnh offline qua `CommandContext`), `POST /orders`, `PUT /orders/:id` (thay giỏ của đơn nháp chưa trả), `GET /orders`, `GET /orders/:id`. Server dựng lại dòng từ snapshot thực đơn bằng `buildOrderLine` và tính lại bằng `calculateTotals`; online lệch thì từ chối (`ORDER_LINE_INVALID`, `ORDER_TOTAL_MISMATCH`, `CALC_VERSION_MISMATCH`), offline giữ số của máy, lưu `computed_total` và cờ. Đơn chỉ tạo trên thiết bị (`DEVICE_SESSION_REQUIRED`). Khai báo quyền `order.create`, `order.view` (module `sales`); sự kiện realtime `order.updated`. |
 | 2026-12-02 | Xong M3-09: giảm giá món và đơn (`PUT .../discount`), huỷ món đã gửi bếp, huỷ đơn chưa trả, bỏ đơn nháp (`/discard`, chỉ cần `order.create` theo 12), `GET /order-reasons` và bước seed 9 lý do mặc định hai ngôn ngữ. `PermissionGate` (module `approvals`) kiểm quyền và hạn mức `max_discount_percent` (giảm theo tiền đổi ra %); vượt hạn mức trả `LIMIT_EXCEEDED`, có token duyệt thì qua; lệnh offline trái quyền vẫn nhận và gắn cờ `OFFLINE_PERMISSION_VIOLATION`. Ghi `order_events` và audit trong cùng transaction. Theo D-26 đơn chỉ xuống bếp sau khi trả đủ, nên huỷ món đã gửi bếp và huỷ đơn có quyền chỉ dùng được khi có chế độ trả sau (EXT-47); với đơn đã trả thì hoàn tiền (M3-11). |
 | 2026-12-02 | Xong M3-10: module `payments` (`POST /orders/:id/payments`, `GET /orders/:id/payments`, quyền `payment.take`), `OrderSettlementService` (module `orders`) cộng tiền vào đơn và chuyển đơn trả đủ sang `sent` (D-26), `CashLedgerService` (module `cash`) là nơi duy nhất ghi `cash_entries` cùng số dư quỹ: tiền mặt và tip vào két của ca, phương thức khác vào quỹ ngân hàng. Một đơn nhiều lần, nhiều phương thức, trả một phần; `qr` chờ M5. Làm tròn tiền mặt chưa bật vì chưa chốt bước và chiều. |
+| 2026-12-02 | Xong M3-11: `POST /orders/:id/refunds` (quyền `order.refund`, hạn mức `max_refund_amount` tính trên tổng đã hoàn của đơn) và `GET /orders/:id/refunds`. Hoàn hết (`items: null`) hoặc từng dòng theo `getLineRefundAmount`; tiền mặt từ két của ca đang mở, ghi dòng sổ quỹ số âm; dòng hoàn hết khi chưa ra món chuyển `voided`; lưu `return_to_stock` cho M6. GĐ 1 chỉ hoàn tiền mặt; hoàn chuyển khoản (PAY-21) làm cùng M5. Đơn hoàn một phần dừng ở `served` theo đúng chữ của 12 (câu hỏi mở). |

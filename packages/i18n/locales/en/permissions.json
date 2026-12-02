@@ -108,6 +108,10 @@
       "void_order": {
         "name": "Void orders",
         "description": "Void a whole unpaid order, with a reason."
+      },
+      "refund": {
+        "name": "Refund orders",
+        "description": "Decide returns and refund a paid order in full or in part, within the limit."
       }
     },
     "payment": {

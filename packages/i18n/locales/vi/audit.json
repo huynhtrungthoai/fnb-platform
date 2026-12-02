@@ -123,7 +123,8 @@
       "discount_item": "Giảm giá món",
       "discount_order": "Giảm giá đơn",
       "void_item": "Huỷ món đã gửi bếp",
-      "void": "Huỷ đơn"
+      "void": "Huỷ đơn",
+      "refund": "Hoàn tiền đơn"
     }
   },
   "staffTab": "Nhật ký",

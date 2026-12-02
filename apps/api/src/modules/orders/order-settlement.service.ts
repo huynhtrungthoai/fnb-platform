@@ -19,6 +19,16 @@ export interface PaymentApplied {
   cashSessionId: string | null;
 }
 
+/** A refund as the order sees it. */
+export interface RefundApplied {
+  refundId: string;
+  amount: number;
+  items: readonly { itemId: string; quantity: number; amount: number }[];
+  reason: string;
+  approverUserId: string | null;
+  data: Record<string, unknown>;
+}
+
 /**
  * Money arriving on and leaving an order (12 "Vòng đời đơn", D-23, D-26). The `payments` module
  * owns payments and refunds and calls this service to move the order's amounts and states, so
@@ -84,5 +94,52 @@ export class OrderSettlementService {
       }
       await this.orders.recordEvent(tx, context, order.id, { type: 'sent_to_kitchen' });
     }
+  }
+
+  /**
+   * Gives money back on the order (POS-23, PAY-22). Lines record how many of them and how much
+   * went back; a line given back in full that was not served yet is voided, so the kitchen stops
+   * on it. The order's money is kept as sold; `payment_status` follows the amounts (12).
+   */
+  async applyRefund(
+    tx: Executor,
+    context: CommandContext,
+    aggregate: OrderAggregate,
+    refund: RefundApplied,
+  ): Promise<void> {
+    const { order } = aggregate;
+    // An offline refund above what was paid is recorded in full by the caller and flagged; the
+    // order never shows more refunded than paid.
+    const refundedAmount = Math.min(order.refundedAmount + refund.amount, order.paidAmount);
+    const paymentStatus = derivePaymentStatus({
+      total: order.total,
+      paid: order.paidAmount,
+      refunded: refundedAmount,
+    });
+    await this.repository.updateOrder(tx, order.id, {
+      refundedAmount,
+      ...(order.status === 'voided' ? {} : { paymentStatus }),
+      ...this.orders.mergeFlags(context, order),
+    });
+    for (const line of refund.items) {
+      const item = aggregate.items.find((row) => row.id === line.itemId);
+      if (!item) {
+        continue;
+      }
+      const refundedQuantity = Math.min(item.refundedQuantity + line.quantity, item.quantity);
+      const isGone =
+        refundedQuantity === item.quantity && item.status !== 'served' && item.status !== 'voided';
+      await this.repository.updateItem(tx, item.id, {
+        refundedQuantity,
+        refundedAmount: item.refundedAmount + line.amount,
+        ...(isGone ? { status: 'voided' as const } : {}),
+      });
+    }
+    await this.orders.recordEvent(tx, context, order.id, {
+      type: 'refund',
+      reason: refund.reason,
+      approverUserId: refund.approverUserId,
+      data: { refundId: refund.refundId, amount: refund.amount, ...refund.data },
+    });
   }
 }

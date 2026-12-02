@@ -12,7 +12,6 @@ import { branchPaymentMethods, payments } from './schema.js';
 
 import type { CommandContext } from '../../common/commands/command-context.js';
 import type { Database, Executor } from '../../db/database.js';
-import type { CashSessionRow } from '../cash/cash-ledger.service.js';
 import type { CreatePayment, Order, Payment, PaymentMethod } from '@fnb/contract';
 
 /** A payment row. */
@@ -110,7 +109,7 @@ export class PaymentsService {
       if (tendered !== null && tendered < input.amount + input.tipAmount) {
         violation(context, new AppError('CASH_TENDERED_TOO_LOW', 'Not enough cash handed over'));
       }
-      const session = await this.sessionFor(tx, context, deviceId, options.sessionId);
+      const session = await this.ledger.sessionForMoney(tx, context, deviceId, options.sessionId);
       const businessDate = this.orders.businessDate(settings, context.occurredAt);
       await tx.insert(payments).values({
         id: input.id,
@@ -193,25 +192,5 @@ export class PaymentsService {
         and(eq(branchPaymentMethods.branchId, branchId), eq(branchPaymentMethods.method, method)),
       );
     return row;
-  }
-
-  /**
-   * The session money is booked to. Online: the open session of the device, required. Offline:
-   * the session named by the command when it is the device's, else the open one; without any,
-   * the payment is still recorded and flagged.
-   */
-  private async sessionFor(
-    tx: Executor,
-    context: CommandContext,
-    deviceId: string,
-    sessionId: string | null | undefined,
-  ): Promise<CashSessionRow | undefined> {
-    const named = sessionId ? await this.ledger.findSession(sessionId, tx) : undefined;
-    const session =
-      named?.deviceId === deviceId ? named : await this.ledger.findOpenSession(deviceId, tx);
-    if (!session || (context.mode === 'online' && session.status !== 'open')) {
-      violation(context, new AppError('CASH_SESSION_REQUIRED', 'No open cashier session'));
-    }
-    return session;
   }
 }

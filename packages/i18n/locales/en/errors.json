@@ -50,5 +50,8 @@
   "PAYMENT_METHOD_UNAVAILABLE": "This branch does not take this payment method yet.",
   "PAYMENT_EXCEEDS_DUE": "The amount is more than what is still due on the order.",
   "CASH_TENDERED_TOO_LOW": "The cash handed over is less than the amount due.",
-  "ORDER_NOT_PAYABLE": "This order is fully paid or voided and takes no more payments."
+  "ORDER_NOT_PAYABLE": "This order is fully paid or voided and takes no more payments.",
+  "NOTHING_TO_REFUND": "Nothing has been paid on this order, or it is fully refunded.",
+  "REFUND_EXCEEDS_PAID": "The refund is more than what is left of the money paid.",
+  "REFUND_QUANTITY_INVALID": "The quantity to refund is more than what is left on the line."
 }

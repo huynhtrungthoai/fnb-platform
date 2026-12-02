@@ -3,6 +3,8 @@ import { and, asc, eq, sql } from 'drizzle-orm';
 
 import { uuidv7 } from '@fnb/utils';
 
+import { violation } from '../../common/commands/command-context.js';
+import { AppError } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
 import {
   cashAccountBalances,
@@ -12,6 +14,7 @@ import {
   cashSessions,
 } from './schema.js';
 
+import type { CommandContext } from '../../common/commands/command-context.js';
 import type { Database, Executor } from '../../db/database.js';
 import type { CashCategoryKind, CashEntryKind, LocalizedText } from '@fnb/contract';
 
@@ -182,5 +185,24 @@ export class CashLedgerService {
       .from(cashEntries)
       .where(eq(cashEntries.cashSessionId, sessionId))
       .orderBy(asc(cashEntries.occurredAt), asc(cashEntries.id));
+  }
+
+  /**
+   * The session money taken or given back is booked to. Online: the open session of the device,
+   * required (`409 CASH_SESSION_REQUIRED`). Offline: the session named by the command when it is
+   * the device's, else the open one; without any, the money is still recorded and flagged.
+   */
+  async sessionForMoney(
+    tx: Executor,
+    context: CommandContext,
+    deviceId: string,
+    sessionId: string | null | undefined,
+  ): Promise<CashSessionRow | undefined> {
+    const named = sessionId ? await this.findSession(sessionId, tx) : undefined;
+    const session = named?.deviceId === deviceId ? named : await this.findOpenSession(deviceId, tx);
+    if (!session || (context.mode === 'online' && session.status !== 'open')) {
+      violation(context, new AppError('CASH_SESSION_REQUIRED', 'No open cashier session'));
+    }
+    return session;
   }
 }

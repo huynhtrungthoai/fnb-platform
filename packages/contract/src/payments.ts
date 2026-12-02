@@ -72,3 +72,55 @@ export const paymentSchema = z.object({
 
 /** A payment as stored. */
 export type Payment = z.infer<typeof paymentSchema>;
+
+/** One line of a partial refund: how many of it go back (PAY-22). */
+export const refundItemInputSchema = z.object({
+  itemId: z.uuid(),
+  quantity: z.number().int().min(1).max(999),
+});
+
+/**
+ * Body of `POST /orders/:id/refunds` (POS-23, PAY-20, 22). `items: null` gives back everything
+ * still paid; a list gives back those lines, each at its share of the order (12, "Hoàn một
+ * phần"). Phase 1 refunds in cash from the drawer; transfer refunds (PAY-21) come with M5.
+ */
+export const createRefundSchema = z.object({
+  id: z.uuid(),
+  method: z.literal('cash').default('cash'),
+  items: z.array(refundItemInputSchema).min(1).max(200).nullable(),
+  reason: z.string().trim().min(1).max(200),
+  reasonId: z
+    .uuid()
+    .nullish()
+    .transform((value) => value ?? null),
+  /** POS-23: put the stock back; applied by inventory (M6). */
+  returnToStock: z.boolean().default(false),
+});
+
+/** Body of `POST /orders/:id/refunds`. */
+export type CreateRefund = z.infer<typeof createRefundSchema>;
+/** Body of `POST /orders/:id/refunds` before parsing. */
+export type CreateRefundInput = z.input<typeof createRefundSchema>;
+
+/** A refund as stored. */
+export const refundSchema = z.object({
+  id: z.uuid(),
+  orderId: z.uuid(),
+  cashSessionId: z.uuid().nullable(),
+  method: paymentMethodSchema,
+  amount: z.number().int(),
+  isFull: z.boolean(),
+  reason: z.string(),
+  returnToStock: z.boolean(),
+  approvedBy: z.uuid().nullable(),
+  isOffline: z.boolean(),
+  items: z.array(
+    z.object({ itemId: z.uuid(), quantity: z.number().int(), amount: z.number().int() }),
+  ),
+  businessDate: z.iso.date(),
+  occurredAt: z.iso.datetime(),
+  createdBy: z.uuid().nullable(),
+});
+
+/** A refund as stored. */
+export type Refund = z.infer<typeof refundSchema>;

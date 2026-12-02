@@ -58,6 +58,7 @@ export const AUDIT_ACTIONS = [
   'order.discount_order',
   'order.void_item',
   'order.void',
+  'order.refund',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

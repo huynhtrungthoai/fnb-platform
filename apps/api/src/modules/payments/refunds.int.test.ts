@@ -1,0 +1,200 @@
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+import {
+  APPROVAL_HEADER,
+  apiErrorSchema,
+  apiSuccessSchema,
+  approvalSchema,
+  orderSchema,
+  refundSchema,
+} from '@fnb/contract';
+import { CALC_VERSION } from '@fnb/pos-core';
+import { uuidv7 } from '@fnb/utils';
+
+import { createAccount, createBranch, openSession, roleIdOf } from '../../test/auth-helpers.js';
+import {
+  createDevice,
+  hotdogLine,
+  invoiceNumber,
+  openCashSession,
+  seedTestMenu,
+  signInOnDevice,
+} from '../../test/pos-helpers.js';
+import { createTestApp } from '../../test/test-app.js';
+import { cashEntries } from '../cash/schema.js';
+import { RbacService } from '../rbac/rbac.service.js';
+import { roles } from '../rbac/schema.js';
+
+import type { TestSession } from '../../test/auth-helpers.js';
+import type { TestMenu } from '../../test/pos-helpers.js';
+import type { TestApp } from '../../test/test-app.js';
+import type { CreateRefundInput, Order } from '@fnb/contract';
+import type { Response } from 'supertest';
+
+/** M3-11: full and partial refunds (POS-23, PAY-20, 22). */
+
+let test: TestApp;
+let branchId: string;
+let device: { id: string; code: string };
+let menu: TestMenu;
+let cashier: TestSession;
+let manager: TestSession;
+let managerId: string;
+let drawer: { sessionId: string; accountId: string };
+let counter = 0;
+
+beforeAll(async () => {
+  test = await createTestApp();
+});
+
+afterAll(async () => {
+  await test.close();
+});
+
+beforeEach(async () => {
+  await test.reset();
+  branchId = await createBranch(test, 'Q1');
+  device = await createDevice(test, branchId, 'Q1-P01');
+  menu = await seedTestMenu(test);
+  cashier = await signInOnDevice(test, 'cashier', branchId, device.id);
+  managerId = await createAccount(test, {
+    username: 'manager',
+    pin: '135790',
+    role: { code: 'manager', branchId },
+  });
+  manager = await openSession(test, managerId, { deviceId: device.id });
+  drawer = await openCashSession(test, { branchId, deviceId: device.id, userId: cashier.userId });
+  counter = 0;
+});
+
+const orderBody = apiSuccessSchema(orderSchema);
+const errorOf = (response: Response) => apiErrorSchema.parse(response.body).error;
+
+async function paidOrder(quantity = 2, pay = true): Promise<Order> {
+  counter += 1;
+  const id = uuidv7();
+  await test.http
+    .post('/orders')
+    .set(cashier.headers(branchId))
+    .send({
+      id,
+      invoiceNumber: invoiceNumber(device.code, counter),
+      orderType: 'takeaway',
+      lines: [hotdogLine(menu, quantity)],
+      catalogVersion: 0,
+      calcVersion: CALC_VERSION,
+      clientTotal: 45_000 * quantity,
+    })
+    .expect(201);
+  const response = pay
+    ? await test.http
+        .post(`/orders/${id}/payments`)
+        .set(cashier.headers(branchId))
+        .send({ id: uuidv7(), method: 'cash', amount: 45_000 * quantity })
+        .expect(201)
+    : await test.http.get(`/orders/${id}`).set(cashier.headers(branchId)).expect(200);
+  return orderBody.parse(response.body).data;
+}
+
+function refund(
+  order: Order,
+  body: Partial<CreateRefundInput>,
+  headers = manager.headers(branchId),
+) {
+  return test.http
+    .post(`/orders/${order.id}/refunds`)
+    .set(headers)
+    .send({ id: uuidv7(), items: null, reason: 'Món không đạt', ...body });
+}
+
+describe('POST /orders/:id/refunds', () => {
+  it('gives part back, then the rest, from the drawer', async () => {
+    const order = await paidOrder();
+    const itemId = order.lines[0]?.id ?? '';
+    const partial = await refund(order, { items: [{ itemId, quantity: 1 }], returnToStock: true });
+    expect(partial.status, JSON.stringify(partial.body)).toBe(201);
+    expect(orderBody.parse(partial.body).data).toMatchObject({
+      paymentStatus: 'partially_refunded',
+      refundedAmount: 45_000,
+      lines: [{ refundedQuantity: 1, refundedAmount: 45_000, status: 'sent' }],
+    });
+
+    const full = await refund(order, {});
+    expect(orderBody.parse(full.body).data).toMatchObject({
+      paymentStatus: 'refunded',
+      refundedAmount: 90_000,
+      // Given back in full before it was served: the kitchen stops on it.
+      lines: [{ refundedQuantity: 2, status: 'voided' }],
+    });
+    const list = await test.http
+      .get(`/orders/${order.id}/refunds`)
+      .set(cashier.headers(branchId))
+      .expect(200);
+    const refunds = apiSuccessSchema(refundSchema.array()).parse(list.body).data;
+    expect(refunds.map((row) => [row.amount, row.isFull, row.items.length])).toEqual([
+      [45_000, false, 1],
+      [45_000, true, 1],
+    ]);
+    const lines = await test.db
+      .select({ kind: cashEntries.kind, amount: cashEntries.amount })
+      .from(cashEntries)
+      .where(eq(cashEntries.cashAccountId, drawer.accountId));
+    expect(lines).toEqual([
+      { kind: 'sale', amount: 90_000 },
+      { kind: 'refund', amount: -45_000 },
+      { kind: 'refund', amount: -45_000 },
+    ]);
+  });
+
+  it('refuses what cannot be given back', async () => {
+    const unpaid = await paidOrder(1, false);
+    expect(errorOf(await refund(unpaid, {})).code).toBe('NOTHING_TO_REFUND');
+    const order = await paidOrder();
+    const tooMany = await refund(order, {
+      items: [{ itemId: order.lines[0]?.id ?? '', quantity: 3 }],
+    });
+    expect(errorOf(tooMany).code).toBe('REFUND_QUANTITY_INVALID');
+  });
+
+  it('needs the permission or an approval from a holder', async () => {
+    const order = await paidOrder();
+    const denied = await refund(order, {}, cashier.headers(branchId));
+    expect(errorOf(denied).code).toBe('PERMISSION_DENIED');
+    const approval = await test.http
+      .post('/approvals')
+      .set(cashier.headers(branchId))
+      .send({
+        permission: 'order.refund',
+        approverUserId: managerId,
+        pin: '135790',
+        reason: 'Lỗi món',
+      })
+      .expect(201);
+    const token = apiSuccessSchema(approvalSchema).parse(approval.body).data.token;
+    const response = await refund(
+      order,
+      {},
+      { ...cashier.headers(branchId), [APPROVAL_HEADER]: token },
+    );
+    expect(response.status).toBe(201);
+    expect(
+      apiSuccessSchema(refundSchema.array()).parse(
+        (await test.http.get(`/orders/${order.id}/refunds`).set(cashier.headers(branchId))).body,
+      ).data[0]?.approvedBy,
+    ).toBe(managerId);
+  });
+
+  it('caps what one order gets back at the group limit', async () => {
+    const roleId = await roleIdOf(test, 'manager');
+    await test.db
+      .update(roles)
+      .set({ limits: { maxDiscountPercent: 100, maxPayOutAmount: null, maxRefundAmount: 50_000 } })
+      .where(eq(roles.id, roleId));
+    await test.app.get(RbacService).invalidateUsers([managerId]);
+    const order = await paidOrder();
+    const response = await refund(order, {});
+    expect(response.status).toBe(403);
+    expect(errorOf(response)).toMatchObject({ code: 'LIMIT_EXCEEDED', params: { limit: 50_000 } });
+  });
+});

@@ -48,4 +48,12 @@ export const salesPermissions = definePermissions('sales', {
     requires: ['order.view'],
     defaultRoles: ['manager'],
   },
+  'order.refund': {
+    scope: 'branch',
+    surfaces: ['pos'],
+    sensitive: true,
+    approvable: true,
+    requires: ['order.view'],
+    defaultRoles: ['manager'],
+  },
 });

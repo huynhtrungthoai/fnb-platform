@@ -131,6 +131,7 @@ describe('default groups', () => {
       'order.discount_order',
       'order.void_item',
       'order.void_order',
+      'order.refund',
     ]);
     expect(sales('cashier')).toEqual([
       'order.create',

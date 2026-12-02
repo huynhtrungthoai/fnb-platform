@@ -108,6 +108,10 @@
       "void_order": {
         "name": "Huỷ đơn",
         "description": "Huỷ cả đơn chưa thanh toán, có lý do."
+      },
+      "refund": {
+        "name": "Hoàn tiền",
+        "description": "Quyết định trả hàng, hoàn tiền toàn bộ hoặc một phần trên đơn đã thanh toán, trong hạn mức."
       }
     },
     "payment": {

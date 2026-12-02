@@ -74,6 +74,8 @@ Module `apps/api/src/modules/payments`; số tiền của đơn đổi qua `Orde
 |---|---|---|
 | `POST /orders/:id/payments` | `payment.take` | Body `createPaymentSchema`: `id` do POS sinh (gửi lại không tính hai lần), `method`, `amount` (> 0, ≤ số còn phải trả: `409 PAYMENT_EXCEEDS_DUE`), `tendered` (chỉ tiền mặt; `400 CASH_TENDERED_TOO_LOW` khi < `amount + tipAmount`; tiền thừa = `tendered − amount − tip`), `tipAmount` (PAY-05), `reference`. Trả lại đơn |
 | `GET /orders/:id/payments` | `order.view` | Các lần thanh toán của đơn |
+| `POST /orders/:id/refunds` | `order.refund` | M3-11. Body `createRefundSchema`: `id` do POS sinh, `items` (`null` = hoàn hết số đã thu còn lại, kể cả phụ thu; danh sách `{ itemId, quantity }` = hoàn một phần), `reason` (+ `reasonId`), `returnToStock`, `method` (GĐ 1 chỉ `cash`). Trả lại đơn |
+| `GET /orders/:id/refunds` | `order.view` | Các lần hoàn của đơn, kèm dòng |
 
 | Quy tắc | Chi tiết |
 |---|---|
@@ -83,6 +85,17 @@ Module `apps/api/src/modules/payments`; số tiền của đơn đổi qua `Orde
 | Sổ quỹ (CASH-24) | Tiền mặt: dòng `sale` (+ dòng `tip` nếu có) vào két của ca. Phương thức khác: vào quỹ đặt ở `branch_payment_methods.cash_account_id`, không có thì quỹ `bank` đầu tiên của chi nhánh, không có quỹ nào thì không ghi sổ. Loại thu chi của hệ thống (`sale`, `tip`…) tự tạo khi dùng lần đầu |
 | Làm tròn | Chưa có cấu hình bước và chiều làm tròn (câu hỏi mở của 12), nên `rounding_amount = 0` |
 | Offline | Tiền đã thu thật nên luôn được ghi; các lỗi trên thành cờ trên đơn (M3-14) |
+
+Hoàn tiền (M3-11):
+
+| Quy tắc | Chi tiết |
+|---|---|
+| Số hoàn của dòng | `getLineRefundAmount(line_total, quantity, refunded_quantity, n)` (12 "Hoàn một phần"): các lần hoàn cộng lại đúng bằng tiền dòng; không hoàn phần làm tròn |
+| Giới hạn | Tổng đã hoàn ≤ tổng đã thu (`409 REFUND_EXCEEDS_PAID`); số lượng ≤ phần còn lại của dòng (`409 REFUND_QUANTITY_INVALID`); đơn chưa thu hoặc đã hoàn hết: `409 NOTHING_TO_REFUND` |
+| Hạn mức | `max_refund_amount` so với tổng đã hoàn của đơn sau lần này; vượt thì `403 LIMIT_EXCEEDED` hoặc token duyệt (06 mục 5) |
+| Tiền | Tiền mặt từ két của ca đang mở trên máy (`409 CASH_SESSION_REQUIRED`), dòng sổ quỹ `refund` số âm (PAY-20). Hoàn chuyển khoản (PAY-21, quyền `payment.refund`) làm ở M5 |
+| Đơn | `refunded_amount`, `payment_status` (`partially_refunded`, `refunded`); dòng ghi `refunded_quantity`, `refunded_amount`; dòng hoàn hết khi chưa ra món chuyển `voided` để bếp dừng. Tổng tiền của đơn giữ như lúc bán. Theo đúng 12, đơn đã hoàn một phần không bao giờ thành `completed` |
+| Ghi nhận | `refunds`, `refund_items`, `order_events` (`refund`, người duyệt, lý do), audit `order.refund`; `return_to_stock` để M6 hoàn kho |
 
 ## Mã quyền
 
