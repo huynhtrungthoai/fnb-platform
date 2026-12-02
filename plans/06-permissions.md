@@ -323,6 +323,8 @@ Bảo vệ PIN trong snapshot (D-22). PIN là mật khẩu duy nhất của nhâ
 | Đếm số lần sai PIN khi offline chỉ theo từng máy | Chấp nhận; số lần sai được gửi lên khi đồng bộ và cộng vào bộ đếm chung |
 | Ràng buộc "PIN duy nhất trong chi nhánh" làm lộ PIN người khác khi đặt trùng | Bỏ ràng buộc này: POS chọn nhân viên rồi mới nhập PIN, nên hai người trùng PIN không sao |
 
+Cách làm ở M3-14 (`apps/api/src/modules/sync/sync-snapshot.service.ts`, `offlinePinSchema`): server chỉ có mã băm Argon2id (chuỗi PHC) nên không băm lại được. Snapshot gửi `salt`, tham số Argon2id (`version`, `memoryCost`, `timeCost`, `parallelism`) và `keyedHash` = HMAC-SHA256(khoá bí mật của thiết bị, mã băm thô). POS băm PIN vừa nhập bằng Argon2id với đúng salt và tham số, rồi HMAC bằng khoá bí mật lưu trong kho khoá của nền tảng và so với `keyedHash`. Có DB cục bộ mà không có khoá thiết bị thì không thử được PIN nào; khoá chỉ trả một lần lúc đăng ký và mỗi máy một khoá, nên `keyedHash` của máy này không dùng được ở máy khác. Snapshot chỉ gồm người đang hoạt động được gán ở chi nhánh của máy.
+
 ## 8. Quy tắc quản lý nhóm quyền
 
 | Quy tắc | Chi tiết |
@@ -389,7 +391,7 @@ Tick ở `90-roadmap.md`.
 - [x] M1-24: `apps/api/src/route-permissions.int.test.ts` (mọi endpoint khai báo quyền; danh sách endpoint `@Public` cố định; không token `401`, thiếu quyền `403`, sai chi nhánh `403`) và `scripts/check-permissions.mjs` (chạy trong `pnpm lint`). Quyền có trong bảng mục 4 mà chưa khai báo trong code được bỏ qua; quyền đã khai báo phải có dòng trong bảng, cùng nhóm mặc định (● và ◐) và ghi chú DN/N/D.
 - [x] M1-26: gateway Socket.IO dùng cùng bộ kiểm tra của guard khi handshake (mục 7.1): socket chỉ vào room chi nhánh người dùng được gán. Nhận `events:permissions.changed` thì gửi `permissions.changed` tới socket của người đó (Admin tải lại `/auth/me`) và đóng socket ở chi nhánh không còn được gán; phiên kết thúc thì socket của phiên đóng ngay. Client tải lại `/auth/me` mỗi lần socket kết nối lại (`ApiProvider` tải lại mọi query).
 - [ ] M2 → M6, M9, M10: mỗi mốc khai báo quyền của module mình theo mục 11.
-- [ ] M3: quyền và PIN trong snapshot offline; đánh dấu lệnh offline trái quyền.
+- [x] M3: quyền và PIN trong snapshot offline; đánh dấu lệnh offline trái quyền (M3-14: `GET /sync/snapshot`, cờ `OFFLINE_PERMISSION_VIOLATION`; 04 mục "Đồng bộ trên server").
 - [ ] M7-09: rà soát toàn bộ quyền trước khi chạy thử.
 
 ## 14. Câu hỏi mở

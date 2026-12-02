@@ -84,6 +84,33 @@ export class UserCredentialsService {
     if (attempts < MAX_FAILED_ATTEMPTS) {
       return { isValid: false, isLocked: false };
     }
+    await this.lock(row, attempts, now);
+    return { isValid: false, isLocked: true };
+  }
+
+  /**
+   * Wrong PINs typed on a device while offline, sent with the next sync (06 section 7.3): they
+   * count towards the same lockout as online attempts.
+   */
+  async recordOfflineFailures(
+    userId: string,
+    count: number,
+    now: Date = new Date(),
+  ): Promise<void> {
+    const row = await this.users.findRow(userId);
+    if (!row || isLockedNow(row, now)) {
+      return;
+    }
+    let attempts = row.failedAttempts;
+    for (let index = 0; index < count; index += 1) {
+      attempts = await this.repository.incrementFailedAttempts(row.id);
+    }
+    if (attempts >= MAX_FAILED_ATTEMPTS) {
+      await this.lock(row, attempts, now);
+    }
+  }
+
+  private async lock(row: UserRow, attempts: number, now: Date): Promise<void> {
     const isSuperAdmin = row.credentialType === 'password';
     const lockedUntil = isSuperAdmin
       ? new Date(now.getTime() + SUPER_ADMIN_LOCK_MINUTES * 60_000)
@@ -98,7 +125,6 @@ export class UserCredentialsService {
       metadata: { attempts, lockedUntil: lockedUntil?.toISOString() ?? null },
     });
     // TODO(M7-07): post the super admin lock to the Discord channel (D-33).
-    return { isValid: false, isLocked: true };
   }
 
   /** The caller changes their own PIN; the old one must be right. Ends every other session. */

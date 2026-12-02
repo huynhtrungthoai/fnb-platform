@@ -47,3 +47,27 @@ export const syncCommandResultSchema = z.object({
 
 /** Result of one command of a push. */
 export type SyncCommandResult = z.infer<typeof syncCommandResultSchema>;
+
+/** Most commands in one push. */
+export const SYNC_PUSH_MAX_COMMANDS = 100;
+
+/** Hours a snapshot works offline after the last sync (D-22, 04 "Thời hạn offline"). */
+export const SNAPSHOT_TTL_HOURS = 72;
+
+/** Body of `POST /sync/push` (SYNC-04, 07): commands of the calling device, in any order. */
+export const syncPushSchema = z.object({
+  commands: z.array(syncCommandSchema).min(1).max(SYNC_PUSH_MAX_COMMANDS),
+});
+
+/** Body of `POST /sync/push`. */
+export type SyncPush = z.infer<typeof syncPushSchema>;
+
+/** Answer of `POST /sync/push`: one result per command, in the order sent. */
+export const syncPushResultSchema = z.object({
+  results: z.array(syncCommandResultSchema),
+  /** Every command of the device up to this `seq` has a final answer. */
+  contiguousSeq: z.number().int().min(0),
+});
+
+/** Answer of `POST /sync/push`. */
+export type SyncPushResult = z.infer<typeof syncPushResultSchema>;

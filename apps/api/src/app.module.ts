@@ -16,6 +16,7 @@ import { OrdersModule } from './modules/orders/orders.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { RbacModule } from './modules/rbac/rbac.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
+import { SyncModule } from './modules/sync/sync.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { QueueModule } from './queue/queue.module.js';
 import { RedisModule } from './redis/redis.module.js';
@@ -40,6 +41,7 @@ import { RedisModule } from './redis/redis.module.js';
     PaymentsModule,
     RbacModule,
     RealtimeModule,
+    SyncModule,
     UsersModule,
   ],
 })

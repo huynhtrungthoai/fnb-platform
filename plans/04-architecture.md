@@ -194,6 +194,31 @@ POS (web/Android)                              API
 
 Việc của M3-14: (1) server xử lý theo `seq` và "thiếu số thì chờ"; trong khi máy cho lệnh của đơn khác đi trước khi một lệnh đang chờ thử lại. Server cần nhận lệnh đến sau số còn thiếu (giữ lại chờ, hoặc trả `retry`) chứ không từ chối hẳn. (2) Một lô có thể chứa nhiều lệnh của cùng đơn: khi một lệnh bị `retry`, server phải trả `retry` cho mọi lệnh sau của cùng `aggregateId` trong lô đó (không xử lý chúng), để lệnh của một đơn không bao giờ áp dụng sai thứ tự; test `outbox-ordering.test.ts` mô phỏng đúng quy tắc này.
 
+### Đồng bộ trên server (M3-14)
+
+Module `apps/api/src/modules/sync`. Hai endpoint cần phiên nhân viên trên thiết bị đã đăng ký (`@Authenticated`, thiếu thiết bị: `403 DEVICE_SESSION_REQUIRED`) và làm việc ở chi nhánh của thiết bị.
+
+| Endpoint | Nội dung |
+|---|---|
+| `GET /sync/snapshot` | `syncSnapshotSchema`: chi nhánh và cấu hình, thiết bị, thực đơn (`menuSnapshotSchema`), nhân viên được gán ở chi nhánh (nhóm, quyền thực tế, hạn mức, khoá, PIN tạm, dữ liệu PIN offline), lý do, phương thức thanh toán, bộ đếm (`lastSeq`, `lastInvoiceNumber`), ca đang mở, `calcVersion`, `expiresAt` = lúc tạo + `SNAPSHOT_TTL_HOURS` (72) |
+| `POST /sync/push` | `{ commands }` (tối đa 100, `SYNC_PUSH_MAX_COMMANDS`) → `{ results, contiguousSeq }`, kết quả theo thứ tự gửi |
+
+Loại lệnh và payload: `SYNC_PAYLOAD_SCHEMAS` trong `packages/contract/src/sync-commands.ts`: `order.create`, `order.update`, `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void`, `order.discard`, `payment.create`, `order.refund`, `cash_session.open`, `cash_session.movement`, `cash_session.carry_over`, `cash_session.close`, `staff.pin_failed`. Payload nào cũng có `actorUserId` (người làm trên máy) và `approval` (`approverUserId`, `reason`) khi có người duyệt tại chỗ; `aggregateId` là đơn (lệnh `order.*`, `payment.create`, `order.refund`) hoặc ca (`cash_session.*`). `catalogVersion`, `calcVersion` của lệnh đi vào việc tính lại đơn.
+
+| Quy tắc | Cách làm |
+|---|---|
+| Đúng một lần | Khoá chính `sync_commands.id` = id lệnh. Lệnh đã có kết quả cuối được trả lại kết quả cũ, không chạy lại; lệnh `retry` thì chạy lại khi máy gửi lại. Hai lệnh khác id cùng `seq`: `rejected` `SYNC_SEQ_CONFLICT` |
+| Theo `seq` | Xử lý theo `seq` tăng dần. `contiguous_seq` (`device_sync_states`) là số lớn nhất mà mọi lệnh tới đó đã có kết quả cuối (`accepted`, `flagged`, `rejected`). Lệnh có `seq` > `contiguous_seq + 1`: `retry` `SYNC_SEQ_GAP`, không bao giờ bị từ chối hẳn; khi lệnh thiếu tới thì các lệnh sau chạy (việc (1) của M3-04) |
+| Cùng đơn | Một lệnh bị `retry` thì mọi lệnh sau cùng `aggregateId` trong lô cũng `retry` (việc (2) của M3-04) |
+| Lỗi dữ liệu | Dịch vụ chạy ở chế độ offline (`CommandContext.mode = 'offline'`): lệch giá, lệch tổng, sai quyền, vượt hạn mức, tiền vào ca đã duyệt… vẫn được ghi, mã lỗi vào `orders.flags` và `sync_commands.flags`, kết quả `flagged`. Lệnh mà dịch vụ không ghi được (đơn không tồn tại, máy không có két…) cũng `flagged` với mã lỗi, payload giữ trong `sync_commands` để kiểm tra |
+| Từ chối hẳn | Loại lệnh lạ (`SYNC_UNKNOWN_COMMAND`), payload sai định dạng (`VALIDATION_FAILED`): `rejected`, vẫn tính là đã nhận để không chặn lệnh sau |
+| Lỗi hệ thống | Lỗi không phải `AppError` 4xx: `retry` `INTERNAL_ERROR`, ghi log |
+| Quyền | Server kiểm lại bằng quyền hiện tại của `actorUserId` ở chi nhánh (06 mục 7.3): lệnh tạo/sửa/bỏ đơn cần `order.create`, thanh toán `payment.take`, mở/đóng ca `cash.open_session`/`cash.close_session`, chuyển đơn `cash.carry_over_orders`; giảm giá, huỷ, hoàn, nộp/rút tự kiểm trong dịch vụ kèm hạn mức. Sai quyền mà không có người duyệt hợp lệ: cờ `OFFLINE_PERMISSION_VIOLATION` |
+| Giờ máy | `occurredAt` sớm hơn giờ server quá 5 phút: cờ `SYNC_CLOCK_SKEW` |
+| Một lần đẩy mỗi máy | Khoá Redis `sync:push:<deviceId>` (120 giây); lô thứ hai cùng lúc nhận `retry` `SYNC_BUSY` |
+| Sau mỗi lần đẩy | Lưu `contiguous_seq`; ca `syncing` có `last_seq` ≤ `contiguous_seq` chuyển `pending_approval` (14) |
+| PIN sai offline | `staff.pin_failed` `{ userId, count }` cộng vào bộ đếm khoá chung (`UserCredentialsService.recordOfflineFailures`) |
+
 ## Realtime
 
 - Mỗi chi nhánh một room. Client vào room sau khi xác thực.

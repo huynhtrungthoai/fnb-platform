@@ -1,0 +1,392 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { and, eq, gt } from 'drizzle-orm';
+
+import { isSyncCommandType, SYNC_PAYLOAD_SCHEMAS } from '@fnb/contract';
+import { CALC_VERSION } from '@fnb/pos-core';
+
+import { AppError } from '../../common/errors/app-error.js';
+import { DB } from '../../db/database.js';
+import { isUniqueViolation } from '../../db/errors.js';
+import { REDIS } from '../../redis/redis.module.js';
+import { PermissionGate } from '../approvals/permission-gate.js';
+import { CashSessionsService } from '../cash/cash-sessions.service.js';
+import { OrderAdjustmentsService } from '../orders/order-adjustments.service.js';
+import { OrdersService } from '../orders/orders.service.js';
+import { PaymentsService } from '../payments/payments.service.js';
+import { RefundsService } from '../payments/refunds.service.js';
+import { UserCredentialsService } from '../users/user-credentials.service.js';
+import { deviceSyncStates, syncCommands } from './schema.js';
+
+import type { CommandContext } from '../../common/commands/command-context.js';
+import type { Database } from '../../db/database.js';
+import type {
+  PermissionCode,
+  SyncCommand,
+  SyncCommandResult,
+  SyncCommandType,
+  SyncOutcome,
+  SyncPushResult,
+} from '@fnb/contract';
+import type { Redis } from 'ioredis';
+
+/** The device pushing and its branch. */
+export interface PushingDevice {
+  deviceId: string;
+  branchId: string;
+}
+
+/** A device clock this far ahead of the server marks its commands (04 "Giờ của thiết bị"). */
+const CLOCK_SKEW_MS = 5 * 60_000;
+/** One push per device at a time; a second one waits for the next try. */
+const PUSH_LOCK_SECONDS = 120;
+
+/**
+ * Permission each command needs before its service runs. Discounts, voids, refunds and pay-outs
+ * check their own permission and limit inside the service (`PermissionGate`).
+ */
+const BASE_PERMISSION: Partial<Record<SyncCommandType, PermissionCode>> = {
+  'order.create': 'order.create',
+  'order.update': 'order.create',
+  'order.discard': 'order.create',
+  'payment.create': 'payment.take',
+  'cash_session.open': 'cash.open_session',
+  'cash_session.carry_over': 'cash.carry_over_orders',
+  'cash_session.close': 'cash.close_session',
+};
+
+/** What applying one command gave. */
+interface Applied {
+  outcome: SyncOutcome;
+  errorCode: string | null;
+  flags: string[];
+}
+
+/**
+ * `POST /sync/push` (SYNC-04, 07; 04 "Quy tắc khi đồng bộ"). Commands are applied once each, in
+ * `seq` order, by the same services as the online endpoints in offline mode:
+ *  - a command already answered is answered again from `sync_commands` (idempotency key = id);
+ *  - a command after a `seq` not received yet gets `retry` (`SYNC_SEQ_GAP`): it is never refused
+ *    for good, and it is applied once the missing one arrives (the device's outbox lets other
+ *    orders go ahead while one waits, 04 "Outbox");
+ *  - once a command gets `retry`, every later command of the same aggregate in the push gets
+ *    `retry` too, so an order's commands are never applied out of order;
+ *  - bad format or an unknown type: `rejected`; a data problem: applied and `flagged` (or not
+ *    applied but `flagged` when the service could not apply it); a system error: `retry`.
+ */
+@Injectable()
+export class SyncPushService {
+  private readonly logger = new Logger('SyncPush');
+
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    @Inject(REDIS) private readonly redis: Redis,
+    private readonly gate: PermissionGate,
+    private readonly orders: OrdersService,
+    private readonly adjustments: OrderAdjustmentsService,
+    private readonly payments: PaymentsService,
+    private readonly refunds: RefundsService,
+    private readonly sessions: CashSessionsService,
+    private readonly credentials: UserCredentialsService,
+  ) {}
+
+  async push(device: PushingDevice, commands: readonly SyncCommand[]): Promise<SyncPushResult> {
+    const lockKey = `sync:push:${device.deviceId}`;
+    const locked = await this.redis.set(lockKey, '1', 'EX', PUSH_LOCK_SECONDS, 'NX');
+    if (locked !== 'OK') {
+      const contiguous = await this.contiguousSeq(device.deviceId);
+      return {
+        results: commands.map((command) => ({
+          id: command.id,
+          outcome: 'retry',
+          errorCode: 'SYNC_BUSY',
+        })),
+        contiguousSeq: contiguous,
+      };
+    }
+    try {
+      return await this.pushLocked(device, commands);
+    } finally {
+      await this.redis.del(lockKey);
+    }
+  }
+
+  private async pushLocked(
+    device: PushingDevice,
+    commands: readonly SyncCommand[],
+  ): Promise<SyncPushResult> {
+    let contiguous = await this.contiguousSeq(device.deviceId);
+    const answered = new Set(
+      (
+        await this.db
+          .select({ seq: syncCommands.seq })
+          .from(syncCommands)
+          .where(and(eq(syncCommands.deviceId, device.deviceId), gt(syncCommands.seq, contiguous)))
+      ).map((row) => row.seq),
+    );
+    const advance = () => {
+      while (answered.has(contiguous + 1)) {
+        contiguous += 1;
+      }
+    };
+    advance();
+
+    const byId = new Map<string, SyncCommandResult>();
+    const waiting = new Set<string>();
+    const sorted = [...commands].sort((a, b) => a.seq - b.seq);
+    for (const command of sorted) {
+      const stored = await this.stored(command.id);
+      if (stored && stored.outcome !== 'retry') {
+        byId.set(command.id, stored);
+        continue;
+      }
+      const retry = (errorCode: string) => {
+        if (command.aggregateId) {
+          waiting.add(command.aggregateId);
+        }
+        byId.set(command.id, { id: command.id, outcome: 'retry', errorCode });
+      };
+      if (command.aggregateId && waiting.has(command.aggregateId)) {
+        retry('SYNC_SEQ_GAP');
+        continue;
+      }
+      if (command.seq > contiguous + 1) {
+        retry('SYNC_SEQ_GAP');
+        continue;
+      }
+      let applied: Applied;
+      try {
+        applied = await this.apply(device, command);
+      } catch (error) {
+        this.logger.error(
+          `Command ${command.id} (${command.type}) failed`,
+          error instanceof Error ? error.stack : String(error),
+        );
+        retry('INTERNAL_ERROR');
+        continue;
+      }
+      try {
+        await this.save(device, command, applied);
+      } catch (error) {
+        if (!isUniqueViolation(error)) {
+          throw error;
+        }
+        // Another command already holds this seq: the device numbered two commands alike.
+        applied = { outcome: 'rejected', errorCode: 'SYNC_SEQ_CONFLICT', flags: [] };
+      }
+      byId.set(command.id, {
+        id: command.id,
+        outcome: applied.outcome,
+        errorCode: applied.errorCode,
+      });
+      if (applied.outcome !== 'retry') {
+        answered.add(command.seq);
+        advance();
+      }
+    }
+
+    await this.db.transaction(async (tx) => {
+      await tx
+        .insert(deviceSyncStates)
+        .values({
+          deviceId: device.deviceId,
+          branchId: device.branchId,
+          contiguousSeq: contiguous,
+          lastPushAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: deviceSyncStates.deviceId,
+          set: { contiguousSeq: contiguous, lastPushAt: new Date(), updatedAt: new Date() },
+        });
+      await this.sessions.promoteSynced(tx, device.deviceId, contiguous);
+    });
+    return {
+      results: commands.map(
+        (command) =>
+          byId.get(command.id) ?? { id: command.id, outcome: 'retry', errorCode: 'INTERNAL_ERROR' },
+      ),
+      contiguousSeq: contiguous,
+    };
+  }
+
+  /** Applies one command; throws only on a system error (the device tries again). */
+  private async apply(device: PushingDevice, command: SyncCommand): Promise<Applied> {
+    if (!isSyncCommandType(command.type)) {
+      return { outcome: 'rejected', errorCode: 'SYNC_UNKNOWN_COMMAND', flags: [] };
+    }
+    const parsed = SYNC_PAYLOAD_SCHEMAS[command.type].safeParse(command.payload);
+    if (!parsed.success) {
+      return { outcome: 'rejected', errorCode: 'VALIDATION_FAILED', flags: [] };
+    }
+    const payload: {
+      actorUserId: string;
+      approval: { approverUserId: string; reason: string } | null;
+    } = parsed.data;
+    const occurredAt = new Date(command.occurredAt);
+    const receivedAt = new Date();
+    const context: CommandContext = {
+      mode: 'offline',
+      branchId: device.branchId,
+      deviceId: device.deviceId,
+      actorUserId: payload.actorUserId,
+      occurredAt,
+      receivedAt,
+      flags: [],
+      ...(payload.approval ? { offlineApproval: payload.approval } : {}),
+    };
+    if (occurredAt.getTime() - receivedAt.getTime() > CLOCK_SKEW_MS) {
+      context.flags.push('SYNC_CLOCK_SKEW');
+    }
+    const base = BASE_PERMISSION[command.type];
+    if (base) {
+      await this.gate.authorize(context, base);
+    }
+    try {
+      await this.run(context, command, command.type);
+    } catch (error) {
+      if (error instanceof AppError && error.status < 500) {
+        // The service could not apply it at all (unknown order…): kept in the log for review.
+        return { outcome: 'flagged', errorCode: error.code, flags: [...context.flags, error.code] };
+      }
+      throw error;
+    }
+    const flags = [...context.flags];
+    return {
+      outcome: flags.length > 0 ? 'flagged' : 'accepted',
+      errorCode: flags[0] ?? null,
+      flags,
+    };
+  }
+
+  private async run(
+    context: CommandContext,
+    command: SyncCommand,
+    type: SyncCommandType,
+  ): Promise<void> {
+    const aggregateId = command.aggregateId ?? '';
+    const versions = {
+      catalogVersion: command.catalogVersion ?? 0,
+      calcVersion: command.calcVersion ?? CALC_VERSION,
+    };
+    const data = command.payload;
+    switch (type) {
+      case 'order.create': {
+        const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);
+        await this.orders.create(context, { ...input, ...versions });
+        return;
+      }
+      case 'order.update': {
+        const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);
+        await this.orders.update(context, aggregateId, { ...input, ...versions });
+        return;
+      }
+      case 'order.discount_item': {
+        const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);
+        await this.adjustments.discountItem(context, aggregateId, input.itemId, input);
+        return;
+      }
+      case 'order.discount_order':
+        await this.adjustments.discountOrder(
+          context,
+          aggregateId,
+          SYNC_PAYLOAD_SCHEMAS[type].parse(data),
+        );
+        return;
+      case 'order.void_item': {
+        const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);
+        await this.adjustments.voidItem(context, aggregateId, input.itemId, input);
+        return;
+      }
+      case 'order.void':
+        await this.adjustments.voidOrder(
+          context,
+          aggregateId,
+          SYNC_PAYLOAD_SCHEMAS[type].parse(data),
+        );
+        return;
+      case 'order.discard':
+        await this.adjustments.discard(context, aggregateId);
+        return;
+      case 'payment.create': {
+        const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);
+        await this.payments.take(context, aggregateId, input, { sessionId: input.cashSessionId });
+        return;
+      }
+      case 'order.refund': {
+        const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);
+        await this.refunds.refund(context, aggregateId, input, { sessionId: input.cashSessionId });
+        return;
+      }
+      case 'cash_session.open':
+        await this.sessions.open(context, SYNC_PAYLOAD_SCHEMAS[type].parse(data));
+        return;
+      case 'cash_session.movement':
+        await this.sessions.move(context, aggregateId, SYNC_PAYLOAD_SCHEMAS[type].parse(data));
+        return;
+      case 'cash_session.carry_over':
+        await this.sessions.carryOver(context, aggregateId);
+        return;
+      case 'cash_session.close':
+        await this.sessions.close(context, aggregateId, SYNC_PAYLOAD_SCHEMAS[type].parse(data));
+        return;
+      case 'staff.pin_failed': {
+        const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);
+        await this.credentials.recordOfflineFailures(input.userId, input.count, context.occurredAt);
+        return;
+      }
+    }
+  }
+
+  private async save(device: PushingDevice, command: SyncCommand, applied: Applied): Promise<void> {
+    const actor =
+      typeof command.payload.actorUserId === 'string' ? command.payload.actorUserId : null;
+    const values = {
+      id: command.id,
+      branchId: device.branchId,
+      deviceId: device.deviceId,
+      seq: command.seq,
+      type: command.type,
+      aggregateId: command.aggregateId,
+      actorUserId: actor && /^[0-9a-f-]{36}$/i.test(actor) ? actor : null,
+      occurredAt: new Date(command.occurredAt),
+      catalogVersion: command.catalogVersion,
+      calcVersion: command.calcVersion,
+      payload: command.payload,
+      outcome: applied.outcome,
+      errorCode: applied.errorCode,
+      flags: applied.flags,
+    };
+    await this.db
+      .insert(syncCommands)
+      .values(values)
+      .onConflictDoUpdate({
+        target: syncCommands.id,
+        set: {
+          outcome: applied.outcome,
+          errorCode: applied.errorCode,
+          flags: applied.flags,
+          receivedAt: new Date(),
+          updatedAt: new Date(),
+        },
+      });
+  }
+
+  private async stored(id: string): Promise<SyncCommandResult | null> {
+    const [row] = await this.db
+      .select({
+        id: syncCommands.id,
+        outcome: syncCommands.outcome,
+        errorCode: syncCommands.errorCode,
+      })
+      .from(syncCommands)
+      .where(eq(syncCommands.id, id));
+    return row ?? null;
+  }
+
+  private async contiguousSeq(deviceId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ seq: deviceSyncStates.contiguousSeq })
+      .from(deviceSyncStates)
+      .where(eq(deviceSyncStates.deviceId, deviceId));
+    return row?.seq ?? 0;
+  }
+}

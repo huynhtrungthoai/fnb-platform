@@ -64,5 +64,10 @@
   "CASH_ACCOUNT_INACTIVE": "This fund is no longer in use.",
   "CASH_CATEGORY_MISMATCH": "The category does not fit the voucher (receipts need an income category, payments an expense one).",
   "CASH_CATEGORY_SYSTEM": "System categories cannot be changed.",
-  "CASH_ENTRY_NOT_VOIDABLE": "Only a receipt, payment or transfer not yet voided can be voided. Sales and refunds are corrected by their own documents."
+  "CASH_ENTRY_NOT_VOIDABLE": "Only a receipt, payment or transfer not yet voided can be voided. Sales and refunds are corrected by their own documents.",
+  "SYNC_SEQ_GAP": "Waiting for an earlier command of this device; it will be sent again.",
+  "SYNC_BUSY": "This device is already syncing; it will try again.",
+  "SYNC_UNKNOWN_COMMAND": "The server does not know this command. Update the POS app.",
+  "SYNC_SEQ_CONFLICT": "Two commands of this device have the same number. Ask a manager to check.",
+  "SYNC_CLOCK_SKEW": "The device clock differs from the server; the command was marked for review."
 }

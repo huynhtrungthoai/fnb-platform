@@ -64,5 +64,10 @@
   "CASH_ACCOUNT_INACTIVE": "Quỹ này đã ngừng dùng.",
   "CASH_CATEGORY_MISMATCH": "Loại thu chi không khớp với phiếu (phiếu thu cần loại thu, phiếu chi cần loại chi).",
   "CASH_CATEGORY_SYSTEM": "Loại thu chi của hệ thống không sửa được.",
-  "CASH_ENTRY_NOT_VOIDABLE": "Chỉ huỷ được phiếu thu, chi, chuyển quỹ chưa bị huỷ. Tiền bán hàng và hoàn tiền sửa bằng chứng từ của chúng."
+  "CASH_ENTRY_NOT_VOIDABLE": "Chỉ huỷ được phiếu thu, chi, chuyển quỹ chưa bị huỷ. Tiền bán hàng và hoàn tiền sửa bằng chứng từ của chúng.",
+  "SYNC_SEQ_GAP": "Đang chờ lệnh trước đó của máy; sẽ tự gửi lại.",
+  "SYNC_BUSY": "Máy đang đồng bộ ở một kết nối khác; sẽ tự thử lại.",
+  "SYNC_UNKNOWN_COMMAND": "Máy chủ không hiểu loại lệnh này. Cập nhật ứng dụng POS.",
+  "SYNC_SEQ_CONFLICT": "Hai lệnh của máy trùng số thứ tự. Báo quản lý kiểm tra.",
+  "SYNC_CLOCK_SKEW": "Giờ của máy lệch với máy chủ; lệnh đã được đánh dấu để kiểm tra."
 }

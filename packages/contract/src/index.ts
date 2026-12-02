@@ -19,4 +19,6 @@ export * from './realtime.js';
 export * from './permissions/index.js';
 export * from './roles.js';
 export * from './sync.js';
+export * from './sync-commands.js';
+export * from './sync-snapshot.js';
 export * from './users.js';
