@@ -91,5 +91,77 @@
     "change": "Đổi ảnh",
     "remove": "Bỏ ảnh",
     "uploading": "Đang tải ảnh lên"
+  },
+  "posUi": {
+    "numPad": {
+      "back": "Xoá một số",
+      "clear": "Xoá hết",
+      "clearShort": "Xoá"
+    },
+    "pin": {
+      "label": "Mã PIN",
+      "typed": "Đã nhập {{digits}} trên {{length}} số"
+    },
+    "money": {
+      "quick": "Số tiền gợi ý"
+    },
+    "quantity": {
+      "decrease": "Giảm số lượng",
+      "increase": "Tăng số lượng"
+    },
+    "cashCount": {
+      "noteLabel": "Số tờ {{note}}",
+      "total": "Tổng tiền đếm"
+    },
+    "staff": {
+      "locked": "Đã khoá"
+    },
+    "sync": {
+      "synced": "Đã đồng bộ",
+      "pending": "Chờ đồng bộ {{pending}}",
+      "failed": "Lỗi đồng bộ {{failed}}"
+    },
+    "printer": {
+      "ready": "Máy in sẵn sàng",
+      "queued": "Chờ in {{queued}}",
+      "offline": "Máy in mất kết nối",
+      "none": "Chưa có máy in"
+    },
+    "offline": {
+      "message": "Mất mạng: vẫn bán và thu tiền mặt được, đơn sẽ tự đồng bộ khi có mạng.",
+      "withPending": "Mất mạng: vẫn bán và thu tiền mặt được. {{pending}} lệnh chờ đồng bộ."
+    },
+    "network": {
+      "online": "Trực tuyến",
+      "offline": "Mất mạng"
+    },
+    "product": {
+      "soldOut": "Tạm hết",
+      "inCart": "{{name}}, đã có {{qty}} trong đơn"
+    },
+    "cart": {
+      "editOptions": "Sửa tuỳ chọn",
+      "note": "Ghi chú",
+      "discount": "Giảm giá",
+      "removeLine": "Bỏ {{name}} khỏi đơn"
+    },
+    "modifiers": {
+      "pickOneRequired": "Bắt buộc, chọn 1",
+      "pickOneOptional": "Tuỳ chọn, chọn tối đa 1",
+      "pickRange": "Chọn {{min}} đến {{max}}",
+      "pickUpTo": "Chọn tối đa {{max}}",
+      "missing": "Chưa chọn"
+    },
+    "receipt": {
+      "label": "Xem trước bill khổ {{paper}}"
+    },
+    "approval": {
+      "title": "Quản lý duyệt tại chỗ",
+      "noApprover": "Máy chưa có ai được duyệt thao tác này. Nhờ quản lý cấp quyền.",
+      "pickApprover": "Chọn người duyệt",
+      "changeApprover": "Người duyệt: {{name}} · Đổi người",
+      "pinOf": "Mã PIN của {{name}}",
+      "checking": "Đang kiểm tra PIN"
+    }
   }
 }

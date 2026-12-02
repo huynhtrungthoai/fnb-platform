@@ -91,5 +91,77 @@
     "change": "Change image",
     "remove": "Remove image",
     "uploading": "Uploading image"
+  },
+  "posUi": {
+    "numPad": {
+      "back": "Delete one digit",
+      "clear": "Clear all",
+      "clearShort": "Clear"
+    },
+    "pin": {
+      "label": "PIN",
+      "typed": "{{digits}} of {{length}} digits typed"
+    },
+    "money": {
+      "quick": "Suggested amounts"
+    },
+    "quantity": {
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity"
+    },
+    "cashCount": {
+      "noteLabel": "Notes of {{note}}",
+      "total": "Total counted"
+    },
+    "staff": {
+      "locked": "Locked"
+    },
+    "sync": {
+      "synced": "Synced",
+      "pending": "{{pending}} waiting to sync",
+      "failed": "{{failed}} sync errors"
+    },
+    "printer": {
+      "ready": "Printer ready",
+      "queued": "{{queued}} waiting to print",
+      "offline": "Printer disconnected",
+      "none": "No printer"
+    },
+    "offline": {
+      "message": "Offline: you can still sell and take cash; orders sync when the network is back.",
+      "withPending": "Offline: you can still sell and take cash. {{pending}} commands waiting to sync."
+    },
+    "network": {
+      "online": "Online",
+      "offline": "Offline"
+    },
+    "product": {
+      "soldOut": "Sold out",
+      "inCart": "{{name}}, {{qty}} in the order"
+    },
+    "cart": {
+      "editOptions": "Edit options",
+      "note": "Note",
+      "discount": "Discount",
+      "removeLine": "Remove {{name}} from the order"
+    },
+    "modifiers": {
+      "pickOneRequired": "Required, pick 1",
+      "pickOneOptional": "Optional, pick up to 1",
+      "pickRange": "Pick {{min}} to {{max}}",
+      "pickUpTo": "Pick up to {{max}}",
+      "missing": "Not chosen"
+    },
+    "receipt": {
+      "label": "{{paper}} receipt preview"
+    },
+    "approval": {
+      "title": "Manager approval",
+      "noApprover": "Nobody on this device can approve this. Ask a manager for the permission.",
+      "pickApprover": "Choose who approves",
+      "changeApprover": "Approver: {{name}} · Change",
+      "pinOf": "PIN of {{name}}",
+      "checking": "Checking the PIN"
+    }
   }
 }

@@ -35,6 +35,11 @@ export const queryClient = createQueryClient();
 | `usePermissionCatalog`, `useRoles`, `useRole`, `useCreateRole`, `useCloneRole`, `useUpdateRole`, `useRestoreRoleDefault`, `useDeleteRole` | Module nhóm quyền (M1-20). Mutation tải lại nhóm, nhân viên và `me` vì quyền của người đang dùng có thể đổi theo |
 | `useDevices`, `useRevokeDevice` | Module `devices` phía Admin (M1-21); đăng ký thiết bị chạy trên POS |
 | `useAuditLogs` | Module `audit` (M1-21): tìm nhật ký theo người, tiền tố hành động, đối tượng, khoảng thời gian, phạm vi |
+| `posDevice.register`, `posDevice.staff`, `posDevice.openSession` | POS tự đăng ký (khi quản lý đang đăng nhập trên máy) và màn khoá (header `X-Device-Token`, không gửi token phiên) (M3-16) |
+| `sync.snapshot`, `sync.push` | Snapshot offline và đẩy outbox (M3-17, M3-24). Mọi thao tác ghi của POS đi qua `sync.push` |
+| `useDeviceStaff` | Danh sách người trên màn khoá của máy (`GET /devices/staff`), không tự thử lại khi mất mạng |
+| `useOrders`, `useOrder` | Đọc đơn của chi nhánh trên server (POS-40, 41); POS tắt khi offline |
+| `useCurrentCashSession`, `useCashSessionReport` | Ca đang mở của máy và báo cáo ca (CASH-03, 07) |
 
 ## Header gửi kèm
 

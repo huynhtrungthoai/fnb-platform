@@ -7,6 +7,8 @@ import enDevices from '../locales/en/devices.json' with { type: 'json' };
 import enErrors from '../locales/en/errors.json' with { type: 'json' };
 import enMenu from '../locales/en/menu.json' with { type: 'json' };
 import enPermissions from '../locales/en/permissions.json' with { type: 'json' };
+import enPos from '../locales/en/pos.json' with { type: 'json' };
+import enPrint from '../locales/en/print.json' with { type: 'json' };
 import enRoles from '../locales/en/roles.json' with { type: 'json' };
 import enStaff from '../locales/en/staff.json' with { type: 'json' };
 import viAdmin from '../locales/vi/admin.json' with { type: 'json' };
@@ -18,6 +20,8 @@ import viDevices from '../locales/vi/devices.json' with { type: 'json' };
 import viErrors from '../locales/vi/errors.json' with { type: 'json' };
 import viMenu from '../locales/vi/menu.json' with { type: 'json' };
 import viPermissions from '../locales/vi/permissions.json' with { type: 'json' };
+import viPos from '../locales/vi/pos.json' with { type: 'json' };
+import viPrint from '../locales/vi/print.json' with { type: 'json' };
 import viRoles from '../locales/vi/roles.json' with { type: 'json' };
 import viStaff from '../locales/vi/staff.json' with { type: 'json' };
 
@@ -37,6 +41,8 @@ export const NAMESPACES = [
   'errors',
   'menu',
   'permissions',
+  'pos',
+  'print',
   'roles',
   'staff',
 ] as const;
@@ -52,6 +58,7 @@ export const resources = {
   // `admin` holds the shell, sign-in and overview of the Admin app; feature screens get their own.
   // `dev` holds the labels of the development-only component sample page.
   // `permissions` has `codes.<module>.<action>.name|description` for every permission code (06 section 3.1).
+  // `pos` holds the screens of the POS app; `print` the text printed on receipts and slips (M3-26).
   // `errors` has one key per error code of `@fnb/contract`, plus `generic` and `network`.
   vi: {
     admin: viAdmin,
@@ -63,6 +70,8 @@ export const resources = {
     errors: viErrors,
     menu: viMenu,
     permissions: viPermissions,
+    pos: viPos,
+    print: viPrint,
     roles: viRoles,
     staff: viStaff,
   },
@@ -76,6 +85,8 @@ export const resources = {
     errors: enErrors,
     menu: enMenu,
     permissions: enPermissions,
+    pos: enPos,
+    print: enPrint,
     roles: enRoles,
     staff: enStaff,
   },

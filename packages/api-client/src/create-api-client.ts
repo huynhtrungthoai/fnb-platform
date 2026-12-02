@@ -1,29 +1,37 @@
 import { createAuditApi } from './audit/audit-api';
 import { createAuthApi } from './auth/auth-api';
 import { createBranchesApi } from './branches/branches-api';
+import { createCashSessionsApi } from './cash/cash-sessions-api';
 import { createBranchMenuApi } from './catalog/branch-menu-api';
 import { createCategoriesApi } from './catalog/categories-api';
 import { createModifierGroupsApi } from './catalog/modifier-groups-api';
 import { createProductsApi } from './catalog/products-api';
 import { createDevicesApi } from './devices/devices-api';
+import { createPosDeviceApi } from './devices/pos-device-api';
 import { createHttpClient } from './http-client';
 import { createMediaApi } from './media/media-api';
+import { createOrdersApi } from './orders/orders-api';
 import { createRealtimeClient } from './realtime/realtime-client';
 import { createRolesApi } from './roles/roles-api';
+import { createSyncApi } from './sync/sync-api';
 import { createUsersApi } from './users/users-api';
 
 import type { AuditApi } from './audit/audit-api';
 import type { AuthApi } from './auth/auth-api';
 import type { BranchesApi } from './branches/branches-api';
+import type { CashSessionsApi } from './cash/cash-sessions-api';
 import type { BranchMenuApi } from './catalog/branch-menu-api';
 import type { CategoriesApi } from './catalog/categories-api';
 import type { ModifierGroupsApi } from './catalog/modifier-groups-api';
 import type { ProductsApi } from './catalog/products-api';
 import type { DevicesApi } from './devices/devices-api';
+import type { PosDeviceApi } from './devices/pos-device-api';
 import type { HttpClient, HttpClientOptions } from './http-client';
 import type { MediaApi } from './media/media-api';
+import type { OrdersApi } from './orders/orders-api';
 import type { RealtimeClient, SocketFactory } from './realtime/realtime-client';
 import type { RolesApi } from './roles/roles-api';
+import type { SyncApi } from './sync/sync-api';
 import type { UsersApi } from './users/users-api';
 
 /** The HTTP client plus the typed calls of each API module. */
@@ -40,6 +48,11 @@ export interface ApiClient {
   modifierGroups: ModifierGroupsApi;
   branchMenu: BranchMenuApi;
   media: MediaApi;
+  /** Calls the POS makes about itself: registration and the lock screen (CORE-30, 33). */
+  posDevice: PosDeviceApi;
+  sync: SyncApi;
+  orders: OrdersApi;
+  cashSessions: CashSessionsApi;
   /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
   realtime: RealtimeClient;
 }
@@ -66,6 +79,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     modifierGroups: createModifierGroupsApi(http),
     branchMenu: createBranchMenuApi(http),
     media: createMediaApi(http, options.baseUrl),
+    posDevice: createPosDeviceApi(http),
+    sync: createSyncApi(http),
+    orders: createOrdersApi(http),
+    cashSessions: createCashSessionsApi(http),
     realtime: createRealtimeClient({
       baseUrl: options.baseUrl,
       http,

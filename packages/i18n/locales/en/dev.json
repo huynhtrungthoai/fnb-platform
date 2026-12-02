@@ -113,5 +113,18 @@
     "image": "Product photo (ImageUpload)",
     "imageHint": "JPG, PNG, WebP · up to 10 MB",
     "description": "Description (Textarea)"
+  },
+  "pos": {
+    "title": "Sale components (M3)",
+    "sampleCategory": "Mains",
+    "sampleCategory2": "Drinks",
+    "sampleProduct": "Cheese hotdog",
+    "sampleProduct2": "French fries",
+    "badge": "Synced",
+    "danger": "Cancel order",
+    "cash": "Cash",
+    "qr": "QR transfer",
+    "needsNetwork": "Needs a connection",
+    "queue": "CALL NUMBER"
   }
 }

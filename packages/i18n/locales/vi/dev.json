@@ -113,5 +113,18 @@
     "image": "Ảnh món (ImageUpload)",
     "imageHint": "JPG, PNG, WebP · tối đa 10 MB",
     "description": "Mô tả (Textarea)"
+  },
+  "pos": {
+    "title": "Component bán hàng (M3)",
+    "sampleCategory": "Món chính",
+    "sampleCategory2": "Đồ uống",
+    "sampleProduct": "Hotdog phô mai",
+    "sampleProduct2": "Khoai tây chiên",
+    "badge": "Đã đồng bộ",
+    "danger": "Huỷ đơn",
+    "cash": "Tiền mặt",
+    "qr": "Chuyển khoản QR",
+    "needsNetwork": "Cần kết nối mạng",
+    "queue": "SỐ THỨ TỰ"
   }
 }

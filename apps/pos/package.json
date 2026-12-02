@@ -12,16 +12,23 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fnb/api-client": "workspace:*",
     "@fnb/contract": "workspace:*",
     "@fnb/design-tokens": "workspace:*",
     "@fnb/i18n": "workspace:*",
+    "@fnb/pos-core": "workspace:*",
     "@fnb/ui-pos": "workspace:*",
     "@fnb/utils": "workspace:*",
+    "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
+    "dexie": "catalog:",
+    "hash-wasm": "catalog:",
     "i18next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-i18next": "catalog:"
+    "react-i18next": "catalog:",
+    "workbox-window": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@fnb/config": "workspace:*",
@@ -34,10 +41,12 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "eslint": "catalog:",
+    "fake-indexeddb": "catalog:",
     "jsdom": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-pwa": "catalog:",
     "vitest": "catalog:"
   }
 }

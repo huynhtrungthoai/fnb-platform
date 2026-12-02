@@ -3,14 +3,26 @@ import { useTranslation } from 'react-i18next';
 
 import { formatMoney, resolveLocale } from '@fnb/i18n';
 import {
+  Badge,
   Button,
   Card,
+  CartLine,
+  CashCountInput,
+  CategoryTabs,
+  DangerButton,
   Dialog,
   EmptyState,
   ErrorState,
   Input,
+  MoneyInput,
+  OfflineBanner,
+  PaymentMethodTile,
+  PrinterStatus,
+  ProductTile,
+  QueueNumber,
   Skeleton,
   Spinner,
+  SyncStatus,
   toast,
 } from '@fnb/ui-pos';
 
@@ -50,6 +62,10 @@ export function DevComponentsPage({ onLocaleChange }: DevComponentsPageProps) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('HD-002');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [tab, setTab] = useState('mains');
+  const [cash, setCash] = useState(200_000);
+  const [counts, setCounts] = useState<Record<number, number>>({ 100_000: 2 });
+  const [qty, setQty] = useState(2);
 
   return (
     <main className="max-w-content-max mx-auto flex flex-col gap-6 p-6">
@@ -169,6 +185,95 @@ export function DevComponentsPage({ onLocaleChange }: DevComponentsPageProps) {
       >
         <p className="text-text-muted">{t('feedback.dialogBody')}</p>
       </Dialog>
+      <Card title={t('pos.title')}>
+        <div className="flex flex-col gap-4">
+          <CategoryTabs
+            label={t('pos.title')}
+            items={[
+              { id: 'mains', label: t('pos.sampleCategory') },
+              { id: 'drinks', label: t('pos.sampleCategory2') },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+          <div className="grid max-w-md grid-cols-2 gap-3">
+            <ProductTile
+              product={{
+                id: 'p1',
+                name: t('pos.sampleProduct'),
+                priceText: formatMoney(45_000, resolveLocale(i18n.language)),
+              }}
+              qty={qty}
+              onTap={() => {
+                setQty((current) => current + 1);
+              }}
+            />
+            <ProductTile
+              product={{
+                id: 'p2',
+                name: t('pos.sampleProduct2'),
+                priceText: formatMoney(25_000, resolveLocale(i18n.language)),
+                isSoldOut: true,
+              }}
+              onTap={() => undefined}
+            />
+          </div>
+          <ul className="max-w-md">
+            <CartLine
+              line={{
+                id: 'l1',
+                name: t('pos.sampleProduct'),
+                quantity: qty,
+                amount: 45_000 * qty,
+                isEditable: true,
+              }}
+              onQty={setQty}
+              onNote={() => undefined}
+              onRemove={() => undefined}
+            />
+          </ul>
+          <div className="flex flex-wrap items-center gap-3">
+            <SyncStatus pending={3} failed={1} />
+            <PrinterStatus state="queued" queued={2} />
+            <Badge tone="success" icon="circle-check">
+              {t('pos.badge')}
+            </Badge>
+            <DangerButton icon="trash">{t('pos.danger')}</DangerButton>
+          </div>
+          <OfflineBanner pendingCount={3} />
+          <div className="grid max-w-md grid-cols-2 gap-3">
+            <PaymentMethodTile
+              label={t('pos.cash')}
+              icon="banknote"
+              selected
+              onSelect={() => undefined}
+            />
+            <PaymentMethodTile
+              label={t('pos.qr')}
+              icon="qr"
+              selected={false}
+              onSelect={() => undefined}
+              disabledReason={t('pos.needsNetwork')}
+            />
+          </div>
+          <QueueNumber value="045" label={t('pos.queue')} />
+          <div className="max-w-md">
+            <MoneyInput
+              label={t('pos.cash')}
+              value={cash}
+              onChange={setCash}
+              quickAmounts={[200_000, 500_000]}
+            />
+          </div>
+          <div className="max-w-xl">
+            <CashCountInput
+              denominations={[500_000, 200_000, 100_000]}
+              counts={counts}
+              onChange={setCounts}
+            />
+          </div>
+        </div>
+      </Card>
     </main>
   );
 }

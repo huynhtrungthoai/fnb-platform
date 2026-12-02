@@ -2,6 +2,7 @@ import type {
   AuditLogQuery,
   BranchListQuery,
   DeviceListQuery,
+  OrderListQuery,
   ProductListQuery,
   UserListQuery,
 } from '@fnb/contract';
@@ -32,6 +33,7 @@ export const queryKeys = {
   devices: {
     all: ['devices'] as const,
     list: (query: Partial<DeviceListQuery>) => ['devices', 'list', query] as const,
+    staff: ['devices', 'staff'] as const,
   },
   catalog: {
     all: ['catalog'] as const,
@@ -43,6 +45,16 @@ export const queryKeys = {
     branchMenu: (branchId: string) => ['catalog', 'branch-menu', branchId] as const,
     snapshot: (branchId: string) => ['catalog', 'snapshot', branchId] as const,
     version: (branchId: string) => ['catalog', 'version', branchId] as const,
+  },
+  orders: {
+    all: ['orders'] as const,
+    list: (query: Partial<OrderListQuery>) => ['orders', 'list', query] as const,
+    detail: (id: string) => ['orders', 'detail', id] as const,
+  },
+  cashSessions: {
+    all: ['cash-sessions'] as const,
+    current: ['cash-sessions', 'current'] as const,
+    report: (id: string) => ['cash-sessions', 'report', id] as const,
   },
   audit: {
     all: ['audit'] as const,
