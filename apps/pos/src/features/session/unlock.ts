@@ -3,6 +3,8 @@ import { isApiError } from '@fnb/api-client';
 import { db } from '../../lib/db';
 import { isUnreachable, reportRequest } from '../../lib/network';
 import { deviceStore, loadDeviceKey } from '../device/device-store';
+import { ensureInvoiceNumberAtLeast } from '../sync/counters';
+import { createDexieOutboxStorage } from '../sync/dexie-outbox-storage';
 import { isSnapshotExpired, saveSnapshot, snapshotStore } from '../sync/snapshot-store';
 import { verifyOfflinePin } from './offline-pin';
 import {
@@ -145,7 +147,11 @@ export async function unlock(
     return { ok: false, reason: 'must_change_pin' };
   }
   try {
-    await saveSnapshot(await api.sync.snapshot(), database);
+    const snapshot = await api.sync.snapshot();
+    await saveSnapshot(snapshot, database);
+    // SYNC-06: a device whose data was wiped counts on from the server's numbers.
+    await createDexieOutboxStorage(database).ensureSeqAtLeast(snapshot.counters.lastSeq);
+    await ensureInvoiceNumberAtLeast(snapshot.counters.lastInvoiceNumber, database);
   } catch (error) {
     // The session works with the snapshot already on the device; a missing one shows an error.
     reportRequest(error);

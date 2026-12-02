@@ -194,6 +194,16 @@ POS (web/Android)                              API
 
 Việc của M3-14: (1) server xử lý theo `seq` và "thiếu số thì chờ"; trong khi máy cho lệnh của đơn khác đi trước khi một lệnh đang chờ thử lại. Server cần nhận lệnh đến sau số còn thiếu (giữ lại chờ, hoặc trả `retry`) chứ không từ chối hẳn. (2) Một lô có thể chứa nhiều lệnh của cùng đơn: khi một lệnh bị `retry`, server phải trả `retry` cho mọi lệnh sau của cùng `aggregateId` trong lô đó (không xử lý chúng), để lệnh của một đơn không bao giờ áp dụng sai thứ tự; test `outbox-ordering.test.ts` mô phỏng đúng quy tắc này.
 
+### Đồng bộ trên POS web (M3-17)
+
+| Phần | Cách làm |
+|---|---|
+| DB cục bộ | Dexie `fnb-pos` (`apps/pos/src/lib/db.ts`): bảng `kv` (đăng ký thiết bị, khoá bí mật `CryptoKey`, snapshot, bộ đếm, số lần sai PIN) và `outbox` (`id`, `&seq`, `status`). Dữ liệu đọc ra đều parse bằng Zod; dòng hỏng coi như không có |
+| Outbox | `createDexieOutboxStorage` qua `outboxStorageContract`; `append` cấp `seq` và ghi trong một transaction |
+| Đẩy lệnh | `syncEngine` (`features/sync/sync-engine.ts`): ghi outbox rồi đẩy ngay; lô 50 lệnh; mất mạng thì chờ theo giãn cách của `pos-core`, thêm một lần đẩy mỗi 30 giây và khi có mạng lại. `/sync/push` cần phiên nhân viên online: sau khi đăng nhập offline, lệnh chờ tới lần đăng nhập online kế tiếp (`needsOnlineSignIn`). Số lần sai PIN offline gửi bằng lệnh `staff.pin_failed` |
+| Snapshot | Tải khi đăng nhập online và mỗi 5 phút khi có mạng, thay cả bản (SYNC-02). Chưa dùng `/branches/:id/menu/version` vì endpoint đó cần `menu.view` mà thu ngân không có |
+| Bộ đếm | Sau mỗi lần tải snapshot: `ensureSeqAtLeast(counters.lastSeq)` và nâng bộ đếm số hoá đơn tới `counters.lastInvoiceNumber` (SYNC-06) |
+
 ### Đồng bộ trên server (M3-14)
 
 Module `apps/api/src/modules/sync`. Hai endpoint cần phiên nhân viên trên thiết bị đã đăng ký (`@Authenticated`, thiếu thiết bị: `403 DEVICE_SESSION_REQUIRED`) và làm việc ở chi nhánh của thiết bị.

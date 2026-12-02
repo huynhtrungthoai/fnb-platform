@@ -9,6 +9,7 @@ import { useStore } from '../../lib/store';
 import { SettingsBar } from '../../shared-components/settings-bar';
 import { deviceStore } from '../device/device-store';
 import { lockDevice, sessionStore } from '../session/session-store';
+import { syncEngine } from '../sync/sync-engine';
 
 import type { MenuItem } from '@fnb/ui-pos';
 import type { ReactNode } from 'react';
@@ -26,6 +27,7 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
   const device = useStore(deviceStore);
   const session = useStore(sessionStore);
   const network = useStore(networkStore);
+  const sync = useStore(syncEngine.state);
 
   const items: MenuItem[] = [
     {
@@ -44,7 +46,7 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
       branch={`${device?.branchName ?? ''} · ${device?.code ?? ''}`}
       {...(session ? { staff: session.fullName } : {})}
       network={network}
-      sync={{ pending: 0, failed: 0 }}
+      sync={{ pending: sync.waiting, failed: sync.failed }}
       end={
         <Menu
           trigger={<IconButton icon="menu" label={t('app.menu')} />}

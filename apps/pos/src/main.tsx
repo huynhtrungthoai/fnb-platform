@@ -7,6 +7,7 @@ import { ApiProvider } from '@fnb/api-client';
 
 import { loadDevice } from './features/device/device-store';
 import { loadSnapshot } from './features/sync/snapshot-store';
+import { syncEngine } from './features/sync/sync-engine';
 import { api, queryClient } from './lib/api';
 import { i18n } from './lib/i18n';
 import { watchBrowserNetwork } from './lib/network';
@@ -31,6 +32,7 @@ if (!rootElement) {
 // decide between registration, the lock screen and work without flashing.
 await Promise.all([loadDevice(), loadSnapshot()]);
 watchBrowserNetwork();
+syncEngine.start();
 
 createRoot(rootElement).render(
   <StrictMode>

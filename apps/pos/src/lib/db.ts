@@ -1,5 +1,6 @@
 import { Dexie } from 'dexie';
 
+import type { OutboxEntry } from '@fnb/pos-core';
 import type { EntityTable } from 'dexie';
 
 /** A value kept under a fixed key (device registration, counters, the device key). */
@@ -14,6 +15,8 @@ export interface KeyValueRow {
  */
 export type PosDatabase = Dexie & {
   kv: EntityTable<KeyValueRow, 'key'>;
+  /** Outbox commands (SYNC-03); `seq` is unique and given by `createDexieOutboxStorage`. */
+  outbox: EntityTable<OutboxEntry, 'id'>;
 };
 
 /** Name of the database in the browser. */
@@ -24,6 +27,7 @@ export function createPosDatabase(name: string = POS_DB_NAME): PosDatabase {
   const db = new Dexie(name) as PosDatabase;
   db.version(1).stores({
     kv: 'key',
+    outbox: 'id, &seq, status',
   });
   return db;
 }
