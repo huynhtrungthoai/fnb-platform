@@ -124,8 +124,20 @@ describe('default groups', () => {
   it('gives the sales permissions to the groups of 06 section 4.3', () => {
     const sales = (role: Parameters<typeof defaultPermissionsOf>[0]) =>
       defaultPermissionsOf(role).filter((code) => code.startsWith('order.'));
-    expect(sales('manager')).toEqual(['order.create', 'order.view']);
-    expect(sales('cashier')).toEqual(['order.create', 'order.view']);
+    expect(sales('manager')).toEqual([
+      'order.create',
+      'order.view',
+      'order.discount_item',
+      'order.discount_order',
+      'order.void_item',
+      'order.void_order',
+    ]);
+    expect(sales('cashier')).toEqual([
+      'order.create',
+      'order.view',
+      'order.discount_item',
+      'order.discount_order',
+    ]);
     expect(sales('staff')).toEqual(['order.create', 'order.view']);
     expect(sales('accountant')).toEqual(['order.view']);
     expect(sales('kitchen')).toEqual([]);

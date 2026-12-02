@@ -91,6 +91,22 @@
       "view": {
         "name": "View orders",
         "description": "See the list and details of the branch's orders."
+      },
+      "discount_item": {
+        "name": "Discount items",
+        "description": "Discount single items by percentage or amount, within the group's limit."
+      },
+      "discount_order": {
+        "name": "Discount orders",
+        "description": "Discount a whole order by percentage or amount, within the group's limit."
+      },
+      "void_item": {
+        "name": "Void sent items",
+        "description": "Void items already sent to the kitchen on an unpaid order, with a reason."
+      },
+      "void_order": {
+        "name": "Void orders",
+        "description": "Void a whole unpaid order, with a reason."
       }
     }
   }

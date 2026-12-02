@@ -54,6 +54,10 @@ export const AUDIT_ACTIONS = [
   'branch_menu.sold_out',
   'branch_menu.back_in_stock',
   'branch_menu.copy',
+  'order.discount_item',
+  'order.discount_order',
+  'order.void_item',
+  'order.void',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

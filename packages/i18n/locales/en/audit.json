@@ -24,7 +24,8 @@
     "category": "Categories",
     "product": "Products",
     "modifier_group": "Option groups",
-    "branch_menu": "Branch menu"
+    "branch_menu": "Branch menu",
+    "order": "Orders"
   },
   "columns": {
     "time": "Time",
@@ -117,6 +118,12 @@
       "sold_out": "Mark sold out",
       "back_in_stock": "Sell again",
       "copy": "Copy menu settings from another branch"
+    },
+    "order": {
+      "discount_item": "Discount an item",
+      "discount_order": "Discount an order",
+      "void_item": "Void an item sent to the kitchen",
+      "void": "Void an order"
     }
   },
   "staffTab": "Activity",

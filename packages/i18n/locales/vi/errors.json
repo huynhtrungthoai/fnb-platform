@@ -40,5 +40,10 @@
   "CALC_VERSION_MISMATCH": "Ứng dụng POS cần cập nhật để tính tiền đúng. Tải lại ứng dụng.",
   "PRICE_MISMATCH": "Giá món trên máy khác với thực đơn hiện tại.",
   "ORDER_NOT_EDITABLE": "Đơn đã thanh toán hoặc đã huỷ nên không sửa được.",
-  "INVOICE_NUMBER_TAKEN": "Số hoá đơn này đã được dùng. Đồng bộ lại máy rồi thử lại."
+  "INVOICE_NUMBER_TAKEN": "Số hoá đơn này đã được dùng. Đồng bộ lại máy rồi thử lại.",
+  "LIMIT_EXCEEDED": "Vượt hạn mức của nhóm quyền. Nhờ người có quyền duyệt.",
+  "OFFLINE_PERMISSION_VIOLATION": "Thao tác lúc mất mạng không đúng quyền hiện tại; đã ghi nhận để kiểm tra.",
+  "ORDER_PAID": "Đơn đã thanh toán nên không huỷ được. Dùng hoàn tiền.",
+  "ORDER_NOT_VOIDABLE": "Đơn này không huỷ được nữa.",
+  "ITEM_NOT_VOIDABLE": "Món này không huỷ được: món chưa gửi bếp thì xoá khỏi đơn, món đã ra thì hoàn tiền."
 }

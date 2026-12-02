@@ -40,5 +40,10 @@
   "CALC_VERSION_MISMATCH": "The POS app needs an update to price orders correctly. Reload the app.",
   "PRICE_MISMATCH": "Item prices on the device differ from the current menu.",
   "ORDER_NOT_EDITABLE": "This order has been paid or voided and can no longer be changed.",
-  "INVOICE_NUMBER_TAKEN": "This invoice number is already used. Sync the device and try again."
+  "INVOICE_NUMBER_TAKEN": "This invoice number is already used. Sync the device and try again.",
+  "LIMIT_EXCEEDED": "This goes beyond your group's limit. Ask someone with the permission to approve.",
+  "OFFLINE_PERMISSION_VIOLATION": "An offline action did not match current permissions; it was recorded for review.",
+  "ORDER_PAID": "This order has been paid and cannot be voided. Refund it instead.",
+  "ORDER_NOT_VOIDABLE": "This order can no longer be voided.",
+  "ITEM_NOT_VOIDABLE": "This item cannot be voided: remove an item not yet sent, refund an item already served."
 }

@@ -91,6 +91,22 @@
       "view": {
         "name": "Xem đơn",
         "description": "Xem danh sách và chi tiết đơn của chi nhánh."
+      },
+      "discount_item": {
+        "name": "Giảm giá món",
+        "description": "Giảm giá từng món theo % hoặc số tiền, trong hạn mức của nhóm."
+      },
+      "discount_order": {
+        "name": "Giảm giá đơn",
+        "description": "Giảm giá cả đơn theo % hoặc số tiền, trong hạn mức của nhóm."
+      },
+      "void_item": {
+        "name": "Huỷ món đã gửi bếp",
+        "description": "Huỷ món đã gửi bếp của đơn chưa thanh toán, có lý do."
+      },
+      "void_order": {
+        "name": "Huỷ đơn",
+        "description": "Huỷ cả đơn chưa thanh toán, có lý do."
       }
     }
   }

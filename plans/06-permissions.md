@@ -144,7 +144,7 @@ Khai báo trong code ở `packages/contract/src/permissions/menu.ts` (module hi�
 
 ### 4.3 Bán hàng (12)
 
-Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hiển thị `sales`), mỗi mã cùng endpoint dùng nó: `order.create`, `order.view` từ M3-08. `order.print_bill`, `order.reprint`, `order.open_drawer` khai báo khi màn hình POS cần (in và két nằm trên máy).
+Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hiển thị `sales`), mỗi mã cùng endpoint dùng nó: `order.create`, `order.view` từ M3-08; `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order` từ M3-09. `order.print_bill`, `order.reprint`, `order.open_drawer` khai báo khi màn hình POS cần (in và két nằm trên máy).
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|

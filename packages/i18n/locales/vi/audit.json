@@ -24,7 +24,8 @@
     "category": "Nhóm món",
     "product": "Món",
     "modifier_group": "Nhóm tuỳ chọn",
-    "branch_menu": "Thực đơn chi nhánh"
+    "branch_menu": "Thực đơn chi nhánh",
+    "order": "Đơn hàng"
   },
   "columns": {
     "time": "Thời gian",
@@ -117,6 +118,12 @@
       "sold_out": "Báo tạm hết",
       "back_in_stock": "Mở bán lại",
       "copy": "Sao chép cấu hình thực đơn từ chi nhánh khác"
+    },
+    "order": {
+      "discount_item": "Giảm giá món",
+      "discount_order": "Giảm giá đơn",
+      "void_item": "Huỷ món đã gửi bếp",
+      "void": "Huỷ đơn"
     }
   },
   "staffTab": "Nhật ký",

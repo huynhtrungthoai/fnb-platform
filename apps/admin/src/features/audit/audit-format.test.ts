@@ -24,7 +24,7 @@ const ROW: AuditLog = {
 describe('audit format', () => {
   it('recognises the actions it has labels for', () => {
     expect(isAuditAction('role.update')).toBe(true);
-    expect(isAuditAction('order.void')).toBe(false);
+    expect(isAuditAction('payroll.finalize')).toBe(false);
   });
 
   it('lists only the fields that changed', () => {

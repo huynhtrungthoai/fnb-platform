@@ -1,11 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import { DB } from '../../db/database.js';
-import { orderEvents, orderItemModifiers, orderItems, orders, orderSurcharges } from './schema.js';
+import {
+  orderEvents,
+  orderItemModifiers,
+  orderItems,
+  orderReasons,
+  orders,
+  orderSurcharges,
+} from './schema.js';
 
 import type { Database, Executor } from '../../db/database.js';
-import type { OrderListQuery } from '@fnb/contract';
+import type { OrderListQuery, ReasonKind } from '@fnb/contract';
 import type { SQL } from 'drizzle-orm';
 
 /** An order row. */
@@ -182,5 +189,18 @@ export class OrdersRepository {
       this.db.select({ total: count() }).from(orders).where(where),
     ]);
     return { rows, total: totals[0]?.total ?? 0 };
+  }
+
+  /** Live reasons offered at a branch: the shared ones and the branch's own (POS-24). */
+  reasons(branchId: string, kind?: ReasonKind): Promise<(typeof orderReasons.$inferSelect)[]> {
+    const conditions: SQL[] = [isNull(orderReasons.deletedAt)];
+    const scope = or(isNull(orderReasons.branchId), eq(orderReasons.branchId, branchId));
+    if (scope) conditions.push(scope);
+    if (kind) conditions.push(eq(orderReasons.kind, kind));
+    return this.db
+      .select()
+      .from(orderReasons)
+      .where(and(...conditions))
+      .orderBy(asc(orderReasons.kind), asc(orderReasons.sortOrder), asc(orderReasons.createdAt));
   }
 }

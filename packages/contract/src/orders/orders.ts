@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
 import { isoDateSchema } from '../branches.js';
+import { localizedTextSchema } from '../localized-text.js';
 import { paginationQuerySchema } from '../pagination.js';
+import { reasonKindSchema } from './order-events.js';
 import {
   discountSchema,
   ORDER_NOTE_MAX_LENGTH,
@@ -186,3 +188,63 @@ export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
 
 /** Longest reason typed for a void, discount or refund. */
 export const REASON_MAX_LENGTH = ORDER_NOTE_MAX_LENGTH;
+
+/** A reason typed or picked for a void, a discount or a refund (POS-24). */
+export const reasonInputSchema = z.object({
+  reason: z.string().trim().min(1).max(REASON_MAX_LENGTH),
+  /** The configured reason picked, if any; `reason` keeps its text as shown. */
+  reasonId: z
+    .uuid()
+    .nullish()
+    .transform((value) => value ?? null),
+});
+
+/**
+ * Body of `PUT /orders/:id/items/:itemId/discount` (POS-10) and `PUT /orders/:id/discount`
+ * (POS-11). `discount: null` removes it and needs no reason. `clientTotal`, when sent, is checked
+ * like on `PUT /orders/:id`.
+ */
+export const setDiscountSchema = z
+  .object({
+    discount: discountSchema.nullable(),
+    reason: z.string().trim().max(REASON_MAX_LENGTH).nullish(),
+    reasonId: z.uuid().nullish(),
+    clientTotal: moneyAmountSchema.optional(),
+  })
+  .transform((value) => ({
+    discount: value.discount,
+    reason: value.reason ?? null,
+    reasonId: value.reasonId ?? null,
+    clientTotal: value.clientTotal,
+  }))
+  .refine((value) => value.discount === null || (value.reason?.length ?? 0) > 0, {
+    path: ['reason'],
+    error: 'A discount needs a reason',
+  });
+
+/** Body of the discount endpoints. */
+export type SetDiscount = z.infer<typeof setDiscountSchema>;
+
+/** Body of `POST /orders/:id/items/:itemId/void` (POS-21) and `POST /orders/:id/void` (POS-22). */
+export const voidSchema = reasonInputSchema;
+
+/** Body of the void endpoints. */
+export type VoidInput = z.infer<typeof voidSchema>;
+
+/** A configured reason (POS-24). */
+export const orderReasonSchema = z.object({
+  id: z.uuid(),
+  branchId: z.uuid().nullable(),
+  kind: reasonKindSchema,
+  name: localizedTextSchema,
+  sortOrder: z.number().int(),
+});
+
+/** A configured reason. */
+export type OrderReason = z.infer<typeof orderReasonSchema>;
+
+/** Query of `GET /order-reasons`. */
+export const orderReasonQuerySchema = z.object({ kind: reasonKindSchema.optional() });
+
+/** Query of `GET /order-reasons`. */
+export type OrderReasonQuery = z.infer<typeof orderReasonQuerySchema>;

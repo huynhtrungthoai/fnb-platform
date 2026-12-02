@@ -256,6 +256,19 @@ Module `apps/api/src/modules/orders`. Mỗi thao tác chạy cùng một code ch
 | `PUT /orders/:id` | `order.create` | Thay toàn bộ giỏ của đơn `draft` + `unpaid` (`409 ORDER_NOT_EDITABLE`). Dòng giữ giảm giá theo `id`; dòng bị bỏ ra là huỷ món chưa gửi bếp (POS-20, không cần quyền) |
 | `GET /orders` | `order.view` | Lọc `businessDate`, `status`, `paymentStatus`, `orderType`, `cashSessionId`, `deviceId`, `search` (số hoá đơn, số thứ tự); phân trang (POS-40) |
 | `GET /orders/:id` | `order.view` | Đơn kèm dòng, tuỳ chọn, phụ thu |
+| `PUT /orders/:id/items/:itemId/discount` | `order.discount_item` | POS-10. `{ discount \| null, reason, reasonId?, clientTotal? }`; giảm giá cần lý do, bỏ giảm giá thì không. Chỉ đơn nháp chưa trả |
+| `PUT /orders/:id/discount` | `order.discount_order` | POS-11, như trên; % tính trên tạm tính sau khuyến mãi |
+| `POST /orders/:id/items/:itemId/void` | `order.void_item` | POS-21. `{ reason, reasonId? }`. Chỉ món `sent`/`preparing`/`ready` của đơn chưa trả (`409 ITEM_NOT_VOIDABLE`, `409 ORDER_PAID`). Món `pending` bỏ khỏi giỏ bằng `PUT /orders/:id` (POS-20); món đã ra hoặc đơn đã trả thì hoàn tiền (POS-23). Theo D-26 đơn chỉ gửi bếp sau khi trả đủ, nên endpoint này dành cho chế độ trả sau (EXT-47) |
+| `POST /orders/:id/void` | `order.void_order` | POS-22. Đơn chưa trả đồng nào (`409 ORDER_PAID`; đã hoàn tất hay đã huỷ: `409 ORDER_NOT_VOIDABLE`); có lý do |
+| `POST /orders/:id/discard` | `order.create` | Bỏ đơn nháp chưa trả ("huỷ đơn nháp không cần quyền"); đơn chuyển `voided`, không cần lý do |
+| `GET /order-reasons?kind=` | `order.view` | Lý do của chi nhánh (dùng chung + riêng). Bước seed `default order reasons` thêm 9 lý do mặc định khi bảng chưa từng có dòng; sửa ở Admin (M3-29) |
+
+Hạn mức và duyệt (06 mục 5, 6), `PermissionGate` ở `apps/api/src/modules/approvals/permission-gate.ts`:
+
+- Giảm giá so `max_discount_percent` với % giảm; giảm theo số tiền đổi ra % của tiền dòng (`gross`) hoặc tạm tính.
+- Online: thiếu quyền thì guard nhận token duyệt (`X-Approval-Token`); có quyền mà vượt hạn mức thì service dùng token đó, không có token trả `403 LIMIT_EXCEEDED` (`params.requiredPermission`, `params.limit`).
+- Offline: server kiểm tra lại bằng quyền hiện tại của người làm; sai quyền hoặc vượt hạn mức mà không có người duyệt hợp lệ (`approval.approverUserId` có quyền tại chi nhánh, khác người làm) thì vẫn nhận và gắn cờ `OFFLINE_PERMISSION_VIOLATION`.
+- Mỗi lần giảm giá, huỷ món, huỷ đơn ghi `order_events` (người làm, người duyệt, lý do) và audit log (`order.discount_item`, `order.discount_order`, `order.void_item`, `order.void`) trong cùng transaction.
 
 Server kiểm chứng (12 "Kiểm chứng ở server"):
 
