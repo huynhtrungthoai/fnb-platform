@@ -1,5 +1,6 @@
 import { uuidv7 } from '@fnb/utils';
 
+import { cashAccounts, cashSessions } from '../modules/cash/schema.js';
 import {
   categories,
   modifierGroups,
@@ -154,4 +155,30 @@ export function coffeeLine(menu: TestMenu, quantity = 1, id = uuidv7()): OrderLi
 /** Next invoice number of a device in tests. */
 export function invoiceNumber(deviceCode: string, number: number): string {
   return `${deviceCode}-${String(number).padStart(6, '0')}`;
+}
+
+/** Opens a cashier session on a device straight in the database (the API comes with M3-12). */
+export async function openCashSession(
+  test: TestApp,
+  input: { branchId: string; deviceId: string; userId: string; openingFloat?: number },
+): Promise<{ sessionId: string; accountId: string }> {
+  const [account] = await test.db
+    .insert(cashAccounts)
+    .values({ branchId: input.branchId, kind: 'drawer', name: 'Két', deviceId: input.deviceId })
+    .onConflictDoNothing()
+    .returning({ id: cashAccounts.id });
+  const [session] = await test.db
+    .insert(cashSessions)
+    .values({
+      branchId: input.branchId,
+      deviceId: input.deviceId,
+      cashAccountId: account?.id ?? '',
+      status: 'open',
+      businessDate: '2026-12-02',
+      openedBy: input.userId,
+      openedAt: new Date(),
+      openingFloat: input.openingFloat ?? 0,
+    })
+    .returning({ id: cashSessions.id });
+  return { sessionId: session?.id ?? '', accountId: account?.id ?? '' };
 }

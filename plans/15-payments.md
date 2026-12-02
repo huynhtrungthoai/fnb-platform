@@ -66,6 +66,24 @@ Tạo ở M3-07, module `payments` (`apps/api/src/modules/payments/schema.ts`). 
 | `refunds` | `order_id`, `method`, `amount`, `is_full`, `reason` (+ `reason_id`), `return_to_stock`, `approved_by`, `cash_session_id`, `is_offline` |
 | `refund_items` | món và số lượng của lần hoàn một phần, số tiền từng dòng |
 
+## API thanh toán (M3-10 →)
+
+Module `apps/api/src/modules/payments`; số tiền của đơn đổi qua `OrderSettlementService` của module `orders`, sổ quỹ qua `CashLedgerService` của module `cash`.
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `POST /orders/:id/payments` | `payment.take` | Body `createPaymentSchema`: `id` do POS sinh (gửi lại không tính hai lần), `method`, `amount` (> 0, ≤ số còn phải trả: `409 PAYMENT_EXCEEDS_DUE`), `tendered` (chỉ tiền mặt; `400 CASH_TENDERED_TOO_LOW` khi < `amount + tipAmount`; tiền thừa = `tendered − amount − tip`), `tipAmount` (PAY-05), `reference`. Trả lại đơn |
+| `GET /orders/:id/payments` | `order.view` | Các lần thanh toán của đơn |
+
+| Quy tắc | Chi tiết |
+|---|---|
+| Ca | Cần phiên trên thiết bị có ca `open` (`409 CASH_SESSION_REQUIRED`). Thanh toán ghi `cash_session_id` của ca; đơn chưa thuộc ca nào thì nhận ca đó |
+| Phương thức | `qr` chờ M5 (`409 PAYMENT_METHOD_UNAVAILABLE`); dòng `branch_payment_methods` có `is_enabled = false` cũng vậy. `bank_transfer` ghi tay nên `is_unreconciled = true` |
+| Trạng thái đơn | `payment_status` tính bằng `derivePaymentStatus`. Trả đủ thì đơn nháp chuyển `sent`, món `pending` chuyển `sent`, ghi `paid_at` (D-26). Đơn đã trả đủ hoặc đã huỷ: `409 ORDER_NOT_PAYABLE` |
+| Sổ quỹ (CASH-24) | Tiền mặt: dòng `sale` (+ dòng `tip` nếu có) vào két của ca. Phương thức khác: vào quỹ đặt ở `branch_payment_methods.cash_account_id`, không có thì quỹ `bank` đầu tiên của chi nhánh, không có quỹ nào thì không ghi sổ. Loại thu chi của hệ thống (`sale`, `tip`…) tự tạo khi dùng lần đầu |
+| Làm tròn | Chưa có cấu hình bước và chiều làm tròn (câu hỏi mở của 12), nên `rounding_amount = 0` |
+| Offline | Tiền đã thu thật nên luôn được ghi; các lỗi trên thành cờ trên đơn (M3-14) |
+
 ## Mã quyền
 
 `payment.take`, `payment.confirm_manual`, `payment.refund`, `payment.reconcile`, `payment.manage_methods`.

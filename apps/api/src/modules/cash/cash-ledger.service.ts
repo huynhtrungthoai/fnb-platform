@@ -1,0 +1,186 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, asc, eq, sql } from 'drizzle-orm';
+
+import { uuidv7 } from '@fnb/utils';
+
+import { DB } from '../../db/database.js';
+import {
+  cashAccountBalances,
+  cashAccounts,
+  cashCategories,
+  cashEntries,
+  cashSessions,
+} from './schema.js';
+
+import type { Database, Executor } from '../../db/database.js';
+import type { CashCategoryKind, CashEntryKind, LocalizedText } from '@fnb/contract';
+
+/** A cashier session row. */
+export type CashSessionRow = typeof cashSessions.$inferSelect;
+/** A fund row. */
+export type CashAccountRow = typeof cashAccounts.$inferSelect;
+/** A cash book row. */
+export type CashEntryRow = typeof cashEntries.$inferSelect;
+
+/** Categories the system books automatic lines to (CASH-21, 24). Created on first use. */
+export const SYSTEM_CATEGORIES = {
+  sale: { kind: 'income', name: { vi: 'Bán hàng', en: 'Sales' } },
+  refund: { kind: 'expense', name: { vi: 'Hoàn tiền', en: 'Refunds' } },
+  tip: { kind: 'income', name: { vi: 'Tiền tip', en: 'Tips' } },
+  pay_in: { kind: 'income', name: { vi: 'Nộp tiền vào két', en: 'Cash in' } },
+  pay_out: { kind: 'expense', name: { vi: 'Rút tiền khỏi két', en: 'Cash out' } },
+  transfer: { kind: 'income', name: { vi: 'Chuyển quỹ', en: 'Transfer between funds' } },
+} as const satisfies Record<string, { kind: CashCategoryKind; name: LocalizedText }>;
+
+/** Code of a system category. */
+export type SystemCategoryCode = keyof typeof SYSTEM_CATEGORIES;
+
+/** One line to add to the cash book. */
+export interface NewCashEntry {
+  branchId: string;
+  cashAccountId: string;
+  cashSessionId: string | null;
+  kind: CashEntryKind;
+  /** Signed: > 0 money in, < 0 money out. */
+  amount: number;
+  categoryId?: string | null;
+  systemCategory?: SystemCategoryCode;
+  voucherId?: string;
+  sourceType?: string | null;
+  sourceId?: string | null;
+  counterparty?: string | null;
+  note?: string | null;
+  attachmentMediaId?: string | null;
+  reversesEntryId?: string | null;
+  isOffline: boolean;
+  businessDate: string;
+  occurredAt: Date;
+  createdBy: string | null;
+}
+
+/**
+ * The cash book and the drawer of each session (14). The only writer of `cash_entries` and of
+ * the balances: every line is appended together with its fund's balance, in the caller's
+ * transaction (04 rule 7). Other modules book sales and refunds through here.
+ */
+@Injectable()
+export class CashLedgerService {
+  constructor(@Inject(DB) private readonly db: Database) {}
+
+  /** The open session of a device, if any. */
+  async findOpenSession(
+    deviceId: string,
+    executor: Executor = this.db,
+  ): Promise<CashSessionRow | undefined> {
+    const [row] = await executor
+      .select()
+      .from(cashSessions)
+      .where(and(eq(cashSessions.deviceId, deviceId), eq(cashSessions.status, 'open')));
+    return row;
+  }
+
+  async findSession(
+    id: string,
+    executor: Executor = this.db,
+    forUpdate = false,
+  ): Promise<CashSessionRow | undefined> {
+    const query = executor.select().from(cashSessions).where(eq(cashSessions.id, id));
+    const [row] = forUpdate ? await query.for('update') : await query;
+    return row;
+  }
+
+  async findAccount(id: string, executor: Executor = this.db): Promise<CashAccountRow | undefined> {
+    const [row] = await executor.select().from(cashAccounts).where(eq(cashAccounts.id, id));
+    return row;
+  }
+
+  /** The first active bank account of a branch: where non-cash money goes by default (14). */
+  async defaultBankAccount(
+    branchId: string,
+    executor: Executor = this.db,
+  ): Promise<CashAccountRow | undefined> {
+    const [row] = await executor
+      .select()
+      .from(cashAccounts)
+      .where(
+        and(
+          eq(cashAccounts.branchId, branchId),
+          eq(cashAccounts.kind, 'bank'),
+          eq(cashAccounts.isActive, true),
+        ),
+      )
+      .orderBy(asc(cashAccounts.createdAt))
+      .limit(1);
+    return row;
+  }
+
+  /** Id of a system category, created the first time it is needed. */
+  async systemCategoryId(code: SystemCategoryCode, executor: Executor = this.db): Promise<string> {
+    const definition = SYSTEM_CATEGORIES[code];
+    await executor
+      .insert(cashCategories)
+      .values({ code, kind: definition.kind, name: definition.name })
+      .onConflictDoNothing({ target: cashCategories.code });
+    const [row] = await executor
+      .select({ id: cashCategories.id })
+      .from(cashCategories)
+      .where(eq(cashCategories.code, code));
+    return row?.id ?? '';
+  }
+
+  /** Appends one line and moves the fund's balance by its amount. */
+  async post(tx: Executor, entry: NewCashEntry): Promise<CashEntryRow> {
+    const categoryId =
+      entry.categoryId ??
+      (entry.systemCategory ? await this.systemCategoryId(entry.systemCategory, tx) : null);
+    const [row] = await tx
+      .insert(cashEntries)
+      .values({
+        branchId: entry.branchId,
+        cashAccountId: entry.cashAccountId,
+        cashSessionId: entry.cashSessionId,
+        kind: entry.kind,
+        categoryId,
+        amount: entry.amount,
+        voucherId: entry.voucherId ?? uuidv7(),
+        sourceType: entry.sourceType ?? null,
+        sourceId: entry.sourceId ?? null,
+        counterparty: entry.counterparty ?? null,
+        note: entry.note ?? null,
+        attachmentMediaId: entry.attachmentMediaId ?? null,
+        reversesEntryId: entry.reversesEntryId ?? null,
+        isOffline: entry.isOffline,
+        businessDate: entry.businessDate,
+        occurredAt: entry.occurredAt,
+        createdBy: entry.createdBy,
+      })
+      .returning();
+    await tx
+      .insert(cashAccountBalances)
+      .values({
+        cashAccountId: entry.cashAccountId,
+        branchId: entry.branchId,
+        balance: entry.amount,
+      })
+      .onConflictDoUpdate({
+        target: cashAccountBalances.cashAccountId,
+        set: {
+          balance: sql`${cashAccountBalances.balance} + ${entry.amount}`,
+          updatedAt: new Date(),
+        },
+      });
+    if (!row) {
+      throw new Error('cash entry was not written');
+    }
+    return row;
+  }
+
+  /** Lines of a session, oldest first. */
+  sessionEntries(sessionId: string, executor: Executor = this.db): Promise<CashEntryRow[]> {
+    return executor
+      .select()
+      .from(cashEntries)
+      .where(eq(cashEntries.cashSessionId, sessionId))
+      .orderBy(asc(cashEntries.occurredAt), asc(cashEntries.id));
+  }
+}

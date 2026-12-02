@@ -2,7 +2,8 @@
   "modules": {
     "foundation": "Nền tảng",
     "menu": "Thực đơn",
-    "sales": "Bán hàng"
+    "sales": "Bán hàng",
+    "payments": "Thanh toán"
   },
   "labels": {
     "sensitive": "Nhạy cảm",
@@ -107,6 +108,12 @@
       "void_order": {
         "name": "Huỷ đơn",
         "description": "Huỷ cả đơn chưa thanh toán, có lý do."
+      }
+    },
+    "payment": {
+      "take": {
+        "name": "Nhận thanh toán",
+        "description": "Nhận tiền của đơn bằng tiền mặt và các phương thức khác, ghi tiền tip."
       }
     }
   }

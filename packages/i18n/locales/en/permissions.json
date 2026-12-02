@@ -2,7 +2,8 @@
   "modules": {
     "foundation": "Foundation",
     "menu": "Menu",
-    "sales": "Sales"
+    "sales": "Sales",
+    "payments": "Payments"
   },
   "labels": {
     "sensitive": "Sensitive",
@@ -107,6 +108,12 @@
       "void_order": {
         "name": "Void orders",
         "description": "Void a whole unpaid order, with a reason."
+      }
+    },
+    "payment": {
+      "take": {
+        "name": "Take payments",
+        "description": "Take money for orders in cash and other methods, record tips."
       }
     }
   }

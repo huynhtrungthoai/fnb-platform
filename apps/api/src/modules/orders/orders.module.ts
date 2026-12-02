@@ -9,6 +9,7 @@ import {
   OrderReasonsController,
 } from './order-adjustments.controller.js';
 import { OrderAdjustmentsService } from './order-adjustments.service.js';
+import { OrderSettlementService } from './order-settlement.service.js';
 import { OrdersController } from './orders.controller.js';
 import { OrdersRepository } from './orders.repository.js';
 import { OrdersService } from './orders.service.js';
@@ -17,7 +18,7 @@ import { OrdersService } from './orders.service.js';
 @Module({
   imports: [ApprovalsModule, BranchesModule, CatalogModule, RealtimeModule],
   controllers: [OrdersController, OrderAdjustmentsController, OrderReasonsController],
-  providers: [OrdersRepository, OrdersService, OrderAdjustmentsService],
-  exports: [OrdersService, OrderAdjustmentsService],
+  providers: [OrdersRepository, OrdersService, OrderAdjustmentsService, OrderSettlementService],
+  exports: [OrdersService, OrderAdjustmentsService, OrderSettlementService],
 })
 export class OrdersModule {}

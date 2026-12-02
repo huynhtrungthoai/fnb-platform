@@ -45,5 +45,10 @@
   "OFFLINE_PERMISSION_VIOLATION": "Thao tác lúc mất mạng không đúng quyền hiện tại; đã ghi nhận để kiểm tra.",
   "ORDER_PAID": "Đơn đã thanh toán nên không huỷ được. Dùng hoàn tiền.",
   "ORDER_NOT_VOIDABLE": "Đơn này không huỷ được nữa.",
-  "ITEM_NOT_VOIDABLE": "Món này không huỷ được: món chưa gửi bếp thì xoá khỏi đơn, món đã ra thì hoàn tiền."
+  "ITEM_NOT_VOIDABLE": "Món này không huỷ được: món chưa gửi bếp thì xoá khỏi đơn, món đã ra thì hoàn tiền.",
+  "CASH_SESSION_REQUIRED": "Mở ca thu ngân trên máy này trước khi nhận tiền.",
+  "PAYMENT_METHOD_UNAVAILABLE": "Chi nhánh chưa nhận phương thức thanh toán này.",
+  "PAYMENT_EXCEEDS_DUE": "Số tiền lớn hơn số còn phải trả của đơn.",
+  "CASH_TENDERED_TOO_LOW": "Tiền khách đưa ít hơn số phải trả.",
+  "ORDER_NOT_PAYABLE": "Đơn đã trả đủ hoặc đã huỷ nên không nhận thêm tiền."
 }

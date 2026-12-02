@@ -188,6 +188,8 @@ Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hi
 
 ### 4.6 Thanh toán (15)
 
+Khai báo trong code ở `packages/contract/src/permissions/payments.ts` (module hiển thị `payments`): `payment.take` từ M3-10; các mã còn lại cùng QR và đối soát (M5) và cấu hình phương thức (M3-29).
+
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
 | `payment.take` | Nhận thanh toán | ● | ● | | | | | |
