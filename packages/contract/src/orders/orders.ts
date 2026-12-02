@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { isoDateSchema } from '../branches.js';
 import { localizedTextSchema } from '../localized-text.js';
 import { paginationQuerySchema } from '../pagination.js';
-import { reasonKindSchema } from './order-events.js';
+import { orderEventTypeSchema, reasonKindSchema } from './order-events.js';
 import {
   discountSchema,
   ORDER_NOTE_MAX_LENGTH,
@@ -192,6 +192,57 @@ export const orderSummarySchema = orderSchema.omit({ lines: true, surcharges: tr
 /** One row of the order list. */
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
 
+/** One row of `GET /orders`: the summary with who sold it and on which device (Admin BH1). */
+export const orderListItemSchema = orderSummarySchema.extend({
+  createdByName: z.string().nullable(),
+  deviceCode: z.string().nullable(),
+});
+
+/** One row of `GET /orders`. */
+export type OrderListItem = z.infer<typeof orderListItemSchema>;
+
+/** Query of `GET /orders/day-summary` (Admin BH1): one business day of the working branch. */
+export const orderDaySummaryQuerySchema = z.object({ businessDate: isoDateSchema });
+
+/** Query of `GET /orders/day-summary`. */
+export type OrderDaySummaryQuery = z.infer<typeof orderDaySummaryQuerySchema>;
+
+/** Key figures of one business day (Admin BH1 stat cards). */
+export const orderDaySummarySchema = z.object({
+  businessDate: isoDateSchema,
+  /** Orders with money taken. */
+  paidOrders: z.number().int(),
+  /** Money kept: paid minus refunded, tips and rounding excluded. */
+  collected: z.number().int(),
+  /** Paid orders still at the kitchen (`sent`). */
+  inKitchen: z.number().int(),
+  /** Orders voided with a reason (POS-22); discarded drafts are not counted. */
+  voided: z.number().int(),
+  /** Orders with a refund, in full or in part. */
+  refunded: z.number().int(),
+});
+
+/** Key figures of one business day. */
+export type OrderDaySummary = z.infer<typeof orderDaySummarySchema>;
+
+/** One entry of an order's history (`GET /orders/:id/events`), with names to show. */
+export const orderEventSchema = z.object({
+  id: z.uuid(),
+  type: orderEventTypeSchema,
+  actorUserId: z.uuid().nullable(),
+  actorName: z.string().nullable(),
+  approverUserId: z.uuid().nullable(),
+  approverName: z.string().nullable(),
+  deviceId: z.uuid().nullable(),
+  reason: z.string().nullable(),
+  data: z.record(z.string(), z.unknown()).nullable(),
+  isOffline: z.boolean(),
+  occurredAt: z.iso.datetime(),
+});
+
+/** One entry of an order's history. */
+export type OrderEvent = z.infer<typeof orderEventSchema>;
+
 /** Query of `GET /orders` (POS-40): the branch comes from `X-Branch-Id`. */
 export const orderListQuerySchema = paginationQuerySchema.extend({
   businessDate: isoDateSchema.optional(),
@@ -200,7 +251,7 @@ export const orderListQuerySchema = paginationQuerySchema.extend({
   orderType: orderTypeSchema.optional(),
   cashSessionId: z.uuid().optional(),
   deviceId: z.uuid().optional(),
-  /** Invoice number or call number, or part of it. */
+  /** Invoice number, call number or customer phone, or part of one. */
   search: z.string().trim().max(40).optional(),
 });
 

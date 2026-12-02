@@ -60,6 +60,13 @@ Code POS web làm theo các màn trên; những điểm dưới đây khác mock
 | `pos-close-shift` | Người không có `cash.view_expected` không thấy tiền dự kiến nhưng vẫn phải ghi chú khi có chênh lệch (D-47) |
 | `pos-printers` | Thêm kết nối "Xem trước trên màn hình" và cảnh báo LAN/Bluetooth chưa dùng được trên web (chờ M3-00) |
 
+### Admin M3 (M3-27 →): chỗ code khác mockup, chờ sửa trên canvas
+
+| Màn | Khác biệt |
+|---|---|
+| `admin-orders` | Chưa có "Xuất Excel" (M7, `report.export`); nguồn chỉ có POS kèm mã máy (kênh khách ở GĐ 3); bộ lọc ngày là ô chọn ngày kinh doanh; thẻ "Đang ở bếp" không có số phiếu quá giờ (M4) |
+| `admin-order-detail` | Chỉ xem: không có nút "Hoàn tiền" và "In lại bill" (hoàn tiền mặt cần két của ca trên POS, hoàn chuyển khoản ở M5, in lại trên POS); chưa có khối "Phiếu chế biến" (M4); thêm khối "Hoàn tiền" và cột người duyệt trong lịch sử |
+
 ## Web · `@fnb/ui-web` (Admin + web khách)
 
 | File | Nội dung | Kích thước |

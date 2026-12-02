@@ -22,6 +22,8 @@ import { Route as AppMenuPreviewRouteImport } from './routes/_app/menu-preview'
 import { Route as AppModifierGroupsRouteImport } from './routes/_app/modifier-groups'
 import { Route as AppNotePresetsRouteImport } from './routes/_app/note-presets'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
+import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index'
+import { Route as AppOrdersIdRouteImport } from './routes/_app/orders/$id'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products/index'
 import { Route as AppProductsIdRouteImport } from './routes/_app/products/$id'
 import { Route as AppProductsNewRouteImport } from './routes/_app/products/new'
@@ -96,6 +98,16 @@ const DevComponentsRoute = DevComponentsRouteImport.update({
   path: '/dev/components',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppOrdersIndexRoute = AppOrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrdersIdRoute = AppOrdersIdRouteImport.update({
+  id: '/orders/$id',
+  path: '/orders/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
@@ -155,12 +167,14 @@ export interface FileRoutesByFullPath {
   '/modifier-groups': typeof AppModifierGroupsRoute
   '/note-presets': typeof AppNotePresetsRoute
   '/dev/components': typeof DevComponentsRoute
+  '/orders/$id': typeof AppOrdersIdRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/new': typeof AppProductsNewRoute
   '/roles/$id': typeof AppRolesIdRoute
   '/roles/compare': typeof AppRolesCompareRoute
   '/roles/new': typeof AppRolesNewRoute
   '/staff/$id': typeof AppStaffIdRoute
+  '/orders/': typeof AppOrdersIndexRoute
   '/products/': typeof AppProductsIndexRoute
   '/roles/': typeof AppRolesIndexRoute
   '/staff/': typeof AppStaffIndexRoute
@@ -178,12 +192,14 @@ export interface FileRoutesByTo {
   '/note-presets': typeof AppNotePresetsRoute
   '/dev/components': typeof DevComponentsRoute
   '/': typeof AppIndexRoute
+  '/orders/$id': typeof AppOrdersIdRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/new': typeof AppProductsNewRoute
   '/roles/$id': typeof AppRolesIdRoute
   '/roles/compare': typeof AppRolesCompareRoute
   '/roles/new': typeof AppRolesNewRoute
   '/staff/$id': typeof AppStaffIdRoute
+  '/orders': typeof AppOrdersIndexRoute
   '/products': typeof AppProductsIndexRoute
   '/roles': typeof AppRolesIndexRoute
   '/staff': typeof AppStaffIndexRoute
@@ -203,12 +219,14 @@ export interface FileRoutesById {
   '/_app/note-presets': typeof AppNotePresetsRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/orders/$id': typeof AppOrdersIdRoute
   '/_app/products/$id': typeof AppProductsIdRoute
   '/_app/products/new': typeof AppProductsNewRoute
   '/_app/roles/$id': typeof AppRolesIdRoute
   '/_app/roles/compare': typeof AppRolesCompareRoute
   '/_app/roles/new': typeof AppRolesNewRoute
   '/_app/staff/$id': typeof AppStaffIdRoute
+  '/_app/orders/': typeof AppOrdersIndexRoute
   '/_app/products/': typeof AppProductsIndexRoute
   '/_app/roles/': typeof AppRolesIndexRoute
   '/_app/staff/': typeof AppStaffIndexRoute
@@ -228,12 +246,14 @@ export interface FileRouteTypes {
     | '/modifier-groups'
     | '/note-presets'
     | '/dev/components'
+    | '/orders/$id'
     | '/products/$id'
     | '/products/new'
     | '/roles/$id'
     | '/roles/compare'
     | '/roles/new'
     | '/staff/$id'
+    | '/orders/'
     | '/products/'
     | '/roles/'
     | '/staff/'
@@ -251,12 +271,14 @@ export interface FileRouteTypes {
     | '/note-presets'
     | '/dev/components'
     | '/'
+    | '/orders/$id'
     | '/products/$id'
     | '/products/new'
     | '/roles/$id'
     | '/roles/compare'
     | '/roles/new'
     | '/staff/$id'
+    | '/orders'
     | '/products'
     | '/roles'
     | '/staff'
@@ -275,12 +297,14 @@ export interface FileRouteTypes {
     | '/_app/note-presets'
     | '/dev/components'
     | '/_app/'
+    | '/_app/orders/$id'
     | '/_app/products/$id'
     | '/_app/products/new'
     | '/_app/roles/$id'
     | '/_app/roles/compare'
     | '/_app/roles/new'
     | '/_app/staff/$id'
+    | '/_app/orders/'
     | '/_app/products/'
     | '/_app/roles/'
     | '/_app/staff/'
@@ -386,6 +410,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevComponentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/orders/': {
+      id: '/_app/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof AppOrdersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/orders/$id': {
+      id: '/_app/orders/$id'
+      path: '/orders/$id'
+      fullPath: '/orders/$id'
+      preLoaderRoute: typeof AppOrdersIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/products/': {
       id: '/_app/products/'
       path: '/products'
@@ -462,12 +500,14 @@ interface AppRouteChildren {
   AppModifierGroupsRoute: typeof AppModifierGroupsRoute
   AppNotePresetsRoute: typeof AppNotePresetsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppOrdersIdRoute: typeof AppOrdersIdRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
   AppProductsNewRoute: typeof AppProductsNewRoute
   AppRolesIdRoute: typeof AppRolesIdRoute
   AppRolesCompareRoute: typeof AppRolesCompareRoute
   AppRolesNewRoute: typeof AppRolesNewRoute
   AppStaffIdRoute: typeof AppStaffIdRoute
+  AppOrdersIndexRoute: typeof AppOrdersIndexRoute
   AppProductsIndexRoute: typeof AppProductsIndexRoute
   AppRolesIndexRoute: typeof AppRolesIndexRoute
   AppStaffIndexRoute: typeof AppStaffIndexRoute
@@ -483,12 +523,14 @@ const AppRouteChildren: AppRouteChildren = {
   AppModifierGroupsRoute: AppModifierGroupsRoute,
   AppNotePresetsRoute: AppNotePresetsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppOrdersIdRoute: AppOrdersIdRoute,
   AppProductsIdRoute: AppProductsIdRoute,
   AppProductsNewRoute: AppProductsNewRoute,
   AppRolesIdRoute: AppRolesIdRoute,
   AppRolesCompareRoute: AppRolesCompareRoute,
   AppRolesNewRoute: AppRolesNewRoute,
   AppStaffIdRoute: AppStaffIdRoute,
+  AppOrdersIndexRoute: AppOrdersIndexRoute,
   AppProductsIndexRoute: AppProductsIndexRoute,
   AppRolesIndexRoute: AppRolesIndexRoute,
   AppStaffIndexRoute: AppStaffIndexRoute,

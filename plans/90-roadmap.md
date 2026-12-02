@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-02**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 30/38 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 31/38 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -186,7 +186,7 @@ POS web
 - [~] **M3-31** POS: màn hình Máy in (thêm Bluetooth/LAN, khổ K57/K80, gán vai trò, in thử, trạng thái, tự kết nối lại, hàng đợi in) — PRINT-10 → 18 — ***đã làm**: `/printers` (danh sách, thêm/sửa/gỡ, khổ, kiểu dựng lệnh, vai trò bill chính/dự phòng, ngăn kéo, in thử, kết nối lại, hàng đợi in với in lại/chuyển máy dự phòng/huỷ), `PrinterStatus` mở màn này; **còn lại**: quét và ghép Bluetooth, in LAN thật, trạng thái hết giấy/mở nắp, tự kết nối lại theo sự kiện của máy in — chờ M3-00; cấu hình máy in lưu trên thiết bị, chưa đồng bộ lên server (M3-29)*
 
 Admin
-- [ ] **M3-27** Danh sách đơn và chi tiết
+- [x] **M3-27** Danh sách đơn và chi tiết — *`/orders` (số liệu ngày, lọc, bảng) và `/orders/$id` (chỉ xem: món, tiền, thu, hoàn, lịch sử); API thêm `/orders/day-summary`, `/orders/:id/events`, tên người tạo và mã máy trong danh sách; thiết kế ở 12 mục "Admin (M3-27)"*
 - [ ] **M3-28** Ca thu ngân và duyệt; sổ quỹ, phiếu thu chi
 - [ ] **M3-29** Cấu hình: lý do huỷ, phương thức thanh toán, máy in theo chi nhánh — CORE-32
 - [ ] **M3-32** Mẫu in theo chi nhánh: bật/tắt khối, nội dung hai ngôn ngữ, tuỳ chọn, xem trước K57/K80 trên Admin và POS — PRINT-03, 21 → 23
@@ -446,3 +446,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | Xong M3-36 (D-53): khai báo `order.print_bill` (QL, TN), `order.reprint` (QL, TN; nhạy cảm, duyệt tại chỗ được), `order.open_drawer` (QL, TN; nhạy cảm) cùng ba endpoint ghi nhận và ba lệnh outbox; `order_events` thêm loại `printed`, `reprinted` (chèn theo id máy sinh nên gửi lại không ghi hai lần), audit `order.reprint`, `cash_drawer.open`. POS: bill tự in và "In tạm tính" cần `order.print_bill` và ghi `order.print` (tạm tính gửi đơn lên outbox trước), "In lại" ở màn Thanh toán xong và chi tiết đơn qua `useReprint` (thiếu `order.reprint` thì `ApprovalDialog`), nút "Mở két" có lý do ở màn Ca. `printer.manage` để tới M3-29 vì script đòi một endpoint dùng nó; màn Máy in của POS vẫn tạm dùng `device.manage` tới lúc đó. |
 | 2026-12-02 | Xong M3-37 (D-54): màn thanh toán có nút "Thêm tip" và ô "Tiền tip" (số gợi ý), tip cộng vào số khách trả và trừ vào tiền thừa, không vào tổng đơn; `payment.create` mang `tipAmount`; `pos-core` in dòng Tip trên bill (`BillData.tipAmount`) và "Tip tiền mặt" trên báo cáo ca (`cashTips`); xem nhanh ca hiện tip, tiền mặt dự kiến cộng tip tiền mặt cho khớp sổ quỹ của server. Mockup `pos-payment` vẽ thêm ô tip trong repo. |
 | 2026-12-02 | Xong M3-38 (D-55): bảng `note_presets` (tên vi/en tối đa 40 ký tự, thứ tự, ẩn khỏi POS, xoá mềm, trigger tăng phiên bản thực đơn mọi chi nhánh), API `/note-presets` (xem: `menu.view`; sửa: `menu.manage`; audit `note_preset.*`), snapshot thực đơn kèm `notePresets`, bước seed 6 ghi chú mặc định. Admin: màn "Ghi chú mẫu" (kéo thả, thêm/sửa, ẩn, xoá có xác nhận). POS: `ChipGroup` "Ghi chú nhanh" trong hộp chọn món và hộp ghi chú của dòng giỏ; chạm chip ghép chữ tiếng Việt của mẫu vào ghi chú, không vượt 200 ký tự. Mockup: `pos-modifier` thêm ô ghi chú tự do, `spec-pos` thêm `ChipGroup`, màn mới `admin-note-presets` (chỉ trong repo). |
+| 2026-12-02 | Xong M3-27: Admin có nhóm menu "Bán hàng" với màn Đơn hàng (bốn thẻ số liệu của ngày kinh doanh, lọc theo ngày, loại đơn, thanh toán, chế biến, tìm số TT/mã đơn/SĐT, bảng có tên người tạo và mã máy) và Chi tiết đơn (chỉ xem: món, tiền gồm tip và làm tròn, thông tin, cờ cần kiểm tra, các lần thu, hoàn, lịch sử có người duyệt). API: `GET /orders/day-summary`, `GET /orders/:id/events`, `GET /orders` thêm `createdByName`, `deviceCode` và tìm theo SĐT. Namespace i18n mới `sales`. Lệch mockup (ghi ở README): chưa xuất Excel, không có hoàn tiền và in lại trên Admin, chưa có phiếu chế biến. |

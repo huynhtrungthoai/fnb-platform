@@ -1,9 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 
 import { DB } from '../../db/database.js';
 import { cashSessions } from '../cash/schema.js';
 import { devices } from '../devices/schema.js';
+import { users } from '../users/schema.js';
 import {
   invoiceCounters,
   orderEvents,
@@ -160,13 +162,56 @@ export class OrdersRepository {
     return rows.length > 0;
   }
 
-  /** History of an order, oldest first. */
-  events(orderId: string): Promise<(typeof orderEvents.$inferSelect)[]> {
-    return this.db
-      .select()
+  /** History of an order, oldest first, with the names of who did and who approved. */
+  async events(
+    orderId: string,
+  ): Promise<
+    (typeof orderEvents.$inferSelect & { actorName: string | null; approverName: string | null })[]
+  > {
+    const approvers = alias(users, 'approvers');
+    const rows = await this.db
+      .select({ event: orderEvents, actorName: users.fullName, approverName: approvers.fullName })
       .from(orderEvents)
+      .leftJoin(users, eq(users.id, orderEvents.actorUserId))
+      .leftJoin(approvers, eq(approvers.id, orderEvents.approverUserId))
       .where(eq(orderEvents.orderId, orderId))
       .orderBy(asc(orderEvents.occurredAt), asc(orderEvents.id));
+    return rows.map((row) => ({
+      ...row.event,
+      actorName: row.actorName,
+      approverName: row.approverName,
+    }));
+  }
+
+  /** Key figures of one business day of a branch (Admin BH1). */
+  async daySummary(
+    branchId: string,
+    businessDate: string,
+  ): Promise<{
+    paidOrders: number;
+    collected: number;
+    inKitchen: number;
+    voided: number;
+    refunded: number;
+  }> {
+    const [row] = await this.db
+      .select({
+        paidOrders: sql<number>`count(*) filter (where ${orders.paidAmount} > 0)::int`,
+        // A bigint sum comes back from the driver as a string.
+        collected: sql<string>`coalesce(sum(${orders.paidAmount} - ${orders.refundedAmount}), 0)::bigint`,
+        inKitchen: sql<number>`count(*) filter (where ${orders.status} = 'sent')::int`,
+        voided: sql<number>`count(*) filter (where ${orders.status} = 'voided' and ${orders.voidReason} is not null)::int`,
+        refunded: sql<number>`count(*) filter (where ${orders.refundedAmount} > 0)::int`,
+      })
+      .from(orders)
+      .where(and(eq(orders.branchId, branchId), eq(orders.businessDate, businessDate)));
+    return {
+      paidOrders: row?.paidOrders ?? 0,
+      collected: Number(row?.collected ?? '0'),
+      inKitchen: row?.inKitchen ?? 0,
+      voided: row?.voided ?? 0,
+      refunded: row?.refunded ?? 0,
+    };
   }
 
   /** Orders of a branch, newest first (POS-40). */
@@ -175,7 +220,10 @@ export class OrdersRepository {
     query: OrderListQuery,
     limit: number,
     offset: number,
-  ): Promise<{ rows: OrderRow[]; total: number }> {
+  ): Promise<{
+    rows: (OrderRow & { createdByName: string | null; deviceCode: string | null })[];
+    total: number;
+  }> {
     const conditions: SQL[] = [eq(orders.branchId, branchId)];
     if (query.businessDate) conditions.push(eq(orders.businessDate, query.businessDate));
     if (query.status) conditions.push(eq(orders.status, query.status));
@@ -188,21 +236,31 @@ export class OrdersRepository {
       const search = or(
         ilike(orders.invoiceNumber, pattern),
         ilike(sql`${orders.queueNumber}::text`, pattern),
+        ilike(orders.customerPhone, pattern),
       );
       if (search) conditions.push(search);
     }
     const where = and(...conditions);
     const [rows, totals] = await Promise.all([
       this.db
-        .select()
+        .select({ order: orders, createdByName: users.fullName, deviceCode: devices.code })
         .from(orders)
+        .leftJoin(users, eq(users.id, orders.createdBy))
+        .leftJoin(devices, eq(devices.id, orders.deviceId))
         .where(where)
         .orderBy(desc(orders.occurredAt), desc(orders.id))
         .limit(limit)
         .offset(offset),
       this.db.select({ total: count() }).from(orders).where(where),
     ]);
-    return { rows, total: totals[0]?.total ?? 0 };
+    return {
+      rows: rows.map((row) => ({
+        ...row.order,
+        createdByName: row.createdByName,
+        deviceCode: row.deviceCode,
+      })),
+      total: totals[0]?.total ?? 0,
+    };
   }
 
   /** Live reasons offered at a branch: the shared ones and the branch's own (POS-24). */

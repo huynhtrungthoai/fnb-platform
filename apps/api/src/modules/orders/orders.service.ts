@@ -42,7 +42,9 @@ import type {
   OrderEventType,
   OrderLine,
   OrderListQuery,
-  OrderSummary,
+  OrderDaySummary,
+  OrderEvent,
+  OrderListItem,
   UpdateOrder,
 } from '@fnb/contract';
 import type { OrderTotals, PricingSettings } from '@fnb/pos-core';
@@ -257,10 +259,41 @@ export class OrdersService {
   }
 
   /** Orders of the branch (POS-40). */
-  async list(branchId: string, query: OrderListQuery): Promise<Paginated<OrderSummary>> {
+  async list(branchId: string, query: OrderListQuery): Promise<Paginated<OrderListItem>> {
     const { limit, offset } = toLimitOffset(query);
     const { rows, total } = await this.repository.list(branchId, query, limit, offset);
-    return new Paginated(rows.map(toOrderSummary), total, query);
+    return new Paginated(
+      rows.map((row) => ({
+        ...toOrderSummary(row),
+        createdByName: row.createdByName,
+        deviceCode: row.deviceCode,
+      })),
+      total,
+      query,
+    );
+  }
+
+  /** Key figures of one business day (Admin BH1). */
+  async daySummary(branchId: string, businessDate: string): Promise<OrderDaySummary> {
+    return { businessDate, ...(await this.repository.daySummary(branchId, businessDate)) };
+  }
+
+  /** History of an order of the branch, oldest first (Admin BH2). */
+  async events(branchId: string, id: string): Promise<OrderEvent[]> {
+    await this.get(branchId, id);
+    return (await this.repository.events(id)).map((row) => ({
+      id: row.id,
+      type: row.type,
+      actorUserId: row.actorUserId,
+      actorName: row.actorName,
+      approverUserId: row.approverUserId,
+      approverName: row.approverName,
+      deviceId: row.deviceId,
+      reason: row.reason,
+      data: row.data,
+      isOffline: row.isOffline,
+      occurredAt: row.occurredAt.toISOString(),
+    }));
   }
 
   /**

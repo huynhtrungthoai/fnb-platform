@@ -26,6 +26,25 @@ export function useOrder(id: string | null, options: { enabled?: boolean } = {})
   });
 }
 
+/** Key figures of one business day of the working branch (Admin BH1). */
+export function useOrderDaySummary(businessDate: string) {
+  const { orders } = useApi();
+  return useQuery({
+    queryKey: queryKeys.orders.daySummary(businessDate),
+    queryFn: ({ signal }) => orders.daySummary(businessDate, signal),
+  });
+}
+
+/** History of one order (Admin BH2); `id` null waits. */
+export function useOrderEvents(id: string | null) {
+  const { orders } = useApi();
+  return useQuery({
+    queryKey: queryKeys.orders.events(id ?? ''),
+    queryFn: ({ signal }) => orders.events(id ?? '', signal),
+    enabled: id !== null,
+  });
+}
+
 /** Payments of one order; `id` null waits. */
 export function useOrderPayments(id: string | null) {
   const { orders } = useApi();

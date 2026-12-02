@@ -255,8 +255,10 @@ Module `apps/api/src/modules/orders`. Mỗi thao tác chạy cùng một code ch
 |---|---|---|
 | `POST /orders` | `order.create` | Body `createOrderSchema`: `id` và `invoiceNumber` do POS sinh, `orderType`, `lines` (`orderLineSchema`), `note`, khách, `guestCount`, `surcharges`, `catalogVersion`, `calcVersion`, `clientTotal`. Cần phiên nhân viên trên thiết bị (`403 DEVICE_SESSION_REQUIRED`). Gửi lại cùng `id` và cùng số hoá đơn trả đơn đã lưu (idempotent); cùng `id` khác số: `409 CONFLICT` |
 | `PUT /orders/:id` | `order.create` | Thay toàn bộ giỏ của đơn `draft` + `unpaid` (`409 ORDER_NOT_EDITABLE`). Dòng giữ giảm giá theo `id`; dòng bị bỏ ra là huỷ món chưa gửi bếp (POS-20, không cần quyền) |
-| `GET /orders` | `order.view` | Lọc `businessDate`, `status`, `paymentStatus`, `orderType`, `cashSessionId`, `deviceId`, `search` (số hoá đơn, số thứ tự); phân trang (POS-40) |
+| `GET /orders` | `order.view` | Lọc `businessDate`, `status`, `paymentStatus`, `orderType`, `cashSessionId`, `deviceId`, `search` (số hoá đơn, số thứ tự, SĐT khách); phân trang (POS-40). Mỗi dòng (`orderListItemSchema`) kèm `createdByName`, `deviceCode` (M3-27) |
+| `GET /orders/day-summary?businessDate=` | `order.view` | M3-27: số liệu một ngày kinh doanh của chi nhánh: `paidOrders` (đơn có thu tiền), `collected` (đã thu trừ hoàn, không gồm tip, làm tròn), `inKitchen` (`sent`), `voided` (huỷ có lý do, không tính bỏ nháp), `refunded` (đơn có hoàn) |
 | `GET /orders/:id` | `order.view` | Đơn kèm dòng, tuỳ chọn, phụ thu |
+| `GET /orders/:id/events` | `order.view` | M3-27: lịch sử đơn (`order_events`) cũ trước, kèm tên người làm và người duyệt |
 | `PUT /orders/:id/items/:itemId/discount` | `order.discount_item` | POS-10. `{ discount \| null, reason, reasonId?, clientTotal? }`; giảm giá cần lý do, bỏ giảm giá thì không. Chỉ đơn nháp chưa trả |
 | `PUT /orders/:id/discount` | `order.discount_order` | POS-11, như trên; % tính trên tạm tính sau khuyến mãi |
 | `POST /orders/:id/items/:itemId/void` | `order.void_item` | POS-21. `{ reason, reasonId? }`. Chỉ món `sent`/`preparing`/`ready` của đơn chưa trả (`409 ITEM_NOT_VOIDABLE`, `409 ORDER_PAID`). Món `pending` bỏ khỏi giỏ bằng `PUT /orders/:id` (POS-20); món đã ra hoặc đơn đã trả thì hoàn tiền (POS-23). Theo D-26 đơn chỉ gửi bếp sau khi trả đủ, nên endpoint này dành cho chế độ trả sau (EXT-47) |
@@ -311,6 +313,16 @@ App `apps/pos`. Mọi thao tác ghi đi qua outbox (SYNC-03, 04 mục "Đồng b
 | Tip (PAY-05, D-54, M3-37) | Nút "Thêm tip" trên màn thanh toán mở ô "Tiền tip" (`MoneyInput`, số gợi ý 5k/10k/20k/50k). Tip đi kèm lần thu đang nhập: khách trả `amount + làm tròn + tip`, tiền thừa trừ cả tip; lệnh `payment.create` mang `tipAmount`, `LocalPayment.tipAmount` lưu trên máy. Tip không nằm trong tổng đơn, doanh thu; in dòng "Tip" trên bill (`BillData.tipAmount`). Tip tiền mặt vào két (tiền dự kiến của ca cộng `cashTips`), tip thẻ/chuyển khoản vào quỹ của phương thức như tiền bán |
 | Danh sách đơn (POS-40, 41) | `/orders`: "Máy này" đọc bảng Dexie `orders` (chạy offline), "Cả chi nhánh" gọi `GET /orders` khi có mạng (offline hiện trạng thái cần mạng). Lọc loại đơn, tìm số hoá đơn/số thứ tự/SĐT. Chi tiết đơn của máy: món, tổng, các lần trả, "In lại hoá đơn" tăng `reprintCount` và in dấu "BẢN IN LẠI (lần n)" (PRINT-24). Đơn của máy khác chỉ xem dòng tóm tắt. In lại cần `order.reprint` (thiếu thì quản lý duyệt tại chỗ), ghi nhận lên server bằng lệnh `order.reprint` (M3-36, 18 mục "Ghi nhận in và mở két") |
 | Hộp chọn (POS-02, 04) | `ProductPicker` (`features/sale/product-picker.tsx`): `Dialog` + `ModifierGroupPicker`; biến thể là nhóm đầu (giá hiện là phần chênh so với cỡ rẻ nhất), quy tắc chọn dùng `toggleModifier`/`setModifierQuantity`/`getGroupState` của `pos-core`; nút chính hiện tiền dòng và chỉ bật khi `buildOrderLine` hợp lệ. Ghi chú món: chip ghi chú mẫu từ `snapshot.menu.notePresets` (`toggleNotePreset` ở `features/sale/note-presets.ts`) và ô gõ tự do; hộp ghi chú của dòng giỏ (`NoteDialog`) cũng có chip (M3-38) |
+
+## Admin (M3-27)
+
+| Màn | Cách làm (`apps/admin/src/features/orders`) |
+|---|---|
+| BH1 Đơn hàng `/orders` | Mẫu danh sách chuẩn: `PageHeader` (ngày kinh doanh, chi nhánh) → bốn `StatCard` từ `/orders/day-summary` → `FilterBar` (tìm số TT/mã đơn/SĐT, ngày kinh doanh, loại đơn, thanh toán, chế biến; lọc giữ trên URL) → `DataTable` (số TT, mã đơn và giờ, loại, nguồn = POS + mã máy, người tạo và khách, tổng, `Badge` thanh toán và chế biến có icon) → `Pagination`. Ngày mặc định tính theo múi giờ và giờ chốt mặc định (D-36) |
+| BH2 Chi tiết đơn `/orders/$id` | Món như đã bán (tuỳ chọn, ghi chú, huỷ, đã hoàn), tiền (tiền món, giảm giá, phí dịch vụ, phụ thu, tổng, đã thu, đã hoàn, tip ngoài doanh thu, làm tròn), thông tin (loại, ngày kinh doanh, khách, phiên bản thực đơn, offline, cờ cần kiểm tra dịch qua `errors`), các lần thu, các lần hoàn, lịch sử (người làm, người duyệt, offline; in bill, in lại, mở két kèm bill từ M3-36). **Chỉ xem**: hoàn tiền làm trên POS (cần két của ca), hoàn chuyển khoản ở M5 (PAY-21), in lại trên POS |
+| Quyền | `order.view` (menu "Bán hàng → Đơn hàng", route có `PermissionGate`) |
+
+Khác mockup `admin-orders`, `admin-order-detail`: chưa có "Xuất Excel" (M7, `report.export`), nguồn chỉ có POS (kênh khách ở GĐ 3), chưa có phiếu chế biến (M4), không có nút hoàn tiền và in lại trên Admin (lý do ở trên). Ghi ở `ui-mockup/README.md`.
 
 ## Mã quyền
 

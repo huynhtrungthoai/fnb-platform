@@ -54,6 +54,8 @@ export const queryKeys = {
     list: (query: Partial<OrderListQuery>) => ['orders', 'list', query] as const,
     detail: (id: string) => ['orders', 'detail', id] as const,
     payments: (id: string) => ['orders', 'payments', id] as const,
+    events: (id: string) => ['orders', 'events', id] as const,
+    daySummary: (businessDate: string) => ['orders', 'day-summary', businessDate] as const,
     refunds: (id: string) => ['orders', 'refunds', id] as const,
     reasons: (kind: string) => ['orders', 'reasons', kind] as const,
   },

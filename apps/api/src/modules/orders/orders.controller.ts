@@ -2,9 +2,12 @@ import { Controller, Get, Post, Put } from '@nestjs/common';
 
 import {
   createOrderSchema,
+  orderDaySummaryQuerySchema,
+  orderDaySummarySchema,
+  orderEventSchema,
+  orderListItemSchema,
   orderListQuerySchema,
   orderSchema,
-  orderSummarySchema,
   updateOrderSchema,
 } from '@fnb/contract';
 
@@ -19,7 +22,16 @@ import { OrdersService } from './orders.service.js';
 
 import type { AuthContext } from '../../common/decorators/access.decorators.js';
 import type { Paginated } from '../../common/http/pagination.js';
-import type { CreateOrder, Order, OrderListQuery, OrderSummary, UpdateOrder } from '@fnb/contract';
+import type {
+  CreateOrder,
+  Order,
+  OrderDaySummary,
+  OrderDaySummaryQuery,
+  OrderEvent,
+  OrderListItem,
+  OrderListQuery,
+  UpdateOrder,
+} from '@fnb/contract';
 
 /**
  * Orders of the POS (12). Writes need a staff session on a registered device at the branch of
@@ -48,13 +60,31 @@ export class OrdersController {
   }
 
   @RequirePermission('order.view')
-  @ZResponse(orderSummarySchema, { isPage: true, summary: 'Orders of the branch (POS-40)' })
+  @ZResponse(orderListItemSchema, { isPage: true, summary: 'Orders of the branch (POS-40)' })
   @Get()
   list(
     @Auth() auth: AuthContext,
     @ZQuery(orderListQuerySchema) query: OrderListQuery,
-  ): Promise<Paginated<OrderSummary>> {
+  ): Promise<Paginated<OrderListItem>> {
     return this.orders.list(requireBranchId(auth), query);
+  }
+
+  /** Declared before `:id` so `day-summary` is not read as an id. */
+  @RequirePermission('order.view')
+  @ZResponse(orderDaySummarySchema, { summary: 'Key figures of one business day (Admin BH1)' })
+  @Get('day-summary')
+  daySummary(
+    @Auth() auth: AuthContext,
+    @ZQuery(orderDaySummaryQuerySchema) query: OrderDaySummaryQuery,
+  ): Promise<OrderDaySummary> {
+    return this.orders.daySummary(requireBranchId(auth), query.businessDate);
+  }
+
+  @RequirePermission('order.view')
+  @ZResponse(orderEventSchema.array(), { summary: 'History of an order, oldest first' })
+  @Get(':id/events')
+  events(@Auth() auth: AuthContext, @UuidParam() id: string): Promise<OrderEvent[]> {
+    return this.orders.events(requireBranchId(auth), id);
   }
 
   @RequirePermission('order.view')
