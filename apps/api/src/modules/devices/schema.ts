@@ -1,9 +1,25 @@
-import { boolean, index, integer, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 import { branchId, softDelete, standardColumns, timestamptz } from '../../db/columns.js';
 import { branches } from '../branches/schema.js';
 
-import type { DeviceKind, PaperSize, PrinterConnection, RenderMode } from '@fnb/contract';
+import type {
+  DeviceKind,
+  PaperSize,
+  PrintTemplateType,
+  PrinterConnection,
+  ReceiptTemplateSettings,
+  RenderMode,
+} from '@fnb/contract';
 
 /**
  * Registered POS and KDS devices (CORE-30, CORE-31). Revoked devices stay, so their code is
@@ -54,4 +70,19 @@ export const printers = pgTable(
     isActive: boolean('is_active').notNull().default(true),
   },
   (table) => [index('printers_branch_idx').on(table.branchId)],
+);
+
+/**
+ * Print templates of a branch (PRINT-20 → 23, M3-32). The layout is in `pos-core`; a branch only
+ * turns blocks on or off and sets texts and options. No row: the default template.
+ */
+export const printTemplates = pgTable(
+  'print_templates',
+  {
+    ...standardColumns(),
+    branchId: branchId().references(() => branches.id),
+    type: text('type').$type<PrintTemplateType>().notNull(),
+    settings: jsonb('settings').$type<ReceiptTemplateSettings>().notNull(),
+  },
+  (table) => [uniqueIndex('print_templates_branch_type_unique').on(table.branchId, table.type)],
 );

@@ -15,6 +15,7 @@ export * from './media.js';
 export * from './orders/index.js';
 export * from './pagination.js';
 export * from './payments.js';
+export * from './print-templates.js';
 export * from './printers.js';
 export * from './realtime.js';
 export * from './permissions/index.js';

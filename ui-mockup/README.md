@@ -71,6 +71,7 @@ Code POS web làm theo các màn trên; những điểm dưới đây khác mock
 | `admin-devices` | Khối "Máy in" theo chi nhánh đang làm việc (không có nút lọc chi nhánh); chưa có cột "Vai trò" và "Gắn với thiết bị", nút "In thử" (gán máy in với thiết bị chưa đồng bộ lên server, in thử làm trên POS) |
 | Lý do huỷ, giảm giá, hoàn (`/order-reasons`, M3-29) | Chưa có artboard; màn theo mẫu danh sách chuẩn (lọc loại, phạm vi "Mọi chi nhánh"/"Riêng chi nhánh", thêm/sửa tên vi/en, xoá có xác nhận) |
 | `admin-branches` | Mục "Thuế và phí" có thêm ô "Bước làm tròn tiền mặt" (D-46, M3-29) |
+| `admin-print-templates` | Áp dụng cho chi nhánh đang làm việc (chọn ở thanh trên, không có nút "Áp dụng cho" riêng); chỉ "Bill thanh toán và tạm tính" sửa được, các mẫu khác ghi "Có ở M4" hoặc "Bố cục cố định"; thêm ô wifi, chọn cỡ chữ, số bản, ngôn ngữ dạng nút; xem trước dạng chữ nên không có logo |
 | `admin-order-detail` | Chỉ xem: không có nút "Hoàn tiền" và "In lại bill" (hoàn tiền mặt cần két của ca trên POS, hoàn chuyển khoản ở M5, in lại trên POS); chưa có khối "Phiếu chế biến" (M4); thêm khối "Hoàn tiền" và cột người duyệt trong lịch sử |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)

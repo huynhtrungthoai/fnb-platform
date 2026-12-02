@@ -8,267 +8,276 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root';
-import { Route as AppRouteImport } from './routes/_app';
-import { Route as ChangePinRouteImport } from './routes/change-pin';
-import { Route as LoginRouteImport } from './routes/login';
-import { Route as AppIndexRouteImport } from './routes/_app/index';
-import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log';
-import { Route as AppBranchPricesRouteImport } from './routes/_app/branch-prices';
-import { Route as AppBranchesRouteImport } from './routes/_app/branches';
-import { Route as AppCashBookRouteImport } from './routes/_app/cash-book';
-import { Route as AppCashSessionsRouteImport } from './routes/_app/cash-sessions';
-import { Route as AppCategoriesRouteImport } from './routes/_app/categories';
-import { Route as AppDevicesRouteImport } from './routes/_app/devices';
-import { Route as AppMenuPreviewRouteImport } from './routes/_app/menu-preview';
-import { Route as AppModifierGroupsRouteImport } from './routes/_app/modifier-groups';
-import { Route as AppNotePresetsRouteImport } from './routes/_app/note-presets';
-import { Route as AppOrderReasonsRouteImport } from './routes/_app/order-reasons';
-import { Route as AppPaymentsRouteImport } from './routes/_app/payments';
-import { Route as DevComponentsRouteImport } from './routes/dev.components';
-import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index';
-import { Route as AppOrdersIdRouteImport } from './routes/_app/orders/$id';
-import { Route as AppProductsIndexRouteImport } from './routes/_app/products/index';
-import { Route as AppProductsIdRouteImport } from './routes/_app/products/$id';
-import { Route as AppProductsNewRouteImport } from './routes/_app/products/new';
-import { Route as AppRolesIndexRouteImport } from './routes/_app/roles/index';
-import { Route as AppRolesIdRouteImport } from './routes/_app/roles/$id';
-import { Route as AppRolesCompareRouteImport } from './routes/_app/roles/compare';
-import { Route as AppRolesNewRouteImport } from './routes/_app/roles/new';
-import { Route as AppStaffIndexRouteImport } from './routes/_app/staff/index';
-import { Route as AppStaffIdRouteImport } from './routes/_app/staff/$id';
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as ChangePinRouteImport } from './routes/change-pin'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
+import { Route as AppBranchPricesRouteImport } from './routes/_app/branch-prices'
+import { Route as AppBranchesRouteImport } from './routes/_app/branches'
+import { Route as AppCashBookRouteImport } from './routes/_app/cash-book'
+import { Route as AppCashSessionsRouteImport } from './routes/_app/cash-sessions'
+import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
+import { Route as AppDevicesRouteImport } from './routes/_app/devices'
+import { Route as AppMenuPreviewRouteImport } from './routes/_app/menu-preview'
+import { Route as AppModifierGroupsRouteImport } from './routes/_app/modifier-groups'
+import { Route as AppNotePresetsRouteImport } from './routes/_app/note-presets'
+import { Route as AppOrderReasonsRouteImport } from './routes/_app/order-reasons'
+import { Route as AppPaymentsRouteImport } from './routes/_app/payments'
+import { Route as AppPrintTemplatesRouteImport } from './routes/_app/print-templates'
+import { Route as DevComponentsRouteImport } from './routes/dev.components'
+import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index'
+import { Route as AppOrdersIdRouteImport } from './routes/_app/orders/$id'
+import { Route as AppProductsIndexRouteImport } from './routes/_app/products/index'
+import { Route as AppProductsIdRouteImport } from './routes/_app/products/$id'
+import { Route as AppProductsNewRouteImport } from './routes/_app/products/new'
+import { Route as AppRolesIndexRouteImport } from './routes/_app/roles/index'
+import { Route as AppRolesIdRouteImport } from './routes/_app/roles/$id'
+import { Route as AppRolesCompareRouteImport } from './routes/_app/roles/compare'
+import { Route as AppRolesNewRouteImport } from './routes/_app/roles/new'
+import { Route as AppStaffIndexRouteImport } from './routes/_app/staff/index'
+import { Route as AppStaffIdRouteImport } from './routes/_app/staff/$id'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ChangePinRoute = ChangePinRouteImport.update({
   id: '/change-pin',
   path: '/change-pin',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppAuditLogRoute = AppAuditLogRouteImport.update({
   id: '/audit-log',
   path: '/audit-log',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppBranchPricesRoute = AppBranchPricesRouteImport.update({
   id: '/branch-prices',
   path: '/branch-prices',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppBranchesRoute = AppBranchesRouteImport.update({
   id: '/branches',
   path: '/branches',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppCashBookRoute = AppCashBookRouteImport.update({
   id: '/cash-book',
   path: '/cash-book',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppCashSessionsRoute = AppCashSessionsRouteImport.update({
   id: '/cash-sessions',
   path: '/cash-sessions',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppCategoriesRoute = AppCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppDevicesRoute = AppDevicesRouteImport.update({
   id: '/devices',
   path: '/devices',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppMenuPreviewRoute = AppMenuPreviewRouteImport.update({
   id: '/menu-preview',
   path: '/menu-preview',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppModifierGroupsRoute = AppModifierGroupsRouteImport.update({
   id: '/modifier-groups',
   path: '/modifier-groups',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppNotePresetsRoute = AppNotePresetsRouteImport.update({
   id: '/note-presets',
   path: '/note-presets',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppOrderReasonsRoute = AppOrderReasonsRouteImport.update({
   id: '/order-reasons',
   path: '/order-reasons',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppPaymentsRoute = AppPaymentsRouteImport.update({
   id: '/payments',
   path: '/payments',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
+const AppPrintTemplatesRoute = AppPrintTemplatesRouteImport.update({
+  id: '/print-templates',
+  path: '/print-templates',
+  getParentRoute: () => AppRoute,
+} as any)
 const DevComponentsRoute = DevComponentsRouteImport.update({
   id: '/dev/components',
   path: '/dev/components',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const AppOrdersIndexRoute = AppOrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppOrdersIdRoute = AppOrdersIdRouteImport.update({
   id: '/orders/$id',
   path: '/orders/$id',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppProductsIdRoute = AppProductsIdRouteImport.update({
   id: '/products/$id',
   path: '/products/$id',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppProductsNewRoute = AppProductsNewRouteImport.update({
   id: '/products/new',
   path: '/products/new',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppRolesIndexRoute = AppRolesIndexRouteImport.update({
   id: '/roles/',
   path: '/roles/',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppRolesIdRoute = AppRolesIdRouteImport.update({
   id: '/roles/$id',
   path: '/roles/$id',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppRolesCompareRoute = AppRolesCompareRouteImport.update({
   id: '/roles/compare',
   path: '/roles/compare',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppRolesNewRoute = AppRolesNewRouteImport.update({
   id: '/roles/new',
   path: '/roles/new',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppStaffIndexRoute = AppStaffIndexRouteImport.update({
   id: '/staff/',
   path: '/staff/',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 const AppStaffIdRoute = AppStaffIdRouteImport.update({
   id: '/staff/$id',
   path: '/staff/$id',
   getParentRoute: () => AppRoute,
-} as any);
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppIndexRoute;
-  '/change-pin': typeof ChangePinRoute;
-  '/login': typeof LoginRoute;
-  '/audit-log': typeof AppAuditLogRoute;
-  '/branch-prices': typeof AppBranchPricesRoute;
-  '/branches': typeof AppBranchesRoute;
-  '/cash-book': typeof AppCashBookRoute;
-  '/cash-sessions': typeof AppCashSessionsRoute;
-  '/categories': typeof AppCategoriesRoute;
-  '/devices': typeof AppDevicesRoute;
-  '/menu-preview': typeof AppMenuPreviewRoute;
-  '/modifier-groups': typeof AppModifierGroupsRoute;
-  '/note-presets': typeof AppNotePresetsRoute;
-  '/order-reasons': typeof AppOrderReasonsRoute;
-  '/payments': typeof AppPaymentsRoute;
-  '/dev/components': typeof DevComponentsRoute;
-  '/orders/$id': typeof AppOrdersIdRoute;
-  '/products/$id': typeof AppProductsIdRoute;
-  '/products/new': typeof AppProductsNewRoute;
-  '/roles/$id': typeof AppRolesIdRoute;
-  '/roles/compare': typeof AppRolesCompareRoute;
-  '/roles/new': typeof AppRolesNewRoute;
-  '/staff/$id': typeof AppStaffIdRoute;
-  '/orders/': typeof AppOrdersIndexRoute;
-  '/products/': typeof AppProductsIndexRoute;
-  '/roles/': typeof AppRolesIndexRoute;
-  '/staff/': typeof AppStaffIndexRoute;
+  '/': typeof AppIndexRoute
+  '/change-pin': typeof ChangePinRoute
+  '/login': typeof LoginRoute
+  '/audit-log': typeof AppAuditLogRoute
+  '/branch-prices': typeof AppBranchPricesRoute
+  '/branches': typeof AppBranchesRoute
+  '/cash-book': typeof AppCashBookRoute
+  '/cash-sessions': typeof AppCashSessionsRoute
+  '/categories': typeof AppCategoriesRoute
+  '/devices': typeof AppDevicesRoute
+  '/menu-preview': typeof AppMenuPreviewRoute
+  '/modifier-groups': typeof AppModifierGroupsRoute
+  '/note-presets': typeof AppNotePresetsRoute
+  '/order-reasons': typeof AppOrderReasonsRoute
+  '/payments': typeof AppPaymentsRoute
+  '/print-templates': typeof AppPrintTemplatesRoute
+  '/dev/components': typeof DevComponentsRoute
+  '/orders/$id': typeof AppOrdersIdRoute
+  '/products/$id': typeof AppProductsIdRoute
+  '/products/new': typeof AppProductsNewRoute
+  '/roles/$id': typeof AppRolesIdRoute
+  '/roles/compare': typeof AppRolesCompareRoute
+  '/roles/new': typeof AppRolesNewRoute
+  '/staff/$id': typeof AppStaffIdRoute
+  '/orders/': typeof AppOrdersIndexRoute
+  '/products/': typeof AppProductsIndexRoute
+  '/roles/': typeof AppRolesIndexRoute
+  '/staff/': typeof AppStaffIndexRoute
 }
 export interface FileRoutesByTo {
-  '/change-pin': typeof ChangePinRoute;
-  '/login': typeof LoginRoute;
-  '/audit-log': typeof AppAuditLogRoute;
-  '/branch-prices': typeof AppBranchPricesRoute;
-  '/branches': typeof AppBranchesRoute;
-  '/cash-book': typeof AppCashBookRoute;
-  '/cash-sessions': typeof AppCashSessionsRoute;
-  '/categories': typeof AppCategoriesRoute;
-  '/devices': typeof AppDevicesRoute;
-  '/menu-preview': typeof AppMenuPreviewRoute;
-  '/modifier-groups': typeof AppModifierGroupsRoute;
-  '/note-presets': typeof AppNotePresetsRoute;
-  '/order-reasons': typeof AppOrderReasonsRoute;
-  '/payments': typeof AppPaymentsRoute;
-  '/dev/components': typeof DevComponentsRoute;
-  '/': typeof AppIndexRoute;
-  '/orders/$id': typeof AppOrdersIdRoute;
-  '/products/$id': typeof AppProductsIdRoute;
-  '/products/new': typeof AppProductsNewRoute;
-  '/roles/$id': typeof AppRolesIdRoute;
-  '/roles/compare': typeof AppRolesCompareRoute;
-  '/roles/new': typeof AppRolesNewRoute;
-  '/staff/$id': typeof AppStaffIdRoute;
-  '/orders': typeof AppOrdersIndexRoute;
-  '/products': typeof AppProductsIndexRoute;
-  '/roles': typeof AppRolesIndexRoute;
-  '/staff': typeof AppStaffIndexRoute;
+  '/change-pin': typeof ChangePinRoute
+  '/login': typeof LoginRoute
+  '/audit-log': typeof AppAuditLogRoute
+  '/branch-prices': typeof AppBranchPricesRoute
+  '/branches': typeof AppBranchesRoute
+  '/cash-book': typeof AppCashBookRoute
+  '/cash-sessions': typeof AppCashSessionsRoute
+  '/categories': typeof AppCategoriesRoute
+  '/devices': typeof AppDevicesRoute
+  '/menu-preview': typeof AppMenuPreviewRoute
+  '/modifier-groups': typeof AppModifierGroupsRoute
+  '/note-presets': typeof AppNotePresetsRoute
+  '/order-reasons': typeof AppOrderReasonsRoute
+  '/payments': typeof AppPaymentsRoute
+  '/print-templates': typeof AppPrintTemplatesRoute
+  '/dev/components': typeof DevComponentsRoute
+  '/': typeof AppIndexRoute
+  '/orders/$id': typeof AppOrdersIdRoute
+  '/products/$id': typeof AppProductsIdRoute
+  '/products/new': typeof AppProductsNewRoute
+  '/roles/$id': typeof AppRolesIdRoute
+  '/roles/compare': typeof AppRolesCompareRoute
+  '/roles/new': typeof AppRolesNewRoute
+  '/staff/$id': typeof AppStaffIdRoute
+  '/orders': typeof AppOrdersIndexRoute
+  '/products': typeof AppProductsIndexRoute
+  '/roles': typeof AppRolesIndexRoute
+  '/staff': typeof AppStaffIndexRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  '/_app': typeof AppRouteWithChildren;
-  '/change-pin': typeof ChangePinRoute;
-  '/login': typeof LoginRoute;
-  '/_app/audit-log': typeof AppAuditLogRoute;
-  '/_app/branch-prices': typeof AppBranchPricesRoute;
-  '/_app/branches': typeof AppBranchesRoute;
-  '/_app/cash-book': typeof AppCashBookRoute;
-  '/_app/cash-sessions': typeof AppCashSessionsRoute;
-  '/_app/categories': typeof AppCategoriesRoute;
-  '/_app/devices': typeof AppDevicesRoute;
-  '/_app/menu-preview': typeof AppMenuPreviewRoute;
-  '/_app/modifier-groups': typeof AppModifierGroupsRoute;
-  '/_app/note-presets': typeof AppNotePresetsRoute;
-  '/_app/order-reasons': typeof AppOrderReasonsRoute;
-  '/_app/payments': typeof AppPaymentsRoute;
-  '/dev/components': typeof DevComponentsRoute;
-  '/_app/': typeof AppIndexRoute;
-  '/_app/orders/$id': typeof AppOrdersIdRoute;
-  '/_app/products/$id': typeof AppProductsIdRoute;
-  '/_app/products/new': typeof AppProductsNewRoute;
-  '/_app/roles/$id': typeof AppRolesIdRoute;
-  '/_app/roles/compare': typeof AppRolesCompareRoute;
-  '/_app/roles/new': typeof AppRolesNewRoute;
-  '/_app/staff/$id': typeof AppStaffIdRoute;
-  '/_app/orders/': typeof AppOrdersIndexRoute;
-  '/_app/products/': typeof AppProductsIndexRoute;
-  '/_app/roles/': typeof AppRolesIndexRoute;
-  '/_app/staff/': typeof AppStaffIndexRoute;
+  __root__: typeof rootRouteImport
+  '/_app': typeof AppRouteWithChildren
+  '/change-pin': typeof ChangePinRoute
+  '/login': typeof LoginRoute
+  '/_app/audit-log': typeof AppAuditLogRoute
+  '/_app/branch-prices': typeof AppBranchPricesRoute
+  '/_app/branches': typeof AppBranchesRoute
+  '/_app/cash-book': typeof AppCashBookRoute
+  '/_app/cash-sessions': typeof AppCashSessionsRoute
+  '/_app/categories': typeof AppCategoriesRoute
+  '/_app/devices': typeof AppDevicesRoute
+  '/_app/menu-preview': typeof AppMenuPreviewRoute
+  '/_app/modifier-groups': typeof AppModifierGroupsRoute
+  '/_app/note-presets': typeof AppNotePresetsRoute
+  '/_app/order-reasons': typeof AppOrderReasonsRoute
+  '/_app/payments': typeof AppPaymentsRoute
+  '/_app/print-templates': typeof AppPrintTemplatesRoute
+  '/dev/components': typeof DevComponentsRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/orders/$id': typeof AppOrdersIdRoute
+  '/_app/products/$id': typeof AppProductsIdRoute
+  '/_app/products/new': typeof AppProductsNewRoute
+  '/_app/roles/$id': typeof AppRolesIdRoute
+  '/_app/roles/compare': typeof AppRolesCompareRoute
+  '/_app/roles/new': typeof AppRolesNewRoute
+  '/_app/staff/$id': typeof AppStaffIdRoute
+  '/_app/orders/': typeof AppOrdersIndexRoute
+  '/_app/products/': typeof AppProductsIndexRoute
+  '/_app/roles/': typeof AppRolesIndexRoute
+  '/_app/staff/': typeof AppStaffIndexRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
+  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/change-pin'
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/note-presets'
     | '/order-reasons'
     | '/payments'
+    | '/print-templates'
     | '/dev/components'
     | '/orders/$id'
     | '/products/$id'
@@ -296,8 +306,8 @@ export interface FileRouteTypes {
     | '/orders/'
     | '/products/'
     | '/roles/'
-    | '/staff/';
-  fileRoutesByTo: FileRoutesByTo;
+    | '/staff/'
+  fileRoutesByTo: FileRoutesByTo
   to:
     | '/change-pin'
     | '/login'
@@ -313,6 +323,7 @@ export interface FileRouteTypes {
     | '/note-presets'
     | '/order-reasons'
     | '/payments'
+    | '/print-templates'
     | '/dev/components'
     | '/'
     | '/orders/$id'
@@ -325,7 +336,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/products'
     | '/roles'
-    | '/staff';
+    | '/staff'
   id:
     | '__root__'
     | '/_app'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/_app/note-presets'
     | '/_app/order-reasons'
     | '/_app/payments'
+    | '/_app/print-templates'
     | '/dev/components'
     | '/_app/'
     | '/_app/orders/$id'
@@ -355,242 +367,250 @@ export interface FileRouteTypes {
     | '/_app/orders/'
     | '/_app/products/'
     | '/_app/roles/'
-    | '/_app/staff/';
-  fileRoutesById: FileRoutesById;
+    | '/_app/staff/'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AppRoute: typeof AppRouteWithChildren;
-  ChangePinRoute: typeof ChangePinRoute;
-  LoginRoute: typeof LoginRoute;
-  DevComponentsRoute: typeof DevComponentsRoute;
+  AppRoute: typeof AppRouteWithChildren
+  ChangePinRoute: typeof ChangePinRoute
+  LoginRoute: typeof LoginRoute
+  DevComponentsRoute: typeof DevComponentsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
     '/_app': {
-      id: '/_app';
-      path: '';
-      fullPath: '/';
-      preLoaderRoute: typeof AppRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/change-pin': {
-      id: '/change-pin';
-      path: '/change-pin';
-      fullPath: '/change-pin';
-      preLoaderRoute: typeof ChangePinRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/change-pin'
+      path: '/change-pin'
+      fullPath: '/change-pin'
+      preLoaderRoute: typeof ChangePinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
-      id: '/login';
-      path: '/login';
-      fullPath: '/login';
-      preLoaderRoute: typeof LoginRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/': {
-      id: '/_app/';
-      path: '/';
-      fullPath: '/';
-      preLoaderRoute: typeof AppIndexRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/audit-log': {
-      id: '/_app/audit-log';
-      path: '/audit-log';
-      fullPath: '/audit-log';
-      preLoaderRoute: typeof AppAuditLogRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/audit-log'
+      path: '/audit-log'
+      fullPath: '/audit-log'
+      preLoaderRoute: typeof AppAuditLogRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/branch-prices': {
-      id: '/_app/branch-prices';
-      path: '/branch-prices';
-      fullPath: '/branch-prices';
-      preLoaderRoute: typeof AppBranchPricesRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/branch-prices'
+      path: '/branch-prices'
+      fullPath: '/branch-prices'
+      preLoaderRoute: typeof AppBranchPricesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/branches': {
-      id: '/_app/branches';
-      path: '/branches';
-      fullPath: '/branches';
-      preLoaderRoute: typeof AppBranchesRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/branches'
+      path: '/branches'
+      fullPath: '/branches'
+      preLoaderRoute: typeof AppBranchesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/cash-book': {
-      id: '/_app/cash-book';
-      path: '/cash-book';
-      fullPath: '/cash-book';
-      preLoaderRoute: typeof AppCashBookRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/cash-book'
+      path: '/cash-book'
+      fullPath: '/cash-book'
+      preLoaderRoute: typeof AppCashBookRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/cash-sessions': {
-      id: '/_app/cash-sessions';
-      path: '/cash-sessions';
-      fullPath: '/cash-sessions';
-      preLoaderRoute: typeof AppCashSessionsRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/cash-sessions'
+      path: '/cash-sessions'
+      fullPath: '/cash-sessions'
+      preLoaderRoute: typeof AppCashSessionsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/categories': {
-      id: '/_app/categories';
-      path: '/categories';
-      fullPath: '/categories';
-      preLoaderRoute: typeof AppCategoriesRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof AppCategoriesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/devices': {
-      id: '/_app/devices';
-      path: '/devices';
-      fullPath: '/devices';
-      preLoaderRoute: typeof AppDevicesRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/devices'
+      path: '/devices'
+      fullPath: '/devices'
+      preLoaderRoute: typeof AppDevicesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/menu-preview': {
-      id: '/_app/menu-preview';
-      path: '/menu-preview';
-      fullPath: '/menu-preview';
-      preLoaderRoute: typeof AppMenuPreviewRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/menu-preview'
+      path: '/menu-preview'
+      fullPath: '/menu-preview'
+      preLoaderRoute: typeof AppMenuPreviewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/modifier-groups': {
-      id: '/_app/modifier-groups';
-      path: '/modifier-groups';
-      fullPath: '/modifier-groups';
-      preLoaderRoute: typeof AppModifierGroupsRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/modifier-groups'
+      path: '/modifier-groups'
+      fullPath: '/modifier-groups'
+      preLoaderRoute: typeof AppModifierGroupsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/note-presets': {
-      id: '/_app/note-presets';
-      path: '/note-presets';
-      fullPath: '/note-presets';
-      preLoaderRoute: typeof AppNotePresetsRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/note-presets'
+      path: '/note-presets'
+      fullPath: '/note-presets'
+      preLoaderRoute: typeof AppNotePresetsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/order-reasons': {
-      id: '/_app/order-reasons';
-      path: '/order-reasons';
-      fullPath: '/order-reasons';
-      preLoaderRoute: typeof AppOrderReasonsRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/order-reasons'
+      path: '/order-reasons'
+      fullPath: '/order-reasons'
+      preLoaderRoute: typeof AppOrderReasonsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/payments': {
-      id: '/_app/payments';
-      path: '/payments';
-      fullPath: '/payments';
-      preLoaderRoute: typeof AppPaymentsRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof AppPaymentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/print-templates': {
+      id: '/_app/print-templates'
+      path: '/print-templates'
+      fullPath: '/print-templates'
+      preLoaderRoute: typeof AppPrintTemplatesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/dev/components': {
-      id: '/dev/components';
-      path: '/dev/components';
-      fullPath: '/dev/components';
-      preLoaderRoute: typeof DevComponentsRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/dev/components'
+      path: '/dev/components'
+      fullPath: '/dev/components'
+      preLoaderRoute: typeof DevComponentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/orders/': {
-      id: '/_app/orders/';
-      path: '/orders';
-      fullPath: '/orders/';
-      preLoaderRoute: typeof AppOrdersIndexRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof AppOrdersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/orders/$id': {
-      id: '/_app/orders/$id';
-      path: '/orders/$id';
-      fullPath: '/orders/$id';
-      preLoaderRoute: typeof AppOrdersIdRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/orders/$id'
+      path: '/orders/$id'
+      fullPath: '/orders/$id'
+      preLoaderRoute: typeof AppOrdersIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/products/': {
-      id: '/_app/products/';
-      path: '/products';
-      fullPath: '/products/';
-      preLoaderRoute: typeof AppProductsIndexRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/products/'
+      path: '/products'
+      fullPath: '/products/'
+      preLoaderRoute: typeof AppProductsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/products/$id': {
-      id: '/_app/products/$id';
-      path: '/products/$id';
-      fullPath: '/products/$id';
-      preLoaderRoute: typeof AppProductsIdRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/products/$id'
+      path: '/products/$id'
+      fullPath: '/products/$id'
+      preLoaderRoute: typeof AppProductsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/products/new': {
-      id: '/_app/products/new';
-      path: '/products/new';
-      fullPath: '/products/new';
-      preLoaderRoute: typeof AppProductsNewRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/products/new'
+      path: '/products/new'
+      fullPath: '/products/new'
+      preLoaderRoute: typeof AppProductsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/roles/': {
-      id: '/_app/roles/';
-      path: '/roles';
-      fullPath: '/roles/';
-      preLoaderRoute: typeof AppRolesIndexRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/roles/'
+      path: '/roles'
+      fullPath: '/roles/'
+      preLoaderRoute: typeof AppRolesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/roles/$id': {
-      id: '/_app/roles/$id';
-      path: '/roles/$id';
-      fullPath: '/roles/$id';
-      preLoaderRoute: typeof AppRolesIdRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/roles/$id'
+      path: '/roles/$id'
+      fullPath: '/roles/$id'
+      preLoaderRoute: typeof AppRolesIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/roles/compare': {
-      id: '/_app/roles/compare';
-      path: '/roles/compare';
-      fullPath: '/roles/compare';
-      preLoaderRoute: typeof AppRolesCompareRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/roles/compare'
+      path: '/roles/compare'
+      fullPath: '/roles/compare'
+      preLoaderRoute: typeof AppRolesCompareRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/roles/new': {
-      id: '/_app/roles/new';
-      path: '/roles/new';
-      fullPath: '/roles/new';
-      preLoaderRoute: typeof AppRolesNewRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/roles/new'
+      path: '/roles/new'
+      fullPath: '/roles/new'
+      preLoaderRoute: typeof AppRolesNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/staff/': {
-      id: '/_app/staff/';
-      path: '/staff';
-      fullPath: '/staff/';
-      preLoaderRoute: typeof AppStaffIndexRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/staff/'
+      path: '/staff'
+      fullPath: '/staff/'
+      preLoaderRoute: typeof AppStaffIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/staff/$id': {
-      id: '/_app/staff/$id';
-      path: '/staff/$id';
-      fullPath: '/staff/$id';
-      preLoaderRoute: typeof AppStaffIdRouteImport;
-      parentRoute: typeof AppRoute;
-    };
+      id: '/_app/staff/$id'
+      path: '/staff/$id'
+      fullPath: '/staff/$id'
+      preLoaderRoute: typeof AppStaffIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
-  AppAuditLogRoute: typeof AppAuditLogRoute;
-  AppBranchPricesRoute: typeof AppBranchPricesRoute;
-  AppBranchesRoute: typeof AppBranchesRoute;
-  AppCashBookRoute: typeof AppCashBookRoute;
-  AppCashSessionsRoute: typeof AppCashSessionsRoute;
-  AppCategoriesRoute: typeof AppCategoriesRoute;
-  AppDevicesRoute: typeof AppDevicesRoute;
-  AppMenuPreviewRoute: typeof AppMenuPreviewRoute;
-  AppModifierGroupsRoute: typeof AppModifierGroupsRoute;
-  AppNotePresetsRoute: typeof AppNotePresetsRoute;
-  AppOrderReasonsRoute: typeof AppOrderReasonsRoute;
-  AppPaymentsRoute: typeof AppPaymentsRoute;
-  AppIndexRoute: typeof AppIndexRoute;
-  AppOrdersIdRoute: typeof AppOrdersIdRoute;
-  AppProductsIdRoute: typeof AppProductsIdRoute;
-  AppProductsNewRoute: typeof AppProductsNewRoute;
-  AppRolesIdRoute: typeof AppRolesIdRoute;
-  AppRolesCompareRoute: typeof AppRolesCompareRoute;
-  AppRolesNewRoute: typeof AppRolesNewRoute;
-  AppStaffIdRoute: typeof AppStaffIdRoute;
-  AppOrdersIndexRoute: typeof AppOrdersIndexRoute;
-  AppProductsIndexRoute: typeof AppProductsIndexRoute;
-  AppRolesIndexRoute: typeof AppRolesIndexRoute;
-  AppStaffIndexRoute: typeof AppStaffIndexRoute;
+  AppAuditLogRoute: typeof AppAuditLogRoute
+  AppBranchPricesRoute: typeof AppBranchPricesRoute
+  AppBranchesRoute: typeof AppBranchesRoute
+  AppCashBookRoute: typeof AppCashBookRoute
+  AppCashSessionsRoute: typeof AppCashSessionsRoute
+  AppCategoriesRoute: typeof AppCategoriesRoute
+  AppDevicesRoute: typeof AppDevicesRoute
+  AppMenuPreviewRoute: typeof AppMenuPreviewRoute
+  AppModifierGroupsRoute: typeof AppModifierGroupsRoute
+  AppNotePresetsRoute: typeof AppNotePresetsRoute
+  AppOrderReasonsRoute: typeof AppOrderReasonsRoute
+  AppPaymentsRoute: typeof AppPaymentsRoute
+  AppPrintTemplatesRoute: typeof AppPrintTemplatesRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppOrdersIdRoute: typeof AppOrdersIdRoute
+  AppProductsIdRoute: typeof AppProductsIdRoute
+  AppProductsNewRoute: typeof AppProductsNewRoute
+  AppRolesIdRoute: typeof AppRolesIdRoute
+  AppRolesCompareRoute: typeof AppRolesCompareRoute
+  AppRolesNewRoute: typeof AppRolesNewRoute
+  AppStaffIdRoute: typeof AppStaffIdRoute
+  AppOrdersIndexRoute: typeof AppOrdersIndexRoute
+  AppProductsIndexRoute: typeof AppProductsIndexRoute
+  AppRolesIndexRoute: typeof AppRolesIndexRoute
+  AppStaffIndexRoute: typeof AppStaffIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -606,6 +626,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppNotePresetsRoute: AppNotePresetsRoute,
   AppOrderReasonsRoute: AppOrderReasonsRoute,
   AppPaymentsRoute: AppPaymentsRoute,
+  AppPrintTemplatesRoute: AppPrintTemplatesRoute,
   AppIndexRoute: AppIndexRoute,
   AppOrdersIdRoute: AppOrdersIdRoute,
   AppProductsIdRoute: AppProductsIdRoute,
@@ -618,16 +639,16 @@ const AppRouteChildren: AppRouteChildren = {
   AppProductsIndexRoute: AppProductsIndexRoute,
   AppRolesIndexRoute: AppRolesIndexRoute,
   AppStaffIndexRoute: AppStaffIndexRoute,
-};
+}
 
-const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   ChangePinRoute: ChangePinRoute,
   LoginRoute: LoginRoute,
   DevComponentsRoute: DevComponentsRoute,
-};
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()

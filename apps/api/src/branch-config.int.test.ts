@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  DEFAULT_RECEIPT_TEMPLATE_SETTINGS,
   apiSuccessSchema,
   branchPaymentMethodSchema,
+  printTemplateSchema,
   orderReasonSchema,
   printerSchema,
   syncSnapshotSchema,
@@ -15,7 +17,10 @@ import { createTestApp } from './test/test-app.js';
 import type { TestSession } from './test/auth-helpers.js';
 import type { TestApp } from './test/test-app.js';
 
-/** M3-29: reasons, payment methods and printers set up on Admin reach the POS snapshot. */
+/**
+ * M3-29, M3-32: reasons, payment methods, printers and the receipt template set up on Admin
+ * reach the POS snapshot.
+ */
 
 let test: TestApp;
 let branchId: string;
@@ -146,5 +151,42 @@ describe('branch printers (PRINT-12)', () => {
     await test.http.get('/printers').set(cashier.headers(branchId)).expect(403);
     printers = (await snapshot()).printers;
     expect(printers).toEqual([]);
+  });
+});
+
+describe('receipt template (PRINT-21 → 23, M3-32)', () => {
+  it('starts from the default, saves a branch template and hands it to the POS', async () => {
+    const first = await test.http
+      .get('/print-templates/receipt')
+      .set(manager.headers(branchId))
+      .expect(200);
+    expect(apiSuccessSchema(printTemplateSchema).parse(first.body).data).toMatchObject({
+      template: DEFAULT_RECEIPT_TEMPLATE_SETTINGS,
+      updatedAt: null,
+    });
+    expect((await snapshot()).receiptTemplate).toBeNull();
+
+    const template = {
+      ...DEFAULT_RECEIPT_TEMPLATE_SETTINGS,
+      wifi: 'QuanNgon · 12345678',
+      greeting: { vi: 'Hẹn gặp lại', en: 'See you' },
+      fontSize: 'large',
+      copies: 2,
+    };
+    const saved = await test.http
+      .put('/print-templates/receipt')
+      .set(manager.headers(branchId))
+      .send(template)
+      .expect(200);
+    expect(apiSuccessSchema(printTemplateSchema).parse(saved.body).data.updatedAt).not.toBeNull();
+    expect((await snapshot()).receiptTemplate).toEqual(template);
+
+    await test.http
+      .put('/print-templates/receipt')
+      .set(manager.headers(branchId))
+      .send({ ...template, copies: 9 })
+      .expect(400);
+    const cashier = await signInAs(test, 'cashier', branchId);
+    await test.http.get('/print-templates/receipt').set(cashier.headers(branchId)).expect(403);
   });
 });

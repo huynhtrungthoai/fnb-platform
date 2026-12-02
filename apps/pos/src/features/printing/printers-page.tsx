@@ -19,6 +19,7 @@ import { snapshotStore } from '../sync/snapshot-store';
 import { PrinterForm } from './printer-form';
 import { billPrinters, printersStore, savePrinters } from './printer-store';
 import { printQueue, printTestPage } from './printing';
+import { TemplatePreviewButton } from './template-preview-button';
 import {
   createBluetoothTransport,
   createLanTransport,
@@ -118,6 +119,7 @@ export function PrintersPage() {
               <h1 className="text-2xl font-bold">{t('printers.title')}</h1>
               <p className="text-text-muted">{t('printers.subtitle')}</p>
             </div>
+            <TemplatePreviewButton />
             <Can permission="printer.manage">
               <Button
                 variant="primary"

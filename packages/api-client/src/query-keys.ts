@@ -77,6 +77,9 @@ export const queryKeys = {
   printers: {
     all: ['printers'] as const,
   },
+  printTemplates: {
+    receipt: ['print-templates', 'receipt'] as const,
+  },
   audit: {
     all: ['audit'] as const,
     list: (query: Partial<AuditLogQuery>) => ['audit', 'list', query] as const,

@@ -24,6 +24,9 @@ export interface ReceiptBlocks {
   greeting: boolean;
 }
 
+/** Size of the item lines and the total (PRINT-22). */
+export type PrintFontSize = 'normal' | 'large';
+
 /** The branch's settings of the bill template (`print_templates`, configured in M3-32). */
 export interface ReceiptTemplate {
   blocks: ReceiptBlocks;
@@ -31,6 +34,8 @@ export interface ReceiptTemplate {
   wifi: string | null;
   language: PrintLanguage;
   copies: number;
+  /** `large` prints item names and the total double width, one item per block (PRINT-22). */
+  fontSize?: PrintFontSize;
 }
 
 /** The bill template as the mockup ships it. */
@@ -49,6 +54,7 @@ export const DEFAULT_RECEIPT_TEMPLATE: ReceiptTemplate = {
   wifi: null,
   language: 'vi',
   copies: 1,
+  fontSize: 'normal',
 };
 
 /** Store details at the top of receipts (branch settings, `receipt`). */
@@ -153,7 +159,9 @@ function writeItems(
     ...items.map((item) => textWidth(item.amount)),
   );
   const nameWidth = doc.width - quantityWidth - unitWidth - amountWidth - 3;
-  const isTable = doc.width >= 40 && nameWidth >= 12;
+  const isLarge = template.fontSize === 'large';
+  // Large print does not fit four columns: every paper uses the K57 layout then.
+  const isTable = !isLarge && doc.width >= 40 && nameWidth >= 12;
 
   if (isTable) {
     doc.row(
@@ -178,7 +186,7 @@ function writeItems(
         { text: item.amount, width: amountWidth, align: 'right' },
       ]);
     } else {
-      doc.text(first);
+      doc.text(first, isLarge ? { size: 'large', bold: true } : {});
     }
     for (const other of others) {
       doc.text(other, { indent: 2 });
@@ -226,7 +234,12 @@ function writeTotals(
       doc.pair(labels.vat(format.number(tax.ratePercent)), format.money(tax.amount));
     }
   }
-  doc.pair(labels.total, format.money(totals.total), { bold: true });
+  if (template.fontSize === 'large') {
+    doc.text(labels.total, { bold: true });
+    doc.text(format.money(totals.total), { align: 'right', size: 'large', bold: true });
+  } else {
+    doc.pair(labels.total, format.money(totals.total), { bold: true });
+  }
 }
 
 function writePayments(doc: DocumentBuilder, data: BillData, text: PrintText) {

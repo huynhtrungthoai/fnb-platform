@@ -15,6 +15,7 @@ import {
   type ReceiptTemplate,
 } from './bill.js';
 import { buildCashMovementDocument, type CashMovementData } from './cash-movement.js';
+import { sampleBillData } from './sample.js';
 import { buildShiftReportDocument, type ShiftReportData } from './shift-report.js';
 import { buildTestPageDocument } from './test-page.js';
 import { printDocumentToText } from './text-preview.js';
@@ -261,6 +262,36 @@ describe('bill details', () => {
       buildShiftReportDocument({ ...SHIFT, cashTips: 30_000 }, { paper: 'k57' }, PRINT_TEXT),
     );
     expect(report).toMatch(/Tip tiền mặt\s+30\.000/);
+  });
+
+  it('prints item names and the total large when the template asks (PRINT-22)', () => {
+    const document = buildBillDocument(bill(), { paper: 'k80' }, PRINT_TEXT, {
+      ...TEMPLATE,
+      fontSize: 'large',
+    });
+    expectFits(document);
+    const output = text(document);
+    expect(output).not.toMatch(/Món\s+SL\s+Đơn giá/);
+    expect(document.blocks.some((block) => block.type === 'line' && block.size === 'large')).toBe(
+      true,
+    );
+  });
+
+  it('builds a sample bill that adds up, for template previews (PRINT-23)', () => {
+    const data = sampleBillData({
+      store: STORE,
+      cashierName: 'Nguyễn Lan',
+      items: [
+        { name: { vi: 'Hotdog phô mai' }, price: 55_000, quantity: 2 },
+        { name: { vi: 'Trà đào' }, price: 29_000, quantity: 1, note: 'Ít đá' },
+      ],
+      method: 'Tiền mặt',
+    });
+    expect(data.totals.total).toBe(139_000);
+    expect(data.change).toBe(61_000);
+    for (const paper of PAPERS) {
+      expectFits(buildBillDocument(data, { paper }, PRINT_TEXT, TEMPLATE));
+    }
   });
 
   it('prints copies set on the template', () => {

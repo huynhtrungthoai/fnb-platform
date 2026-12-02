@@ -290,6 +290,7 @@ export function makeSnapshot(patch: Partial<SyncSnapshot> = {}): SyncSnapshot {
       { id: id(601), branchId: null, kind: 'discount', name: { vi: 'Khách quen' }, sortOrder: 0 },
     ],
     printers: [],
+    receiptTemplate: null,
     paymentMethods: [
       { method: 'cash', isEnabled: true },
       { method: 'bank_transfer', isEnabled: true },

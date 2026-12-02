@@ -43,6 +43,38 @@ describe('normalizeLanAddress (PRINT-12)', () => {
 });
 
 describe('PrintersPage (PRINT-10 → 18)', () => {
+  it('previews the branch template on K57 and K80 (PRINT-23, M3-32)', async () => {
+    snapshotStore.set(
+      makeSnapshot({
+        receiptTemplate: {
+          blocks: {
+            logo: false,
+            storeInfo: true,
+            taxCode: false,
+            vat: false,
+            queueNumber: true,
+            wifi: true,
+            transferQr: false,
+            greeting: true,
+          },
+          greeting: { vi: 'Hẹn gặp lại' },
+          wifi: 'QuanNgon · 12345678',
+          language: 'vi',
+          copies: 1,
+          fontSize: 'normal',
+        },
+      }),
+    );
+    await renderPage(PrintersPage, { path: '/printers', permissions: ['printer.manage'] });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Xem trước mẫu in' }));
+    const dialog = await screen.findByRole('dialog');
+    const k57 = within(dialog).getByRole('figure', { name: /K57/ });
+    expect(k57.textContent).toMatch(/QuanNgon · 12345678/);
+    expect(k57.textContent).toMatch(/Hẹn gặp lại/);
+    expect(within(dialog).getByRole('figure', { name: /K80/ })).toBeTruthy();
+  });
+
   it('starts a printer from one declared on Admin (PRINT-12, M3-29)', async () => {
     snapshotStore.set(
       makeSnapshot({

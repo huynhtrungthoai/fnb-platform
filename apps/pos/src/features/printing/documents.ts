@@ -1,4 +1,4 @@
-import { buildBillDocument } from '@fnb/pos-core';
+import { DEFAULT_RECEIPT_TEMPLATE, buildBillDocument, sampleBillData } from '@fnb/pos-core';
 
 import { i18n } from '../../lib/i18n';
 import { formatQueueNumber } from '../payment/queue-number';
@@ -8,7 +8,13 @@ import { createPrintText } from './print-text';
 import type { LocalOrder } from '../payment/order-history';
 import type { DraftOrder } from '../sale/draft-schema';
 import type { PaymentMethod, SyncSnapshot } from '@fnb/contract';
-import type { BillData, PaperSettings, PrintDocument, StoreInfo } from '@fnb/pos-core';
+import type {
+  BillData,
+  PaperSettings,
+  PrintDocument,
+  ReceiptTemplate,
+  StoreInfo,
+} from '@fnb/pos-core';
 
 /** Store details printed at the top (branch `receipt` settings, PRINT-02). */
 export function storeInfo(snapshot: SyncSnapshot | null): StoreInfo {
@@ -38,6 +44,41 @@ export function methodName(method: PaymentMethod, locale: 'vi' | 'en' = 'vi'): s
     case 'other':
       return t('methods.other');
   }
+}
+
+/** The branch's receipt template from the snapshot (PRINT-21, M3-32), else the default. */
+export function receiptTemplate(snapshot: SyncSnapshot | null): ReceiptTemplate {
+  return snapshot?.receiptTemplate ?? DEFAULT_RECEIPT_TEMPLATE;
+}
+
+/** A sample bill to preview the branch's template on K57 and K80 (PRINT-23). */
+export function sampleBillDocument(
+  snapshot: SyncSnapshot | null,
+  paper: PaperSettings,
+): PrintDocument {
+  const t = i18n.getFixedT('vi', 'print');
+  const store = storeInfo(snapshot);
+  const data = sampleBillData({
+    store: {
+      name: store.name || t('sample.store'),
+      address: store.address ?? t('sample.address'),
+      phone: store.phone ?? t('sample.phone'),
+      taxCode: store.taxCode,
+    },
+    cashierName: t('sample.cashier'),
+    items: [
+      { name: { vi: t('sample.item1') }, price: 55_000, quantity: 2 },
+      { name: { vi: t('sample.item2') }, price: 69_000, quantity: 1, note: t('sample.note') },
+      { name: { vi: t('sample.item3') }, price: 29_000, quantity: 1 },
+    ],
+    method: methodName('cash'),
+  });
+  return buildBillDocument(
+    data,
+    paper,
+    createPrintText('vi', snapshot?.settings.timezone),
+    receiptTemplate(snapshot),
+  );
 }
 
 /** Paper of the receipt printer; K80 until printers are set up (M3-31). */
@@ -92,5 +133,6 @@ export function billDocument(
     data,
     options.paper ?? DEFAULT_PAPER,
     createPrintText('vi', options.snapshot?.settings.timezone),
+    receiptTemplate(options.snapshot),
   );
 }

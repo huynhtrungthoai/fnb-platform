@@ -8,6 +8,7 @@ import { orderReasonSchema } from './orders/orders.js';
 import { paymentMethodSchema } from './payments.js';
 import { permissionCodeSchema } from './permissions/index.js';
 import { roleLimitsSchema } from './permissions/roles.js';
+import { receiptTemplateSchema } from './print-templates.js';
 import { printerSchema } from './printers.js';
 
 /**
@@ -69,6 +70,8 @@ export const syncSnapshotSchema = z.object({
   paymentMethods: z.array(z.object({ method: paymentMethodSchema, isEnabled: z.boolean() })),
   /** Printers declared for the branch on Admin (PRINT-12, M3-29); the POS adds them from here. */
   printers: z.array(printerSchema).default([]),
+  /** The branch's receipt template (PRINT-21, M3-32); null: the default one. */
+  receiptTemplate: receiptTemplateSchema.nullable().default(null),
   /** Counters the device takes back after its data was wiped (SYNC-06, M3-15). */
   counters: z.object({
     /** Highest outbox `seq` the server received from the device. */

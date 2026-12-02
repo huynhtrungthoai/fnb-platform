@@ -139,6 +139,13 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
           permission: 'device.manage',
         },
         {
+          key: 'print-templates',
+          label: t('admin:nav.printTemplates'),
+          icon: 'file',
+          href: '/print-templates',
+          permission: 'printer.manage',
+        },
+        {
           key: 'audit-log',
           label: t('admin:nav.audit'),
           icon: 'scroll-text',

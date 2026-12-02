@@ -71,6 +71,7 @@ export const AUDIT_ACTIONS = [
   'printer.create',
   'printer.update',
   'printer.delete',
+  'print_template.update',
   'cash_drawer.open',
   'cash_session.open',
   'cash_session.pay_in',
