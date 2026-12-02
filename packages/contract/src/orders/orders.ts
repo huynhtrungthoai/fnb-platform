@@ -315,6 +315,31 @@ export const orderReasonSchema = z.object({
 /** A configured reason. */
 export type OrderReason = z.infer<typeof orderReasonSchema>;
 
+/** Body of `POST /order-reasons` (POS-24, M3-29): a reason for every branch or for one. */
+export const createOrderReasonSchema = z.object({
+  kind: reasonKindSchema,
+  name: localizedTextSchema,
+  /** Null: every branch. */
+  branchId: z
+    .uuid()
+    .nullish()
+    .transform((value) => value ?? null),
+});
+
+/** Body of `POST /order-reasons`. */
+export type CreateOrderReason = z.infer<typeof createOrderReasonSchema>;
+/** Body of `POST /order-reasons` before parsing. */
+export type CreateOrderReasonInput = z.input<typeof createOrderReasonSchema>;
+
+/** Body of `PATCH /order-reasons/:id`. */
+export const updateOrderReasonSchema = z
+  .object({ name: localizedTextSchema, sortOrder: z.number().int().min(0).max(10_000) })
+  .partial();
+
+/** Body of `PATCH /order-reasons/:id`. */
+export type UpdateOrderReason = z.infer<typeof updateOrderReasonSchema>;
+
+/** Query of `GET /order-reasons`. */
 /** Query of `GET /order-reasons`. */
 export const orderReasonQuerySchema = z.object({ kind: reasonKindSchema.optional() });
 

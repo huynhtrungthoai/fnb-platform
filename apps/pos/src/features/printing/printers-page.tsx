@@ -51,8 +51,8 @@ function transportOf(printer: Printer): PrintTransport {
 
 /**
  * Printers of this device and the print queue (PRINT-10 → 18; mockups `pos-printers`,
- * `pos-print-queue`). Setting printers up needs `device.manage` until `printer.manage` is
- * declared; test print, reconnect and the queue need no permission (18 "Mã quyền").
+ * `pos-print-queue`). Setting printers up needs `printer.manage` (D-53, M3-29); test print,
+ * reconnect and the queue need no permission (18 "Mã quyền").
  */
 export function PrintersPage() {
   const { t } = useTranslation('pos');
@@ -118,7 +118,7 @@ export function PrintersPage() {
               <h1 className="text-2xl font-bold">{t('printers.title')}</h1>
               <p className="text-text-muted">{t('printers.subtitle')}</p>
             </div>
-            <Can permission="device.manage">
+            <Can permission="printer.manage">
               <Button
                 variant="primary"
                 icon="plus"
@@ -180,7 +180,7 @@ export function PrintersPage() {
                           <Button size="md" icon="refresh" onClick={() => void reconnect(printer)}>
                             {t('printers.reconnect')}
                           </Button>
-                          <Can permission="device.manage">
+                          <Can permission="printer.manage">
                             <IconButton
                               icon="pencil"
                               size="md"
@@ -277,6 +277,7 @@ export function PrintersPage() {
       {editing ? (
         <PrinterForm
           printer={editing === 'new' ? null : editing}
+          branchPrinters={snapshot?.printers ?? []}
           onClose={() => {
             setEditing(null);
           }}

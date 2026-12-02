@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Dialog, Input, SegmentedControl } from '@fnb/ui-pos';
+import { Button, ChipGroup, Dialog, Input, SegmentedControl } from '@fnb/ui-pos';
 import { uuidv7 } from '@fnb/utils';
 
 import type { Printer } from './printer-store';
+import type { Printer as BranchPrinter } from '@fnb/contract';
 
 export interface PrinterFormProps {
   printer: Printer | null;
+  /** Printers declared for the branch on Admin (PRINT-12, M3-29), offered to start from. */
+  branchPrinters?: readonly BranchPrinter[];
   onClose: () => void;
   onSave: (printer: Printer) => void;
 }
@@ -30,7 +33,7 @@ export function normalizeLanAddress(value: string): string | null {
  * scanning and LAN sending wait for the hardware spike (TODO(M3-00)); a "preview" printer prints
  * on screen meanwhile.
  */
-export function PrinterForm({ printer, onClose, onSave }: PrinterFormProps) {
+export function PrinterForm({ printer, branchPrinters = [], onClose, onSave }: PrinterFormProps) {
   const { t } = useTranslation('pos');
   const [name, setName] = useState(printer?.name ?? '');
   const [connection, setConnection] = useState<Printer['connection']>(
@@ -48,6 +51,22 @@ export function PrinterForm({ printer, onClose, onSave }: PrinterFormProps) {
   const [hasDrawer, setHasDrawer] = useState<'yes' | 'no'>(
     printer?.hasDrawer === false ? 'no' : 'yes',
   );
+  const [fromBranch, setFromBranch] = useState<string | null>(null);
+  const useBranchPrinter = (id: string) => {
+    const source = branchPrinters.find((item) => item.id === id);
+    if (!source) {
+      return;
+    }
+    setFromBranch(id);
+    setName(source.name);
+    // USB is not reachable from the browser: it starts as an on-screen printer.
+    setConnection(source.connection === 'usb' ? 'preview' : source.connection);
+    setAddress(source.address ?? '');
+    setPaper(source.paper);
+    setRenderMode(source.renderMode);
+    setChars(source.charsPerLine ? String(source.charsPerLine) : '');
+    setHasDrawer(source.hasDrawer ? 'yes' : 'no');
+  };
   const lanAddress = connection === 'lan' ? normalizeLanAddress(address) : null;
   const charsValue = chars.trim() === '' ? null : Number(chars);
   const isCharsValid =
@@ -97,6 +116,17 @@ export function PrinterForm({ printer, onClose, onSave }: PrinterFormProps) {
       }
     >
       <div className="flex flex-col gap-4">
+        {printer === null && branchPrinters.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            <span className="font-medium">{t('printers.fromBranch')}</span>
+            <ChipGroup
+              label={t('printers.fromBranch')}
+              options={branchPrinters.map((item) => ({ value: item.id, label: item.name }))}
+              selected={fromBranch ? [fromBranch] : []}
+              onToggle={useBranchPrinter}
+            />
+          </div>
+        ) : null}
         <SegmentedControl
           label={t('printers.connection')}
           value={connection}

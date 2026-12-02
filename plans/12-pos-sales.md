@@ -264,7 +264,8 @@ Module `apps/api/src/modules/orders`. Mỗi thao tác chạy cùng một code ch
 | `POST /orders/:id/items/:itemId/void` | `order.void_item` | POS-21. `{ reason, reasonId? }`. Chỉ món `sent`/`preparing`/`ready` của đơn chưa trả (`409 ITEM_NOT_VOIDABLE`, `409 ORDER_PAID`). Món `pending` bỏ khỏi giỏ bằng `PUT /orders/:id` (POS-20); món đã ra hoặc đơn đã trả thì hoàn tiền (POS-23). Theo D-26 đơn chỉ gửi bếp sau khi trả đủ, nên endpoint này dành cho chế độ trả sau (EXT-47) |
 | `POST /orders/:id/void` | `order.void_order` | POS-22. Đơn chưa trả đồng nào (`409 ORDER_PAID`; đã hoàn tất hay đã huỷ: `409 ORDER_NOT_VOIDABLE`); có lý do |
 | `POST /orders/:id/discard` | `order.create` | Bỏ đơn nháp chưa trả ("huỷ đơn nháp không cần quyền"); đơn chuyển `voided`, không cần lý do |
-| `GET /order-reasons?kind=` | `order.view` | Lý do của chi nhánh (dùng chung + riêng). Bước seed `default order reasons` thêm 9 lý do mặc định khi bảng chưa từng có dòng; sửa ở Admin (M3-29) |
+| `GET /order-reasons?kind=` | `order.view` | Lý do của chi nhánh (dùng chung + riêng). Bước seed `default order reasons` thêm 9 lý do mặc định khi bảng chưa từng có dòng |
+| `POST /order-reasons`, `PATCH /order-reasons/:id`, `DELETE /order-reasons/:id` | `order.manage_reasons` (DN) | M3-29: `{ kind, name {vi,en}, branchId \| null }` (null = mọi chi nhánh); sửa tên, thứ tự; xoá mềm (đơn cũ giữ chữ). Audit `order_reason.*`. POS nhận qua snapshot. Màn Admin `/order-reasons` (lọc theo loại, phạm vi "Mọi chi nhánh"/"Riêng chi nhánh"), chưa có trong mockup |
 
 Hạn mức và duyệt (06 mục 5, 6), `PermissionGate` ở `apps/api/src/modules/approvals/permission-gate.ts`:
 

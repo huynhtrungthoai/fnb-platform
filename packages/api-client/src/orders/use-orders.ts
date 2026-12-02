@@ -1,9 +1,14 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useApi } from '../provider';
 import { queryKeys } from '../query-keys';
 
-import type { OrderListQuery, ReasonKind } from '@fnb/contract';
+import type {
+  CreateOrderReasonInput,
+  OrderListQuery,
+  ReasonKind,
+  UpdateOrderReason,
+} from '@fnb/contract';
 
 /** Orders of the working branch from the server (POS-40); pass `enabled: false` offline. */
 export function useOrders(query: Partial<OrderListQuery>, options: { enabled?: boolean } = {}) {
@@ -72,5 +77,41 @@ export function useOrderReasons(kind?: ReasonKind, options: { enabled?: boolean 
     queryKey: queryKeys.orders.reasons(kind ?? 'all'),
     queryFn: ({ signal }) => orders.reasons(kind, signal),
     enabled: options.enabled ?? true,
+  });
+}
+
+function useInvalidateReasons() {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: ['orders', 'reasons'] });
+}
+
+/** Adds a reason (M3-29). */
+export function useCreateOrderReason() {
+  const { orders } = useApi();
+  const invalidate = useInvalidateReasons();
+  return useMutation({
+    mutationFn: (input: CreateOrderReasonInput) => orders.createReason(input),
+    onSuccess: invalidate,
+  });
+}
+
+/** Renames a reason. */
+export function useUpdateOrderReason() {
+  const { orders } = useApi();
+  const invalidate = useInvalidateReasons();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateOrderReason }) =>
+      orders.updateReason(id, input),
+    onSuccess: invalidate,
+  });
+}
+
+/** Deletes a reason (soft delete; orders keep their text). */
+export function useDeleteOrderReason() {
+  const { orders } = useApi();
+  const invalidate = useInvalidateReasons();
+  return useMutation({
+    mutationFn: (id: string) => orders.removeReason(id),
+    onSuccess: invalidate,
   });
 }

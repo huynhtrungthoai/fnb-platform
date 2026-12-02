@@ -230,6 +230,7 @@ const ALL_POS_PERMISSIONS = [
   'order.reprint',
   'order.open_drawer',
   'payment.take',
+  'printer.manage',
   'cash.open_session',
   'cash.close_session',
   'cash.pay_in_out',
@@ -288,6 +289,7 @@ export function makeSnapshot(patch: Partial<SyncSnapshot> = {}): SyncSnapshot {
       { id: id(600), branchId: null, kind: 'void', name: { vi: 'Khách đổi ý' }, sortOrder: 0 },
       { id: id(601), branchId: null, kind: 'discount', name: { vi: 'Khách quen' }, sortOrder: 0 },
     ],
+    printers: [],
     paymentMethods: [
       { method: 'cash', isEnabled: true },
       { method: 'bank_transfer', isEnabled: true },

@@ -36,6 +36,12 @@ export const salesPermissions = definePermissions('sales', {
     sensitive: true,
     defaultRoles: ['manager', 'cashier'],
   },
+  'order.manage_reasons': {
+    scope: 'business',
+    surfaces: ['admin'],
+    requires: ['order.view'],
+    defaultRoles: [],
+  },
   'order.discount_item': {
     scope: 'branch',
     surfaces: ['pos'],

@@ -7,12 +7,14 @@ import { UsersModule } from '../users/users.module.js';
 import { DevicesController } from './devices.controller.js';
 import { DevicesRepository } from './devices.repository.js';
 import { DevicesService } from './devices.service.js';
+import { PrintersController } from './printers.controller.js';
+import { PrintersService } from './printers.service.js';
 
-/** POS and KDS devices and the staff sessions opened on them (CORE-30 → CORE-33). */
+/** POS and KDS devices, the staff sessions opened on them, branch printers (CORE-30 → 33, 18). */
 @Module({
   imports: [SessionModule, BranchesModule, RbacModule, UsersModule],
-  controllers: [DevicesController],
-  providers: [DevicesRepository, DevicesService],
-  exports: [DevicesService],
+  controllers: [DevicesController, PrintersController],
+  providers: [DevicesRepository, DevicesService, PrintersService],
+  exports: [DevicesService, PrintersService],
 })
 export class DevicesModule {}

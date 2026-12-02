@@ -2,7 +2,7 @@ import { definePermissions } from './define.js';
 
 /**
  * Foundation permissions (plans/06-permissions.md section 4.1, plans/10-foundation.md).
- * `printer.manage` is declared together with printers in M3 (plans/18-printing.md).
+ * `printer.manage` came with the branch printers in M3-29 (plans/18-printing.md, D-53).
  */
 export const foundationPermissions = definePermissions('foundation', {
   'branch.view': {
@@ -66,6 +66,11 @@ export const foundationPermissions = definePermissions('foundation', {
     scope: 'branch',
     surfaces: ['admin', 'pos'],
     sensitive: true,
+    defaultRoles: ['manager'],
+  },
+  'printer.manage': {
+    scope: 'branch',
+    surfaces: ['admin', 'pos'],
     defaultRoles: ['manager'],
   },
   'audit.view': {

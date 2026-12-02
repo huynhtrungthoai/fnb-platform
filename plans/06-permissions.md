@@ -113,7 +113,7 @@ Bảng này là giá trị lúc cài đặt; sau đó chủ quán sửa trên gi
 
 ### 4.1 Nền tảng (10)
 
-Khai báo trong code ở M1-10 (`packages/contract/src/permissions/foundation.ts`, module hiển thị `foundation`): 11 mã dưới đây trừ `printer.manage`. `printer.manage` là quyền thật (D-53), khai báo ở M3-29 cùng bảng `printers` và endpoint máy in của chi nhánh (18); trước đó màn Máy in của POS tạm dùng `device.manage`.
+Khai báo trong code ở M1-10 (`packages/contract/src/permissions/foundation.ts`, module hiển thị `foundation`): 11 mã dưới đây trừ `printer.manage`. `printer.manage` là quyền thật (D-53), khai báo ở M3-29 cùng bảng `printers` và endpoint `/printers` của chi nhánh (18); màn Máy in của POS cũng dùng nó.
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
@@ -144,7 +144,7 @@ Khai báo trong code ở `packages/contract/src/permissions/menu.ts` (module hi�
 
 ### 4.3 Bán hàng (12)
 
-Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hiển thị `sales`), mỗi mã cùng endpoint dùng nó: `order.create`, `order.view` từ M3-08; `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order` từ M3-09; `order.refund` từ M3-11. `order.print_bill`, `order.reprint`, `order.open_drawer` khai báo ở M3-36 (D-53): in và két nằm trên máy, nên endpoint của chúng ghi nhận việc máy đã làm (`POST /orders/:id/prints`, `POST /orders/:id/reprints`, `POST /cash-drawer/openings`; offline là lệnh `order.print`, `order.reprint`, `cash_drawer.open`), 18 mục "Ghi nhận in và mở két".
+Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hiển thị `sales`), mỗi mã cùng endpoint dùng nó: `order.create`, `order.view` từ M3-08; `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order` từ M3-09; `order.refund` từ M3-11; `order.manage_reasons` từ M3-29 (cấp doanh nghiệp vì lý do dùng chung mọi chi nhánh). `order.print_bill`, `order.reprint`, `order.open_drawer` khai báo ở M3-36 (D-53): in và két nằm trên máy, nên endpoint của chúng ghi nhận việc máy đã làm (`POST /orders/:id/prints`, `POST /orders/:id/reprints`, `POST /cash-drawer/openings`; offline là lệnh `order.print`, `order.reprint`, `cash_drawer.open`), 18 mục "Ghi nhận in và mở két".
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
@@ -158,6 +158,7 @@ Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hi
 | `order.void_order` | Huỷ đơn | ● | | | | | | N, D |
 | `order.refund` | Quyết định trả hàng, hoàn tiền trên một đơn đã thanh toán (POS); hoàn tiền mặt chỉ cần quyền này | ● | | | | | | N, D |
 | `order.open_drawer` | Mở ngăn kéo tiền không qua bán hàng | ● | ● | | | | | N |
+| `order.manage_reasons` | Thêm, sửa, xoá lý do huỷ, giảm giá, hoàn tiền dùng chung hoặc theo chi nhánh (Admin, M3-29) | | | | | | | DN |
 
 ### 4.4 Bàn và bếp (13)
 
@@ -190,7 +191,7 @@ Khai báo trong code ở `packages/contract/src/permissions/cash.ts` (module hi�
 
 ### 4.6 Thanh toán (15)
 
-Khai báo trong code ở `packages/contract/src/permissions/payments.ts` (module hiển thị `payments`): `payment.take` từ M3-10; các mã còn lại cùng QR và đối soát (M5) và cấu hình phương thức (M3-29).
+Khai báo trong code ở `packages/contract/src/permissions/payments.ts` (module hiển thị `payments`): `payment.take` từ M3-10; `payment.manage_methods` từ M3-29 (`GET/PUT /payment-methods`); các mã còn lại cùng QR và đối soát (M5).
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
@@ -258,7 +259,7 @@ Khai báo trong code ở `packages/contract/src/permissions/payments.ts` (module
 | `loyalty.manage` | Cấu hình tích điểm, hạng | | | | | | | DN |
 | `loyalty.adjust` | Cộng, trừ điểm tay | ● | | | | | | N |
 
-Tổng: 85 quyền. Tính năng ở [29-extensions.md](29-extensions.md) sẽ có quyền khi được lên plan.
+Tổng: 86 quyền. Tính năng ở [29-extensions.md](29-extensions.md) sẽ có quyền khi được lên plan.
 
 ## 5. Hạn mức
 

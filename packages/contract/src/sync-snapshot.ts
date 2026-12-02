@@ -8,6 +8,7 @@ import { orderReasonSchema } from './orders/orders.js';
 import { paymentMethodSchema } from './payments.js';
 import { permissionCodeSchema } from './permissions/index.js';
 import { roleLimitsSchema } from './permissions/roles.js';
+import { printerSchema } from './printers.js';
 
 /**
  * What a device needs to check a PIN offline (D-22, 06 section 7.3). The POS hashes the typed PIN
@@ -66,6 +67,8 @@ export const syncSnapshotSchema = z.object({
   staff: z.array(snapshotStaffSchema),
   reasons: z.array(orderReasonSchema),
   paymentMethods: z.array(z.object({ method: paymentMethodSchema, isEnabled: z.boolean() })),
+  /** Printers declared for the branch on Admin (PRINT-12, M3-29); the POS adds them from here. */
+  printers: z.array(printerSchema).default([]),
   /** Counters the device takes back after its data was wiped (SYNC-06, M3-15). */
   counters: z.object({
     /** Highest outbox `seq` the server received from the device. */

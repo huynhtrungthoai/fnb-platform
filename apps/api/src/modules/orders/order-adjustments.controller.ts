@@ -1,11 +1,13 @@
-import { Controller, Get, Headers, HttpCode, Post, Put } from '@nestjs/common';
+import { Controller, Delete, Get, Headers, HttpCode, Patch, Post, Put } from '@nestjs/common';
 
 import {
   APPROVAL_HEADER,
+  createOrderReasonSchema,
   orderReasonQuerySchema,
   orderReasonSchema,
   orderSchema,
   setDiscountSchema,
+  updateOrderReasonSchema,
   voidSchema,
 } from '@fnb/contract';
 
@@ -16,11 +18,21 @@ import {
   requireBranchId,
 } from '../../common/decorators/access.decorators.js';
 import { UuidParam, ZBody, ZQuery, ZResponse } from '../../common/zod/zod.decorators.js';
+import { Audited } from '../audit/audited.interceptor.js';
 import { OrderAdjustmentsService } from './order-adjustments.service.js';
+import { OrderReasonsService } from './order-reasons.service.js';
 
 import type { CommandContext } from '../../common/commands/command-context.js';
 import type { AuthContext } from '../../common/decorators/access.decorators.js';
-import type { Order, OrderReason, OrderReasonQuery, SetDiscount, VoidInput } from '@fnb/contract';
+import type {
+  CreateOrderReason,
+  Order,
+  OrderReason,
+  OrderReasonQuery,
+  SetDiscount,
+  UpdateOrderReason,
+  VoidInput,
+} from '@fnb/contract';
 
 const contextOf = (auth: AuthContext, approvalToken: string | undefined): CommandContext =>
   onlineContext(auth, requireBranchId(auth), approvalToken ? { approvalToken } : {});
@@ -92,10 +104,13 @@ export class OrderAdjustmentsController {
   }
 }
 
-/** Reasons offered for voids, discounts and refunds (POS-24). Edited on Admin in M3-29. */
+/** Reasons offered for voids, discounts and refunds (POS-24); edited on Admin (M3-29). */
 @Controller('order-reasons')
 export class OrderReasonsController {
-  constructor(private readonly adjustments: OrderAdjustmentsService) {}
+  constructor(
+    private readonly adjustments: OrderAdjustmentsService,
+    private readonly reasons: OrderReasonsService,
+  ) {}
 
   @RequirePermission('order.view')
   @ZResponse(orderReasonSchema.array())
@@ -105,5 +120,35 @@ export class OrderReasonsController {
     @ZQuery(orderReasonQuerySchema) query: OrderReasonQuery,
   ): Promise<OrderReason[]> {
     return this.adjustments.reasons(requireBranchId(auth), query.kind);
+  }
+
+  @RequirePermission('order.manage_reasons')
+  @Audited('order_reason.create')
+  @ZResponse(orderReasonSchema, { summary: 'Add a reason for every branch or for one (POS-24)' })
+  @Post()
+  create(
+    @Auth() auth: AuthContext,
+    @ZBody(createOrderReasonSchema) body: CreateOrderReason,
+  ): Promise<OrderReason> {
+    return this.reasons.create(body, auth.userId);
+  }
+
+  @RequirePermission('order.manage_reasons')
+  @Audited('order_reason.update')
+  @ZResponse(orderReasonSchema)
+  @Patch(':id')
+  update(
+    @UuidParam() id: string,
+    @ZBody(updateOrderReasonSchema) body: UpdateOrderReason,
+  ): Promise<OrderReason> {
+    return this.reasons.update(id, body);
+  }
+
+  @RequirePermission('order.manage_reasons')
+  @Audited('order_reason.delete')
+  @HttpCode(204)
+  @Delete(':id')
+  remove(@UuidParam() id: string): Promise<void> {
+    return this.reasons.remove(id);
   }
 }

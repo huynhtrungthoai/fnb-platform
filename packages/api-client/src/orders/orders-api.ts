@@ -8,8 +8,11 @@ import {
   refundSchema,
 } from '@fnb/contract';
 
+import { emptySchema } from '../http-client';
+
 import type { HttpClient } from '../http-client';
 import type {
+  CreateOrderReasonInput,
   Order,
   OrderDaySummary,
   OrderEvent,
@@ -20,6 +23,7 @@ import type {
   Payment,
   ReasonKind,
   Refund,
+  UpdateOrderReason,
 } from '@fnb/contract';
 
 /** Reading orders of the working branch (POS-40, 41). POS writes go through `/sync/push`. */
@@ -36,6 +40,10 @@ export interface OrdersApi {
   refunds(id: string, signal?: AbortSignal): Promise<Refund[]>;
   /** Reasons offered at the working branch (POS-24). */
   reasons(kind?: ReasonKind, signal?: AbortSignal): Promise<OrderReason[]>;
+  /** Adds a reason for every branch or one (M3-29, `order.manage_reasons`). */
+  createReason(input: CreateOrderReasonInput): Promise<OrderReason>;
+  updateReason(id: string, input: UpdateOrderReason): Promise<OrderReason>;
+  removeReason(id: string): Promise<void>;
 }
 
 /** Binds the order reads to an HTTP client. */
@@ -72,6 +80,12 @@ export function createOrdersApi(http: HttpClient): OrdersApi {
         refundSchema.array(),
         withSignal(signal),
       ),
+    createReason: (input) => http.post('/order-reasons', orderReasonSchema, { body: input }),
+    updateReason: (id, input) =>
+      http.patch(`/order-reasons/${encodeURIComponent(id)}`, orderReasonSchema, { body: input }),
+    removeReason: async (id) => {
+      await http.delete(`/order-reasons/${encodeURIComponent(id)}`, emptySchema);
+    },
     reasons: (kind, signal) =>
       http.get('/order-reasons', orderReasonSchema.array(), {
         query: kind ? { kind } : {},

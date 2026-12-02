@@ -67,6 +67,10 @@ Code POS web làm theo các màn trên; những điểm dưới đây khác mock
 | `admin-orders` | Chưa có "Xuất Excel" (M7, `report.export`); nguồn chỉ có POS kèm mã máy (kênh khách ở GĐ 3); bộ lọc ngày là ô chọn ngày kinh doanh; thẻ "Đang ở bếp" không có số phiếu quá giờ (M4) |
 | `admin-shifts` | Lọc một ngày kinh doanh (không có "7 ngày qua"), thêm trạng thái "Đang đồng bộ"; panel không có nút "In báo cáo ca" (máy in gắn với POS); duyệt qua `ConfirmDialog` |
 | `admin-cashbook` | Chứng từ hiện loại dòng và mã phiếu rút gọn (chưa có số phiếu dạng `PC-0033`); chưa có ảnh chứng từ; không có tab "Phiếu thu chi" riêng (phiếu nằm trong sổ theo ngày, huỷ ngay trên dòng); thẻ quỹ bấm để chọn quỹ xem sổ; tab "Quỹ và loại thu chi" là hai bảng có thêm/sửa/ngừng dùng |
+| `admin-payments` | Chỉ có khối "Phương thức thanh toán" (M3-29) cho chi nhánh đang làm việc: mỗi phương thức một công tắc và quỹ ghi sổ (tiền mặt luôn vào két), không có cột cho từng chi nhánh; cổng QR, đối soát, hoàn chuyển khoản ở M5 |
+| `admin-devices` | Khối "Máy in" theo chi nhánh đang làm việc (không có nút lọc chi nhánh); chưa có cột "Vai trò" và "Gắn với thiết bị", nút "In thử" (gán máy in với thiết bị chưa đồng bộ lên server, in thử làm trên POS) |
+| Lý do huỷ, giảm giá, hoàn (`/order-reasons`, M3-29) | Chưa có artboard; màn theo mẫu danh sách chuẩn (lọc loại, phạm vi "Mọi chi nhánh"/"Riêng chi nhánh", thêm/sửa tên vi/en, xoá có xác nhận) |
+| `admin-branches` | Mục "Thuế và phí" có thêm ô "Bước làm tròn tiền mặt" (D-46, M3-29) |
 | `admin-order-detail` | Chỉ xem: không có nút "Hoàn tiền" và "In lại bill" (hoàn tiền mặt cần két của ca trên POS, hoàn chuyển khoản ở M5, in lại trên POS); chưa có khối "Phiếu chế biến" (M4); thêm khối "Hoàn tiền" và cột người duyệt trong lịch sử |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)

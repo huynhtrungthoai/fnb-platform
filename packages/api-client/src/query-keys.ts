@@ -71,6 +71,12 @@ export const queryKeys = {
     categories: ['cashbook', 'categories'] as const,
     book: (query: CashBookQuery | null) => ['cashbook', 'book', query] as const,
   },
+  paymentMethods: {
+    all: ['payment-methods'] as const,
+  },
+  printers: {
+    all: ['printers'] as const,
+  },
   audit: {
     all: ['audit'] as const,
     list: (query: Partial<AuditLogQuery>) => ['audit', 'list', query] as const,

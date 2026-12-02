@@ -36,6 +36,20 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
           href: '/cash-book',
           permission: 'cashbook.view',
         },
+        {
+          key: 'payments',
+          label: t('admin:nav.payments'),
+          icon: 'card',
+          href: '/payments',
+          permission: 'payment.manage_methods',
+        },
+        {
+          key: 'order-reasons',
+          label: t('admin:nav.orderReasons'),
+          icon: 'list',
+          href: '/order-reasons',
+          permission: 'order.view',
+        },
       ],
     },
     {

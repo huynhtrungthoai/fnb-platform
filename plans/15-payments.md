@@ -61,7 +61,7 @@ Tạo ở M3-07, module `payments` (`apps/api/src/modules/payments/schema.ts`). 
 | Bảng | Cột chính |
 |---|---|
 | (không có bảng) `payment_methods` | Danh mục phương thức cố định trong contract: `paymentMethodSchema` (`cash`, `qr`, `bank_transfer`, `card`, `ewallet`, `other`) |
-| `branch_payment_methods` | (`branch_id`, `method`): `is_enabled`, `cash_account_id` (quỹ ghi sổ). Không có dòng = bật và ghi vào quỹ mặc định; Admin sửa ở M3-29 |
+| `branch_payment_methods` | (`branch_id`, `method`): `is_enabled`, `cash_account_id` (quỹ ghi sổ). Không có dòng = bật và ghi vào quỹ mặc định; Admin sửa ở M3-29 (`GET /payment-methods`, `PUT /payment-methods/:method` với `payment.manage_methods`, DN, N: `{ isEnabled, cashAccountId }`; tiền mặt luôn vào két nên không nhận quỹ; quỹ phải là két chính hoặc ngân hàng của chi nhánh; audit `payment_method.update`; POS nhận qua snapshot) |
 | `payments` | id do POS sinh, `order_id`, `device_id`, `cash_session_id`, `method`, `amount` (> 0, phần tính vào đơn), `tendered`, `change_amount`, `tip_amount`, `rounding_amount`, `reference`, `is_unreconciled` (chuyển khoản ghi tay), `is_offline`, `business_date` |
 | `refunds` | `order_id`, `method`, `amount`, `is_full`, `reason` (+ `reason_id`), `return_to_stock`, `approved_by`, `cash_session_id`, `is_offline` |
 | `refund_items` | món và số lượng của lần hoàn một phần, số tiền từng dòng |
@@ -105,7 +105,7 @@ Hoàn tiền (M3-11):
 ## Màn hình
 
 - POS: Thanh toán (chọn phương thức, chia tiền) · Hiển thị QR và chờ xác nhận.
-- Admin: Phương thức thanh toán · Cấu hình cổng QR theo chi nhánh · Đối soát chuyển khoản · Yêu cầu hoàn tiền.
+- Admin: Phương thức thanh toán (M3-29: `/payments`, bảng phương thức của chi nhánh đang làm việc với công tắc bật/tắt và quỹ ghi sổ) · Cấu hình cổng QR theo chi nhánh · Đối soát chuyển khoản · Yêu cầu hoàn tiền (M5).
 
 ## Để sau
 

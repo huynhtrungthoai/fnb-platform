@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+  MAX_CASH_ROUNDING_STEP,
   bankAccountSchema,
   branchCodeSchema,
   percentSchema,
@@ -26,6 +27,16 @@ const percent = z
   .refine((value) => value !== '' && percentSchema.safeParse(Number(value)).success, {
     error: 'percent',
   })
+  .transform(Number);
+
+/** A cash rounding step typed as text (D-46): whole dong, 1 turns rounding off. */
+const roundingStep = z
+  .string()
+  .trim()
+  .refine(
+    (value) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_CASH_ROUNDING_STEP,
+    { error: 'roundingStep' },
+  )
   .transform(Number);
 
 /** Fields of the branch itself (CORE-01). */
@@ -75,6 +86,7 @@ export const branchHoursFormSchema = z.object({
   dayCutoffTime: timeOfDaySchema,
   taxRatePercent: percent,
   serviceChargePercent: percent,
+  cashRoundingStep: roundingStep,
 });
 
 export type BranchHoursFormInput = z.input<typeof branchHoursFormSchema>;
@@ -89,6 +101,7 @@ export function toBranchHoursForm(settings: BranchSettings | undefined): BranchH
     dayCutoffTime: settings?.pendingDayCutoffTime ?? settings?.dayCutoffTime ?? '00:00',
     taxRatePercent: String(settings?.taxRatePercent ?? 0),
     serviceChargePercent: String(settings?.serviceChargePercent ?? 0),
+    cashRoundingStep: String(settings?.cashRoundingStep ?? 1000),
   };
 }
 

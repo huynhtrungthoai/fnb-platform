@@ -10,9 +10,11 @@ import { createNotePresetsApi } from './catalog/note-presets-api';
 import { createProductsApi } from './catalog/products-api';
 import { createDevicesApi } from './devices/devices-api';
 import { createPosDeviceApi } from './devices/pos-device-api';
+import { createPrintersApi } from './devices/printers-api';
 import { createHttpClient } from './http-client';
 import { createMediaApi } from './media/media-api';
 import { createOrdersApi } from './orders/orders-api';
+import { createPaymentMethodsApi } from './payments/payment-methods-api';
 import { createRealtimeClient } from './realtime/realtime-client';
 import { createRolesApi } from './roles/roles-api';
 import { createSyncApi } from './sync/sync-api';
@@ -30,9 +32,11 @@ import type { NotePresetsApi } from './catalog/note-presets-api';
 import type { ProductsApi } from './catalog/products-api';
 import type { DevicesApi } from './devices/devices-api';
 import type { PosDeviceApi } from './devices/pos-device-api';
+import type { PrintersApi } from './devices/printers-api';
 import type { HttpClient, HttpClientOptions } from './http-client';
 import type { MediaApi } from './media/media-api';
 import type { OrdersApi } from './orders/orders-api';
+import type { PaymentMethodsApi } from './payments/payment-methods-api';
 import type { RealtimeClient, SocketFactory } from './realtime/realtime-client';
 import type { RolesApi } from './roles/roles-api';
 import type { SyncApi } from './sync/sync-api';
@@ -59,6 +63,8 @@ export interface ApiClient {
   orders: OrdersApi;
   cashSessions: CashSessionsApi;
   cashbook: CashbookApi;
+  paymentMethods: PaymentMethodsApi;
+  printers: PrintersApi;
   /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
   realtime: RealtimeClient;
 }
@@ -91,6 +97,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     orders: createOrdersApi(http),
     cashSessions: createCashSessionsApi(http),
     cashbook: createCashbookApi(http),
+    paymentMethods: createPaymentMethodsApi(http),
+    printers: createPrintersApi(http),
     realtime: createRealtimeClient({
       baseUrl: options.baseUrl,
       http,

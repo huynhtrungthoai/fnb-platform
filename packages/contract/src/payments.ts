@@ -16,6 +16,9 @@ export const paymentMethodSchema = z.enum([
 /** A payment method. */
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
+/** Every payment method, in display order. */
+export const PAYMENT_METHODS: readonly PaymentMethod[] = paymentMethodSchema.options;
+
 /** Most characters of a payment reference (card slip, transfer note). */
 const REFERENCE_MAX_LENGTH = 120;
 
@@ -130,3 +133,26 @@ export const refundSchema = z.object({
 
 /** A refund as stored. */
 export type Refund = z.infer<typeof refundSchema>;
+
+/** A payment method as one branch takes it (PAY-01, 02; `branch_payment_methods`, M3-29). */
+export const branchPaymentMethodSchema = z.object({
+  method: paymentMethodSchema,
+  isEnabled: z.boolean(),
+  /** Fund the money of this method is written to; null: the default (15 "Sổ quỹ"). Cash always goes to the drawer of the session. */
+  cashAccountId: z.uuid().nullable(),
+});
+
+/** A payment method at a branch. */
+export type BranchPaymentMethod = z.infer<typeof branchPaymentMethodSchema>;
+
+/** Body of `PUT /payment-methods/:method` (M3-29). */
+export const updateBranchPaymentMethodSchema = z.object({
+  isEnabled: z.boolean(),
+  cashAccountId: z
+    .uuid()
+    .nullish()
+    .transform((value) => value ?? null),
+});
+
+/** Body of `PUT /payment-methods/:method`. */
+export type UpdateBranchPaymentMethod = z.infer<typeof updateBranchPaymentMethodSchema>;

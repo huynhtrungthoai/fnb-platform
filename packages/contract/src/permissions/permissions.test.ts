@@ -107,6 +107,7 @@ describe('default groups', () => {
       'role.view',
       'role.assign',
       'device.manage',
+      'printer.manage',
       'audit.view',
       'menu.view',
       'menu.price',

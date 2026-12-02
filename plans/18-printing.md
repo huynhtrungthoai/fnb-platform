@@ -140,7 +140,7 @@ Kết quả spike ghi vào 05 (O-03, O-18) và sửa bảng trên.
 | Hàng đợi (PRINT-06, 18) | Bảng Dexie `printJobs` (DB phiên bản 4): lưu trước rồi in; lỗi thì thử lại tối đa 3 lần rồi `failed`; `not_supported` không thử lại; in lại, chuyển sang máy khác, huỷ; tải lại trang thì in tiếp lệnh dở. In không chặn bán hàng |
 | Ngăn kéo (PRINT-07) | Lệnh mở két (`ESC p`) gửi kèm bill của đơn có trả tiền mặt nếu máy in có `hasDrawer`. Nút "Mở két" không qua bán hàng ở màn Ca (`OpenDrawerButton`, quyền `order.open_drawer`, bắt buộc lý do): lệnh `drawer` không có nội dung in tới máy in bill có ngăn kéo |
 | Nơi in | Bill tự in khi thu đủ (chỉ khi người bán có `order.print_bill`); nút "In tạm tính" cần `order.print_bill`, gửi đơn lên outbox trước để server ghi nhận được; tạm tính, in lại (từ màn "Thanh toán xong" và chi tiết đơn), báo cáo ca, phiếu nộp/rút in ra máy có vai trò `bill` của thiết bị; không có máy in thì báo "Chưa có máy in" |
-| Màn "Máy in" (PRINT-10 → 18, M3-31) | `/printers`: danh sách máy in của thiết bị (lưu ở `kv`, chưa có bảng `printers` trên server: M3-29), thêm/sửa (kết nối xem trước/LAN/Bluetooth, địa chỉ IP mặc định cổng 9100, khổ K57/K80, ảnh/chữ, số ký tự mỗi dòng, vai trò bill chính/dự phòng, ngăn kéo), lưu xong in thử, gỡ qua `ConfirmDialog` nguy hiểm, kết nối lại, hàng đợi in (in lại, in ở máy dự phòng, huỷ). Thêm/sửa/gỡ tạm cần `device.manage` cho tới khi `printer.manage` được khai báo cùng bảng `printers` ở M3-29 (D-53). Quét Bluetooth và gửi qua LAN chờ M3-00 |
+| Màn "Máy in" (PRINT-10 → 18, M3-31) | `/printers`: danh sách máy in của thiết bị (lưu ở `kv`; máy in khai báo ở Admin đến qua snapshot `printers`, chọn "Lấy từ máy in đã khai báo ở Admin" để điền sẵn), thêm/sửa (kết nối xem trước/LAN/Bluetooth, địa chỉ IP mặc định cổng 9100, khổ K57/K80, ảnh/chữ, số ký tự mỗi dòng, vai trò bill chính/dự phòng, ngăn kéo), lưu xong in thử, gỡ qua `ConfirmDialog` nguy hiểm, kết nối lại, hàng đợi in (in lại, in ở máy dự phòng, huỷ). Thêm/sửa/gỡ cần `printer.manage` (D-53, M3-29). Quét Bluetooth và gửi qua LAN chờ M3-00 |
 | Trạng thái (PRINT-15) | `PrinterStatus` trên `PosShell`: chưa có máy, sẵn sàng, đang chờ n lệnh, lỗi (có lệnh `failed`) |
 
 ### Ghi nhận in và mở két (M3-36, D-53)
@@ -156,6 +156,16 @@ Máy POS tự in và tự mở két, có mạng hay không. Server chỉ **ghi n
 - `id` do máy sinh (`deviceEventResultSchema` trả `{ id, isDuplicate }`): gửi lại cùng `id`, kể cả qua `/sync/push`, chỉ ghi một lần (`order_events` chèn theo id, két kiểm audit theo entity).
 - Lệnh offline của người không có quyền vẫn được nhận và gắn cờ `OFFLINE_PERMISSION_VIOLATION` (06 mục 7.3).
 - POS: in lại từ màn "Thanh toán xong" và chi tiết đơn qua `useReprint` (thiếu `order.reprint` thì mở `ApprovalDialog`); bill tự in và tạm tính ghi `order.print`; nút "Mở két" ở màn Ca.
+
+### Máy in của chi nhánh trên server (M3-29)
+
+| Phần | Cách làm |
+|---|---|
+| Bảng | `printers` (module `devices`, migration `0019`): `branch_id`, `name`, `paper`, `connection` (`lan`/`bluetooth`/`usb`), `address` (bắt buộc với LAN), `render_mode`, `chars_per_line`, `has_drawer`, `is_active`, xoá mềm |
+| API | `GET/POST /printers`, `PATCH/DELETE /printers/:id` cho chi nhánh trong `X-Branch-Id`, quyền `printer.manage`; audit `printer.create/update/delete` |
+| POS | Snapshot có `printers` (máy đang dùng của chi nhánh); hộp thêm máy in có chip "Lấy từ máy in đã khai báo ở Admin" điền sẵn tên, kết nối, địa chỉ, khổ, kiểu dựng lệnh, ngăn kéo |
+| Admin | Khối "Máy in" trong màn Thiết bị (HT7): bảng máy in của chi nhánh đang làm việc, khai báo/sửa (LAN cần IP), đang dùng, gỡ qua `ConfirmDialog` nguy hiểm |
+| Chưa làm | `device_printers`: máy POS nào gắn máy in nào, vai trò, máy dự phòng vẫn chỉ lưu trên thiết bị, chưa đồng bộ lên server; Admin chưa có cột "Gắn với thiết bị" và vai trò như mockup `admin-devices`. Làm cùng phần còn lại của M3-31 (sau spike M3-00) |
 
 ## Quy tắc nghiệp vụ
 

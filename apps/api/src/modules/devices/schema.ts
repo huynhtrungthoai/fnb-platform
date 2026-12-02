@@ -1,9 +1,9 @@
-import { index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 
-import { branchId, standardColumns, timestamptz } from '../../db/columns.js';
+import { branchId, softDelete, standardColumns, timestamptz } from '../../db/columns.js';
 import { branches } from '../branches/schema.js';
 
-import type { DeviceKind } from '@fnb/contract';
+import type { DeviceKind, PaperSize, PrinterConnection, RenderMode } from '@fnb/contract';
 
 /**
  * Registered POS and KDS devices (CORE-30, CORE-31). Revoked devices stay, so their code is
@@ -29,4 +29,29 @@ export const devices = pgTable(
     appVersion: text('app_version'),
   },
   (table) => [index('devices_branch_idx').on(table.branchId)],
+);
+
+/**
+ * Printers declared for a branch (PRINT-12, plans/18-printing.md, M3-29): LAN printers by
+ * address, and Bluetooth ones for reference. Which device prints to which printer stays on the
+ * device for now. Removing is soft so the audit log keeps its subject.
+ */
+export const printers = pgTable(
+  'printers',
+  {
+    ...standardColumns(),
+    ...softDelete(),
+    branchId: branchId().references(() => branches.id),
+    name: text('name').notNull(),
+    paper: text('paper').$type<PaperSize>().notNull(),
+    connection: text('connection').$type<PrinterConnection>().notNull(),
+    /** `IP:port`, LAN only. */
+    address: text('address'),
+    renderMode: text('render_mode').$type<RenderMode>().notNull().default('raster'),
+    /** Null: as the paper. */
+    charsPerLine: integer('chars_per_line'),
+    hasDrawer: boolean('has_drawer').notNull().default(false),
+    isActive: boolean('is_active').notNull().default(true),
+  },
+  (table) => [index('printers_branch_idx').on(table.branchId)],
 );

@@ -43,8 +43,41 @@ describe('normalizeLanAddress (PRINT-12)', () => {
 });
 
 describe('PrintersPage (PRINT-10 → 18)', () => {
+  it('starts a printer from one declared on Admin (PRINT-12, M3-29)', async () => {
+    snapshotStore.set(
+      makeSnapshot({
+        printers: [
+          {
+            id: '0190a000-0000-7000-8000-0000000000f1',
+            branchId: '0190a000-0000-7000-8000-0000000000f2',
+            name: 'Máy in quầy LAN',
+            paper: 'k57',
+            connection: 'lan',
+            address: '192.168.1.50:9100',
+            renderMode: 'text',
+            charsPerLine: null,
+            hasDrawer: true,
+            isActive: true,
+            updatedAt: '2026-12-02T00:00:00.000Z',
+          },
+        ],
+      }),
+    );
+    await renderPage(PrintersPage, { path: '/printers', permissions: ['printer.manage'] });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Thêm máy in' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Máy in quầy LAN' }));
+    expect(within(dialog).getByLabelText<HTMLInputElement>('Tên máy in').value).toBe(
+      'Máy in quầy LAN',
+    );
+    expect(within(dialog).getByRole('radio', { name: 'K57' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+  });
+
   it('adds a printer, saves it on the device and prints a test page', async () => {
-    await renderPage(PrintersPage, { path: '/printers', permissions: ['device.manage'] });
+    await renderPage(PrintersPage, { path: '/printers', permissions: ['printer.manage'] });
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Thêm máy in' }));
     const dialog = await screen.findByRole('dialog');

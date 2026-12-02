@@ -11,6 +11,7 @@ import { DB } from '../../db/database.js';
 import { BranchesService } from '../branches/branches.service.js';
 import { CashLedgerService } from '../cash/cash-ledger.service.js';
 import { MenuSnapshotService } from '../catalog/menu-snapshot.service.js';
+import { PrintersService } from '../devices/printers.service.js';
 import { devices } from '../devices/schema.js';
 import { OrderAdjustmentsService } from '../orders/order-adjustments.service.js';
 import { invoiceCounters } from '../orders/schema.js';
@@ -74,6 +75,7 @@ export class SyncSnapshotService {
     private readonly users: UsersService,
     private readonly adjustments: OrderAdjustmentsService,
     private readonly ledger: CashLedgerService,
+    private readonly printers: PrintersService,
   ) {}
 
   async snapshot(deviceId: string, now: Date = new Date()): Promise<SyncSnapshot> {
@@ -82,7 +84,7 @@ export class SyncSnapshotService {
       throw new AppError('DEVICE_REVOKED', 'Device has been revoked');
     }
     const branchId = device.branchId;
-    const [branch, settings, menu, reasons, staff, methodRows, sync, invoice, session] =
+    const [branch, settings, menu, reasons, staff, methodRows, sync, invoice, session, printers] =
       await Promise.all([
         this.branches.getById(branchId),
         this.branches.getSettings(branchId, now),
@@ -96,6 +98,7 @@ export class SyncSnapshotService {
         this.db.select().from(deviceSyncStates).where(eq(deviceSyncStates.deviceId, deviceId)),
         this.db.select().from(invoiceCounters).where(eq(invoiceCounters.deviceId, deviceId)),
         this.ledger.findOpenSession(deviceId),
+        this.printers.list(branchId, true),
       ]);
     const disabled = new Set(methodRows.filter((row) => !row.isEnabled).map((row) => row.method));
     return {
@@ -112,6 +115,7 @@ export class SyncSnapshotService {
         method,
         isEnabled: !disabled.has(method),
       })),
+      printers,
       counters: {
         lastSeq: sync[0]?.contiguousSeq ?? 0,
         lastInvoiceNumber: invoice[0]?.lastNumber ?? 0,

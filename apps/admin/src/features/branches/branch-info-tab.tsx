@@ -42,6 +42,7 @@ const HOURS_FIELDS = [
   'dayCutoffTime',
   'taxRatePercent',
   'serviceChargePercent',
+  'cashRoundingStep',
 ] as const;
 
 export interface BranchInfoTabProps {
@@ -116,7 +117,11 @@ export function BranchInfoTab({
     );
   };
 
-  const customErrors = { coordinate: t('errors.coordinate'), percent: t('errors.percent') };
+  const customErrors = {
+    coordinate: t('errors.coordinate'),
+    percent: t('errors.percent'),
+    roundingStep: t('errors.roundingStep'),
+  };
   const control = form.control;
   const pendingCutoff =
     settings.pendingDayCutoffTime && settings.pendingDayCutoffFrom
@@ -226,6 +231,16 @@ export function BranchInfoTab({
           name="serviceChargePercent"
           label={t('fields.serviceChargePercent')}
           inputMode="decimal"
+          hint={t('fields.serviceChargeHint')}
+          customErrors={customErrors}
+          disabled={!canEditSettings}
+        />
+        <FormTextField
+          control={control}
+          name="cashRoundingStep"
+          label={t('fields.cashRoundingStep')}
+          inputMode="numeric"
+          hint={t('fields.cashRoundingHint')}
           customErrors={customErrors}
           disabled={!canEditSettings}
         />

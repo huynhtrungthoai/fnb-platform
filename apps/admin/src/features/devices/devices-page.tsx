@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useDevices, useMe } from '@fnb/api-client';
-import { Button, Dialog, FilterBar, PageHeader, Select, usePermission } from '@fnb/ui-web';
+import { Button, Can, Dialog, FilterBar, PageHeader, Select, usePermission } from '@fnb/ui-web';
 
 import { DeviceList } from './device-list';
+import { PrintersSection } from './printers-section';
 
 import type { DeviceListQuery } from '@fnb/contract';
 
@@ -91,6 +92,11 @@ export function DevicesPage() {
         onRetry={() => void devices.refetch()}
         canRevoke={canManage}
       />
+      <Can permission="printer.manage">
+        <div className="mt-6">
+          <PrintersSection />
+        </div>
+      </Can>
       <Dialog
         open={isHelpOpen}
         onClose={() => {
