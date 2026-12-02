@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, EmptyState, ErrorState, ThemeProvider, Toaster } from '@fnb/ui-pos';
 
+import { UpdatePrompt } from '../features/shell/update-prompt';
+
 function RootLayout() {
   const { t, i18n } = useTranslation('common');
 
@@ -16,6 +18,7 @@ function RootLayout() {
     <ThemeProvider theme="pos">
       <Outlet />
       <Toaster />
+      <UpdatePrompt />
     </ThemeProvider>
   );
 }

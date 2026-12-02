@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-02**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 26/35 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 27/35 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -178,7 +178,7 @@ POS web
 - [x] **M3-22** Danh sách và chi tiết đơn, in lại — POS-40, 41 — *`/orders`: đơn của máy (offline) và cả chi nhánh (online); in lại có dấu bản in lại; quyền `order.reprint` chưa khai báo (câu hỏi mới)*
 - [x] **M3-23** Mở ca, xem nhanh ca, nộp/rút, đóng ca và đếm tiền theo mệnh giá, in báo cáo ca; chạy được khi offline — 14 mục "Luồng trên POS", CASH-10 — *`/shift`; tính nhanh trên máy từ đơn và phiếu của máy; đếm mù và ghi chú chênh lệch theo D-47; thiết kế ở 14 mục "POS web"*
 - [x] **M3-24** Thanh trạng thái đồng bộ, xử lý lệnh lỗi — SYNC-05 — *`/sync`; gửi lại lệnh bị từ chối, đồng bộ ngay, nhắc đăng nhập online*
-- [ ] **M3-25** PWA: cài đặt, chạy khi không có mạng — SYNC-08
+- [x] **M3-25** PWA: cài đặt, chạy khi không có mạng — SYNC-08 — *`vite-plugin-pwa` + `workbox-window` (đề xuất D-52); bản mới chờ thu ngân tải lại*
 - [ ] **M3-26** In: renderer ảnh và chữ, đường truyền LAN và Bluetooth theo kết quả M3-00, hàng đợi in lưu cục bộ, mở két — PRINT-04 → 09
 - [ ] **M3-31** POS: màn hình Máy in (thêm Bluetooth/LAN, khổ K57/K80, gán vai trò, in thử, trạng thái, tự kết nối lại, hàng đợi in) — PRINT-10 → 18
 
@@ -437,3 +437,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | Xong M3-22: `/orders` có hai nguồn: "Máy này" từ bảng Dexie `orders` (chạy offline) và "Cả chi nhánh" từ `GET /orders` (cần mạng); lọc loại đơn, tìm số hoá đơn/số thứ tự/SĐT; chi tiết đơn (món, tổng, các lần trả) và "In lại hoá đơn" (xem trước, đánh dấu BẢN IN LẠI lần n, gửi máy in ở M3-26). Menu của `PosShell` có Bán hàng, Đơn hàng. Lệch kế hoạch: `order.reprint` chưa khai báo vì `check-permissions` đòi endpoint API; tạm dùng `order.view` (câu hỏi mới ở "Việc đang chờ bạn"). |
 | 2026-12-02 | Xong M3-23: màn ca thu ngân `/shift`: mở ca đếm theo mệnh giá (`cash_session.open`, id ca do máy sinh), xem nhanh ca tính trên máy, nộp/rút có duyệt tại chỗ khi vượt `maxPayOutAmount`, đóng ca đếm theo mệnh giá với `ConfirmDialog` nguy hiểm, cảnh báo và chuyển đơn tạm sang ca sau, đếm mù với người không có `cash.view_expected` nhưng vẫn buộc ghi chú khi có chênh lệch (D-47), `lastSeq` gửi kèm lệnh đóng; xem trước báo cáo ca, phiếu nộp/rút. Màn thanh toán có nút "Mở ca" khi chưa có ca. Báo cáo ca từ server trên POS chưa làm (máy tự tính). |
 | 2026-12-02 | Xong M3-24: màn `/sync` và nút `SyncStatus` trên `PosShell`: số lệnh chờ, lỗi, lần đồng bộ cuối, phiên bản thực đơn, hạn bản lưu offline, danh sách lệnh chưa lên server với trạng thái và mã lỗi đã dịch, "Đồng bộ ngay", "Gửi lại" lệnh bị từ chối (không tự xoá), nhắc khoá máy và đăng nhập online khi phiên đang là offline (`/sync/push` cần phiên server). |
+| 2026-12-02 | Xong M3-25: PWA của POS web bằng `vite-plugin-pwa` (đề xuất D-52, kèm `workbox-window`): manifest và icon 192/512 dựng từ logo, service worker precache vỏ ứng dụng và trả `index.html` cho mọi route khi mất mạng, không cache API; `UpdatePrompt` báo sẵn sàng offline và chờ thu ngân bấm "Tải lại" khi có bản mới. Test giả `virtual:pwa-register/react` qua alias trong `vitest.config.ts`. |

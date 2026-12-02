@@ -83,6 +83,7 @@ Node 24 · Turborepo 2.11 · Vite 8 · React 19.3 · TanStack Router 1.170 · Ta
 | # | Đề xuất | Ghi chú |
 |---|---|---|
 | D-50 | POS web băm PIN offline bằng **`hash-wasm`** (Argon2id bằng WebAssembly, không phụ thuộc) | M3-16. Cần Argon2id trên trình duyệt để kiểm PIN theo 06 mục 7.3; Web Crypto không có Argon2. Chỉ dùng trong `apps/pos/src/features/session/offline-pin.ts`, đổi thư viện chỉ phải sửa file đó. POS Android (M8) dùng thư viện native |
+| D-52 | PWA của POS web dùng **`vite-plugin-pwa`** (Workbox `generateSW`) và **`workbox-window`** (bắt buộc cho `virtual:pwa-register/react`) | M3-25. Bản mới không tự thay khi đang bán: hiện lời nhắc "Tải lại". Cấu hình gói trong `apps/pos/vite.config.ts` và `features/shell/update-prompt.tsx` |
 | D-51 | Test của POS web dùng **`fake-indexeddb`** (IndexedDB trong bộ nhớ cho Vitest/jsdom) | M3-16, M3-17. Chỉ là `devDependency`; nạp ở `apps/pos/src/test/setup.ts`. Bộ lưu Dexie chạy `outboxStorageContract` trên nó |
 
 ## Mở
