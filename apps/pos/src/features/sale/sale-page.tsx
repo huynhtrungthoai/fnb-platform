@@ -26,6 +26,7 @@ import {
 
 import { api } from '../../lib/api';
 import { useStore } from '../../lib/store';
+import { useApproval } from '../approval/use-approval';
 import { deviceStore } from '../device/device-store';
 import { discardDraft } from '../orders/order-commands';
 import { sessionStore } from '../session/session-store';
@@ -33,10 +34,14 @@ import { PosScreen } from '../shell/pos-screen';
 import { snapshotStore } from '../sync/snapshot-store';
 import { CartPanel } from './cart-panel';
 import { CustomerDialog } from './customer-dialog';
+import { DiscountDialog, discountPercent } from './discount-dialog';
 import {
   addProductWithDefaults,
   addSelection,
   changeCustomer,
+  changeLineDiscount,
+  changeOrderDiscount,
+  changeSurcharges,
   changeLineNote,
   changeLineQuantity,
   changeOrderType,
@@ -51,8 +56,10 @@ import { OpenPriceDialog } from './open-price-dialog';
 import { ParkedDialog } from './parked-dialog';
 import { discardParked, loadParked, parkDraft, parkedStore, resumeDraft } from './parked-drafts';
 import { ProductPicker } from './product-picker';
+import { SurchargeDialog } from './surcharge-dialog';
 
 import type { OrderCommandContext } from '../orders/order-commands';
+import type { DiscountChoice } from './discount-dialog';
 import type { OrderLine, OrderType } from '@fnb/contract';
 import type { MenuProduct } from '@fnb/pos-core';
 
@@ -82,6 +89,9 @@ export function SalePage() {
     null,
   );
   const [isBusy, setIsBusy] = useState(false);
+  const [discountTarget, setDiscountTarget] = useState<OrderLine | 'order' | null>(null);
+  const [isSurchargeOpen, setIsSurchargeOpen] = useState(false);
+  const approval = useApproval();
   const parked = useStore(parkedStore);
   const device = useStore(deviceStore);
   const session = useStore(sessionStore);
@@ -149,6 +159,37 @@ export function SalePage() {
     }
   };
 
+  const lineTotalsById = new Map(totals.lines.map((line) => [line.lineId, line]));
+  const discountBase =
+    discountTarget === 'order'
+      ? totals.subtotal
+      : discountTarget
+        ? (lineTotalsById.get(discountTarget.id)?.gross ?? 0)
+        : 0;
+
+  /** POS-10, 11: applies the discount, after an approval when above the person's limit. */
+  const applyDiscount = (target: OrderLine | 'order', choice: DiscountChoice) => {
+    const percent = discountPercent(choice.discount, discountBase);
+    const requirement = {
+      permission:
+        target === 'order' ? ('order.discount_order' as const) : ('order.discount_item' as const),
+      limit: { kind: 'maxDiscountPercent' as const, value: percent },
+    };
+    setDiscountTarget(null);
+    approval.request(
+      requirement,
+      t('discount.approvalAction', { percent: String(Math.round(percent * 100) / 100) }),
+      (approverUserId) => {
+        const applied = { ...choice, approverUserId };
+        if (target === 'order') {
+          changeOrderDiscount(applied);
+        } else {
+          changeLineDiscount(target.id, applied);
+        }
+      },
+    );
+  };
+
   const cart = (
     <CartPanel
       draft={draft}
@@ -161,6 +202,9 @@ export function SalePage() {
       }}
       onNote={(lineId, note) => {
         changeLineNote(lineId, note);
+      }}
+      onDiscount={(line) => {
+        setDiscountTarget(line);
       }}
       onEditOptions={(line) => {
         const product = menu?.products.get(line.productId);
@@ -176,15 +220,26 @@ export function SalePage() {
               ? ` · ${t('customer.guestCount', { count: String(draft.guestCount) })}`
               : ''}
           </span>
-          <Button
-            size="md"
-            icon="user-plus"
-            onClick={() => {
-              setIsCustomerOpen(true);
-            }}
-          >
-            {t('customer.button')}
-          </Button>
+          <span className="flex gap-2">
+            <Button
+              size="md"
+              icon="plus"
+              onClick={() => {
+                setIsSurchargeOpen(true);
+              }}
+            >
+              {t('surcharge.button')}
+            </Button>
+            <Button
+              size="md"
+              icon="user-plus"
+              onClick={() => {
+                setIsCustomerOpen(true);
+              }}
+            >
+              {t('customer.button')}
+            </Button>
+          </span>
         </div>
       }
     />
@@ -215,6 +270,15 @@ export function SalePage() {
             }}
           >
             {t('parked.park')}
+          </Button>
+          <Button
+            icon="percent"
+            disabled={draft.cart.lines.length === 0 || isBusy}
+            onClick={() => {
+              setDiscountTarget('order');
+            }}
+          >
+            {t('discount.orderButton')}
           </Button>
           <IconButton
             icon="list"
@@ -392,6 +456,46 @@ export function SalePage() {
           }}
         />
       ) : null}
+      {discountTarget ? (
+        <DiscountDialog
+          title={
+            discountTarget === 'order'
+              ? t('discount.orderTitle')
+              : t('discount.lineTitle', { name: localize(discountTarget.name, locale) })
+          }
+          base={discountBase}
+          current={
+            discountTarget === 'order'
+              ? (draft.orderDiscount?.discount ?? null)
+              : (draft.cart.lines.find((line) => line.id === discountTarget.id)?.discount ?? null)
+          }
+          reasons={(snapshot?.reasons ?? []).filter((reason) => reason.kind === 'discount')}
+          onClose={() => {
+            setDiscountTarget(null);
+          }}
+          onApply={(choice) => {
+            applyDiscount(discountTarget, choice);
+          }}
+          onRemove={() => {
+            if (discountTarget === 'order') {
+              changeOrderDiscount(null);
+            } else {
+              changeLineDiscount(discountTarget.id, null);
+            }
+            setDiscountTarget(null);
+          }}
+        />
+      ) : null}
+      {isSurchargeOpen ? (
+        <SurchargeDialog
+          surcharges={draft.surcharges}
+          onClose={() => {
+            setIsSurchargeOpen(false);
+          }}
+          onChange={changeSurcharges}
+        />
+      ) : null}
+      {approval.dialog}
       {picker && menu ? (
         <ProductPicker
           menu={menu}

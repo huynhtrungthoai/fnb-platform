@@ -18,8 +18,8 @@ import { createStore } from '../../lib/store';
 import { draftOrderSchema } from './draft-schema';
 
 import type { PosDatabase } from '../../lib/db';
-import type { DraftOrder } from './draft-schema';
-import type { OrderLine, OrderType, SyncSnapshot } from '@fnb/contract';
+import type { AppliedDiscount, DraftOrder } from './draft-schema';
+import type { OrderLine, OrderType, Surcharge, SyncSnapshot } from '@fnb/contract';
 import type {
   CartResult,
   MenuIndex,
@@ -195,4 +195,33 @@ export function draftTotals(draft: DraftOrder, snapshot: SyncSnapshot | null): O
     surcharges: draft.surcharges,
     settings: branchPricing(snapshot),
   });
+}
+
+/** POS-10: a line discount with its reason and approver; null removes it. */
+export function changeLineDiscount(lineId: string, applied: AppliedDiscount | null): void {
+  updateDraft((draft) => {
+    const lineDiscounts = Object.fromEntries(
+      Object.entries(draft.lineDiscounts).filter(([id]) => id !== lineId),
+    );
+    return {
+      ...draft,
+      cart: {
+        ...draft.cart,
+        lines: draft.cart.lines.map((line) =>
+          line.id === lineId ? { ...line, discount: applied?.discount ?? null } : line,
+        ),
+      },
+      lineDiscounts: applied ? { ...lineDiscounts, [lineId]: applied } : lineDiscounts,
+    };
+  });
+}
+
+/** POS-11: the order discount; null removes it. */
+export function changeOrderDiscount(applied: AppliedDiscount | null): void {
+  updateDraft((draft) => ({ ...draft, orderDiscount: applied }));
+}
+
+/** POS-14. */
+export function changeSurcharges(surcharges: Surcharge[]): void {
+  updateDraft((draft) => ({ ...draft, surcharges }));
 }
