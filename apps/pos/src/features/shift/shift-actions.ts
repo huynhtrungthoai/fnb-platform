@@ -1,0 +1,192 @@
+import { uuidv7 } from '@fnb/utils';
+
+import { db } from '../../lib/db';
+import { listLocalOrders } from '../payment/order-history';
+import { syncEngine } from '../sync/sync-engine';
+import { saveShift } from './shift-store';
+
+import type { PosDatabase } from '../../lib/db';
+import type { LocalOrder } from '../payment/order-history';
+import type { StaffSession } from '../session/session-store';
+import type { SyncEngine } from '../sync/sync-engine';
+import type { LocalShift, ShiftMovement } from './shift-store';
+import type { PaymentMethod } from '@fnb/contract';
+
+/** Vietnamese notes and coins counted in the drawer (CASH-01, CASH-05). */
+export const DENOMINATIONS = [
+  500_000, 200_000, 100_000, 50_000, 20_000, 10_000, 5_000, 2_000, 1_000, 500,
+] as const;
+
+/** Total of a count by denomination. */
+export function countTotal(counts: Readonly<Record<number, number>>): number {
+  return Object.entries(counts).reduce((sum, [note, quantity]) => sum + Number(note) * quantity, 0);
+}
+
+interface ActionContext {
+  session: StaffSession;
+  engine?: SyncEngine;
+  database?: PosDatabase;
+  now?: Date;
+}
+
+/** Opens a shift on the device with the counted float (CASH-01); works offline. */
+export async function openShiftOnDevice(
+  openingFloat: number,
+  { session, engine = syncEngine, database = db, now = new Date() }: ActionContext,
+): Promise<LocalShift> {
+  const shift: LocalShift = {
+    id: uuidv7(),
+    status: 'open',
+    openedAt: now.toISOString(),
+    openedBy: session.userId,
+    openedByName: session.fullName,
+    openingFloat,
+    movements: [],
+    closedAt: null,
+    countedAmount: null,
+    note: null,
+  };
+  await engine.enqueue('cash_session.open', shift.id, {
+    id: shift.id,
+    openingFloat,
+    actorUserId: session.userId,
+    approval: null,
+  });
+  await saveShift(shift, database);
+  return shift;
+}
+
+/** A pay-in or pay-out of the drawer (CASH-04), approved on the spot when above the limit. */
+export async function recordMovement(
+  shift: LocalShift,
+  movement: {
+    kind: ShiftMovement['kind'];
+    amount: number;
+    reason: string;
+    approverUserId: string | null;
+  },
+  { session, engine = syncEngine, database = db, now = new Date() }: ActionContext,
+): Promise<LocalShift> {
+  const id = uuidv7();
+  await engine.enqueue('cash_session.movement', shift.id, {
+    id,
+    kind: movement.kind,
+    amount: movement.amount,
+    reason: movement.reason,
+    actorUserId: session.userId,
+    approval: movement.approverUserId
+      ? { approverUserId: movement.approverUserId, reason: movement.reason }
+      : null,
+  });
+  const next: LocalShift = {
+    ...shift,
+    movements: [
+      ...shift.movements,
+      { id, ...movement, at: now.toISOString(), byName: session.fullName },
+    ],
+  };
+  await saveShift(next, database);
+  return next;
+}
+
+/**
+ * Closes the shift with the counted cash (CASH-05 → 07). `lastSeq` is the last outbox command
+ * of the shift: the server keeps the shift `syncing` until it has all of them (14).
+ */
+export async function closeShiftOnDevice(
+  shift: LocalShift,
+  input: { counts: Readonly<Record<number, number>>; note: string | null },
+  { session, engine = syncEngine, database = db, now = new Date() }: ActionContext,
+): Promise<LocalShift> {
+  const lastSeq = (await engine.outbox.getStats()).lastSeq;
+  const counts = Object.entries(input.counts)
+    .filter(([, quantity]) => quantity > 0)
+    .map(([denomination, quantity]) => ({ denomination: Number(denomination), quantity }));
+  await engine.enqueue('cash_session.close', shift.id, {
+    counts,
+    countedAmount: countTotal(input.counts),
+    note: input.note,
+    lastSeq,
+    actorUserId: session.userId,
+    approval: null,
+  });
+  const closed: LocalShift = {
+    ...shift,
+    status: 'closed',
+    closedAt: now.toISOString(),
+    countedAmount: countTotal(input.counts),
+    note: input.note,
+  };
+  await saveShift(closed, database);
+  return closed;
+}
+
+/** Moves the parked (unpaid) orders of the shift to the next one (CASH-08). */
+export async function carryOverOrders(
+  shift: LocalShift,
+  { session, engine = syncEngine }: ActionContext,
+  approverUserId: string | null,
+): Promise<void> {
+  await engine.enqueue('cash_session.carry_over', shift.id, {
+    actorUserId: session.userId,
+    approval: approverUserId ? { approverUserId, reason: 'carry over' } : null,
+  });
+}
+
+/** What the device knows of a shift, from its own orders and movements (CASH-03, 07). */
+export interface ShiftSummary {
+  orderCount: number;
+  revenue: number;
+  byMethod: { method: PaymentMethod; amount: number }[];
+  cashSales: number;
+  payIns: number;
+  payOuts: number;
+  /** Null when the opening float is unknown (a shift taken from the snapshot). */
+  expectedCash: number | null;
+}
+
+/** Sums the device's paid orders and movements of the shift. */
+export function summarizeShift(shift: LocalShift, orders: readonly LocalOrder[]): ShiftSummary {
+  const byMethod = new Map<PaymentMethod, number>();
+  let cashSales = 0;
+  let orderCount = 0;
+  let revenue = 0;
+  for (const order of orders) {
+    const payments = order.payments.filter((payment) => payment.cashSessionId === shift.id);
+    if (payments.length === 0) {
+      continue;
+    }
+    orderCount += 1;
+    for (const payment of payments) {
+      revenue += payment.amount;
+      byMethod.set(payment.method, (byMethod.get(payment.method) ?? 0) + payment.amount);
+      if (payment.method === 'cash') {
+        cashSales += payment.amount + payment.roundingAmount;
+      }
+    }
+  }
+  const payIns = shift.movements
+    .filter((item) => item.kind === 'pay_in')
+    .reduce((sum, item) => sum + item.amount, 0);
+  const payOuts = shift.movements
+    .filter((item) => item.kind === 'pay_out')
+    .reduce((sum, item) => sum + item.amount, 0);
+  return {
+    orderCount,
+    revenue,
+    byMethod: [...byMethod.entries()].map(([method, amount]) => ({ method, amount })),
+    cashSales,
+    payIns,
+    payOuts,
+    expectedCash:
+      shift.openingFloat === null ? null : shift.openingFloat + cashSales + payIns - payOuts,
+  };
+}
+
+/** The summary of a shift from the orders stored on the device. */
+export async function loadShiftSummary(
+  shift: LocalShift,
+  database: PosDatabase = db,
+): Promise<ShiftSummary> {
+  return summarizeShift(shift, await listLocalOrders(database));
+}

@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-02**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 24/35 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 25/35 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -176,7 +176,7 @@ POS web
 - [x] **M3-20** Giảm giá, phụ thu, hạn mức, duyệt tại chỗ bằng PIN (chạy được khi offline) — *`DiscountDialog`, `SurchargeDialog`, `useApproval`; PIN người duyệt kiểm trên máy bằng snapshot cả khi có mạng, lệnh mang `approval`*
 - [x] **M3-21** Màn hình thanh toán — POS-30, 31, 32 — *`/payment` và `/paid/$id`; làm tròn lên theo D-46; số thứ tự offline có tiền tố máy, online lấy số server cấp sau khi đẩy outbox; chưa có ô tip*
 - [x] **M3-22** Danh sách và chi tiết đơn, in lại — POS-40, 41 — *`/orders`: đơn của máy (offline) và cả chi nhánh (online); in lại có dấu bản in lại; quyền `order.reprint` chưa khai báo (câu hỏi mới)*
-- [ ] **M3-23** Mở ca, xem nhanh ca, nộp/rút, đóng ca và đếm tiền theo mệnh giá, in báo cáo ca; chạy được khi offline — 14 mục "Luồng trên POS", CASH-10
+- [x] **M3-23** Mở ca, xem nhanh ca, nộp/rút, đóng ca và đếm tiền theo mệnh giá, in báo cáo ca; chạy được khi offline — 14 mục "Luồng trên POS", CASH-10 — *`/shift`; tính nhanh trên máy từ đơn và phiếu của máy; đếm mù và ghi chú chênh lệch theo D-47; thiết kế ở 14 mục "POS web"*
 - [ ] **M3-24** Thanh trạng thái đồng bộ, xử lý lệnh lỗi — SYNC-05
 - [ ] **M3-25** PWA: cài đặt, chạy khi không có mạng — SYNC-08
 - [ ] **M3-26** In: renderer ảnh và chữ, đường truyền LAN và Bluetooth theo kết quả M3-00, hàng đợi in lưu cục bộ, mở két — PRINT-04 → 09
@@ -435,3 +435,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | Xong M3-20: giảm giá dòng (nút trên `CartLine`) và cả đơn (nút "Giảm cả đơn") theo % hoặc số tiền, lý do có sẵn hoặc gõ tay; phụ thu tuỳ ý; vượt hạn mức `maxDiscountPercent` hoặc thiếu quyền thì `ApprovalDialog` (người duyệt lấy từ snapshot, PIN kiểm offline bằng Argon2id + khoá thiết bị, sai 5 lần khoá trên máy); lệnh `order.discount_*` mang lý do và `approval.approverUserId`. Khác 06 mục 6: không xin token duyệt online vì mọi lệnh đi qua outbox, server kiểm lại người duyệt khi nhận lệnh (đã ghi vào 12 mục "POS web"). |
 | 2026-12-02 | Xong M3-21: màn thanh toán (`PaymentMethodTile`, `MoneyInput` có số gợi ý, tiền thừa, làm tròn tiền mặt lên theo bước của chi nhánh, chia nhiều lần nhiều phương thức, QR vô hiệu chờ M5, cần ca đang mở), `takePayment` gửi đơn rồi `payment.create` qua outbox; thu đủ thì lưu đơn vào bảng Dexie `orders` (DB phiên bản 3) và mở màn "Thanh toán xong" với số thứ tự (offline: máy cấp theo ngày, tiền tố `P01`; online: đọc lại số server cấp). Xem trước tạm tính và hoá đơn bằng `buildBillDocument` + `ReceiptPreview`; chuỗi in ở namespace `print` (tiếng Việt theo D-39). Chưa có: ô tip (PAY-05) trên POS — ghi vào câu hỏi mới. |
 | 2026-12-02 | Xong M3-22: `/orders` có hai nguồn: "Máy này" từ bảng Dexie `orders` (chạy offline) và "Cả chi nhánh" từ `GET /orders` (cần mạng); lọc loại đơn, tìm số hoá đơn/số thứ tự/SĐT; chi tiết đơn (món, tổng, các lần trả) và "In lại hoá đơn" (xem trước, đánh dấu BẢN IN LẠI lần n, gửi máy in ở M3-26). Menu của `PosShell` có Bán hàng, Đơn hàng. Lệch kế hoạch: `order.reprint` chưa khai báo vì `check-permissions` đòi endpoint API; tạm dùng `order.view` (câu hỏi mới ở "Việc đang chờ bạn"). |
+| 2026-12-02 | Xong M3-23: màn ca thu ngân `/shift`: mở ca đếm theo mệnh giá (`cash_session.open`, id ca do máy sinh), xem nhanh ca tính trên máy, nộp/rút có duyệt tại chỗ khi vượt `maxPayOutAmount`, đóng ca đếm theo mệnh giá với `ConfirmDialog` nguy hiểm, cảnh báo và chuyển đơn tạm sang ca sau, đếm mù với người không có `cash.view_expected` nhưng vẫn buộc ghi chú khi có chênh lệch (D-47), `lastSeq` gửi kèm lệnh đóng; xem trước báo cáo ca, phiếu nộp/rút. Màn thanh toán có nút "Mở ca" khi chưa có ca. Báo cáo ca từ server trên POS chưa làm (máy tự tính). |

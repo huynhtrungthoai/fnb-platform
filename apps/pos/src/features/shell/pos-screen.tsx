@@ -9,6 +9,7 @@ import { useStore } from '../../lib/store';
 import { SettingsBar } from '../../shared-components/settings-bar';
 import { deviceStore } from '../device/device-store';
 import { lockDevice, sessionStore } from '../session/session-store';
+import { shiftStore } from '../shift/shift-store';
 import { syncEngine } from '../sync/sync-engine';
 
 import type { MenuItem } from '@fnb/ui-pos';
@@ -28,6 +29,7 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
   const session = useStore(sessionStore);
   const network = useStore(networkStore);
   const sync = useStore(syncEngine.state);
+  const shift = useStore(shiftStore);
 
   const items: MenuItem[] = [
     {
@@ -47,6 +49,14 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
       },
     },
     {
+      key: 'shift',
+      label: t('app.shift'),
+      icon: 'wallet',
+      onSelect: () => {
+        void navigate({ to: '/shift' });
+      },
+    },
+    {
       key: 'lock',
       label: t('app.lock'),
       icon: 'lock',
@@ -62,6 +72,16 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
       branch={`${device?.branchName ?? ''} · ${device?.code ?? ''}`}
       {...(session ? { staff: session.fullName } : {})}
       network={network}
+      {...(shift?.status === 'open'
+        ? {
+            shift: t('app.shiftOpen', {
+              name: shift.openedByName !== '' ? shift.openedByName : (session?.fullName ?? ''),
+            }),
+            onShiftClick: () => {
+              void navigate({ to: '/shift' });
+            },
+          }
+        : {})}
       sync={{ pending: sync.waiting, failed: sync.failed }}
       end={
         <Menu

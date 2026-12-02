@@ -152,7 +152,16 @@ export function PaymentPage() {
         <EmptyState
           title={t('payment.errors.noShift')}
           description={t('payment.noShiftHint')}
-          action={<Button onClick={back}>{t('payment.back')}</Button>}
+          action={
+            <Button
+              variant="primary"
+              onClick={() => {
+                void navigate({ to: '/shift' });
+              }}
+            >
+              {t('shift.openTitle')}
+            </Button>
+          }
         />
       </PosScreen>
     );
