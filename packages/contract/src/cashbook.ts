@@ -159,6 +159,12 @@ export const cashEntrySchema = z.object({
 /** One line of the cash book. */
 export type CashEntry = z.infer<typeof cashEntrySchema>;
 
+/** A line of the cash book as Admin shows it, with who wrote it (BH4). */
+export const cashBookEntrySchema = cashEntrySchema.extend({ createdByName: z.string().nullable() });
+
+/** A line of the cash book as Admin shows it. */
+export type CashBookEntry = z.infer<typeof cashBookEntrySchema>;
+
 /** Query of `GET /cash-book` (CASH-25). */
 export const cashBookQuerySchema = z.object({
   accountId: z.uuid(),
@@ -182,7 +188,7 @@ export const cashBookSchema = z.object({
   totalOut: z.number().int(),
   /** Balance at the end of `to`, every line counted. */
   closingBalance: z.number().int(),
-  entries: z.array(cashEntrySchema),
+  entries: z.array(cashBookEntrySchema),
 });
 
 /** The book of one fund. */

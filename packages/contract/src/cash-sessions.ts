@@ -133,6 +133,19 @@ export type CashSessionReport = z.infer<typeof cashSessionReportSchema>;
 /** Answer of `GET /cash-sessions/current`: the device's open session, if any. */
 export const currentCashSessionSchema = cashSessionReportSchema.nullable();
 
+/** One row of `GET /cash-sessions` (Admin BH3): the session with names and its revenue. */
+export const cashSessionListItemSchema = cashSessionSchema.extend({
+  deviceCode: z.string().nullable(),
+  openedByName: z.string().nullable(),
+  closedByName: z.string().nullable(),
+  approvedByName: z.string().nullable(),
+  /** Payments taken in the session, tips and rounding excluded. */
+  revenue: z.number().int(),
+});
+
+/** One row of `GET /cash-sessions`. */
+export type CashSessionListItem = z.infer<typeof cashSessionListItemSchema>;
+
 /** Query of `GET /cash-sessions` (CASH-09). */
 export const cashSessionListQuerySchema = paginationQuerySchema.extend({
   status: cashSessionStatusSchema.optional(),

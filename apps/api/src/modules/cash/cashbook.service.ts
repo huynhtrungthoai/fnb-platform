@@ -7,6 +7,7 @@ import { AppError, notFound } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
 import { AuditService } from '../audit/audit.service.js';
 import { BranchesService } from '../branches/branches.service.js';
+import { users } from '../users/schema.js';
 import { CashLedgerService } from './cash-ledger.service.js';
 import { cashAccountBalances, cashAccounts, cashCategories, cashEntries } from './schema.js';
 
@@ -15,6 +16,7 @@ import type { CashAccountRow, CashEntryRow } from './cash-ledger.service.js';
 import type {
   CashAccount,
   CashBook,
+  CashBookEntry,
   CashBookQuery,
   CashCategory,
   CashEntry,
@@ -354,7 +356,7 @@ export class CashbookService {
         ),
       )
       .orderBy(asc(cashEntries.occurredAt), asc(cashEntries.id));
-    const entries = await this.withReversals(rows);
+    const entries = await this.withNames(await this.withReversals(rows));
     const openingBalance = Number(before?.total ?? 0);
     return {
       account,
@@ -370,6 +372,27 @@ export class CashbookService {
       closingBalance: openingBalance + Number(during?.total ?? 0),
       entries,
     };
+  }
+
+  /** Adds who wrote each line, for the book on Admin (BH4). */
+  private async withNames(entries: CashEntry[]): Promise<CashBookEntry[]> {
+    const ids = [
+      ...new Set(entries.flatMap((entry) => (entry.createdBy ? [entry.createdBy] : []))),
+    ];
+    const names = new Map(
+      ids.length === 0
+        ? []
+        : (
+            await this.db
+              .select({ id: users.id, fullName: users.fullName })
+              .from(users)
+              .where(inArray(users.id, ids))
+          ).map((row) => [row.id, row.fullName]),
+    );
+    return entries.map((entry) => ({
+      ...entry,
+      createdByName: entry.createdBy ? (names.get(entry.createdBy) ?? null) : null,
+    }));
   }
 
   private toAccount(row: CashAccountRow, balance: number): CashAccount {

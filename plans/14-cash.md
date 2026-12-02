@@ -103,7 +103,7 @@ Module `apps/api/src/modules/cash`: `CashSessionsService` (ca), `CashLedgerServi
 | `POST /cash-sessions/:id/carry-over` | `cash.carry_over_orders` | CASH-08: gỡ các đơn chưa trả (`unpaid`, `partially_paid`, chưa huỷ) khỏi ca, ghi `order_events` `carried_over`; duyệt tại chỗ được |
 | `POST /cash-sessions/:id/close` | `cash.close_session` | CASH-05 → 08. `{ counts? (mệnh giá, số tờ) \| countedAmount?, note, lastSeq? }`. Còn đơn chưa trả: `409 CASH_SESSION_HAS_UNPAID_ORDERS` (`params.count`). Lệch mà không ghi chú: `400 CASH_DIFFERENCE_NOTE_REQUIRED` |
 | `POST /cash-sessions/:id/approve` | `cash.approve_session` | CASH-09. Chỉ ca `pending_approval` (`409 CASH_SESSION_NOT_APPROVABLE`, `params.status`); duyệt xong thì khoá |
-| `GET /cash-sessions` | `cash.approve_session` | Ca của chi nhánh, lọc `status`, `businessDate`, `deviceId`; phân trang |
+| `GET /cash-sessions` | `cash.approve_session` | Ca của chi nhánh, lọc `status`, `businessDate`, `deviceId`; phân trang. Mỗi dòng (`cashSessionListItemSchema`, M3-28) kèm `deviceCode`, tên người mở/đóng/duyệt và `revenue` (tổng tiền thu trong ca, không gồm tip, làm tròn) |
 | `GET /cash-sessions/:id` | `cash.view_expected` | Báo cáo ca (CASH-07) |
 
 | Quy tắc | Chi tiết |
@@ -129,7 +129,7 @@ Module `apps/api/src/modules/cash`: `CashSessionsService` (ca), `CashLedgerServi
 | `POST /cash-categories`, `PATCH /cash-categories/:id` | `cashbook.manage_accounts` (DN) | Loại của hệ thống (`code`: `sale`, `refund`, `tip`, `pay_in`, `pay_out`, `transfer`, tự tạo khi dùng lần đầu) không sửa được (`409 CASH_CATEGORY_SYSTEM`); ngừng dùng là xoá mềm |
 | `POST /cash-vouchers` | `cashbook.create` | CASH-20, 23. `{ id, kind: receipt \| payment \| transfer, accountId, toAccountId?, amount, categoryId?, counterparty, note, attachmentMediaId }`. Phiếu thu cần loại thu, phiếu chi cần loại chi (`400 CASH_CATEGORY_MISMATCH`); quỹ ngừng dùng: `409 CASH_ACCOUNT_INACTIVE`. Chuyển quỹ ghi hai dòng `transfer_out` (âm) và `transfer_in` (dương) cùng `voucher_id` (rút tiền két về két chính dùng phiếu này). `id` của phiếu là `voucher_id`; gửi lại trả các dòng đã ghi |
 | `POST /cash-vouchers/:id/void` | `cashbook.void` | CASH-26. `{ reason }`: mỗi dòng của phiếu thêm một dòng `reversal` số đối, `reverses_entry_id` trỏ về dòng gốc (mỗi dòng đảo tối đa một lần). Chỉ phiếu thu, chi, chuyển quỹ chưa huỷ (`409 CASH_ENTRY_NOT_VOIDABLE`); bán hàng, hoàn tiền sửa bằng chứng từ của chúng |
-| `GET /cash-book?accountId&from&to&categoryId` | `cashbook.view` | CASH-25 theo ngày kinh doanh: tồn đầu (trước `from`), các dòng (lọc loại nếu có), tổng thu, tổng chi của các dòng hiện, tồn cuối (mọi dòng) |
+| `GET /cash-book?accountId&from&to&categoryId` | `cashbook.view` | CASH-25 theo ngày kinh doanh: tồn đầu (trước `from`), các dòng (lọc loại nếu có; mỗi dòng kèm `createdByName`, M3-28), tổng thu, tổng chi của các dòng hiện, tồn cuối (mọi dòng) |
 
 Tự ghi sổ (CASH-24) ở M3: bán hàng và tip (M3-10), hoàn tiền (M3-11), nộp/rút trong ca (M3-12). Thanh toán nhà cung cấp (M6) và trả lương (M9) ghi khi có các mốc đó. Audit: `cash_account.create`, `update`, `cash_category.create`, `update`, `cash_voucher.create`, `void`.
 
@@ -148,6 +148,15 @@ Tự ghi sổ (CASH-24) ở M3: bán hàng và tip (M3-10), hoàn tiền (M3-11)
 | Nộp/rút (CASH-04) | Hộp nộp/rút (`cash.pay_in_out`); rút vượt `maxPayOutAmount` thì `ApprovalDialog`; lệnh `cash_session.movement` kèm `approval`; xem trước phiếu nộp/rút |
 | Đóng ca (CASH-05 → 08) | Còn đơn tạm thì cảnh báo và cho chuyển sang ca sau (`cash_session.carry_over`, quyền `cash.carry_over_orders`); đếm theo mệnh giá; người có `cash.view_expected` thấy dự kiến và chênh lệch; có chênh lệch thì bắt buộc ghi chú (D-47; người đếm mù chỉ biết là có chênh lệch, không thấy số); `ConfirmDialog` kiểu nguy hiểm; lệnh `cash_session.close` mang `lastSeq` = số outbox cuối trước lệnh đóng; xem trước báo cáo ca |
 | Chưa có | Báo cáo ca từ server (`GET /cash-sessions/:id`) trên POS; giảm giá, huỷ, hoàn trong báo cáo ca in từ máy đang để 0 (máy chưa có hoàn tiền) |
+
+## Admin (M3-28)
+
+| Màn | Cách làm (`apps/admin/src/features`) |
+|---|---|
+| BH3 Ca thu ngân `/cash-sessions` (`cash.approve_session`) | `SegmentedControl` trạng thái (chờ duyệt, đang đồng bộ, đang mở, đã duyệt) và ngày kinh doanh; `DataTable` (ngày và mã máy, người mở → đóng và giờ, doanh thu, chênh lệch tô màu kèm số, `Badge` trạng thái); chạm một ca mở panel bên: báo cáo ca (CASH-07: số đơn, doanh thu theo phương thức, giảm giá, đơn huỷ, đơn chưa trả; đầu ca, bán tiền mặt, tip, hoàn tiền mặt, nộp, rút, dự kiến, đếm được, chênh lệch), đếm theo mệnh giá, ghi chú đóng ca; ca chờ duyệt có ô "Ghi chú duyệt" và nút "Duyệt và khoá ca" qua `ConfirmDialog` (CASH-09). Ca đang đồng bộ ghi rõ phải chờ đủ lệnh |
+| BH4 Sổ quỹ `/cash-book` (`cashbook.view`) | Hàng `StatCard` các quỹ (số dư, chọn quỹ để xem sổ); tab "Sổ theo ngày": từ ngày, đến ngày, loại; tồn đầu, tổng thu, tổng chi, tồn cuối; `DataTable` các dòng (giờ, loại dòng và mã phiếu rút gọn, "Đã đảo"/"Bút toán đảo", diễn giải và người ghi, loại thu chi, thu, chi, số dư luỹ kế khi không lọc loại); huỷ phiếu thu/chi/chuyển quỹ (`cashbook.void`) qua `ConfirmDialog` nguy hiểm bắt buộc lý do (CASH-26). Nút "Tạo phiếu thu chi" và "Chuyển quỹ" (`cashbook.create`) mở hộp phiếu: loại, quỹ (quỹ nhận khi chuyển), loại thu chi theo chiều, số tiền, người nộp/nhận, ghi chú; id phiếu sinh ở trình duyệt nên gửi lại không ghi hai lần. Tab "Quỹ và loại thu chi": thêm két chính/tài khoản ngân hàng, đổi tên, ngừng dùng; thêm, sửa tên hai ngôn ngữ, ngừng dùng loại thu chi (`cashbook.manage_accounts`, DN); két quầy và loại của hệ thống không sửa |
+
+Khác mockup `admin-shifts`, `admin-cashbook` (ghi ở `ui-mockup/README.md`): chưa in báo cáo ca từ Admin (máy in gắn với POS); lọc một ngày kinh doanh thay cho "7 ngày qua" và có thêm trạng thái "Đang đồng bộ"; chứng từ hiện loại dòng và mã phiếu rút gọn (chưa có số phiếu `PC-0033`); chưa có ảnh chứng từ trên phiếu; danh sách phiếu thu chi nằm chung trong sổ theo ngày (không có tab riêng).
 
 ## Màn hình
 

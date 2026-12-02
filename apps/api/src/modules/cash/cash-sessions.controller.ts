@@ -7,7 +7,7 @@ import {
   cashMovementSchema,
   cashSessionListQuerySchema,
   cashSessionReportSchema,
-  cashSessionSchema,
+  cashSessionListItemSchema,
   closeCashSessionSchema,
   currentCashSessionSchema,
   openCashSessionSchema,
@@ -30,7 +30,7 @@ import type {
   ApproveCashSession,
   CarryOverResult,
   CashMovement,
-  CashSession,
+  CashSessionListItem,
   CashSessionListQuery,
   CashSessionReport,
   CloseCashSession,
@@ -108,12 +108,15 @@ export class CashSessionsController {
   }
 
   @RequirePermission('cash.approve_session')
-  @ZResponse(cashSessionSchema, { isPage: true, summary: 'Sessions of the branch (CASH-09)' })
+  @ZResponse(cashSessionListItemSchema, {
+    isPage: true,
+    summary: 'Sessions of the branch (CASH-09)',
+  })
   @Get()
   list(
     @Auth() auth: AuthContext,
     @ZQuery(cashSessionListQuerySchema) query: CashSessionListQuery,
-  ): Promise<Paginated<CashSession>> {
+  ): Promise<Paginated<CashSessionListItem>> {
     return this.sessions.list(contextOf(auth), query);
   }
 

@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-02**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 31/38 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 32/38 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -187,7 +187,7 @@ POS web
 
 Admin
 - [x] **M3-27** Danh sách đơn và chi tiết — *`/orders` (số liệu ngày, lọc, bảng) và `/orders/$id` (chỉ xem: món, tiền, thu, hoàn, lịch sử); API thêm `/orders/day-summary`, `/orders/:id/events`, tên người tạo và mã máy trong danh sách; thiết kế ở 12 mục "Admin (M3-27)"*
-- [ ] **M3-28** Ca thu ngân và duyệt; sổ quỹ, phiếu thu chi
+- [x] **M3-28** Ca thu ngân và duyệt; sổ quỹ, phiếu thu chi — *`/cash-sessions` (lọc trạng thái, báo cáo ca, duyệt và khoá) và `/cash-book` (quỹ, sổ theo ngày, phiếu thu/chi/chuyển quỹ, huỷ bằng bút toán đảo, quỹ và loại thu chi); API thêm tên và doanh thu vào danh sách ca, tên người ghi vào sổ quỹ; thiết kế ở 14 mục "Admin (M3-28)"*
 - [ ] **M3-29** Cấu hình: lý do huỷ, phương thức thanh toán, máy in theo chi nhánh — CORE-32
 - [ ] **M3-32** Mẫu in theo chi nhánh: bật/tắt khối, nội dung hai ngôn ngữ, tuỳ chọn, xem trước K57/K80 trên Admin và POS — PRINT-03, 21 → 23
 
@@ -447,3 +447,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | Xong M3-37 (D-54): màn thanh toán có nút "Thêm tip" và ô "Tiền tip" (số gợi ý), tip cộng vào số khách trả và trừ vào tiền thừa, không vào tổng đơn; `payment.create` mang `tipAmount`; `pos-core` in dòng Tip trên bill (`BillData.tipAmount`) và "Tip tiền mặt" trên báo cáo ca (`cashTips`); xem nhanh ca hiện tip, tiền mặt dự kiến cộng tip tiền mặt cho khớp sổ quỹ của server. Mockup `pos-payment` vẽ thêm ô tip trong repo. |
 | 2026-12-02 | Xong M3-38 (D-55): bảng `note_presets` (tên vi/en tối đa 40 ký tự, thứ tự, ẩn khỏi POS, xoá mềm, trigger tăng phiên bản thực đơn mọi chi nhánh), API `/note-presets` (xem: `menu.view`; sửa: `menu.manage`; audit `note_preset.*`), snapshot thực đơn kèm `notePresets`, bước seed 6 ghi chú mặc định. Admin: màn "Ghi chú mẫu" (kéo thả, thêm/sửa, ẩn, xoá có xác nhận). POS: `ChipGroup` "Ghi chú nhanh" trong hộp chọn món và hộp ghi chú của dòng giỏ; chạm chip ghép chữ tiếng Việt của mẫu vào ghi chú, không vượt 200 ký tự. Mockup: `pos-modifier` thêm ô ghi chú tự do, `spec-pos` thêm `ChipGroup`, màn mới `admin-note-presets` (chỉ trong repo). |
 | 2026-12-02 | Xong M3-27: Admin có nhóm menu "Bán hàng" với màn Đơn hàng (bốn thẻ số liệu của ngày kinh doanh, lọc theo ngày, loại đơn, thanh toán, chế biến, tìm số TT/mã đơn/SĐT, bảng có tên người tạo và mã máy) và Chi tiết đơn (chỉ xem: món, tiền gồm tip và làm tròn, thông tin, cờ cần kiểm tra, các lần thu, hoàn, lịch sử có người duyệt). API: `GET /orders/day-summary`, `GET /orders/:id/events`, `GET /orders` thêm `createdByName`, `deviceCode` và tìm theo SĐT. Namespace i18n mới `sales`. Lệch mockup (ghi ở README): chưa xuất Excel, không có hoàn tiền và in lại trên Admin, chưa có phiếu chế biến. |
+| 2026-12-02 | Xong M3-28: Admin "Ca thu ngân" (lọc chờ duyệt/đang đồng bộ/đang mở/đã duyệt và ngày, bảng có doanh thu và chênh lệch, panel báo cáo ca với đếm theo mệnh giá, ghi chú đóng ca, duyệt và khoá ca có ghi chú) và "Sổ quỹ" (thẻ quỹ, sổ theo ngày có tồn đầu/thu/chi/tồn cuối và số dư luỹ kế, phiếu thu/chi/chuyển quỹ, huỷ phiếu bằng bút toán đảo có lý do, tab quỹ và loại thu chi). API: `GET /cash-sessions` thêm mã máy, tên người mở/đóng/duyệt, doanh thu; `GET /cash-book` thêm tên người ghi. Lệch mockup ghi ở README. |

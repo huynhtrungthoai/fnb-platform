@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  cashSessionListItemSchema,
   APPROVAL_HEADER,
   apiErrorSchema,
   apiSuccessSchema,
@@ -246,6 +247,20 @@ describe('closing', () => {
       status: 'approved',
       expectedAmount: 550_000,
       difference: 0,
+    });
+
+    // Admin BH3 list (M3-28): names, the device and the revenue of each session.
+    const list = await test.http
+      .get('/cash-sessions?status=approved')
+      .set(manager.headers(branchId))
+      .expect(200);
+    const [row] = apiSuccessSchema(cashSessionListItemSchema.array()).parse(list.body).data;
+    expect(row).toMatchObject({
+      id: session.id,
+      deviceCode: expect.any(String),
+      openedByName: expect.any(String),
+      approvedByName: expect.any(String),
+      revenue: 45_000,
     });
 
     const next = await openDrawer(550_000);

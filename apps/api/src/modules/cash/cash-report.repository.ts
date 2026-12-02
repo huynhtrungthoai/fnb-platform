@@ -112,4 +112,17 @@ export class CashReportRepository {
       .where(eq(deviceSyncStates.deviceId, deviceId));
     return row?.seq ?? 0;
   }
+
+  /** Payments taken in each session, tips and rounding excluded (Admin BH3 list). */
+  async revenueBySession(sessionIds: readonly string[]): Promise<Map<string, number>> {
+    if (sessionIds.length === 0) {
+      return new Map();
+    }
+    const rows = await this.db
+      .select({ sessionId: payments.cashSessionId, total: sum(payments.amount) })
+      .from(payments)
+      .where(inArray(payments.cashSessionId, [...sessionIds]))
+      .groupBy(payments.cashSessionId);
+    return new Map(rows.map((row) => [row.sessionId ?? '', Number(row.total ?? 0)]));
+  }
 }

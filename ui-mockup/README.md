@@ -65,6 +65,8 @@ Code POS web làm theo các màn trên; những điểm dưới đây khác mock
 | Màn | Khác biệt |
 |---|---|
 | `admin-orders` | Chưa có "Xuất Excel" (M7, `report.export`); nguồn chỉ có POS kèm mã máy (kênh khách ở GĐ 3); bộ lọc ngày là ô chọn ngày kinh doanh; thẻ "Đang ở bếp" không có số phiếu quá giờ (M4) |
+| `admin-shifts` | Lọc một ngày kinh doanh (không có "7 ngày qua"), thêm trạng thái "Đang đồng bộ"; panel không có nút "In báo cáo ca" (máy in gắn với POS); duyệt qua `ConfirmDialog` |
+| `admin-cashbook` | Chứng từ hiện loại dòng và mã phiếu rút gọn (chưa có số phiếu dạng `PC-0033`); chưa có ảnh chứng từ; không có tab "Phiếu thu chi" riêng (phiếu nằm trong sổ theo ngày, huỷ ngay trên dòng); thẻ quỹ bấm để chọn quỹ xem sổ; tab "Quỹ và loại thu chi" là hai bảng có thêm/sửa/ngừng dùng |
 | `admin-order-detail` | Chỉ xem: không có nút "Hoàn tiền" và "In lại bill" (hoàn tiền mặt cần két của ca trên POS, hoàn chuyển khoản ở M5, in lại trên POS); chưa có khối "Phiếu chế biến" (M4); thêm khối "Hoàn tiền" và cột người duyệt trong lịch sử |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)

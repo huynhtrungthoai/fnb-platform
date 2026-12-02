@@ -16,6 +16,8 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
 import { Route as AppBranchPricesRouteImport } from './routes/_app/branch-prices'
 import { Route as AppBranchesRouteImport } from './routes/_app/branches'
+import { Route as AppCashBookRouteImport } from './routes/_app/cash-book'
+import { Route as AppCashSessionsRouteImport } from './routes/_app/cash-sessions'
 import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
 import { Route as AppMenuPreviewRouteImport } from './routes/_app/menu-preview'
@@ -66,6 +68,16 @@ const AppBranchPricesRoute = AppBranchPricesRouteImport.update({
 const AppBranchesRoute = AppBranchesRouteImport.update({
   id: '/branches',
   path: '/branches',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCashBookRoute = AppCashBookRouteImport.update({
+  id: '/cash-book',
+  path: '/cash-book',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCashSessionsRoute = AppCashSessionsRouteImport.update({
+  id: '/cash-sessions',
+  path: '/cash-sessions',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCategoriesRoute = AppCategoriesRouteImport.update({
@@ -161,6 +173,8 @@ export interface FileRoutesByFullPath {
   '/audit-log': typeof AppAuditLogRoute
   '/branch-prices': typeof AppBranchPricesRoute
   '/branches': typeof AppBranchesRoute
+  '/cash-book': typeof AppCashBookRoute
+  '/cash-sessions': typeof AppCashSessionsRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
   '/menu-preview': typeof AppMenuPreviewRoute
@@ -185,6 +199,8 @@ export interface FileRoutesByTo {
   '/audit-log': typeof AppAuditLogRoute
   '/branch-prices': typeof AppBranchPricesRoute
   '/branches': typeof AppBranchesRoute
+  '/cash-book': typeof AppCashBookRoute
+  '/cash-sessions': typeof AppCashSessionsRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
   '/menu-preview': typeof AppMenuPreviewRoute
@@ -212,6 +228,8 @@ export interface FileRoutesById {
   '/_app/audit-log': typeof AppAuditLogRoute
   '/_app/branch-prices': typeof AppBranchPricesRoute
   '/_app/branches': typeof AppBranchesRoute
+  '/_app/cash-book': typeof AppCashBookRoute
+  '/_app/cash-sessions': typeof AppCashSessionsRoute
   '/_app/categories': typeof AppCategoriesRoute
   '/_app/devices': typeof AppDevicesRoute
   '/_app/menu-preview': typeof AppMenuPreviewRoute
@@ -240,6 +258,8 @@ export interface FileRouteTypes {
     | '/audit-log'
     | '/branch-prices'
     | '/branches'
+    | '/cash-book'
+    | '/cash-sessions'
     | '/categories'
     | '/devices'
     | '/menu-preview'
@@ -264,6 +284,8 @@ export interface FileRouteTypes {
     | '/audit-log'
     | '/branch-prices'
     | '/branches'
+    | '/cash-book'
+    | '/cash-sessions'
     | '/categories'
     | '/devices'
     | '/menu-preview'
@@ -290,6 +312,8 @@ export interface FileRouteTypes {
     | '/_app/audit-log'
     | '/_app/branch-prices'
     | '/_app/branches'
+    | '/_app/cash-book'
+    | '/_app/cash-sessions'
     | '/_app/categories'
     | '/_app/devices'
     | '/_app/menu-preview'
@@ -366,6 +390,20 @@ declare module '@tanstack/react-router' {
       path: '/branches'
       fullPath: '/branches'
       preLoaderRoute: typeof AppBranchesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/cash-book': {
+      id: '/_app/cash-book'
+      path: '/cash-book'
+      fullPath: '/cash-book'
+      preLoaderRoute: typeof AppCashBookRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/cash-sessions': {
+      id: '/_app/cash-sessions'
+      path: '/cash-sessions'
+      fullPath: '/cash-sessions'
+      preLoaderRoute: typeof AppCashSessionsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/categories': {
@@ -494,6 +532,8 @@ interface AppRouteChildren {
   AppAuditLogRoute: typeof AppAuditLogRoute
   AppBranchPricesRoute: typeof AppBranchPricesRoute
   AppBranchesRoute: typeof AppBranchesRoute
+  AppCashBookRoute: typeof AppCashBookRoute
+  AppCashSessionsRoute: typeof AppCashSessionsRoute
   AppCategoriesRoute: typeof AppCategoriesRoute
   AppDevicesRoute: typeof AppDevicesRoute
   AppMenuPreviewRoute: typeof AppMenuPreviewRoute
@@ -517,6 +557,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppAuditLogRoute: AppAuditLogRoute,
   AppBranchPricesRoute: AppBranchPricesRoute,
   AppBranchesRoute: AppBranchesRoute,
+  AppCashBookRoute: AppCashBookRoute,
+  AppCashSessionsRoute: AppCashSessionsRoute,
   AppCategoriesRoute: AppCategoriesRoute,
   AppDevicesRoute: AppDevicesRoute,
   AppMenuPreviewRoute: AppMenuPreviewRoute,

@@ -127,6 +127,8 @@ describe('cash book', () => {
       closingBalance: 1_000_000,
       account: { balance: 1_000_000 },
     });
+    // Admin BH4 (M3-28): each line names who wrote it.
+    expect(data.entries.every((line) => line.createdByName !== null)).toBe(true);
     expect(data.entries.map((line) => [line.kind, line.isReversed])).toEqual([
       ['receipt', false],
       ['payment', true],

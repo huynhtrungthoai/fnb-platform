@@ -1,13 +1,13 @@
 import {
+  cashSessionListItemSchema,
   cashSessionReportSchema,
-  cashSessionSchema,
   currentCashSessionSchema,
 } from '@fnb/contract';
 
 import type { HttpClient } from '../http-client';
 import type {
   ApproveCashSession,
-  CashSession,
+  CashSessionListItem,
   CashSessionListQuery,
   CashSessionReport,
   Page,
@@ -20,7 +20,10 @@ export interface CashSessionsApi {
   /** The report of one session; needs `cash.view_expected`. */
   report(id: string, signal?: AbortSignal): Promise<CashSessionReport>;
   /** Sessions of the working branch; needs `cash.approve_session`. */
-  list(query?: Partial<CashSessionListQuery>, signal?: AbortSignal): Promise<Page<CashSession>>;
+  list(
+    query?: Partial<CashSessionListQuery>,
+    signal?: AbortSignal,
+  ): Promise<Page<CashSessionListItem>>;
   /** Approves a closed session and locks it (CASH-09). */
   approve(id: string, input: ApproveCashSession): Promise<CashSessionReport>;
 }
@@ -37,7 +40,7 @@ export function createCashSessionsApi(http: HttpClient): CashSessionsApi {
         signal ? { signal } : {},
       ),
     list: (query, signal) =>
-      http.getPage('/cash-sessions', cashSessionSchema, {
+      http.getPage('/cash-sessions', cashSessionListItemSchema, {
         query: { ...query },
         ...(signal ? { signal } : {}),
       }),

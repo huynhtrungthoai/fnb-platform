@@ -22,6 +22,20 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
           href: '/orders',
           permission: 'order.view',
         },
+        {
+          key: 'cash-sessions',
+          label: t('admin:nav.cashSessions'),
+          icon: 'wallet',
+          href: '/cash-sessions',
+          permission: 'cash.approve_session',
+        },
+        {
+          key: 'cash-book',
+          label: t('admin:nav.cashBook'),
+          icon: 'book',
+          href: '/cash-book',
+          permission: 'cashbook.view',
+        },
       ],
     },
     {

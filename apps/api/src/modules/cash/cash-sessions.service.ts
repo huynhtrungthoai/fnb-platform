@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, desc, eq, lte } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 
 import { requireDevice, violation } from '../../common/commands/command-context.js';
 import { AppError, notFound } from '../../common/errors/app-error.js';
@@ -12,6 +13,7 @@ import { devices } from '../devices/schema.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { hasPermissionAt } from '../rbac/access.js';
 import { RbacService } from '../rbac/rbac.service.js';
+import { users } from '../users/schema.js';
 import { CashLedgerService } from './cash-ledger.service.js';
 import { CashReportRepository } from './cash-report.repository.js';
 import { cashAccounts, cashEntries, cashSessionCounts, cashSessions } from './schema.js';
@@ -25,6 +27,7 @@ import type {
   CarryOverResult,
   CashMovement,
   CashSession,
+  CashSessionListItem,
   CashSessionListQuery,
   CashSessionReport,
   CloseCashSession,
@@ -309,17 +312,30 @@ export class CashSessionsService {
   async list(
     context: CommandContext,
     query: CashSessionListQuery,
-  ): Promise<Paginated<CashSession>> {
+  ): Promise<Paginated<CashSessionListItem>> {
     const conditions = [eq(cashSessions.branchId, context.branchId)];
     if (query.status) conditions.push(eq(cashSessions.status, query.status));
     if (query.businessDate) conditions.push(eq(cashSessions.businessDate, query.businessDate));
     if (query.deviceId) conditions.push(eq(cashSessions.deviceId, query.deviceId));
     const { limit, offset } = toLimitOffset(query);
     const where = and(...conditions);
+    const openers = alias(users, 'openers');
+    const closers = alias(users, 'closers');
+    const approvers = alias(users, 'approvers');
     const [rows, totals] = await Promise.all([
       this.db
-        .select()
+        .select({
+          session: cashSessions,
+          deviceCode: devices.code,
+          openedByName: openers.fullName,
+          closedByName: closers.fullName,
+          approvedByName: approvers.fullName,
+        })
         .from(cashSessions)
+        .leftJoin(devices, eq(devices.id, cashSessions.deviceId))
+        .leftJoin(openers, eq(openers.id, cashSessions.openedBy))
+        .leftJoin(closers, eq(closers.id, cashSessions.closedBy))
+        .leftJoin(approvers, eq(approvers.id, cashSessions.approvedBy))
         .where(where)
         .orderBy(desc(cashSessions.openedAt))
         .limit(limit)
@@ -327,8 +343,16 @@ export class CashSessionsService {
       this.db.select({ total: count() }).from(cashSessions).where(where),
     ]);
     const canSee = this.canSeeExpected(context);
+    const revenue = await this.reports.revenueBySession(rows.map((row) => row.session.id));
     return new Paginated(
-      rows.map((row) => toCashSession(row, canSee)),
+      rows.map((row) => ({
+        ...toCashSession(row.session, canSee),
+        deviceCode: row.deviceCode,
+        openedByName: row.openedByName,
+        closedByName: row.closedByName,
+        approvedByName: row.approvedByName,
+        revenue: revenue.get(row.session.id) ?? 0,
+      })),
       totals[0]?.total ?? 0,
       query,
     );
