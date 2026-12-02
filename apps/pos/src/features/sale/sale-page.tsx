@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { localize, formatMoney, resolveLocale } from '@fnb/i18n';
-import { createMenuIndex, getProductQuantity } from '@fnb/pos-core';
+import { createMenuIndex, getDefaultSelection, getProductQuantity } from '@fnb/pos-core';
 import {
   ActionBar,
   Button,
@@ -11,6 +11,7 @@ import {
   DangerButton,
   Dialog,
   EmptyState,
+  IconButton,
   Input,
   Money,
   ProductTile,
@@ -20,11 +21,17 @@ import {
 
 import { api } from '../../lib/api';
 import { useStore } from '../../lib/store';
+import { deviceStore } from '../device/device-store';
+import { discardDraft } from '../orders/order-commands';
+import { sessionStore } from '../session/session-store';
 import { PosScreen } from '../shell/pos-screen';
 import { snapshotStore } from '../sync/snapshot-store';
 import { CartPanel } from './cart-panel';
+import { CustomerDialog } from './customer-dialog';
 import {
   addProductWithDefaults,
+  addSelection,
+  changeCustomer,
   changeLineNote,
   changeLineQuantity,
   changeOrderType,
@@ -34,8 +41,13 @@ import {
   resetDraft,
 } from './draft-store';
 import { listSaleProducts } from './menu-view';
+import { OpenPriceDialog } from './open-price-dialog';
+import { ParkedDialog } from './parked-dialog';
+import { discardParked, loadParked, parkDraft, parkedStore, resumeDraft } from './parked-drafts';
 
+import type { OrderCommandContext } from '../orders/order-commands';
 import type { OrderType } from '@fnb/contract';
+import type { MenuProduct } from '@fnb/pos-core';
 
 /** "All" tab of the category bar. */
 const ALL = 'all';
@@ -55,6 +67,36 @@ export function SalePage() {
   const [search, setSearch] = useState('');
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isDiscardOpen, setIsDiscardOpen] = useState(false);
+  const [isCustomerOpen, setIsCustomerOpen] = useState(false);
+  const [isParkedOpen, setIsParkedOpen] = useState(false);
+  const [parkedToDiscard, setParkedToDiscard] = useState<string | null>(null);
+  const [openPriceProduct, setOpenPriceProduct] = useState<MenuProduct | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const parked = useStore(parkedStore);
+  const device = useStore(deviceStore);
+  const session = useStore(sessionStore);
+
+  useEffect(() => {
+    void loadParked();
+  }, []);
+
+  const context: OrderCommandContext = {
+    snapshot,
+    deviceCode: device?.code ?? '',
+    actorUserId: session?.userId ?? '',
+  };
+
+  /** Runs a step that writes to the outbox; the buttons stay disabled meanwhile. */
+  const run = async (step: () => Promise<unknown>) => {
+    setIsBusy(true);
+    try {
+      await step();
+    } catch {
+      toast({ tone: 'danger', message: t('sale.saveFailed') });
+    } finally {
+      setIsBusy(false);
+    }
+  };
 
   const menu = useMemo(() => (snapshot ? createMenuIndex(snapshot.menu) : null), [snapshot]);
   const categories = useMemo(
@@ -80,7 +122,14 @@ export function SalePage() {
     if (!entry || !menu) {
       return;
     }
-    const result = addProductWithDefaults(menu, entry.product, entry.needsPicker);
+    const product = entry.product;
+    const hasChoices =
+      (product.variants ?? []).length > 1 || (product.modifierGroupIds ?? []).length > 0;
+    if (product.kind === 'open_price' && !hasChoices) {
+      setOpenPriceProduct(product);
+      return;
+    }
+    const result = addProductWithDefaults(menu, product, entry.needsPicker);
     if (!result.ok) {
       toast({ tone: 'danger', message: t('sale.cannotAdd', { name: entry.name }) });
     }
@@ -99,21 +148,64 @@ export function SalePage() {
       onNote={(lineId, note) => {
         changeLineNote(lineId, note);
       }}
+      extra={
+        <div className="flex items-center justify-between gap-3 pb-2">
+          <span className="text-text-muted truncate text-sm">
+            {draft.customerName ?? draft.customerPhone ?? t('customer.none')}
+            {draft.guestCount
+              ? ` · ${t('customer.guestCount', { count: String(draft.guestCount) })}`
+              : ''}
+          </span>
+          <Button
+            size="md"
+            icon="user-plus"
+            onClick={() => {
+              setIsCustomerOpen(true);
+            }}
+          >
+            {t('customer.button')}
+          </Button>
+        </div>
+      }
     />
   );
 
   const actionBar = (
     <ActionBar
       start={
-        <DangerButton
-          icon="trash"
-          disabled={draft.cart.lines.length === 0}
-          onClick={() => {
-            setIsDiscardOpen(true);
-          }}
-        >
-          {t('sale.discard')}
-        </DangerButton>
+        <>
+          <DangerButton
+            icon="trash"
+            disabled={draft.cart.lines.length === 0 || isBusy}
+            onClick={() => {
+              setIsDiscardOpen(true);
+            }}
+          >
+            {t('sale.discard')}
+          </DangerButton>
+          <Button
+            icon="inbox"
+            disabled={draft.cart.lines.length === 0 || isBusy}
+            onClick={() => {
+              void run(async () => {
+                if (await parkDraft(context)) {
+                  toast({ tone: 'success', message: t('parked.saved') });
+                }
+              });
+            }}
+          >
+            {t('parked.park')}
+          </Button>
+          <IconButton
+            icon="list"
+            variant="outline"
+            label={t('parked.title')}
+            badge={parked.length > 0 ? parked.length : undefined}
+            onClick={() => {
+              setIsParkedOpen(true);
+            }}
+          />
+        </>
       }
       end={
         // TODO(M3-21): open the payment screen.
@@ -226,10 +318,75 @@ export function SalePage() {
           setIsDiscardOpen(false);
         }}
         onConfirm={() => {
-          resetDraft();
+          const current = draft;
           setIsDiscardOpen(false);
+          void run(async () => {
+            await discardDraft(current, context);
+            resetDraft();
+          });
         }}
       />
+      <ConfirmDialog
+        open={parkedToDiscard !== null}
+        tone="danger"
+        title={t('sale.discardTitle')}
+        description={t('sale.discardHint')}
+        confirmLabel={t('sale.discard')}
+        confirmIcon="trash"
+        onClose={() => {
+          setParkedToDiscard(null);
+        }}
+        onConfirm={() => {
+          const id = parkedToDiscard;
+          setParkedToDiscard(null);
+          if (id) {
+            void run(() => discardParked(id, context));
+          }
+        }}
+      />
+      {isCustomerOpen ? (
+        <CustomerDialog
+          draft={draft}
+          onClose={() => {
+            setIsCustomerOpen(false);
+          }}
+          onSave={(customer) => {
+            changeCustomer(customer);
+            setIsCustomerOpen(false);
+          }}
+        />
+      ) : null}
+      {isParkedOpen ? (
+        <ParkedDialog
+          drafts={parked}
+          totalOf={(item) => draftTotals(item, snapshot)}
+          onClose={() => {
+            setIsParkedOpen(false);
+          }}
+          onResume={(id) => {
+            setIsParkedOpen(false);
+            void run(() => resumeDraft(id, context));
+          }}
+          onDiscard={(id) => {
+            setParkedToDiscard(id);
+          }}
+        />
+      ) : null}
+      {openPriceProduct && menu ? (
+        <OpenPriceDialog
+          productName={localize(openPriceProduct.name, locale)}
+          onClose={() => {
+            setOpenPriceProduct(null);
+          }}
+          onAdd={(price) => {
+            addSelection(menu, {
+              ...getDefaultSelection(menu, openPriceProduct, new Date()),
+              openPrice: price,
+            });
+            setOpenPriceProduct(null);
+          }}
+        />
+      ) : null}
     </PosScreen>
   );
 }

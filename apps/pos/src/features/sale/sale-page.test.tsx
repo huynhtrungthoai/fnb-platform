@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -8,6 +8,7 @@ import { deviceStore } from '../device/device-store';
 import { sessionStore } from '../session/session-store';
 import { snapshotStore } from '../sync/snapshot-store';
 import { createDraft, draftStore } from './draft-store';
+import { parkedStore } from './parked-drafts';
 import { SalePage } from './sale-page';
 
 beforeEach(() => {
@@ -63,5 +64,41 @@ describe('SalePage', () => {
     });
     expect(draftStore.get().cart.lines).toHaveLength(0);
     expect(draftStore.get().id).not.toBe(draftId);
+  });
+
+  it('parks an order with its customer and opens it again (POS-05 → 07)', async () => {
+    await renderPage(SalePage);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Trà đào cam sả' }));
+    await user.click(screen.getByRole('button', { name: 'Khách' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Tên khách'), 'Chị Mai');
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+    expect(draftStore.get().customerName).toBe('Chị Mai');
+    const parkedId = draftStore.get().id;
+    await user.click(screen.getByRole('button', { name: 'Lưu tạm' }));
+    await waitFor(() => {
+      expect(parkedStore.get().map((draft) => draft.id)).toContain(parkedId);
+    });
+    expect(draftStore.get().cart.lines).toHaveLength(0);
+    expect(parkedStore.get()[0]?.invoiceNumber).toMatch(/^Q1-P01-/);
+    await user.click(screen.getByRole('button', { name: 'Đơn đang làm' }));
+    const list = await screen.findByRole('dialog');
+    await user.click(within(list).getByRole('button', { name: 'Mở' }));
+    await waitFor(() => {
+      expect(draftStore.get().id).toBe(parkedId);
+    });
+  });
+
+  it('asks the price of a market-price product (POS-08)', async () => {
+    await renderPage(SalePage);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Cá theo cân' }));
+    const dialog = await screen.findByRole('dialog');
+    for (const key of ['1', '2', '0', '000']) {
+      await user.click(within(dialog).getByRole('button', { name: key }));
+    }
+    await user.click(within(dialog).getByRole('button', { name: 'Thêm vào đơn' }));
+    expect(draftStore.get().cart.lines[0]?.unitPrice).toBe(120_000);
   });
 });

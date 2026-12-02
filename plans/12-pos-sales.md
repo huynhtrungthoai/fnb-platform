@@ -293,6 +293,18 @@ Server kiểm chứng (12 "Kiểm chứng ở server"):
 | Khôi phục bộ đếm | `invoice_counters.last_number` = số lớn nhất server đã nhận của máy (cập nhật trong transaction tạo đơn); trả về ở `GET /sync/snapshot` (`counters.lastInvoiceNumber`, cùng `counters.lastSeq` cho outbox). Máy bị xoá dữ liệu đếm tiếp từ đó; máy đăng ký lại nhận mã mới nên bắt đầu từ 1 |
 | Số thứ tự gọi món (POS-09) | Cấp khi đơn được trả đủ (cùng lúc chuyển `sent`), đếm từ 1 theo chi nhánh và `business_date` của đơn (`queue_counters`, tăng nguyên tử). Lệnh `payment.create` offline mang `queueNumber` máy đã cấp: lưu kèm `queue_prefix` = phần mã máy sau mã chi nhánh (`P01`), in là `P01-15`, không trùng số server cấp. Offline không mang số thì server cấp |
 
+## POS web (M3-16 →)
+
+App `apps/pos`. Mọi thao tác ghi đi qua outbox (SYNC-03, 04 mục "Đồng bộ trên POS web"), online hay offline đều cùng một đường; đọc danh sách đơn và báo cáo ca thì gọi API khi có mạng.
+
+| Phần | Cách làm |
+|---|---|
+| Đơn trên màn hình | `draftStore` (`features/sale/draft-store.ts`), lưu vào `kv` mỗi lần đổi để tải lại trang không mất. `DraftOrder` (`draft-schema.ts`) giữ giỏ, khách, số khách, phụ thu, giảm giá kèm lý do và người duyệt, và `synced`: phần server đã có |
+| Gửi đơn | `sendDraft` (`features/orders/order-commands.ts`): lần đầu cấp số hoá đơn và gửi `order.create`; sau đó chỉ gửi `order.update` khi giỏ đổi, rồi mỗi giảm giá đổi một lệnh `order.discount_item` / `order.discount_order`. `clientTotal` tính đúng như server sẽ tính (lệnh giỏ bỏ qua giảm giá gửi kèm, giữ giảm giá server đã có) |
+| Đơn tạm (POS-05) | "Lưu tạm" gửi đơn lên outbox (để không mất), cất vào bảng `drafts` và mở đơn mới; "Đơn đang làm" mở lại hoặc bỏ đơn tạm. Bỏ đơn đã gửi thì gửi `order.discard` (D-49, qua `ConfirmDialog` nguy hiểm) |
+| Khách, số khách (POS-06, 07) | Hộp "Khách": số điện thoại, tên, địa chỉ (đơn giao hàng), số khách; lưu trên đơn |
+| Món thời giá (POS-08) | Món `open_price` không có lựa chọn mở hộp nhập giá (`MoneyInput`); món có lựa chọn nhập giá trong hộp chọn (M3-19) |
+
 ## Mã quyền
 
 `order.create`, `order.view`, `order.print_bill`, `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order`, `order.refund`, `order.reprint`, `order.open_drawer`.

@@ -6,6 +6,7 @@ import { I18nextProvider } from 'react-i18next';
 import { ApiProvider } from '@fnb/api-client';
 
 import { loadDevice } from './features/device/device-store';
+import { loadActiveDraft, persistActiveDraft } from './features/sale/draft-store';
 import { loadSnapshot } from './features/sync/snapshot-store';
 import { syncEngine } from './features/sync/sync-engine';
 import { api, queryClient } from './lib/api';
@@ -30,7 +31,8 @@ if (!rootElement) {
 
 // The registration and the offline snapshot are read before the first screen, so the routes can
 // decide between registration, the lock screen and work without flashing.
-await Promise.all([loadDevice(), loadSnapshot()]);
+await Promise.all([loadDevice(), loadSnapshot(), loadActiveDraft()]);
+persistActiveDraft();
 watchBrowserNetwork();
 syncEngine.start();
 

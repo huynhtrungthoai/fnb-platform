@@ -17,6 +17,8 @@ export type PosDatabase = Dexie & {
   kv: EntityTable<KeyValueRow, 'key'>;
   /** Outbox commands (SYNC-03); `seq` is unique and given by `createDexieOutboxStorage`. */
   outbox: EntityTable<OutboxEntry, 'id'>;
+  /** Parked drafts (POS-05), parsed with `draftOrderSchema` when read. */
+  drafts: EntityTable<{ id: string; updatedAt: string }, 'id'>;
 };
 
 /** Name of the database in the browser. */
@@ -29,6 +31,7 @@ export function createPosDatabase(name: string = POS_DB_NAME): PosDatabase {
     kv: 'key',
     outbox: 'id, &seq, status',
   });
+  db.version(2).stores({ drafts: 'id, updatedAt' });
   return db;
 }
 

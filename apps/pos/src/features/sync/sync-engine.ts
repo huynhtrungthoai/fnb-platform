@@ -1,4 +1,5 @@
 import { isApiError } from '@fnb/api-client';
+import { SYNC_PAYLOAD_SCHEMAS } from '@fnb/contract';
 import { Outbox } from '@fnb/pos-core';
 
 import { api } from '../../lib/api';
@@ -12,8 +13,9 @@ import { saveSnapshot, snapshotStore } from './snapshot-store';
 
 import type { PosDatabase } from '../../lib/db';
 import type { ApiClient } from '@fnb/api-client';
-import type { SyncCommandType, SyncPayload, SyncSnapshot } from '@fnb/contract';
+import type { SyncCommandType, SyncSnapshot } from '@fnb/contract';
 import type { OutboxEntry, OutboxStats } from '@fnb/pos-core';
+import type { z } from 'zod';
 
 /** What the sync status shows (SYNC-05). */
 export interface SyncState extends OutboxStats {
@@ -30,6 +32,9 @@ const BATCH_SIZE = 50;
 const SNAPSHOT_REFRESH_MS = 5 * 60_000;
 /** Pending commands are pushed at least this often while online. */
 const PUSH_INTERVAL_MS = 30_000;
+
+/** A command payload as the app builds it (defaults filled when parsed). */
+export type CommandPayload<T extends SyncCommandType> = z.input<(typeof SYNC_PAYLOAD_SCHEMAS)[T]>;
 
 /** Versions a command carries (12, "Kiểm chứng ở server"). */
 export interface CommandVersions {
@@ -77,13 +82,15 @@ export function createSyncEngine({
   async function enqueue<T extends SyncCommandType>(
     type: T,
     aggregateId: string | null,
-    payload: SyncPayload<T>,
+    payload: CommandPayload<T>,
     versions: CommandVersions = {},
   ): Promise<OutboxEntry> {
+    // A payload the server would refuse is a bug of the app: fail now, before it is stored.
+    const parsed: unknown = SYNC_PAYLOAD_SCHEMAS[type].parse(payload);
     const entry = await outbox.enqueue({
       type,
       aggregateId,
-      payload: JSON.parse(JSON.stringify(payload)) as Record<string, unknown>,
+      payload: JSON.parse(JSON.stringify(parsed)) as Record<string, unknown>,
       catalogVersion: versions.catalogVersion ?? null,
       calcVersion: versions.calcVersion ?? null,
     });
