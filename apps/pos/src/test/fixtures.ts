@@ -217,6 +217,10 @@ export const MENU: MenuSnapshot = {
       ],
     },
   ],
+  notePresets: [
+    { id: id(900), name: { vi: 'Ít cay', en: 'Less spicy' } },
+    { id: id(901), name: { vi: 'Không hành', en: 'No onion' } },
+  ],
 };
 
 const ALL_POS_PERMISSIONS = [

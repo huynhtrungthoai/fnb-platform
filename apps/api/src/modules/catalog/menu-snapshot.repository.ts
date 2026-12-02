@@ -10,6 +10,7 @@ import {
   categories,
   modifierGroups,
   modifiers,
+  notePresets,
   productModifierGroups,
   products,
   productVariants,
@@ -29,6 +30,7 @@ export interface SnapshotRows {
   branchProducts: (typeof branchProducts.$inferSelect)[];
   branchModifiers: (typeof branchModifiers.$inferSelect)[];
   branchPrices: (typeof branchPrices.$inferSelect)[];
+  notePresets: (typeof notePresets.$inferSelect)[];
 }
 
 /** Reads the menu of a branch for POS (MENU-40). */
@@ -66,6 +68,7 @@ export class MenuSnapshotRepository {
           branchProductRows,
           branchModifierRows,
           priceRows,
+          presetRows,
         ] = await Promise.all([
           tx
             .select()
@@ -92,6 +95,11 @@ export class MenuSnapshotRepository {
           tx.select().from(branchProducts).where(eq(branchProducts.branchId, branchId)),
           tx.select().from(branchModifiers).where(eq(branchModifiers.branchId, branchId)),
           tx.select().from(branchPrices).where(eq(branchPrices.branchId, branchId)),
+          tx
+            .select()
+            .from(notePresets)
+            .where(and(isNull(notePresets.deletedAt), eq(notePresets.isActive, true)))
+            .orderBy(asc(notePresets.sortOrder), asc(notePresets.createdAt)),
         ]);
         return {
           version: versionRow?.version ?? 0,
@@ -104,6 +112,7 @@ export class MenuSnapshotRepository {
           branchProducts: branchProductRows,
           branchModifiers: branchModifierRows,
           branchPrices: priceRows,
+          notePresets: presetRows,
         };
       },
       { isolationLevel: 'repeatable read', accessMode: 'read only' },

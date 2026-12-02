@@ -46,6 +46,22 @@ describe('ProductPicker (POS-02, 04)', () => {
     ]);
   });
 
+  it('adds preset notes as chips next to the free-text note (D-55)', async () => {
+    await renderPage(SalePage);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Hotdog phô mai' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('radio', { name: /Sốt cay/ }));
+    const chips = within(dialog).getByRole('group', { name: 'Ghi chú nhanh' });
+    await user.click(within(chips).getByRole('button', { name: 'Ít cay' }));
+    await user.click(within(chips).getByRole('button', { name: 'Không hành' }));
+    expect(within(chips).getByRole('button', { name: 'Ít cay' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    await user.click(within(dialog).getByRole('button', { name: /Thêm vào đơn/ }));
+    expect(draftStore.get().cart.lines[0]?.note).toBe('Ít cay, Không hành');
+  });
+
   it('starts on the default size and edits a line in place', async () => {
     await renderPage(SalePage);
     const user = userEvent.setup();

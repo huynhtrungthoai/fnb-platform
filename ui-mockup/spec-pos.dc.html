@@ -126,6 +126,7 @@ class Component extends DCLogic {
         ['ModifierGroupPicker', 'pos', 'Chọn biến thể và tuỳ chọn', 'groups: ModifierGroup[] (min, max, required)\nvalue, onChange', 'thiếu bắt buộc, đủ tối đa, tuỳ chọn tạm hết', 'Hộp chọn tuỳ chọn'],
         ['PaymentMethodTile', 'pos', 'Ô phương thức thanh toán', "method: 'cash' | 'qr' | 'card'\nselected\ndisabledReason?", 'QR vô hiệu khi mất mạng, có lý do', 'Thanh toán'],
         ['QrDisplay', 'pos', 'QR chuyển khoản', 'payload, amount, expiresAt', 'đang chờ, hết hạn, đã nhận', 'Thanh toán QR'],
+        ['ChipGroup', 'pos', 'Chip bật/tắt độc lập (ghi chú mẫu, M3-38)', 'label\noptions: { value, label }[]\nselected: string[]\nonToggle(value)', 'đang chọn (viền primary + dấu tick), vô hiệu; vùng chạm 44 px', 'Hộp chọn tuỳ chọn, ghi chú dòng giỏ'],
         ['QueueNumber', 'đề xuất', 'Số thứ tự lớn sau khi thu tiền', 'value: string (ví dụ #045)\nsize', 'mới cấp, gọi lại', 'Thanh toán xong, gọi số'],
         ['ReceiptPreview', 'pos', 'Xem trước bill', "document: PrintDocument\npaper: 'k57' | 'k80'", 'đang in, lỗi in', 'Thanh toán xong, cài đặt in']
       ]],

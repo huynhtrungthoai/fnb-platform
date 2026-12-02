@@ -67,7 +67,7 @@ Mockup: `ui-mockup/pos-sale.dc.html` (bấm được) và `pos-modifier.dc.html`
 | Tuỳ chọn "mặc định được chọn" (MENU-21) | Chọn sẵn khi mở hộp; nhóm bắt buộc không có mặc định thì thu ngân phải chọn |
 | Tuỳ chọn tạm hết | Vẫn hiện, mờ, ghi "Tạm hết", không chọn được |
 | Nút "Thêm vào đơn" | Hiện thành tiền của dòng (giá biến thể + tuỳ chọn, nhân số lượng). Còn nhóm bắt buộc chưa đủ tối thiểu thì nút vô hiệu và nhóm đó ghi "chưa chọn" |
-| Trong hộp còn có | Số lượng, ghi chú món (chọn nhanh từ mẫu) |
+| Trong hộp còn có | Số lượng, ghi chú món: chip ghi chú mẫu (`ChipGroup`, MENU-26, D-55) cạnh ô ghi chú tự do; chạm chip thì thêm hoặc bỏ chữ của mẫu (tiếng Việt, D-39) trong ghi chú, ngăn bằng dấu phẩy, chữ gõ tay giữ nguyên; không vượt 200 ký tự |
 | Huỷ hoặc đóng hộp | Không thêm gì vào đơn |
 | Trùng cấu hình | Cùng món, cùng biến thể, cùng tuỳ chọn, cùng ghi chú với một dòng chưa gửi bếp thì cộng số lượng; khác thì tạo dòng mới |
 | Sửa lại (POS-04) | Dòng chưa gửi bếp có nút "Sửa tuỳ chọn": mở lại hộp với lựa chọn hiện tại, nút chính thành "Cập nhật" |
@@ -310,7 +310,7 @@ App `apps/pos`. Mọi thao tác ghi đi qua outbox (SYNC-03, 04 mục "Đồng b
 | Thu đủ | Đơn lưu vào bảng Dexie `orders` (lịch sử của máy, dùng khi offline), mở `/paid/$id`: số thứ tự lớn, tiền khách đưa, tiền thừa, "In hoá đơn" (xem trước), "Đơn mới". Số thứ tự: mất mạng thì máy tự cấp theo ngày kinh doanh, tiền tố mã máy (`P01-015`); có mạng thì lệnh mang `queueNumber: null`, máy đẩy outbox rồi đọc lại đơn để lấy số server cấp; không đọc được thì hiện "sẽ có khi đồng bộ" |
 | Tip (PAY-05, D-54, M3-37) | Nút "Thêm tip" trên màn thanh toán mở ô "Tiền tip" (`MoneyInput`, số gợi ý 5k/10k/20k/50k). Tip đi kèm lần thu đang nhập: khách trả `amount + làm tròn + tip`, tiền thừa trừ cả tip; lệnh `payment.create` mang `tipAmount`, `LocalPayment.tipAmount` lưu trên máy. Tip không nằm trong tổng đơn, doanh thu; in dòng "Tip" trên bill (`BillData.tipAmount`). Tip tiền mặt vào két (tiền dự kiến của ca cộng `cashTips`), tip thẻ/chuyển khoản vào quỹ của phương thức như tiền bán |
 | Danh sách đơn (POS-40, 41) | `/orders`: "Máy này" đọc bảng Dexie `orders` (chạy offline), "Cả chi nhánh" gọi `GET /orders` khi có mạng (offline hiện trạng thái cần mạng). Lọc loại đơn, tìm số hoá đơn/số thứ tự/SĐT. Chi tiết đơn của máy: món, tổng, các lần trả, "In lại hoá đơn" tăng `reprintCount` và in dấu "BẢN IN LẠI (lần n)" (PRINT-24). Đơn của máy khác chỉ xem dòng tóm tắt. In lại cần `order.reprint` (thiếu thì quản lý duyệt tại chỗ), ghi nhận lên server bằng lệnh `order.reprint` (M3-36, 18 mục "Ghi nhận in và mở két") |
-| Hộp chọn (POS-02, 04) | `ProductPicker` (`features/sale/product-picker.tsx`): `Dialog` + `ModifierGroupPicker`; biến thể là nhóm đầu (giá hiện là phần chênh so với cỡ rẻ nhất), quy tắc chọn dùng `toggleModifier`/`setModifierQuantity`/`getGroupState` của `pos-core`; nút chính hiện tiền dòng và chỉ bật khi `buildOrderLine` hợp lệ. Ghi chú món nhập tự do (chưa có danh mục ghi chú mẫu) |
+| Hộp chọn (POS-02, 04) | `ProductPicker` (`features/sale/product-picker.tsx`): `Dialog` + `ModifierGroupPicker`; biến thể là nhóm đầu (giá hiện là phần chênh so với cỡ rẻ nhất), quy tắc chọn dùng `toggleModifier`/`setModifierQuantity`/`getGroupState` của `pos-core`; nút chính hiện tiền dòng và chỉ bật khi `buildOrderLine` hợp lệ. Ghi chú món: chip ghi chú mẫu từ `snapshot.menu.notePresets` (`toggleNotePreset` ở `features/sale/note-presets.ts`) và ô gõ tự do; hộp ghi chú của dòng giỏ (`NoteDialog`) cũng có chip (M3-38) |
 
 ## Mã quyền
 

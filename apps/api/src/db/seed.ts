@@ -1,6 +1,7 @@
 import { seedDefaultRoles, syncPermissionCatalog } from '../modules/rbac/rbac-sync.js';
 import { systemMeta } from './schema.js';
 import { seedSampleMenu } from './seed-menu.js';
+import { seedNotePresets } from './seed-note-presets.js';
 import { seedOrderReasons } from './seed-order-reasons.js';
 import { seedOwner, seedSampleBranch } from './seed-owner.js';
 
@@ -32,6 +33,7 @@ export function seedSteps(env: Env, log: (message: string) => void = () => undef
     { name: 'sample branch', run: (db) => seedSampleBranch(db, env, log) },
     { name: 'sample menu', run: (db) => seedSampleMenu(db, env, log) },
     { name: 'default order reasons', run: (db) => seedOrderReasons(db) },
+    { name: 'default note presets', run: (db) => seedNotePresets(db) },
   ];
 }
 

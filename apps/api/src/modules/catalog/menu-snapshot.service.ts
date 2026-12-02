@@ -137,6 +137,7 @@ export class MenuSnapshotService {
       })),
       products,
       modifierGroups,
+      notePresets: rows.notePresets.map((row) => ({ id: row.id, name: row.name })),
     };
   }
 }

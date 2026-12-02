@@ -4,6 +4,7 @@ import { percentSchema } from '../branches.js';
 import { localizedTextSchema } from '../localized-text.js';
 import { soldOutSchema } from './branch-menu.js';
 import { categoryColorSchema } from './categories.js';
+import { snapshotNotePresetSchema } from './note-presets.js';
 import { priceSchema, productKindSchema } from './products.js';
 
 /** Menu version of a branch (MENU-40): POS reloads the snapshot when it moves. */
@@ -95,6 +96,8 @@ export const menuSnapshotSchema = z.object({
   categories: z.array(snapshotCategorySchema),
   products: z.array(snapshotProductSchema),
   modifierGroups: z.array(snapshotModifierGroupSchema),
+  /** Preset item notes offered as chips in the product picker (D-55); older servers send none. */
+  notePresets: z.array(snapshotNotePresetSchema).default([]),
 });
 
 /** The whole menu of one branch as POS sells it. */

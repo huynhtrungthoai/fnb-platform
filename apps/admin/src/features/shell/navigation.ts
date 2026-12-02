@@ -37,6 +37,13 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
           permission: 'menu.view',
         },
         {
+          key: 'note-presets',
+          label: t('admin:nav.notePresets'),
+          icon: 'note',
+          href: '/note-presets',
+          permission: 'menu.view',
+        },
+        {
           key: 'branch-prices',
           label: t('admin:nav.branchPrices'),
           icon: 'tag',

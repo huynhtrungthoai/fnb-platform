@@ -20,6 +20,7 @@ import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
 import { Route as AppMenuPreviewRouteImport } from './routes/_app/menu-preview'
 import { Route as AppModifierGroupsRouteImport } from './routes/_app/modifier-groups'
+import { Route as AppNotePresetsRouteImport } from './routes/_app/note-presets'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products/index'
 import { Route as AppProductsIdRouteImport } from './routes/_app/products/$id'
@@ -85,6 +86,11 @@ const AppModifierGroupsRoute = AppModifierGroupsRouteImport.update({
   path: '/modifier-groups',
   getParentRoute: () => AppRoute,
 } as any)
+const AppNotePresetsRoute = AppNotePresetsRouteImport.update({
+  id: '/note-presets',
+  path: '/note-presets',
+  getParentRoute: () => AppRoute,
+} as any)
 const DevComponentsRoute = DevComponentsRouteImport.update({
   id: '/dev/components',
   path: '/dev/components',
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/devices': typeof AppDevicesRoute
   '/menu-preview': typeof AppMenuPreviewRoute
   '/modifier-groups': typeof AppModifierGroupsRoute
+  '/note-presets': typeof AppNotePresetsRoute
   '/dev/components': typeof DevComponentsRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/new': typeof AppProductsNewRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/devices': typeof AppDevicesRoute
   '/menu-preview': typeof AppMenuPreviewRoute
   '/modifier-groups': typeof AppModifierGroupsRoute
+  '/note-presets': typeof AppNotePresetsRoute
   '/dev/components': typeof DevComponentsRoute
   '/': typeof AppIndexRoute
   '/products/$id': typeof AppProductsIdRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/_app/devices': typeof AppDevicesRoute
   '/_app/menu-preview': typeof AppMenuPreviewRoute
   '/_app/modifier-groups': typeof AppModifierGroupsRoute
+  '/_app/note-presets': typeof AppNotePresetsRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/products/$id': typeof AppProductsIdRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/devices'
     | '/menu-preview'
     | '/modifier-groups'
+    | '/note-presets'
     | '/dev/components'
     | '/products/$id'
     | '/products/new'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/devices'
     | '/menu-preview'
     | '/modifier-groups'
+    | '/note-presets'
     | '/dev/components'
     | '/'
     | '/products/$id'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/_app/devices'
     | '/_app/menu-preview'
     | '/_app/modifier-groups'
+    | '/_app/note-presets'
     | '/dev/components'
     | '/_app/'
     | '/_app/products/$id'
@@ -360,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppModifierGroupsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/note-presets': {
+      id: '/_app/note-presets'
+      path: '/note-presets'
+      fullPath: '/note-presets'
+      preLoaderRoute: typeof AppNotePresetsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/dev/components': {
       id: '/dev/components'
       path: '/dev/components'
@@ -441,6 +460,7 @@ interface AppRouteChildren {
   AppDevicesRoute: typeof AppDevicesRoute
   AppMenuPreviewRoute: typeof AppMenuPreviewRoute
   AppModifierGroupsRoute: typeof AppModifierGroupsRoute
+  AppNotePresetsRoute: typeof AppNotePresetsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
   AppProductsNewRoute: typeof AppProductsNewRoute
@@ -461,6 +481,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDevicesRoute: AppDevicesRoute,
   AppMenuPreviewRoute: AppMenuPreviewRoute,
   AppModifierGroupsRoute: AppModifierGroupsRoute,
+  AppNotePresetsRoute: AppNotePresetsRoute,
   AppIndexRoute: AppIndexRoute,
   AppProductsIdRoute: AppProductsIdRoute,
   AppProductsNewRoute: AppProductsNewRoute,

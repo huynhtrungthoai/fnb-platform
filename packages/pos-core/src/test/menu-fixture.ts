@@ -238,6 +238,7 @@ export const SNAPSHOT: MenuSnapshot = {
       ],
     },
   ],
+  notePresets: [],
 };
 
 export const MENU = createMenuIndex(SNAPSHOT);

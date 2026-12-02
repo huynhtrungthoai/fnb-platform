@@ -137,7 +137,7 @@ Khai báo trong code ở `packages/contract/src/permissions/menu.ts` (module hi�
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
 | `menu.view` | Xem thực đơn | ● | ● | ● | ● | ● | ● | |
-| `menu.manage` | Tạo, sửa nhóm món, món, tuỳ chọn | | | | | | | DN |
+| `menu.manage` | Tạo, sửa nhóm món, món, tuỳ chọn, ghi chú mẫu | | | | | | | DN |
 | `menu.price` | Sửa giá và bật/tắt bán theo chi nhánh | ● | | | | | | N |
 | `menu.availability` | Đánh dấu tạm hết món | ● | ● | | ● | | | |
 | `menu.import_export` | Nhập, xuất thực đơn bằng file | | | | | | | DN |

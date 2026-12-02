@@ -67,12 +67,18 @@ a{color:#CA0404}a:hover{color:#9C0303}
           </fieldset>
         </sc-for>
         <div style="display: flex; flex-direction: column; gap: 10px">
-          <span style="font-size: 17px; font-weight: 700">Ghi chú món</span>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <span style="font-size: 17px; font-weight: 700">Ghi chú nhanh</span>
+          <!-- ChipGroup (M3-38, D-55): ghi chú mẫu quản lý ở Admin (admin-note-presets), đi trong snapshot -->
+          <div role="group" aria-label="Ghi chú nhanh" style="display: flex; gap: 8px; flex-wrap: wrap">
             <sc-for list="{{ notes }}" as="n" hint-placeholder-count="4">
               <button type="button" aria-pressed="{{ n.pressed }}" style="{{ n.style }}">{{ n.label }}</button>
             </sc-for>
           </div>
+          <!-- Ô ghi chú tự do: chip đã chọn được ghép vào đây, thu ngân gõ thêm được -->
+          <label style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 14px; font-weight: 600">Ghi chú món</span>
+            <span style="height: 48px; display: flex; align-items: center; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 10px; font-size: 16px; background: var(--bg)">Ít cay, nướng kỹ</span>
+          </label>
         </div>
       </div>
 

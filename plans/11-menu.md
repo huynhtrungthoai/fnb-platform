@@ -50,6 +50,7 @@ Quản lý thực đơn một lần ở cấp doanh nghiệp, bán được ở 
 | MENU-23 | Gán một nhóm tuỳ chọn cho nhiều món; một món có nhiều nhóm, có thứ tự |
 | MENU-24 | Tạm hết một tuỳ chọn mà không ảnh hưởng món |
 | MENU-25 | Xem nhóm tuỳ chọn đang được dùng ở những món nào |
+| MENU-26 | Ghi chú mẫu ("ít cay", "không hành"): danh sách dùng chung mọi chi nhánh, tên hai ngôn ngữ, thứ tự kéo thả, ẩn khỏi POS hoặc xoá mềm; POS chọn bằng chip cạnh ô ghi chú tự do (D-55, M3-38) |
 
 ### Theo chi nhánh
 
@@ -81,7 +82,7 @@ Quản lý thực đơn một lần ở cấp doanh nghiệp, bán được ở 
 
 ## Dữ liệu chính
 
-`categories`, `products`, `product_variants`, `modifier_groups`, `modifiers`, `product_modifier_groups`, `branch_products` (bật/tắt, tạm hết), `branch_modifiers` (tạm hết tuỳ chọn, MENU-24), `branch_prices`, `catalog_versions`.
+`categories`, `products`, `product_variants`, `modifier_groups`, `modifiers`, `product_modifier_groups`, `branch_products` (bật/tắt, tạm hết), `branch_modifiers` (tạm hết tuỳ chọn, MENU-24), `branch_prices`, `catalog_versions`, `note_presets` (MENU-26).
 
 Schema (M2-01, `apps/api/src/modules/catalog/schema.ts`, migration `0010_catalog-search`, `0011_catalog`):
 
@@ -95,6 +96,7 @@ Schema (M2-01, `apps/api/src/modules/catalog/schema.ts`, migration `0010_catalog
 | `branch_products`, `branch_modifiers` | Không có dòng = bán theo cấu hình chung. Tạm hết khi `sold_out_at` có giá trị và `sold_out_until` null (mở tay) hoặc còn ở tương lai (đầu ngày kinh doanh sau) |
 | `branch_prices` | Mỗi dòng đúng một trong `product_id`, `variant_id`, `modifier_id`; mỗi chi nhánh một giá cho mỗi đối tượng |
 | `catalog_versions` | Một dòng mỗi chi nhánh, `version` tăng khi thực đơn chi nhánh đó đổi |
+| `note_presets` | Ghi chú mẫu (MENU-26, migration `0018`): `name` hai ngôn ngữ (tối đa 40 ký tự mỗi ngôn ngữ, `NOTE_PRESET_MAX`), `sort_order`, `is_active` (ẩn khỏi POS), xoá mềm; trigger tăng phiên bản thực đơn của mọi chi nhánh. Bước seed `default note presets` thêm 6 ghi chú khi bảng chưa từng có dòng |
 
 Phiên bản (MENU-40, migration `0014`): trigger trong CSDL tăng `catalog_versions.version` **trong cùng transaction** với thay đổi, nên không đường ghi nào quên được. Bảng thực đơn chung (`categories`, `products`, `product_variants`, `modifier_groups`, `modifiers`, `product_modifier_groups`) tăng mọi chi nhánh, mỗi câu lệnh một lần; bảng theo chi nhánh (`branch_products`, `branch_prices`, `branch_modifiers`) tăng đúng chi nhánh đó. Sau khi ghi, service phát `catalog.changed` qua socket (`CatalogEvents`); mất sự kiện chỉ làm POS cập nhật chậm, không làm sai thực đơn. Tạm hết hết hạn theo giờ không đổi `version`: POS tự so `until`.
 
@@ -124,7 +126,10 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 | `POST /branches/:branchId/menu/sold-out` | `menu.availability` tại chi nhánh | MENU-24, 32: `{ productIds, modifierIds, until }`; `until` mặc định `next_business_day` (hết hạn lúc bắt đầu ngày kinh doanh sau, theo múi giờ và giờ chốt ngày của chi nhánh), `manual` thì chờ mở tay |
 | `POST /branches/:branchId/menu/back-in-stock` | `menu.availability` tại chi nhánh | Mở bán lại ngay |
 | `GET /branches/:branchId/menu/version` | `menu.view` tại chi nhánh | `{ branchId, version, updatedAt }`; chi nhánh chưa có thay đổi nào là `0` và `updatedAt: null` |
-| `GET /branches/:branchId/menu/snapshot` | `menu.view` tại chi nhánh | MENU-40: toàn bộ thực đơn POS bán ở chi nhánh, đọc trong một transaction `repeatable read` nên luôn khớp `version`. Chỉ gồm nhóm hiện trên POS (nhóm con cần nhóm cha cũng hiện), món đang bán và bật ở chi nhánh; giá đã áp giá chi nhánh; món có `nameSearch` để POS tìm không dấu khi offline; dấu tạm hết đang hiệu lực kèm `until` để POS tự mở lại; chỉ các nhóm tuỳ chọn có món dùng. Món tự tạm hết khi nhóm bắt buộc hết sạch tuỳ chọn: POS tính (`pos-core`, M3) |
+| `GET /branches/:branchId/menu/snapshot` | `menu.view` tại chi nhánh | MENU-40: toàn bộ thực đơn POS bán ở chi nhánh, đọc trong một transaction `repeatable read` nên luôn khớp `version`. Kèm `notePresets` (ghi chú mẫu đang hiện, theo thứ tự; MENU-26). Chỉ gồm nhóm hiện trên POS (nhóm con cần nhóm cha cũng hiện), món đang bán và bật ở chi nhánh; giá đã áp giá chi nhánh; món có `nameSearch` để POS tìm không dấu khi offline; dấu tạm hết đang hiệu lực kèm `until` để POS tự mở lại; chỉ các nhóm tuỳ chọn có món dùng. Món tự tạm hết khi nhóm bắt buộc hết sạch tuỳ chọn: POS tính (`pos-core`, M3) |
+| `GET /note-presets` | `menu.view` ở chi nhánh bất kỳ | MENU-26: mọi ghi chú mẫu còn sống, theo thứ tự |
+| `POST /note-presets`, `PATCH /note-presets/:id`, `DELETE /note-presets/:id` | `menu.manage` | Ghi chú mới đứng cuối; `isActive: false` ẩn khỏi POS; xoá mềm (đơn cũ giữ chữ đã ghi). Audit `note_preset.*` |
+| `PUT /note-presets/order` | `menu.manage` | `{ presetIds }` phải đủ đúng các ghi chú còn sống, sai thì `presetIds: mismatch` |
 | `POST /branches/:branchId/menu/copy` | `menu.price` tại chi nhánh đích **và** `menu.view` tại chi nhánh nguồn | MENU-33: `{ sourceBranchId, prices, isEnabled }` (mặc định chép cả hai). Thay toàn bộ giá riêng và/hoặc trạng thái bật/tắt của chi nhánh đích bằng của chi nhánh nguồn; dấu tạm hết không chép |
 
 ## Mã quyền
@@ -133,9 +138,9 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 
 ## Màn hình
 
-- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải, ảnh nhóm từ M2-10) · Danh sách món (`/products`, M2-09; trạng thái và giá theo chi nhánh đang làm việc ở thanh trên, thay cho bộ lọc chi nhánh riêng của mockup) · Form món (`/products/new`, `/products/$id`, M2-10: thông tin, loại món, đơn vị tính, thuế suất riêng, ảnh, biến thể, nhóm tuỳ chọn; giá chi nhánh sửa ở màn Giá theo chi nhánh, trạm ở M4, định lượng ở M6) · Nhóm tuỳ chọn (`/modifier-groups`, M2-11; bảng và panel sửa bên phải, tạm hết tuỳ chọn theo chi nhánh ở màn Giá theo chi nhánh) · Giá theo chi nhánh (`/branch-prices`, M2-12: sửa ở chi nhánh đang làm việc, lưu theo lô; tạm hết món và tuỳ chọn; chi nhánh khác chỉ xem; sao chép từ chi nhánh khác) · Xem trước thực đơn POS (`/menu-preview`, M2-13, MENU-41: snapshot của chi nhánh đang làm việc; chưa có mockup) · Nhập/xuất Excel.
+- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải, ảnh nhóm từ M2-10) · Danh sách món (`/products`, M2-09; trạng thái và giá theo chi nhánh đang làm việc ở thanh trên, thay cho bộ lọc chi nhánh riêng của mockup) · Form món (`/products/new`, `/products/$id`, M2-10: thông tin, loại món, đơn vị tính, thuế suất riêng, ảnh, biến thể, nhóm tuỳ chọn; giá chi nhánh sửa ở màn Giá theo chi nhánh, trạm ở M4, định lượng ở M6) · Nhóm tuỳ chọn (`/modifier-groups`, M2-11; bảng và panel sửa bên phải, tạm hết tuỳ chọn theo chi nhánh ở màn Giá theo chi nhánh) · Ghi chú mẫu (`/note-presets`, M3-38: danh sách kéo thả, hộp thêm/sửa tên vi/en và "Hiện trên POS", xoá qua `ConfirmDialog` nguy hiểm; mockup `admin-note-presets`) · Giá theo chi nhánh (`/branch-prices`, M2-12: sửa ở chi nhánh đang làm việc, lưu theo lô; tạm hết món và tuỳ chọn; chi nhánh khác chỉ xem; sao chép từ chi nhánh khác) · Xem trước thực đơn POS (`/menu-preview`, M2-13, MENU-41: snapshot của chi nhánh đang làm việc; chưa có mockup) · Nhập/xuất Excel.
 - Ảnh món và ảnh nhóm tải lên qua `POST /media?purpose=menu_image` (cần `menu.manage`); `imageMediaId` của món và nhóm chỉ nhận ảnh có mục đích này, sai thì `VALIDATION_FAILED` (`imageMediaId: not_found`).
-- POS: Lưới món theo nhóm · Hộp chọn biến thể và tuỳ chọn · Danh sách tạm hết.
+- POS: Lưới món theo nhóm · Hộp chọn biến thể và tuỳ chọn (có chip ghi chú mẫu) · Danh sách tạm hết.
 
 ## Dữ liệu mẫu
 

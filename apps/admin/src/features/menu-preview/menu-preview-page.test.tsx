@@ -64,6 +64,7 @@ const SNAPSHOT: MenuSnapshot = {
       ],
     },
   ],
+  notePresets: [],
 };
 
 function api(request: FakeRequest) {

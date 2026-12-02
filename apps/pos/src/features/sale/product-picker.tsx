@@ -16,6 +16,7 @@ import {
 } from '@fnb/pos-core';
 import {
   Button,
+  ChipGroup,
   Dialog,
   Input,
   Money,
@@ -24,7 +25,9 @@ import {
   QuantityStepper,
 } from '@fnb/ui-pos';
 
-import type { OrderLine } from '@fnb/contract';
+import { chosenNotePresets, toggleNotePreset } from './note-presets';
+
+import type { OrderLine, SnapshotNotePreset } from '@fnb/contract';
 import type { MenuIndex, MenuProduct, ProductSelection } from '@fnb/pos-core';
 import type { ModifierGroupView } from '@fnb/ui-pos';
 
@@ -36,6 +39,8 @@ export interface ProductPickerProps {
   product: MenuProduct;
   /** Set when editing a pending line (POS-04); the button then reads "Cập nhật". */
   line?: OrderLine | null;
+  /** Preset notes of the snapshot, picked as chips next to the free-text note (D-55). */
+  notePresets?: readonly SnapshotNotePreset[];
   onClose: () => void;
   onConfirm: (selection: ProductSelection) => void;
 }
@@ -45,7 +50,14 @@ export interface ProductPickerProps {
  * a required first group, then the product's groups with their min/max; quantity, note and, for
  * a market-price product, the price. Nothing goes into the cart until the cashier confirms.
  */
-export function ProductPicker({ menu, product, line, onClose, onConfirm }: ProductPickerProps) {
+export function ProductPicker({
+  menu,
+  product,
+  line,
+  notePresets = [],
+  onClose,
+  onConfirm,
+}: ProductPickerProps) {
   const { t, i18n } = useTranslation('pos');
   const locale = resolveLocale(i18n.language);
   const [now] = useState(() => new Date());
@@ -161,6 +173,23 @@ export function ProductPicker({ menu, product, line, onClose, onConfirm }: Produ
             }}
           />
         ) : null}
+        <ChipGroup
+          label={t('picker.notePresets')}
+          options={notePresets.map((preset) => ({
+            value: preset.id,
+            label: localize(preset.name, locale),
+          }))}
+          selected={chosenNotePresets(selection.note, notePresets)}
+          onToggle={(id) => {
+            const preset = notePresets.find((item) => item.id === id);
+            if (preset) {
+              setSelection((current) => ({
+                ...current,
+                note: toggleNotePreset(current.note, preset.name.vi),
+              }));
+            }
+          }}
+        />
         <Input
           label={t('picker.note')}
           value={selection.note ?? ''}

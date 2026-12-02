@@ -16,6 +16,9 @@ import { MenuSnapshotService } from './menu-snapshot.service.js';
 import { ModifierGroupsController } from './modifier-groups.controller.js';
 import { ModifierGroupsRepository } from './modifier-groups.repository.js';
 import { ModifierGroupsService } from './modifier-groups.service.js';
+import { NotePresetsController } from './note-presets.controller.js';
+import { NotePresetsRepository } from './note-presets.repository.js';
+import { NotePresetsService } from './note-presets.service.js';
 import { ProductsController } from './products.controller.js';
 import { ProductsRepository } from './products.repository.js';
 import { ProductsService } from './products.service.js';
@@ -27,6 +30,7 @@ import { ProductsService } from './products.service.js';
     BranchMenuController,
     CategoriesController,
     ModifierGroupsController,
+    NotePresetsController,
     ProductsController,
   ],
   providers: [
@@ -39,6 +43,8 @@ import { ProductsService } from './products.service.js';
     MenuSnapshotService,
     ModifierGroupsRepository,
     ModifierGroupsService,
+    NotePresetsRepository,
+    NotePresetsService,
     ProductsRepository,
     ProductsService,
   ],

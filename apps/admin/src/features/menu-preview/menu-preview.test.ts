@@ -50,6 +50,7 @@ describe('menu preview', () => {
       ],
       products: [product(1, id(3)), product(2, id(1)), product(3, id(2))],
       modifierGroups: [],
+      notePresets: [],
     };
     const sections = previewSections(snapshot);
     expect(sections.map((section) => section.category.id)).toEqual([id(1), id(2)]);

@@ -275,6 +275,23 @@ export const branchPrices = pgTable(
 );
 
 /**
+ * Preset item notes (POS-03, D-55): "ít cay", "không hành". Shared by every branch, offered as
+ * chips in the POS product picker next to the free-text note; a change bumps every branch's menu
+ * version so the POS reloads its snapshot.
+ */
+export const notePresets = pgTable(
+  'note_presets',
+  {
+    ...standardColumns(),
+    ...softDelete(),
+    name: localizedText('name').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    isActive: boolean('is_active').notNull().default(true),
+  },
+  (table) => [index('note_presets_sort_idx').on(table.sortOrder)],
+);
+
+/**
  * Menu version of each branch (MENU-40). Every change that a branch's POS would see bumps it;
  * POS reloads the whole menu when the version moves.
  */

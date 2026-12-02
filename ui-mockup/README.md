@@ -4,7 +4,7 @@ Bản thiết kế mẫu (mockup) của POS, KDS, Admin, web khách, app khách 
 
 Bản sống trên canvas (riêng tư, chủ sở hữu chia sẻ qua menu Share): https://claude.ai/artifact/B2DQi4zSqiw4iVURwHxkjw
 
-Lưu ngày 2026-11-26, khớp phiên bản canvas `1795706752-b8f6`, **trừ `pos-payment.dc.html`** (2026-12-02, M3-37: ô tip), **`pos-sale.dc.html`** (thêm hộp chọn tuỳ chọn khi chạm món), **`admin-login.dc.html`** (2026-11-27, M1-18: sáu ô PIN thay bằng một ô "PIN hoặc mật khẩu" theo plan 10) và **`admin-menu-edit.dc.html`** (2026-12-01, M2-10: thêm hàng Loại món, Thuế suất riêng, Đơn vị tính theo plan 11; ảnh tối đa 10 MB theo `MAX_UPLOAD_BYTES`): các file này đã sửa trong repo và chưa đưa lên canvas. Canvas có bốn trang: **Nền tảng**, **POS**, **Web**, **Mobile**. Mỗi trang nền tảng có hàng trên là đặc tả và bảng component, các hàng dưới là luồng màn hình đánh số theo thứ tự người dùng đi.
+Lưu ngày 2026-11-26, khớp phiên bản canvas `1795706752-b8f6`, **trừ `pos-payment.dc.html`** (2026-12-02, M3-37: ô tip), **`pos-modifier.dc.html`, `spec-pos.dc.html`** (2026-12-02, M3-38: chip ghi chú mẫu `ChipGroup` cạnh ô ghi chú tự do), **`admin-note-presets.dc.html`** (2026-12-02, M3-38: màn mới TD5 Ghi chú mẫu, chưa có artboard và chưa có trong `canvas.json`), **`pos-sale.dc.html`** (thêm hộp chọn tuỳ chọn khi chạm món), **`admin-login.dc.html`** (2026-11-27, M1-18: sáu ô PIN thay bằng một ô "PIN hoặc mật khẩu" theo plan 10) và **`admin-menu-edit.dc.html`** (2026-12-01, M2-10: thêm hàng Loại món, Thuế suất riêng, Đơn vị tính theo plan 11; ảnh tối đa 10 MB theo `MAX_UPLOAD_BYTES`): các file này đã sửa trong repo và chưa đưa lên canvas. Canvas có bốn trang: **Nền tảng**, **POS**, **Web**, **Mobile**. Mỗi trang nền tảng có hàng trên là đặc tả và bảng component, các hàng dưới là luồng màn hình đánh số theo thứ tự người dùng đi.
 
 Cách đọc khi làm một component: mở `spec-<nền tảng>.dc.html` để lấy tên, props, biến thể, trạng thái và màn hình dùng; xem hình ở `ds-<nền tảng>-*.dc.html`; xem nó nằm trong luồng nào ở các màn đánh số.
 
@@ -52,7 +52,7 @@ Code POS web làm theo các màn trên; những điểm dưới đây khác mock
 
 | Màn | Khác biệt |
 |---|---|
-| `pos-sale` | Nút giảm giá cả đơn ghi "Giảm cả đơn" (dòng giỏ đã có nút "Giảm giá"); thêm nút "Phụ thu" và "Khách" ở chân giỏ; ghi chú món nhập tự do, chưa có ghi chú mẫu |
+| `pos-sale` | Nút giảm giá cả đơn ghi "Giảm cả đơn" (dòng giỏ đã có nút "Giảm giá"); thêm nút "Phụ thu" và "Khách" ở chân giỏ; hộp chọn có chip ghi chú mẫu (lấy từ snapshot, M3-38) và thêm ô ghi chú tự do, chip được ghép vào ô đó; hộp ghi chú của dòng giỏ cũng có chip |
 | `pos-payment` | Có dòng "Làm tròn tiền mặt" khi khoản tiền mặt trả nốt bị làm tròn lên (D-46); chia nhiều cách nằm ngay trên màn thanh toán thay cho màn `pos-split-pay` riêng. Ô tip (M3-37, D-54) đã vẽ trong file `pos-payment.dc.html` của repo (nút "Thêm tip"/"Bỏ tip", ô "Tiền tip", dòng Tip dưới "Cần thu"; tiền thừa trừ cả tip), chưa đưa lên canvas |
 | `pos-paid` | Nút "In lại" in bản có dấu BẢN IN LẠI; số thứ tự offline có tiền tố máy (`P01-015`). In lại cần `order.reprint`, thiếu thì mở `ApprovalDialog` như `pos-approval` (M3-36) |
 | `pos-shift-summary` | Thêm nút "Mở két" (quyền `order.open_drawer`) mở hộp nhập lý do; lần mở két được ghi nhật ký (M3-36, D-53) |
@@ -82,7 +82,7 @@ Màn tính năng Admin (trang co giãn, mẫu 1440; menu trái chuẩn giống n
 | Nhóm | Màn (file `admin-*.dc.html`) |
 |---|---|
 | HT · Hệ thống | HT1 Chi nhánh (`branches`) · HT2 Nhân viên (`staff`) · HT3 Phân quyền nhân viên (`staff-access`) · HT4 Nhóm quyền (`roles`) · HT5 Sửa nhóm quyền (`role-edit`) · HT6 So sánh nhóm quyền (`role-compare`) · HT7 Thiết bị và máy in (`devices`) · HT8 Mẫu in (`print-templates`) · HT9 Nhật ký (`audit-log`) |
-| TD · Thực đơn | TD1 Nhóm món (`categories`) · TD2 Nhóm tuỳ chọn (`modifiers`) · TD3 Giá theo chi nhánh (`branch-prices`) · TD4 Trạm chế biến (`stations`) |
+| TD · Thực đơn | TD1 Nhóm món (`categories`) · TD2 Nhóm tuỳ chọn (`modifiers`) · TD3 Giá theo chi nhánh (`branch-prices`) · TD4 Trạm chế biến (`stations`) · TD5 Ghi chú mẫu (`note-presets`, M3-38, chỉ có trong repo) |
 | BH · Bán hàng | BH1 Đơn hàng (`orders`) · BH2 Chi tiết đơn, hoàn tiền (`order-detail`) · BH3 Ca thu ngân (`shifts`) · BH4 Sổ quỹ (`cashbook`) · BH5 Thanh toán (`payments`) |
 | KH · Kho | KH1 Nguyên liệu và nhà cung cấp (`ingredients`) · KH2 Định lượng (`recipes`) · KH3 Phiếu kho (`stock-docs`) · KH4 Tạo phiếu nhập (`stock-in`) · KH5 Kiểm kê (`stocktake`) · KH6 Tồn kho (`stock`) · KH7 Thẻ kho (`stock-card`) |
 | BC · Báo cáo | BC1 Báo cáo bán hàng (`reports`) · BC2 So sánh chi nhánh và cuối ngày (`report-branches`) |

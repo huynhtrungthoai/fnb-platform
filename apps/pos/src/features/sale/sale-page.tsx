@@ -510,6 +510,7 @@ export function SalePage() {
           menu={menu}
           product={picker.product}
           line={picker.line}
+          notePresets={snapshot?.menu.notePresets ?? []}
           onClose={() => {
             setPicker(null);
           }}
