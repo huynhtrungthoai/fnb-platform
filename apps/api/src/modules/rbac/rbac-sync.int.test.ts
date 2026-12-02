@@ -5,6 +5,7 @@ import { defaultPermissionsOf, PERMISSION_CODES } from '@fnb/contract';
 
 import { createTestApp } from '../../test/test-app.js';
 import { seedDefaultRoles, syncPermissionCatalog } from './rbac-sync.js';
+import { RbacSyncService } from './rbac-sync.service.js';
 import { permissions, rolePermissions, roles } from './schema.js';
 
 import type { TestApp } from '../../test/test-app.js';
@@ -137,5 +138,17 @@ describe('default groups', () => {
     await test.db.delete(rolePermissions).where(eq(rolePermissions.roleId, manager?.id ?? ''));
     await syncPermissionCatalog(test.db);
     expect(await permissionsOfRole('manager')).toEqual([]);
+  });
+});
+
+describe('cached access', () => {
+  it('is dropped when a start adds permissions, so groups see them at once', async () => {
+    await test.redis.set('rbac:access:someone', '{}');
+    await test.redis.set('other:key', '1');
+    await test.db.delete(rolePermissions).where(eq(rolePermissions.permissionCode, 'audit.view'));
+    await test.db.delete(permissions).where(eq(permissions.code, 'audit.view'));
+    await test.app.get(RbacSyncService).onApplicationBootstrap();
+    expect(await test.redis.get('rbac:access:someone')).toBeNull();
+    expect(await test.redis.get('other:key')).toBe('1');
   });
 });

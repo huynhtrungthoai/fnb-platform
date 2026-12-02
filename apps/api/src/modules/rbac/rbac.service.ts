@@ -28,7 +28,10 @@ import type { Redis } from 'ioredis';
  */
 const ACCESS_CACHE_TTL_SECONDS = 600;
 
-const cacheKey = (userId: string): string => `rbac:access:${userId}`;
+/** Prefix of the cached access of each user. */
+export const ACCESS_CACHE_PREFIX = 'rbac:access:';
+
+const cacheKey = (userId: string): string => `${ACCESS_CACHE_PREFIX}${userId}`;
 
 /**
  * Reads what a user may do (06 section 7.1). Permissions are not in the access token: every
