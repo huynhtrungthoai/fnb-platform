@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { allocateProportionally } from './allocate.js';
-import { roundCashAmount } from './rounding.js';
+import {
+  cashPaymentRounding,
+  cashRoundingFromBranch,
+  DEFAULT_CASH_ROUNDING,
+  roundCashAmount,
+} from './rounding.js';
 import { computeTax } from './tax.js';
 
 describe('roundCashAmount', () => {
@@ -26,6 +31,28 @@ describe('roundCashAmount', () => {
     expect(() => roundCashAmount(10.5)).toThrow(RangeError);
   });
 });
+
+describe('cash rounding of a branch (D-46)', () => {
+  it('rounds up to the branch step, 1.000đ when the setting is missing', () => {
+    expect(cashRoundingFromBranch(null)).toEqual(DEFAULT_CASH_ROUNDING);
+    expect(cashRoundingFromBranch({ cashRoundingStep: 500 })).toEqual({ step: 500, mode: 'up' });
+    expect(DEFAULT_CASH_ROUNDING).toEqual({ step: 1_000, mode: 'up' });
+  });
+
+  it('rounds only the cash payment that settles what is due', () => {
+    const rule = cashRoundingFromBranch({ cashRoundingStep: 1_000 });
+    expect(cashPaymentRounding({ method: 'cash', amount: 52_300, due: 52_300 }, rule)).toBe(700);
+    expect(cashPaymentRounding({ method: 'cash', amount: 52_000, due: 52_000 }, rule)).toBe(0);
+    // A part paid in cash, a card and a transfer pay the exact amount.
+    expect(cashPaymentRounding({ method: 'cash', amount: 20_000, due: 52_300 }, rule)).toBe(0);
+    expect(cashPaymentRounding({ method: 'card', amount: 52_300, due: 52_300 }, rule)).toBe(0);
+    expect(
+      cashPaymentRounding({ method: 'cash', amount: 52_300, due: 52_300 }, NO_ROUNDING_STEP),
+    ).toBe(0);
+  });
+});
+
+const NO_ROUNDING_STEP = cashRoundingFromBranch({ cashRoundingStep: 1 });
 
 describe('allocateProportionally', () => {
   it('rounds down and gives spare dong to the largest weights', () => {

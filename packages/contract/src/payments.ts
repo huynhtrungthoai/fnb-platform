@@ -31,10 +31,16 @@ export const createPaymentSchema = z.object({
   method: paymentMethodSchema,
   /** What counts towards the order; at most what is still due. */
   amount: amountSchema.refine((value) => value > 0),
-  /** Cash handed over (POS-30); the change is `tendered − amount − tip`. Cash only. */
+  /** Cash handed over (POS-30); the change is `tendered − amount − rounding − tip`. Cash only. */
   tendered: amountSchema.nullish().transform((value) => value ?? null),
   /** PAY-05: kept apart from revenue. */
   tipAmount: amountSchema.default(0),
+  /**
+   * POS-15, D-46: what the cash payment that settles the order adds by rounding up to the
+   * branch step (`cashPaymentRounding` of `@fnb/pos-core`). 0 for other methods and for cash
+   * that does not settle the order; the server checks it.
+   */
+  roundingAmount: amountSchema.default(0),
   reference: z
     .string()
     .trim()

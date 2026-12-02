@@ -87,6 +87,5 @@ Danh sách đầy đủ kèm lý do: [05-decisions.md](05-decisions.md).
 
 - Cách POS web in ra máy in LAN (O-18): sau spike M3-00.
 - Máy in và mẫu máy cầm tay (O-03).
-- Phí dịch vụ (O-05).
 - Bảng quyền của nhóm mặc định và hạn mức (O-13).
 - Hoá đơn in cho khách: một ngôn ngữ theo chi nhánh hay song ngữ (40 mục 6).

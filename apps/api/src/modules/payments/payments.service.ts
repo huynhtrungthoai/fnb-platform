@@ -1,6 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq } from 'drizzle-orm';
 
+import { cashPaymentRounding, cashRoundingFromBranch } from '@fnb/pos-core';
+
 import { requireDevice, violation } from '../../common/commands/command-context.js';
 import { AppError } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
@@ -47,7 +49,8 @@ const UNAVAILABLE_METHODS = new Set<PaymentMethod>(['qr']);
  * Payments of orders (PAY-01 → 05). Money is taken on a device with an open cashier session
  * ("Phải có ca thu ngân đang mở mới thanh toán được"); every payment is booked to the cash book:
  * cash to the session's drawer, other methods to the fund set for the method or the branch's
- * first bank account (14). Cash rounding is not configured yet, so nothing is rounded.
+ * first bank account (14). The cash payment that settles the order is rounded up to the branch
+ * step (POS-15, D-46): the device sends `roundingAmount` and the server recomputes it.
  */
 @Injectable()
 export class PaymentsService {
@@ -105,8 +108,22 @@ export class PaymentsService {
         );
       }
       const isCash = input.method === 'cash';
+      const rounding = cashPaymentRounding(
+        { method: input.method, amount: input.amount, due },
+        cashRoundingFromBranch(settings),
+      );
+      if (input.roundingAmount !== rounding) {
+        // Offline the device's number is kept: the customer already paid it (12, step 9).
+        violation(
+          context,
+          new AppError('PAYMENT_ROUNDING_MISMATCH', 'Cash rounding differs from the branch rule', {
+            params: { roundingAmount: rounding },
+          }),
+        );
+      }
+      const roundingAmount = isCash ? input.roundingAmount : 0;
       const tendered = isCash ? input.tendered : null;
-      if (tendered !== null && tendered < input.amount + input.tipAmount) {
+      if (tendered !== null && tendered < input.amount + roundingAmount + input.tipAmount) {
         violation(context, new AppError('CASH_TENDERED_TOO_LOW', 'Not enough cash handed over'));
       }
       const session = await this.ledger.sessionForMoney(tx, context, deviceId, options.sessionId);
@@ -121,9 +138,11 @@ export class PaymentsService {
         amount: input.amount,
         tendered,
         changeAmount:
-          tendered === null ? 0 : Math.max(tendered - input.amount - input.tipAmount, 0),
+          tendered === null
+            ? 0
+            : Math.max(tendered - input.amount - roundingAmount - input.tipAmount, 0),
         tipAmount: input.tipAmount,
-        roundingAmount: 0,
+        roundingAmount,
         reference: input.reference,
         isUnreconciled: input.method === 'bank_transfer',
         isOffline: context.mode === 'offline',
@@ -136,6 +155,7 @@ export class PaymentsService {
         method: input.method,
         amount: input.amount,
         tipAmount: input.tipAmount,
+        roundingAmount,
         cashSessionId: session?.id ?? null,
         deviceQueueNumber: options.queueNumber ?? null,
       });
@@ -155,11 +175,13 @@ export class PaymentsService {
           occurredAt: context.occurredAt,
           createdBy: context.actorUserId,
         };
+        // The rounding is cash that went into the drawer with the sale (RPT-15 reads it from the
+        // payment), so the drawer's expected cash matches what was counted.
         await this.ledger.post(tx, {
           ...base,
           kind: 'sale',
           systemCategory: 'sale',
-          amount: input.amount,
+          amount: input.amount + roundingAmount,
         });
         if (input.tipAmount > 0) {
           await this.ledger.post(tx, {

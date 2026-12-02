@@ -16,6 +16,8 @@ export interface PaymentApplied {
   method: PaymentMethod;
   amount: number;
   tipAmount: number;
+  /** Cash rounding of the payment (POS-15); kept apart from the total. */
+  roundingAmount: number;
   cashSessionId: string | null;
   /** Call number the device gave offline (POS-09); null: the server gives one. */
   deviceQueueNumber?: number | null;
@@ -78,6 +80,7 @@ export class OrderSettlementService {
       ...queue,
       paidAmount,
       tipAmount: order.tipAmount + payment.tipAmount,
+      roundingAmount: order.roundingAmount + payment.roundingAmount,
       ...(isVoided ? {} : { paymentStatus }),
       cashSessionId: order.cashSessionId ?? payment.cashSessionId,
       ...(paymentStatus === 'paid' && order.paidAt === null ? { paidAt: context.occurredAt } : {}),
@@ -91,6 +94,7 @@ export class OrderSettlementService {
         method: payment.method,
         amount: payment.amount,
         tipAmount: payment.tipAmount,
+        roundingAmount: payment.roundingAmount,
       },
     });
     if (sent?.ok) {

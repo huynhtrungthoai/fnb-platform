@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { DEFAULT_CASH_ROUNDING_STEP } from '@fnb/contract';
 import { DEFAULT_DAY_CUTOFF, DEFAULT_TIME_ZONE, getBusinessDate } from '@fnb/utils';
 
 import { AppError, notFound } from '../../common/errors/app-error.js';
@@ -26,6 +27,7 @@ export const DEFAULT_BRANCH_SETTINGS = {
   dayCutoffTime: DEFAULT_DAY_CUTOFF,
   taxRateBps: 0,
   serviceChargeBps: 0,
+  cashRoundingStep: DEFAULT_CASH_ROUNDING_STEP,
   receipt: { businessName: null, address: null, phone: null, taxCode: null, footer: null },
   bankAccount: null,
 } as const;
@@ -68,6 +70,7 @@ export function toBranchSettings(row: BranchSettingsRow): BranchSettings {
     pendingDayCutoffFrom: row.pendingDayCutoffFrom,
     taxRatePercent: toPercent(row.taxRateBps),
     serviceChargePercent: toPercent(row.serviceChargeBps),
+    cashRoundingStep: row.cashRoundingStep,
     receipt: row.receipt,
     bankAccount: row.bankAccount ?? null,
     updatedAt: row.updatedAt.toISOString(),

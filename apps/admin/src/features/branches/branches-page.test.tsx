@@ -38,6 +38,7 @@ function settingsOf(branchId: string): BranchSettings {
     dayCutoffTime: '00:00',
     taxRatePercent: 0,
     serviceChargePercent: 0,
+    cashRoundingStep: 1000,
     receipt: { businessName: null, address: null, phone: null, taxCode: null, footer: null },
     bankAccount: null,
     pendingDayCutoffTime: null,

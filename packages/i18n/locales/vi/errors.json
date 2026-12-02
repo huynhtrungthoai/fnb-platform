@@ -50,6 +50,7 @@
   "PAYMENT_METHOD_UNAVAILABLE": "Chi nhánh chưa nhận phương thức thanh toán này.",
   "PAYMENT_EXCEEDS_DUE": "Số tiền lớn hơn số còn phải trả của đơn.",
   "CASH_TENDERED_TOO_LOW": "Tiền khách đưa ít hơn số phải trả.",
+  "PAYMENT_ROUNDING_MISMATCH": "Số tiền làm tròn không khớp cấu hình làm tròn tiền mặt của chi nhánh.",
   "ORDER_NOT_PAYABLE": "Đơn đã trả đủ hoặc đã huỷ nên không nhận thêm tiền.",
   "NOTHING_TO_REFUND": "Đơn chưa thu tiền hoặc đã hoàn hết.",
   "REFUND_EXCEEDS_PAID": "Số hoàn lớn hơn số tiền còn lại đã thu của đơn.",

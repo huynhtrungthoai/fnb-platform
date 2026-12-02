@@ -87,6 +87,7 @@ describe('POST /branches', () => {
       dayCutoffTime: '00:00',
       taxRatePercent: 0,
       serviceChargePercent: 0,
+      cashRoundingStep: 1000,
       bankAccount: null,
       pendingDayCutoffTime: null,
     });
@@ -244,6 +245,7 @@ describe('branch settings', () => {
         openTime: '09:30',
         taxRatePercent: 8,
         serviceChargePercent: 5.5,
+        cashRoundingStep: 500,
         receipt: { businessName: 'Banhkepchonong', footer: 'Cảm ơn quý khách', address: '' },
         bankAccount: { bankCode: 'VCB', accountNumber: '0123456789', accountName: 'HO KINH DOANH' },
       })
@@ -253,6 +255,7 @@ describe('branch settings', () => {
       closeTime: '22:00',
       taxRatePercent: 8,
       serviceChargePercent: 5.5,
+      cashRoundingStep: 500,
       receipt: {
         businessName: 'Banhkepchonong',
         footer: 'Cảm ơn quý khách',

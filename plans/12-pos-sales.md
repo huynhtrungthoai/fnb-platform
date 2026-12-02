@@ -31,7 +31,8 @@ Quán gọi món tại quầy và **thanh toán ngay** (D-26): mọi đơn trả
 
 - Đơn `completed` khi đã ra đủ món **và** `payment_status = paid`.
 - "Thanh toán trước khi gửi bếp" là mặc định và bật cho mọi loại đơn. Phục vụ tại bàn trả sau không thuộc GĐ 1 (EXT-47).
-- Đơn nháp chưa thanh toán thì chưa xuống bếp và chưa có số thứ tự; huỷ đơn nháp không cần quyền.
+- Đơn nháp chưa thanh toán thì chưa xuống bếp và chưa có số thứ tự; bỏ đơn nháp không cần quyền riêng, huỷ đơn có lý do cần `order.void_order` (D-49).
+- Đơn hoàn một phần dừng ở `served`: `completed` cần `payment_status = paid` (D-48).
 - Máy trạng thái của cả hai trường nằm trong `pos-core`.
 
 Món trong đơn có trạng thái riêng: chờ gửi, đã gửi bếp, đang làm, xong, đã ra, đã huỷ.
@@ -78,10 +79,10 @@ Mockup: `ui-mockup/pos-sale.dc.html` (bấm được) và `pos-modifier.dc.html`
 |---|---|
 | POS-10 | Giảm giá theo món: theo % hoặc số tiền, cần quyền, có lý do |
 | POS-11 | Giảm giá cả đơn: theo % hoặc số tiền |
-| POS-12 | Phí dịch vụ theo % (cấu hình chi nhánh), bật/tắt theo loại đơn |
+| POS-12 | Phí dịch vụ theo % (cấu hình chi nhánh, mặc định 0%, D-46), bật/tắt theo loại đơn |
 | POS-13 | VAT: quán là hộ kinh doanh, giá đã gồm thuế (D-28) nên mặc định **tắt**, thuế suất 0%, bill không có dòng VAT. Bộ tính vẫn hỗ trợ giá đã gồm và chưa gồm thuế theo cấu hình chi nhánh, bật khi cần |
 | POS-14 | Phụ thu tuỳ ý (ví dụ phí hộp, phí giao) |
-| POS-15 | Làm tròn tiền theo cấu hình (ví dụ tới 500đ, 1.000đ) |
+| POS-15 | Làm tròn tiền mặt **lên** tới bước của chi nhánh (`cashRoundingStep`, mặc định 1.000đ, D-46) |
 
 ### Huỷ và trả
 
@@ -150,7 +151,7 @@ Chi tiết từng bước:
 | Phân bổ giảm giá đơn (bước 4, 5) | Chia về từng món theo tỷ lệ tiền món, làm tròn xuống tới đồng; phần dư cộng vào món có tiền lớn nhất. Tổng phân bổ luôn bằng đúng số giảm |
 | Thuế theo món | Món có thuế suất riêng (MENU-14) tính thuế trên tiền món sau phân bổ giảm giá; VAT của đơn là tổng theo từng thuế suất |
 | VAT (bước 7) | Tắt theo D-28: thuế suất 0%, bước này cho kết quả 0 và không in ra bill. Khi bật (chuyển thành doanh nghiệp): phí dịch vụ chịu VAT theo thuế suất chi nhánh, phụ thu có cờ "chịu thuế" theo từng loại |
-| Làm tròn (bước 9) | Chỉ áp dụng cho phần trả bằng tiền mặt; chuyển khoản trả đúng số. Chênh lệch làm tròn lưu thành dòng riêng `rounding_amount`, có trong báo cáo (17: RPT-15) |
+| Làm tròn (bước 9) | Chỉ áp dụng cho khoản tiền mặt trả nốt số còn lại của đơn; làm tròn **lên** tới bội số của `cashRoundingStep` của chi nhánh (D-46, mặc định 1.000đ; 1 = không làm tròn). Chuyển khoản, thẻ và tiền mặt trả một phần trả đúng số. Chênh lệch làm tròn lưu thành dòng riêng `rounding_amount` (trên thanh toán và đơn), không nằm trong `total`, có trong báo cáo (17: RPT-15) |
 | Tip (PAY-05) | Không nằm trong tổng đơn; ghi ở thanh toán |
 | Hoàn một phần (POS-23) | Số hoàn của một món = tiền món sau phân bổ giảm giá + thuế và phí dịch vụ tương ứng của món đó; không hoàn phần làm tròn |
 
@@ -215,12 +216,12 @@ Package `packages/pos-core` (build ra `dist/` như `utils`), chỉ import `@fnb/
 |---|---|---|
 | Hàm chính | `calculateTotals({ lines, orderDiscount, promotionDiscount, surcharges, settings })` → `OrderTotals` | Chạy đúng 9 bước ở "Quy tắc tính tiền"; dòng `voided` không tính. Mỗi dòng có `LineTotals`: `gross`, `itemDiscount`, `net`, `promotionShare`, `orderDiscountShare`, `afterDiscount`, `serviceCharge`, `taxRatePercent`, `tax`, `total` |
 | Phiên bản | `CALC_VERSION = 1`, có trong kết quả (`calcVersion`) | Tăng khi một thay đổi có thể làm đổi tổng tiền |
-| Cấu hình | `PricingSettings { serviceChargePercent, vat: { enabled, ratePercent, pricesIncludeTax } }`; `DEFAULT_PRICING_SETTINGS`; `pricingSettingsFromBranch(branchSettings, { vatEnabled, pricesIncludeTax, applyServiceCharge })` | Mặc định: không phí dịch vụ, VAT tắt, giá đã gồm thuế (D-28). Chưa có cấu hình chi nhánh cho "bật VAT", "giá chưa gồm thuế" và "phí dịch vụ theo loại đơn": hàm nhận tham số, mặc định theo quy tắc hiện tại. Có thu phí dịch vụ hay không vẫn mở (O-05); phí dịch vụ đọc từ `serviceChargePercent` của chi nhánh, mặc định 0 |
+| Cấu hình | `PricingSettings { serviceChargePercent, vat: { enabled, ratePercent, pricesIncludeTax } }`; `DEFAULT_PRICING_SETTINGS`; `pricingSettingsFromBranch(branchSettings, { vatEnabled, pricesIncludeTax, applyServiceCharge })` | Mặc định: không phí dịch vụ, VAT tắt, giá đã gồm thuế (D-28). Chưa có cấu hình chi nhánh cho "bật VAT", "giá chưa gồm thuế" và "phí dịch vụ theo loại đơn": hàm nhận tham số, mặc định theo quy tắc hiện tại. Phí dịch vụ đọc từ `serviceChargePercent` của chi nhánh, mặc định 0 (D-46) |
 | Giảm giá | `discountAmount(discount, base)` | Phần trăm làm tròn nửa lên tới đồng (`percentOfVnd`); không bao giờ lớn hơn số tiền gốc. Giảm giá đơn theo % tính trên tạm tính sau khuyến mãi (bước 4) |
 | Phân bổ | `allocateProportionally(amount, weights)` | Chia theo tỷ lệ, làm tròn xuống, đồng dư chia lần lượt từ dòng lớn nhất (bằng nhau thì dòng trước); không dòng nào nhận quá tiền của nó. Dùng cho khuyến mãi, giảm giá đơn và phí dịch vụ |
 | VAT | `computeTax(amount, ratePercent, pricesIncludeTax)` | Tính trên basis point bằng BigInt, làm tròn nửa lên. Thuế của từng dòng tính trên `afterDiscount` theo thuế suất của món (null = chi nhánh); phần phí dịch vụ của dòng và phụ thu có `isTaxable` chịu thuế suất chi nhánh. `taxes` gộp theo thuế suất. VAT tắt thì mọi thuế bằng 0, kể cả món có thuế suất riêng |
 | Phụ thu (contract) | `surchargeSchema { id, label, amount, isTaxable }` | Cộng sau VAT (bước 8) |
-| Làm tròn | `roundCashAmount(amount, { step, mode: 'nearest' \| 'down' \| 'up' })` → `{ amount, roundingAmount }`; `NO_CASH_ROUNDING` | Không nằm trong tổng đơn: bước thanh toán gọi cho phần trả tiền mặt. Bước làm tròn và chiều làm tròn chưa chốt và chưa có cấu hình chi nhánh: mặc định không làm tròn |
+| Làm tròn | `roundCashAmount(amount, { step, mode: 'nearest' \| 'down' \| 'up' })` → `{ amount, roundingAmount }`; `NO_CASH_ROUNDING`; `cashRoundingFromBranch(settings)` (D-46: luôn `up`, bước `cashRoundingStep`, thiếu thì `DEFAULT_CASH_ROUNDING` 1.000đ); `cashPaymentRounding({ method, amount, due }, rule)` | Không nằm trong tổng đơn nên không đổi `CALC_VERSION` (M3-35): bước thanh toán gọi cho khoản tiền mặt trả nốt số còn lại; POS và server cùng dùng `cashPaymentRounding` |
 | Hoàn một phần | `getLineRefundAmount(lineTotals, quantity, alreadyRefunded, refundQuantity)` | Tổng của dòng chia theo số lượng, làm tròn xuống; các lần hoàn cộng lại đúng bằng tổng của dòng |
 
 ### Máy trạng thái đơn và món (M3-03)
@@ -281,7 +282,7 @@ Server kiểm chứng (12 "Kiểm chứng ở server"):
 | Ngày kinh doanh | giờ server | `occurredAt` của lệnh |
 
 - Đơn chỉ tạo trên thiết bị POS đã đăng ký; số hoá đơn trùng: `409 INVOICE_NUMBER_TAKEN`.
-- Phí dịch vụ và VAT lấy từ `pricingSettingsFromBranch(branchSettings)`: chưa có cấu hình bật VAT, giá chưa gồm thuế, phí dịch vụ theo loại đơn nên dùng mặc định của `pos-core` (D-28; O-05 mặc định 0).
+- Phí dịch vụ và VAT lấy từ `pricingSettingsFromBranch(branchSettings)`: chưa có cấu hình bật VAT, giá chưa gồm thuế, phí dịch vụ theo loại đơn nên dùng mặc định của `pos-core` (D-28; phí dịch vụ theo `serviceChargePercent`, mặc định 0, D-46). Làm tròn tiền mặt kiểm ở `POST /orders/:id/payments` (15).
 - Mỗi thay đổi ghi `order_events` và phát `order.updated` `{ orderId }` cho room chi nhánh.
 
 ### Số hoá đơn và số thứ tự (M3-15)
@@ -302,8 +303,6 @@ Bán hàng (lưới món + giỏ) · Chọn tuỳ chọn · Thanh toán · Danh 
 
 ## Câu hỏi mở
 
-- Có thu phí dịch vụ không? (O-05; thuế đã chốt ở D-28)
 - Máy in đang dùng loại gì? (O-03)
 - Có cần màn hình phụ hiển thị cho khách không?
-- Đơn đã hoàn một phần (`partially_refunded`) khi ra đủ món có được coi là `completed` không? Hiện `pos-core` làm đúng chữ "Đơn `completed` khi đã ra đủ món **và** `payment_status = paid`", nên đơn đó dừng ở `served` (M3-03).
-- Làm tròn tiền mặt: có làm không, bước (500đ, 1.000đ) và chiều (gần nhất, xuống, lên)? `pos-core` mặc định không làm tròn (M3-02).
+- Đã chốt ngày 2026-12-02: phí dịch vụ mặc định 0%, làm tròn tiền mặt lên tới bước của chi nhánh (D-46; bước mặc định 1.000đ chờ chủ quán xác nhận); đơn hoàn một phần dừng ở `served` (D-48); bỏ đơn nháp không cần quyền riêng, huỷ đơn có lý do cần `order.void_order` (D-49).

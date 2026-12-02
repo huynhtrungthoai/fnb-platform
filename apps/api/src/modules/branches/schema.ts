@@ -59,6 +59,8 @@ export const branchSettings = pgTable('branch_settings', {
   /** Percentages are stored as basis points (1% = 100) so no floating point is involved. */
   taxRateBps: integer('tax_rate_bps').notNull().default(0),
   serviceChargeBps: integer('service_charge_bps').notNull().default(0),
+  /** POS-15, D-46: cash is rounded up to a multiple of this; 1 = off. */
+  cashRoundingStep: integer('cash_rounding_step').notNull().default(1000),
   receipt: jsonb('receipt').$type<ReceiptInfo>().notNull(),
   bankAccount: jsonb('bank_account').$type<BankAccount>(),
   ...timestamps(),

@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-02**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 15/34 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 16/35 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -48,7 +48,7 @@ Thứ tự phụ thuộc: `M0 → M1 → M2 → M3 → (M4, M5, M6 song song đ�
 - [x] **P-11** Phân tích logo và mặt tiền quán, đề xuất bộ màu và nhận diện ([07](07-brand.md))
 - [ ] **P-04** Bạn rà soát plan tính năng và bộ quy chuẩn, chỉnh phạm vi GĐ 1 nếu cần
 - [x] **P-05** Xác nhận các đề xuất D-10 (NestJS 12), D-11 (TypeScript 6.0), D-12 (pnpm 11.29)
-- [ ] **P-06** Trả lời các câu hỏi cần cho M3: máy in và mẫu máy cầm tay (O-03), phí dịch vụ (O-05). Đã trả lời: thuế (D-28), giờ chốt ngày (D-36)
+- [ ] **P-06** Trả lời các câu hỏi cần cho M3: máy in và mẫu máy cầm tay (O-03). Đã trả lời: thuế (D-28), giờ chốt ngày (D-36), phí dịch vụ và làm tròn (D-46), đóng ca (D-47)
 - [ ] **P-09** Bạn rà bảng quyền của bảy nhóm mặc định và hạn mức (06 mục 4, 5; O-13). Đã trả lời: O-14 (D-40), O-15 (D-41)
 - [x] **P-10** Duyệt bộ màu (theo mã đo từ logo), nút chính đỏ, tên thương hiệu; nhận logo 1297 px (07, D-21)
 - [x] **P-12** Rà soát chéo toàn bộ plan, bổ sung phần thiếu; thêm plan in ấn ([18](18-printing.md))
@@ -165,6 +165,7 @@ API
 - [x] **M3-13** Sổ quỹ: quỹ, loại, phiếu thu chi, tự ghi sổ — CASH-20 → 26 — *thiết kế ở 14 mục "API sổ quỹ"; huỷ phiếu bằng dòng đảo; thanh toán nhà cung cấp và trả lương tự ghi sổ ở M6, M9*
 - [x] **M3-14** `/sync/snapshot` (kèm nhân viên, quyền, hạn mức, mã băm PIN của chi nhánh) và `/sync/push` idempotent theo `seq`, `catalogVersion`, `calcVersion`; đánh dấu lệnh offline trái quyền; quy tắc đồng bộ ở 04 — SYNC-01, 02, 07; 06 mục 7.3 — *thiết kế ở 04 mục "Đồng bộ trên server"; lệnh sau số `seq` còn thiếu nhận `retry` `SYNC_SEQ_GAP`; PIN offline = HMAC của mã băm bằng khoá thiết bị (06 mục 7.3)*
 - [x] **M3-15** Sinh số hoá đơn theo thiết bị, khôi phục bộ đếm từ server; số thứ tự gọi món theo ngày — SYNC-06, POS-09 — *thiết kế ở 12 mục "Số hoá đơn và số thứ tự"*
+- [x] **M3-35** Phí dịch vụ và làm tròn tiền mặt theo chi nhánh (D-46): cấu hình `cashRoundingStep` (mặc định 1.000đ, làm tròn lên), `pos-core` `cashRoundingFromBranch`/`cashPaymentRounding`, server kiểm `roundingAmount` của thanh toán — POS-12, POS-15 — *phí dịch vụ đã có từ M1 (`serviceChargePercent`, mặc định 0); màn cấu hình Admin ở M3-29; **bước 1.000đ chờ chủ quán xác nhận***
 
 POS web
 - [ ] **M3-16** Đăng ký thiết bị, màn hình khoá (chọn nhân viên, nhập PIN), hạn offline của snapshot — CORE-33
@@ -356,10 +357,9 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | Rà soát plan tính năng và bộ quy chuẩn (P-04) | Bắt đầu M0 |
 | Rà bảng quyền của nhóm mặc định và hạn mức (P-09) | M1-10 |
 | Bật Docker Desktop trên máy dev | M0-03 |
-| Thông tin máy in (hãng, K57/K80, LAN/Bluetooth), mẫu máy cầm tay, có thu phí dịch vụ không; cho mượn một máy in thật để làm spike | M3-00 |
+| Thông tin máy in (hãng, K57/K80, LAN/Bluetooth), mẫu máy cầm tay; cho mượn một máy in thật để làm spike | M3-00 |
 | Mở tài khoản SePay và tài khoản ngân hàng nhận tiền (D-44) | M5-01 |
-| Ngưỡng chênh lệch tiền khi đóng ca cần ghi chú (CASH-06; đang để 0: mọi chênh lệch cần ghi chú) và có bật đếm mù không (đang luôn ẩn tiền dự kiến với người không có `cash.view_expected`) | M3-23, M3-28 |
-| Làm tròn tiền mặt: có làm tròn không, tới bao nhiêu (500đ, 1.000đ), chiều làm tròn (gần nhất, xuống, lên); `pos-core` đang mặc định không làm tròn | M3-10, M3-21 |
+| Xác nhận bước làm tròn tiền mặt mặc định 1.000đ (D-46: làm tròn lên; dev chọn bước vì chưa có câu trả lời, đổi được theo chi nhánh) | M3-21, M3-29 |
 
 ## Nhật ký
 
@@ -425,3 +425,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | Xong M3-13: `CashbookService` với quỹ (`/cash-accounts`), loại thu chi (`/cash-categories`, loại của hệ thống không sửa được), phiếu thu, chi, chuyển quỹ (`/cash-vouchers`, chuyển quỹ là hai dòng cùng `voucher_id`), huỷ phiếu bằng dòng `reversal` (`/cash-vouchers/:id/void`), sổ quỹ theo ngày (`/cash-book`: tồn đầu, thu, chi, tồn cuối). Khai báo `cashbook.view`, `cashbook.create`, `cashbook.void`, `cashbook.manage_accounts` (cấp doanh nghiệp vì loại thu chi dùng chung). |
 | 2026-12-02 | Xong M3-14: module `sync`. `GET /sync/snapshot` gói thực đơn, nhân viên (quyền, hạn mức, dữ liệu PIN offline: salt và tham số Argon2id kèm HMAC của mã băm bằng khoá bí mật thiết bị), lý do, phương thức, bộ đếm, ca đang mở, hạn 72 giờ. `POST /sync/push` chạy 14 loại lệnh (`SYNC_PAYLOAD_SCHEMAS`) bằng chính các dịch vụ online ở chế độ offline: đúng một lần theo id lệnh, theo `seq`, lệnh sau số còn thiếu nhận `retry` `SYNC_SEQ_GAP`, một lệnh `retry` kéo theo các lệnh sau cùng `aggregateId`, lỗi dữ liệu và trái quyền vẫn ghi và gắn cờ, sai định dạng thì `rejected`, lỗi hệ thống thì `retry`; sau mỗi lô cập nhật `contiguous_seq` và chuyển ca `syncing` đủ lệnh sang chờ duyệt. PIN sai lúc offline cộng vào bộ đếm khoá (`staff.pin_failed`). |
 | 2026-12-02 | Xong M3-15, **xong phần API của M3** (M3-07 → M3-15): số hoá đơn `<mã máy>-<6 số>` kiểm theo mã của máy (`INVOICE_NUMBER_INVALID`, `INVOICE_NUMBER_TAKEN` kèm số lớn nhất đã nhận), bộ đếm `invoice_counters` trả về trong snapshot để máy bị xoá dữ liệu đếm tiếp; đơn offline trùng số nhận số trống kế tiếp và gắn cờ, lịch sử giữ số đã in. Số thứ tự gọi món cấp khi trả đủ, đếm lại theo ngày kinh doanh của chi nhánh; số máy cấp lúc offline giữ tiền tố máy (`P01`). |
+| 2026-12-02 | Chốt các câu hỏi của M3: phí dịch vụ mặc định 0% chỉnh theo chi nhánh, làm tròn tiền mặt lên (D-46); ngưỡng chênh lệch đóng ca 0 và luôn đếm mù với người không có `cash.view_expected` (D-47); đơn hoàn một phần dừng ở `served` (D-48); bỏ đơn nháp không cần quyền riêng, huỷ đơn có lý do cần `order.void_order` (D-49). Đóng O-05. Thêm và xong M3-35: cột `branch_settings.cash_rounding_step` (migration 0017, mặc định 1.000đ, 1 = tắt), contract `cashRoundingStep` và `createPaymentSchema.roundingAmount`, `pos-core` `cashRoundingFromBranch`, `cashPaymentRounding` (chỉ khoản tiền mặt trả nốt số còn lại; không đổi `calculateTotals` nên giữ `CALC_VERSION = 1`); `POST /orders/:id/payments` tính lại làm tròn (`409 PAYMENT_ROUNDING_MISMATCH` khi online, cờ khi offline), lưu `rounding_amount` trên thanh toán và đơn, dòng `sale` của két gồm phần làm tròn. Bước 1.000đ chờ chủ quán xác nhận. |

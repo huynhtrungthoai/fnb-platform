@@ -47,6 +47,10 @@ Trạng thái: **Đã chốt** · **Đề xuất** (chờ bạn xác nhận) · 
 | D-43 | `ui-mobile` là **một bộ thiết kế chung** (tên component, kiểu props, token, theme `mobile`); mỗi công nghệ tự viết bản component của mình theo đúng thiết kế đó để đồng bộ, không ép một bộ code chạy mọi nơi | Trả lời O-21 (phương án c). Với D-42, app khách chạy web khách nên dùng `ui-web` theme `customer`; bản code `ui-mobile` đầu tiên là cho Zalo Mini App. Plan 03 mục 7 |
 | D-44 | Cổng QR đầu tiên là **SePay** | Trả lời O-02 ngày 2026-11-26. Gói miễn phí chỉ khoảng 50 giao dịch tiền vào mỗi tháng, nên tính là dịch vụ trả phí; chọn gói theo số giao dịch thật ở M5-01. Lớp `PaymentProvider` (PAY-18) giữ khả năng đổi cổng. Plan 15 |
 | D-45 | Sắp xếp kéo thả trên web dùng **`@dnd-kit/core` + `@dnd-kit/sortable`** (bản ổn định 6.x / 10.x), bọc trong `SortableList` của `ui-web` | Người dùng chọn ngày 2026-12-01 (M2-08). Có sẵn kéo bằng bàn phím và thông báo cho trình đọc màn hình (mockup TD1). Thế hệ mới `@dnd-kit/react` còn ở 0.x; đổi sau chỉ phải sửa `SortableList` |
+| D-46 | **Phí dịch vụ** mặc định 0%, chỉnh theo chi nhánh (`serviceChargePercent`). **Làm tròn tiền mặt lên** (`mode: 'up'`) tới bội số của bước theo chi nhánh (`cashRoundingStep`, mặc định **1.000đ**, 1 = không làm tròn); chỉ làm tròn khoản tiền mặt trả nốt số còn lại của đơn, chuyển khoản và thẻ trả đúng số | Trả lời O-05 và câu hỏi làm tròn ngày 2026-12-02 (M3-35). **Bước 1.000đ là mặc định do dev chọn, chờ chủ quán xác nhận.** Plan 12 mục "Quy tắc tính tiền", 15 mục "API thanh toán". Màn cấu hình ở Admin làm ở M3-29 |
+| D-47 | **Đóng ca:** mọi chênh lệch tiền (khác 0) đều phải ghi chú (ngưỡng = 0); **đếm mù luôn bật** với người không có `cash.view_expected` (không thấy tiền dự kiến, kể cả lúc đóng ca), không có công tắc cấu hình | Trả lời câu hỏi mở của 14 ngày 2026-12-02. Plan 14 |
+| D-48 | Đơn **hoàn một phần** vẫn ở `served` (không thành `completed`) vì `completed` cần `payment_status = paid` | Trả lời câu hỏi mở của 12 ngày 2026-12-02; giữ đúng cách `pos-core` đang làm (M3-03) |
+| D-49 | **Bỏ đơn nháp** (chưa trả đồng nào) không cần quyền riêng (chỉ cần quyền bán hàng `order.create`); **huỷ đơn có lý do** cần `order.void_order` | Xác nhận ngày 2026-12-02; khớp API M3-09 (`/discard` và `/void`). Plan 12 |
 | D-10 | API dùng **NestJS 12** (ESM, import có đuôi `.js`, `module: nodenext`); tự viết pipe validate Zod và sinh OpenAPI từ `z.toJSONSchema` của Zod 4, không dùng `nestjs-zod` | Xác nhận ngày 2026-11-26. Chi tiết ở mục dưới |
 | D-11 | Ghim **TypeScript 6.0.x**; nâng lên 7 khi `@nestjs/swagger`, `typescript-eslint`, `@nestjs/cli` hỗ trợ | Xác nhận ngày 2026-11-26 |
 | D-12 | Ghim `packageManager: pnpm@11.29.0` | Xác nhận ngày 2026-11-26. Bản 12.23 lỗi qua corepack trên máy dev |
@@ -79,7 +83,6 @@ Node 24 · Turborepo 2.11 · Vite 8 · React 19.3 · TanStack Router 1.170 · Ta
 | # | Câu hỏi | Cần quyết trước |
 |---|---|---|
 | O-03 | Máy in đang dùng (hãng, khổ K57/K80, kết nối LAN/Bluetooth/USB, Bluetooth cổ điển hay BLE) | Spike M3-00 |
-| O-05 | Quán có thu phí dịch vụ không (phần thuế đã chốt ở D-28; mặc định đề xuất: không thu) | Mốc M3 |
 | O-13 | Bảng quyền của bảy nhóm mặc định và các hạn mức (06 mục 4, 5) đã khớp cách quán vận hành chưa | Mốc M1 |
 | O-18 | POS web gửi lệnh tới máy in LAN bằng cách nào: cầu nối trên `localhost` của máy POS, hay cầu nối có chứng chỉ TLS; quầy cần in LAN cũng có thể dùng POS Android (in native) | Spike M3-00 |
 

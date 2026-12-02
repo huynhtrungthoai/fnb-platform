@@ -114,6 +114,15 @@ export const updateBranchSchema = z
 /** Body of `PATCH /branches/:id`. */
 export type UpdateBranch = z.infer<typeof updateBranchSchema>;
 
+/** Default cash rounding step of a branch, in dong (D-46; the value still needs the shop's OK). */
+export const DEFAULT_CASH_ROUNDING_STEP = 1000;
+
+/** Largest cash rounding step a branch can set. */
+export const MAX_CASH_ROUNDING_STEP = 10_000;
+
+/** Cash rounding step of a branch (POS-15): a whole number of dong, 1 = no rounding. */
+export const cashRoundingStepSchema = z.number().int().min(1).max(MAX_CASH_ROUNDING_STEP);
+
 /** What is printed at the top and bottom of a receipt. */
 export const receiptInfoSchema = z.object({
   businessName: optionalText(120),
@@ -141,7 +150,13 @@ const settingsFields = {
   dayCutoffTime: timeOfDaySchema,
   /** Default 0: prices already include tax (D-28). */
   taxRatePercent: percentSchema,
+  /** POS-12: added to every order of the branch; 0 = no service charge (D-46). */
   serviceChargePercent: percentSchema,
+  /**
+   * POS-15: the cash part of a payment is rounded up to a multiple of this many dong (D-46);
+   * 1 turns rounding off. Default 1.000đ.
+   */
+  cashRoundingStep: cashRoundingStepSchema,
   receipt: receiptInfoSchema,
   bankAccount: bankAccountSchema.nullable(),
 };

@@ -13,7 +13,7 @@ Mọi tính năng sau này đều dựa trên: ai đang thao tác, ở chi nhán
 | Mã | Chức năng |
 |---|---|
 | CORE-01 | Tạo, sửa, ngừng hoạt động chi nhánh: tên, mã (dùng làm tiền tố hoá đơn), địa chỉ, số điện thoại, toạ độ |
-| CORE-02 | Cấu hình theo chi nhánh: múi giờ, giờ mở cửa (mặc định 10:00–22:00), giờ chốt ngày (mặc định 00:00, D-36), thuế suất (mặc định 0%, giá đã gồm thuế, D-28), phí dịch vụ, thông tin in trên bill, tài khoản ngân hàng nhận QR |
+| CORE-02 | Cấu hình theo chi nhánh: múi giờ, giờ mở cửa (mặc định 10:00–22:00), giờ chốt ngày (mặc định 00:00, D-36), thuế suất (mặc định 0%, giá đã gồm thuế, D-28), phí dịch vụ (mặc định 0%), bước làm tròn tiền mặt (mặc định 1.000đ, làm tròn lên, D-46), thông tin in trên bill, tài khoản ngân hàng nhận QR |
 | CORE-03 | Bộ chọn chi nhánh ở Admin; mọi màn hình vận hành lọc theo chi nhánh đang chọn |
 | CORE-04 | Chế độ "tất cả chi nhánh" cho báo cáo (cần quyền) |
 
@@ -117,7 +117,7 @@ Các nhóm Bếp, Thủ kho, Kế toán vẫn có sẵn để dùng khi cần (0
 | Mã chi nhánh | 2–6 ký tự chữ hoa hoặc số (`Q1`, `TD02`), duy nhất; nhập chữ thường thì tự đổi sang chữ hoa. Trùng mã trả `409 BRANCH_CODE_TAKEN`. Việc khoá mã sau khi có hoá đơn làm cùng đơn hàng (M3-08) |
 | Tên chi nhánh | Tên riêng, một ngôn ngữ (40 mục 4.2) |
 | Ngừng hoạt động | `POST /branches/:id/deactivate` / `activate`; không xoá chi nhánh. `BranchesService.assertActive()` trả `409 BRANCH_INACTIVE`, dùng khi tạo đơn và đăng ký thiết bị |
-| Cấu hình mặc định | Tạo cùng chi nhánh: múi giờ `Asia/Ho_Chi_Minh`, mở cửa 10:00–22:00, chốt ngày 00:00, thuế 0%, phí dịch vụ 0%, chưa có thông tin bill và tài khoản ngân hàng |
+| Cấu hình mặc định | Tạo cùng chi nhánh: múi giờ `Asia/Ho_Chi_Minh`, mở cửa 10:00–22:00, chốt ngày 00:00, thuế 0%, phí dịch vụ 0%, làm tròn tiền mặt 1.000đ (`cash_rounding_step`, D-46), chưa có thông tin bill và tài khoản ngân hàng |
 | Thuế suất, phí dịch vụ | Phần trăm tối đa hai chữ số thập phân; lưu dạng điểm cơ bản (`tax_rate_bps`, `service_charge_bps`) |
 | Đổi giờ chốt ngày | Giá trị mới nằm ở `pending_day_cutoff_time` cùng `pending_day_cutoff_from` (ngày kinh doanh kế tiếp); `BranchesService.getSettings()` tự áp dụng khi ngày đó bắt đầu. Chọn lại đúng giờ đang dùng thì huỷ thay đổi đang chờ |
 | Quyền | Danh sách và chi tiết: `branch.view` (danh sách tự lọc theo chi nhánh người gọi có quyền). Tạo, sửa, ngừng: `branch.manage` (cấp doanh nghiệp). Cấu hình: `branch.settings` tại chính chi nhánh đó |

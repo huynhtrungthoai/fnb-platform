@@ -141,6 +141,36 @@ describe('POST /orders/:id/payments', () => {
     expect(bankLines).toEqual([{ amount: 50_000 }]);
   });
 
+  it('rounds the cash that settles the order up to the branch step (POS-15, D-46)', async () => {
+    const order = await newOrder();
+    await pay(order, { method: 'card', amount: 300 }).expect(201);
+    // 89.700đ still due: cash pays 90.000đ, 300đ of it is rounding (default step 1.000đ).
+    const wrong = await pay(order, { amount: 89_700, tendered: 100_000 });
+    expect(wrong.status).toBe(409);
+    expect(errorOf(wrong)).toMatchObject({
+      code: 'PAYMENT_ROUNDING_MISMATCH',
+      params: { roundingAmount: 300 },
+    });
+    const card = await pay(order, { method: 'card', amount: 89_700, roundingAmount: 300 });
+    expect(errorOf(card).code).toBe('PAYMENT_ROUNDING_MISMATCH');
+    const right = await pay(order, { amount: 89_700, roundingAmount: 300, tendered: 100_000 });
+    expect(right.status, JSON.stringify(right.body)).toBe(201);
+    expect(orderBody.parse(right.body).data).toMatchObject({
+      paymentStatus: 'paid',
+      roundingAmount: 300,
+      paidAmount: 90_000,
+    });
+    const list = await test.http
+      .get(`/orders/${order.id}/payments`)
+      .set(cashier.headers(branchId))
+      .expect(200);
+    const cash = apiSuccessSchema(paymentSchema.array())
+      .parse(list.body)
+      .data.find((payment) => payment.method === 'cash');
+    expect(cash).toMatchObject({ amount: 89_700, roundingAmount: 300, changeAmount: 10_000 });
+    expect(await drawerLines()).toEqual([{ kind: 'sale', amount: 90_000 }]);
+  });
+
   it('counts a retried payment once', async () => {
     const order = await newOrder();
     const id = uuidv7();

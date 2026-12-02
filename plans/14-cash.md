@@ -19,7 +19,7 @@ Lưu ý: "ca thu ngân" (ca két tiền) khác "ca làm việc" của nhân viê
 | CASH-03 | Xem nhanh trong ca: doanh thu, số đơn, tiền mặt dự kiến trong két |
 | CASH-04 | Nộp tiền/rút tiền giữa ca (rút bớt tiền két, bổ sung tiền lẻ) |
 | CASH-05 | Đóng ca: đếm tiền theo mệnh giá, hệ thống tính tiền dự kiến và chênh lệch |
-| CASH-06 | Bắt buộc ghi chú khi chênh lệch vượt ngưỡng cấu hình |
+| CASH-06 | Bắt buộc ghi chú khi có chênh lệch (ngưỡng 0, D-47) |
 | CASH-07 | In báo cáo ca: doanh thu theo phương thức, giảm giá, huỷ, hoàn, thu chi, chênh lệch |
 | CASH-08 | Không đóng được ca khi còn đơn chưa thanh toán, trừ khi chuyển sang ca sau (cần quyền `cash.carry_over_orders`, xin duyệt tại chỗ được) |
 | CASH-09 | Quản lý xem và duyệt ca đã đóng ở Admin |
@@ -44,7 +44,7 @@ Lưu ý: "ca thu ngân" (ca két tiền) khác "ca làm việc" của nhân viê
 | Mở ca | Mở ca | Hiện khi thiết bị chưa có ca đang mở. Nhập tiền đầu ca (gợi ý số cuối ca trước), xác nhận. Chưa mở ca thì vẫn tạo đơn và gửi bếp được, nhưng không thanh toán được |
 | Trong ca | Thanh trạng thái | Hiện ca đang mở, người mở, giờ mở. Bấm vào xem nhanh doanh thu, số đơn (CASH-03); tiền mặt dự kiến chỉ hiện với quyền `cash.view_expected` |
 | Nộp/rút | Nộp/rút tiền | Chọn loại, số tiền, lý do; vượt hạn mức thì xin duyệt tại chỗ; in phiếu nộp/rút (18: PRINT-20) |
-| Đóng ca | Đóng ca và đếm tiền | Kiểm tra đơn chưa thanh toán (CASH-08) → đếm theo mệnh giá → hiện chênh lệch (sau khi nhập, nếu bật đếm mù) → ghi chú nếu vượt ngưỡng → xác nhận qua `ConfirmDialog` kiểu nguy hiểm → in báo cáo ca |
+| Đóng ca | Đóng ca và đếm tiền | Kiểm tra đơn chưa thanh toán (CASH-08) → đếm theo mệnh giá → hiện chênh lệch sau khi nhập (người không có `cash.view_expected` không thấy tiền dự kiến, D-47) → ghi chú nếu có chênh lệch → xác nhận qua `ConfirmDialog` kiểu nguy hiểm → in báo cáo ca |
 | Sau khi đóng | Mở ca | Thiết bị quay về màn hình mở ca; ca vừa đóng chờ duyệt ở Admin |
 
 Mở và đóng ca chạy được khi offline (CASH-10): lệnh đi qua outbox như mọi thao tác ghi khác.
@@ -109,8 +109,8 @@ Module `apps/api/src/modules/cash`: `CashSessionsService` (ca), `CashLedgerServi
 | Quy tắc | Chi tiết |
 |---|---|
 | Tiền dự kiến | `opening_float` + tổng dòng sổ quỹ của ca trong két (bán tiền mặt, tip tiền mặt, hoàn tiền mặt âm, nộp, rút âm). Chuyển khoản, thẻ không vào két (ghi vào quỹ ngân hàng, không gắn ca). Chốt vào `expected_amount` lúc đóng |
-| Đếm mù | `expectedAmount`, `difference`, `expectedCash` trả `null` cho người không có `cash.view_expected` (cả lúc đóng ca); bật/tắt đếm mù theo cấu hình còn là câu hỏi mở, hiện luôn ẩn với người không có quyền |
-| Ngưỡng ghi chú | `CASH_DIFFERENCE_NOTE_THRESHOLD = 0` (`cash-sessions.service.ts`): mọi chênh lệch đều cần ghi chú cho tới khi chủ quán chốt ngưỡng (câu hỏi mở bên dưới) |
+| Đếm mù | `expectedAmount`, `difference`, `expectedCash` trả `null` cho người không có `cash.view_expected` (cả lúc đóng ca). Đếm mù luôn bật với người không có quyền, không có công tắc cấu hình (D-47) |
+| Ngưỡng ghi chú | `CASH_DIFFERENCE_NOTE_THRESHOLD = 0` (`cash-sessions.service.ts`): mọi chênh lệch đều cần ghi chú (D-47) |
 | Đủ lệnh | Đóng ca mang `lastSeq` (số outbox của lệnh cuối của ca). `device_sync_states.contiguous_seq` < `lastSeq` thì ca ở `syncing`; mỗi lần `/sync/push` xong, `promoteSynced` chuyển ca đủ lệnh sang `pending_approval` |
 | Lệnh về muộn | Tiền của ca đã duyệt (thanh toán, hoàn, nộp/rút offline) vẫn ghi sổ nhưng không gắn ca (`cash_session_id` null; nộp/rút ghi loại `adjustment`), đơn gắn cờ `CASH_SESSION_APPROVED` |
 | Đơn thuộc ca | Đơn tạo trên máy đang có ca mở thì thuộc ca đó; đơn tạo khi chưa mở ca nhận ca lúc được thanh toán |
@@ -144,5 +144,4 @@ Tự ghi sổ (CASH-24) ở M3: bán hàng và tip (M3-10), hoàn tiền (M3-11)
 
 ## Câu hỏi mở
 
-- Có muốn đếm mù khi đóng ca không?
-- Ngưỡng chênh lệch cho phép là bao nhiêu?
+- Đã chốt ngày 2026-12-02 (D-47): ngưỡng ghi chú chênh lệch là 0, đếm mù luôn bật với người không có `cash.view_expected`.
