@@ -128,7 +128,7 @@
       },
       "manage_reasons": {
         "name": "Manage reasons",
-        "description": "Add, edit and delete void, discount and refund reasons, shared or per branch."
+        "description": "Add, edit and delete the void, discount and refund reasons of the assigned branch. Reasons shared by every branch need it from an all-branches assignment."
       }
     },
     "payment": {

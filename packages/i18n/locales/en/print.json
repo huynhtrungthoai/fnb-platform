@@ -76,5 +76,10 @@
     "item2": "Beef burger",
     "item3": "Peach lemongrass tea",
     "note": "No onion"
-  }
+  },
+  "refundTitle": "REFUND SLIP",
+  "refundFor": "Refund of invoice: {{number}}",
+  "refundFull": "Whole order refunded",
+  "refundTotal": "REFUNDED",
+  "signatureCustomer": "Customer"
 }

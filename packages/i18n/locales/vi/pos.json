@@ -277,7 +277,8 @@
     "closeConfirm": "Đóng ca này?",
     "closeConfirmHint": "Sau khi đóng không thu tiền vào ca này được nữa. Báo cáo ca sẽ chờ quản lý duyệt.",
     "closed": "Đã đóng ca.",
-    "tips": "Tip"
+    "tips": "Tip",
+    "cashRefunds": "Hoàn tiền mặt"
   },
   "sync": {
     "title": "Đồng bộ dữ liệu",
@@ -380,7 +381,8 @@
       "shiftReport": "Báo cáo ca",
       "cashMovement": "Phiếu nộp/rút",
       "test": "Trang in thử",
-      "drawer": "Mở két"
+      "drawer": "Mở két",
+      "refund": "Phiếu hoàn tiền"
     },
     "jobStatus": {
       "queued": "Chờ in",
@@ -396,5 +398,31 @@
     "fromBranch": "Lấy từ máy in đã khai báo ở Admin",
     "templatePreview": "Xem trước mẫu in",
     "templatePreviewHint": "Mẫu bill của chi nhánh (sửa ở Admin) với dữ liệu mẫu, ở khổ K57 và K80."
+  },
+  "documents": {
+    "provisional": "Số tạm"
+  },
+  "refund": {
+    "action": "Hoàn tiền",
+    "title": "Hoàn tiền đơn {{number}}",
+    "scope": "Hoàn gì",
+    "full": "Cả đơn",
+    "lines": "Chọn món",
+    "fullHint": "Hoàn mọi món còn lại và toàn bộ số tiền khách đã trả còn lại, kể cả phụ thu.",
+    "left": "Còn hoàn được {{left}}/{{quantity}}",
+    "amount": "Tiền hoàn",
+    "cashOnly": "Hoàn bằng tiền mặt từ két của ca đang mở. Hoàn chuyển khoản có ở giai đoạn sau.",
+    "needsShift": "Cần mở ca trước khi hoàn tiền: tiền hoàn lấy từ két của ca.",
+    "next": "Tiếp tục",
+    "cancel": "Huỷ",
+    "confirmTitle": "Hoàn tiền cho khách?",
+    "confirmBody": "Đơn {{number}}: trả lại {{amount}} tiền mặt từ két. Không hoàn tác được.",
+    "confirm": "Hoàn tiền",
+    "reason": "Lý do hoàn",
+    "approvalAction": "Hoàn tiền đơn {{number}}",
+    "done": "Đã hoàn tiền.",
+    "failed": "Không lưu được lần hoàn tiền. Thử lại.",
+    "listTitle": "Đã hoàn tiền",
+    "approvedBy": "duyệt: {{name}}"
   }
 }

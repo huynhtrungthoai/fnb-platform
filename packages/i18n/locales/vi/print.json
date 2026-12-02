@@ -76,5 +76,10 @@
     "item2": "Burger bò",
     "item3": "Trà đào cam sả",
     "note": "Không hành"
-  }
+  },
+  "refundTitle": "PHIẾU HOÀN TIỀN",
+  "refundFor": "Hoàn cho HĐ: {{number}}",
+  "refundFull": "Hoàn toàn bộ đơn",
+  "refundTotal": "TIỀN HOÀN",
+  "signatureCustomer": "Khách nhận"
 }

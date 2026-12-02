@@ -123,7 +123,8 @@
       "empty": "No refund",
       "full": "Full refund",
       "partial": "Partial refund",
-      "toStock": "Back to stock"
+      "toStock": "Back to stock",
+      "provisional": "provisional number on the device {{code}}"
     },
     "history": {
       "title": "History",
@@ -374,7 +375,7 @@
   },
   "reasons": {
     "title": "Void, discount and refund reasons",
-    "description": "Cashiers pick them on the POS and can still type another (POS-24). A reason is for every branch or only the branch you are working in.",
+    "description": "Cashiers pick them on the POS and may still type another (POS-24). A reason is shared by every branch (edited only with an all-branches assignment) or belongs to one branch (its manager adds it).",
     "add": "Add a reason",
     "kindLabel": "Reason type",
     "listLabel": "{{kind}} reasons",
@@ -402,6 +403,11 @@
       "title": "Delete reason {{name}}?",
       "body": "The reason leaves the POS at the next sync. Old orders keep the text they had.",
       "confirm": "Delete reason"
-    }
+    },
+    "scopeFilter": "Scope",
+    "scopes": {
+      "all": "All"
+    },
+    "otherBranchHint": "Another branch's reasons show once you switch to work in that branch."
   }
 }

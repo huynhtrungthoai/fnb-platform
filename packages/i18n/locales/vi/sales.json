@@ -123,7 +123,8 @@
       "empty": "Chưa hoàn tiền",
       "full": "Hoàn toàn bộ",
       "partial": "Hoàn một phần",
-      "toStock": "Hoàn kho"
+      "toStock": "Hoàn kho",
+      "provisional": "số tạm trên máy {{code}}"
     },
     "history": {
       "title": "Lịch sử",
@@ -374,7 +375,7 @@
   },
   "reasons": {
     "title": "Lý do huỷ, giảm giá, hoàn",
-    "description": "Thu ngân chọn nhanh trên POS, vẫn gõ được lý do khác (POS-24). Lý do dùng chung cho mọi chi nhánh hoặc riêng chi nhánh đang làm việc.",
+    "description": "Thu ngân chọn nhanh trên POS, vẫn gõ được lý do khác (POS-24). Lý do dùng chung cho mọi chi nhánh (chỉ người được gán tất cả chi nhánh sửa) hoặc riêng từng chi nhánh (quản lý chi nhánh tự thêm).",
     "add": "Thêm lý do",
     "kindLabel": "Loại lý do",
     "listLabel": "Lý do {{kind}}",
@@ -402,6 +403,11 @@
       "title": "Xoá lý do {{name}}?",
       "body": "Lý do không còn trên POS ở lần đồng bộ tới. Đơn cũ vẫn giữ chữ đã ghi.",
       "confirm": "Xoá lý do"
-    }
+    },
+    "scopeFilter": "Phạm vi",
+    "scopes": {
+      "all": "Tất cả"
+    },
+    "otherBranchHint": "Lý do của chi nhánh khác hiện khi bạn chuyển sang làm việc ở chi nhánh đó."
   }
 }

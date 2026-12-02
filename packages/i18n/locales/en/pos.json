@@ -277,7 +277,8 @@
     "closeConfirm": "Close this shift?",
     "closeConfirmHint": "No more money can go into this shift. The report waits for a manager to approve it.",
     "closed": "Shift closed.",
-    "tips": "Tips"
+    "tips": "Tips",
+    "cashRefunds": "Cash refunds"
   },
   "sync": {
     "title": "Data sync",
@@ -380,7 +381,8 @@
       "shiftReport": "Shift report",
       "cashMovement": "Pay in/out slip",
       "test": "Test page",
-      "drawer": "Open drawer"
+      "drawer": "Open drawer",
+      "refund": "Refund slip"
     },
     "jobStatus": {
       "queued": "Waiting",
@@ -396,5 +398,31 @@
     "fromBranch": "Start from a printer declared on Admin",
     "templatePreview": "Preview the template",
     "templatePreviewHint": "The branch's receipt template (edited on Admin) with sample data, on K57 and K80."
+  },
+  "documents": {
+    "provisional": "Provisional"
+  },
+  "refund": {
+    "action": "Refund",
+    "title": "Refund order {{number}}",
+    "scope": "What to refund",
+    "full": "Whole order",
+    "lines": "Some items",
+    "fullHint": "Gives back every item left and all the money still paid, surcharges included.",
+    "left": "{{left}} of {{quantity}} left to refund",
+    "amount": "Refund amount",
+    "cashOnly": "Refunded in cash from the drawer of the open shift. Transfer refunds come later.",
+    "needsShift": "Open a shift first: the refund comes out of its drawer.",
+    "next": "Continue",
+    "cancel": "Cancel",
+    "confirmTitle": "Give the money back?",
+    "confirmBody": "Order {{number}}: {{amount}} in cash from the drawer. This cannot be undone.",
+    "confirm": "Refund",
+    "reason": "Reason for the refund",
+    "approvalAction": "Refund of order {{number}}",
+    "done": "Refund done.",
+    "failed": "The refund could not be saved. Try again.",
+    "listTitle": "Refunds",
+    "approvedBy": "approved by {{name}}"
   }
 }

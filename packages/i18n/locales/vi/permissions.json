@@ -128,7 +128,7 @@
       },
       "manage_reasons": {
         "name": "Quản lý lý do",
-        "description": "Thêm, sửa, xoá lý do huỷ, giảm giá, hoàn tiền dùng chung hoặc theo chi nhánh."
+        "description": "Thêm, sửa, xoá lý do huỷ, giảm giá, hoàn tiền riêng của chi nhánh được gán. Lý do dùng chung cho mọi chi nhánh cần quyền này ở bản gán tất cả chi nhánh."
       }
     },
     "payment": {
