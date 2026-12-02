@@ -247,6 +247,18 @@ Package `packages/pos-core` (build ra `dist/` như `utils`), chỉ import `@fnb/
 | `outbox/*.test.ts` | Bộ test hợp đồng lưu trữ, thứ tự theo đơn qua nhiều lần thử lại khi các đơn đan xen |
 | `print/*.test.ts` | Snapshot K57/K80, tên rất dài, số tiền rất lớn, bill rỗng, song ngữ |
 
+### Test tích hợp (M3-30)
+
+`apps/api/src/pos-flows.int.test.ts` chạy trên CSDL test như các test `*.int.test.ts` khác:
+
+| Phần | Kiểm |
+|---|---|
+| Tính tiền | Chi nhánh có phí dịch vụ 5%: đơn có giảm giá món theo %, giảm giá đơn theo tiền, phụ thu; tổng `calculateTotals` tính trên máy bằng đúng số server lưu (từng phần: tiền món, giảm giá, phí dịch vụ, phụ thu, tổng, `computedTotal`). Online gửi sai tổng: `409 ORDER_TOTAL_MISMATCH`. Offline sai tổng: giữ số của máy, `computedTotal` là số server, cờ `ORDER_TOTAL_MISMATCH` |
+| Idempotency | Một ca offline (mở ca, hai đơn, thu tiền mặt có tip và làm tròn, thu thẻ, in bill, rút tiền, đóng ca) đẩy hai lần: lần hai trả đúng kết quả lần một, mỗi thanh toán một dòng, két chỉ có một dòng `sale`, một `tip`, một `pay_out` |
+| Đối soát ca | Tiền dự kiến = đầu ca + bán tiền mặt (gồm làm tròn) + tip tiền mặt − rút; tổng dòng sổ quỹ của ca bằng dự kiến − đầu ca; đếm đúng số đó thì chênh lệch 0, ca sang chờ duyệt rồi duyệt được; báo cáo ca đúng doanh thu theo phương thức và tip |
+
+Thử offline thủ công trên trình duyệt và in thử trên máy in thật K57/K80 chờ người dùng (cần máy in, M3-00).
+
 ## API đơn hàng (M3-08 →)
 
 Module `apps/api/src/modules/orders`. Mỗi thao tác chạy cùng một code cho request online và lệnh offline qua `/sync/push` (`CommandContext` ở `apps/api/src/common/commands/command-context.ts`): online thì lỗi dữ liệu bị từ chối; offline thì vẫn nhận, ghi mã lỗi vào `orders.flags` (và `sync_commands.flags`) để kiểm tra (RPT-34).

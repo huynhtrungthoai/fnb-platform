@@ -192,7 +192,7 @@ Admin
 - [x] **M3-32** Mẫu in theo chi nhánh: bật/tắt khối, nội dung hai ngôn ngữ, tuỳ chọn, xem trước K57/K80 trên Admin và POS — PRINT-03, 21 → 23 — *bảng `print_templates` (migration 0020), `/print-templates/receipt` (`printer.manage`), snapshot `receiptTemplate`; Admin HT8 với xem trước bằng `pos-core`; POS in theo mẫu và có "Xem trước mẫu in"; `fontSize` lớn trong `pos-core`; thiết kế ở 18 mục "Mẫu in theo chi nhánh"*
 
 Kiểm chứng
-- [ ] **M3-30** Test tích hợp (tính tiền, idempotency, đối soát ca) + thử offline thủ công + in thử trên máy in thật ở K57 và K80
+- [~] **M3-30** Test tích hợp (tính tiền, idempotency, đối soát ca) + thử offline thủ công + in thử trên máy in thật ở K57 và K80 — ***đã làm** phần tự động: `apps/api/src/pos-flows.int.test.ts` (tổng của `pos-core` khớp server có phí dịch vụ, giảm giá, phụ thu; sai tổng online bị từ chối, offline bị gắn cờ; một ca offline đẩy hai lần chỉ ghi một lần; tiền dự kiến của ca khớp sổ quỹ, đếm đúng thì chênh lệch 0 và duyệt được); **còn lại, chờ bạn**: thử offline thủ công trên máy POS thật và in thử K57/K80 trên máy in thật (cần máy in, M3-00); thiết kế ở 12 mục "Test tích hợp (M3-30)"*
 
 ### M4. Bếp (đặc tả: [13](13-tables-kitchen.md))
 
@@ -362,6 +362,7 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | Bật Docker Desktop trên máy dev | M0-03 |
 | Thông tin máy in (hãng, K57/K80, LAN/Bluetooth), mẫu máy cầm tay; cho mượn một máy in thật để làm spike | M3-00 |
 | Mở tài khoản SePay và tài khoản ngân hàng nhận tiền (D-44) | M5-01 |
+| Thử thủ công trên máy POS thật: tắt mạng giữa ca, bán, thu tiền, đóng ca rồi bật mạng và xem đồng bộ; in thử bill, tạm tính, báo cáo ca trên máy in thật ở khổ K57 và K80 (cần máy in của spike M3-00) | M3-30 |
 
 ## Nhật ký
 
@@ -450,3 +451,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | Xong M3-28: Admin "Ca thu ngân" (lọc chờ duyệt/đang đồng bộ/đang mở/đã duyệt và ngày, bảng có doanh thu và chênh lệch, panel báo cáo ca với đếm theo mệnh giá, ghi chú đóng ca, duyệt và khoá ca có ghi chú) và "Sổ quỹ" (thẻ quỹ, sổ theo ngày có tồn đầu/thu/chi/tồn cuối và số dư luỹ kế, phiếu thu/chi/chuyển quỹ, huỷ phiếu bằng bút toán đảo có lý do, tab quỹ và loại thu chi). API: `GET /cash-sessions` thêm mã máy, tên người mở/đóng/duyệt, doanh thu; `GET /cash-book` thêm tên người ghi. Lệch mockup ghi ở README. |
 | 2026-12-02 | Xong M3-29: quyền mới `order.manage_reasons` (DN), `payment.manage_methods` (DN, N) và `printer.manage` (QL; D-53). API: CRUD `/order-reasons`, `GET/PUT /payment-methods`, CRUD `/printers` (bảng `printers`, migration 0019) và snapshot POS có `printers`. Admin: màn "Lý do" (theo loại, dùng chung hoặc riêng chi nhánh), "Thanh toán" (bật/tắt phương thức, quỹ ghi sổ), khối "Máy in" trong màn Thiết bị, ô "Bước làm tròn tiền mặt" ở cấu hình chi nhánh (phí dịch vụ đã có từ M1). POS: màn Máy in cần `printer.manage` và điền sẵn từ máy in của chi nhánh. Chưa làm: đồng bộ máy POS nào gắn máy in nào (`device_printers`), để cùng phần còn lại của M3-31. |
 | 2026-12-02 | Xong M3-32: mẫu "Bill thanh toán và tạm tính" theo chi nhánh (bảng `print_templates`, `GET/PUT /print-templates/receipt` với `printer.manage`, audit, snapshot `receiptTemplate`). Admin "Mẫu in": công tắc 8 khối, lời chào vi/en, wifi, cỡ chữ, số bản, ngôn ngữ, xem trước K57/K80 bằng `buildBillDocument` của `pos-core` với bill mẫu. POS: bill và tạm tính in theo mẫu của chi nhánh, màn Máy in có "Xem trước mẫu in". `pos-core`: `fontSize` lớn (PRINT-22), `sampleBillData`, `printLabelsFrom(t)` dùng chung cho POS và Admin; Admin phụ thuộc `@fnb/pos-core`. |
+| 2026-12-02 | M3-30 làm phần tự động (giữ `[~]`): test tích hợp `pos-flows.int.test.ts` cho tính tiền (phí dịch vụ 5%, giảm giá món và đơn, phụ thu; sai tổng online bị từ chối, offline gắn cờ), idempotency (một ca offline đẩy hai lần) và đối soát ca (tiền dự kiến gồm làm tròn và tip khớp sổ quỹ, đếm đúng thì chênh lệch 0, duyệt được). Thử offline thủ công và in thử K57/K80 trên máy in thật chờ bạn (thêm vào "Việc đang chờ bạn"). |
