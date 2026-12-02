@@ -90,6 +90,7 @@ function bill(patch: Partial<BillData> = {}, surcharges: Surcharge[] = []): Bill
 }
 
 const SHIFT: ShiftReportData = {
+  sessionCode: 'CA-Q1-0005',
   store: STORE,
   cashierName: 'Nguyễn Lan',
   deviceName: 'POS-Q1-01',
@@ -119,7 +120,7 @@ const SHIFT: ShiftReportData = {
 const SLIP: CashMovementData = {
   kind: 'pay_out',
   store: STORE,
-  slipNumber: 'RT-0007',
+  slipNumber: 'RT-Q1-0007',
   createdAt: '2026-11-26T05:20:00.000Z',
   cashierName: 'Nguyễn Lan',
   deviceName: 'POS-Q1-01',

@@ -69,8 +69,10 @@ export function CashSessionsPage({ filters, onFiltersChange }: CashSessionsPageP
           }}
           className="text-text focus-visible:outline-ring flex flex-col text-start hover:underline focus-visible:outline-2"
         >
-          <span className="font-semibold">{formatDate(row.businessDate, locale)}</span>
-          <span className="text-text-muted text-xs">{row.deviceCode ?? '—'}</span>
+          <span className="font-semibold">{row.code}</span>
+          <span className="text-text-muted text-xs">
+            {formatDate(row.businessDate, locale)} · {row.deviceCode ?? '—'}
+          </span>
         </button>
       ),
     },

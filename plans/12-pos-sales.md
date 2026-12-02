@@ -308,6 +308,32 @@ Server kiểm chứng (12 "Kiểm chứng ở server"):
 | Khôi phục bộ đếm | `invoice_counters.last_number` = số lớn nhất server đã nhận của máy (cập nhật trong transaction tạo đơn); trả về ở `GET /sync/snapshot` (`counters.lastInvoiceNumber`, cùng `counters.lastSeq` cho outbox). Máy bị xoá dữ liệu đếm tiếp từ đó; máy đăng ký lại nhận mã mới nên bắt đầu từ 1 |
 | Số thứ tự gọi món (POS-09) | Cấp khi đơn được trả đủ (cùng lúc chuyển `sent`), đếm từ 1 theo chi nhánh và `business_date` của đơn (`queue_counters`, tăng nguyên tử). Lệnh `payment.create` offline mang `queueNumber` máy đã cấp: lưu kèm `queue_prefix` = phần mã máy sau mã chi nhánh (`P01`), in là `P01-15`, không trùng số server cấp. Offline không mang số thì server cấp |
 
+### Mã chứng từ (M3-41, D-58)
+
+Mọi chứng từ Admin và POS hiển thị (trừ đơn hàng) có **mã đọc được, đánh số riêng theo chi nhánh**, thay cho id rút gọn. Số hoá đơn của đơn giữ nguyên dạng `<mã thiết bị>-<6 chữ số>` của M3-15 (mục trên): đã đánh số theo thiết bị, in trên bill từ lúc bán kể cả offline.
+
+| Chứng từ | Tiền tố | Ví dụ | Bảng giữ mã | Sinh ở |
+|---|---|---|---|---|
+| Phiếu thu (Admin) | `PT` | `PT-Q1-0012` | `cash_vouchers` | Online |
+| Phiếu chi (Admin) | `PC` | `PC-Q1-0033` | `cash_vouchers` | Online |
+| Chuyển quỹ (Admin) | `CQ` | `CQ-Q1-0004` | `cash_vouchers` | Online |
+| Nộp tiền vào két trong ca (POS) | `NT` | `NT-Q1-0007` | `cash_vouchers` | POS, có thể offline |
+| Rút tiền khỏi két trong ca (POS) | `RT` | `RT-Q1-0009` | `cash_vouchers` | POS, có thể offline |
+| Ca thu ngân | `CA` | `CA-Q1-0005` | `cash_sessions.code` | POS, có thể offline |
+| Phiếu hoàn tiền | `HT` | `HT-Q1-0003` | `refunds.code` | POS, có thể offline |
+
+| Quy tắc | Cách làm |
+|---|---|
+| Dạng mã | `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số (`formatDocumentCode`, `DOCUMENT_CODE_PATTERN`, `DOCUMENT_CODE_PREFIXES` trong `packages/contract/src/document-codes.ts`). Tiền tố chỉ chữ ASCII viết hoa, lấy từ chữ đầu tiếng Việt. Mã chi nhánh đã là ASCII hoa (`branchCodeSchema`). Mã đã cấp không đổi kể cả khi đổi mã chi nhánh |
+| Bộ đếm | Bảng `document_counters` (`branch_id`, `kind`, `last_number`) của module `branches`; `DocumentNumbersService.next(tx, branchId, kind)` chạy `INSERT … ON CONFLICT DO UPDATE SET last_number = last_number + 1 RETURNING` **trong transaction ghi chứng từ**: dòng đếm bị khoá tới khi commit nên không trùng số, rollback thì trả số lại. Không dùng `MAX()+1` |
+| Phiếu của sổ quỹ | `cash_vouchers` (`id` = `voucher_id` của các dòng sổ, `kind`, `code`, `provisional_code`): sổ quỹ chỉ ghi thêm nên mã không nằm trên `cash_entries`. Dòng bút toán đảo dùng chung `voucher_id` nên hiện mã của phiếu bị huỷ. Mỗi dòng sổ quỹ trả `documentCode`: mã phiếu; mã phiếu hoàn với dòng `refund`; số hoá đơn của đơn với dòng `sale`, `tip` |
+| Chứng từ tạo trên POS | Đi qua outbox nên có thể offline. Máy hiện và in **mã tạm** `<tiền tố>-<mã máy>-<seq outbox>` (ví dụ `HT-Q1-P01-1532`, `formatProvisionalCode`), gắn nhãn "Số tạm"; `seq` không trùng trên máy và khôi phục được sau khi xoá dữ liệu nên không cần bộ đếm riêng. Server cấp mã thật khi nhận lệnh, trả trong kết quả `/sync/push` (`documentCode`); máy thay mã tạm bằng mã thật (`applyDocumentCodes`). Server lưu mã tạm ở `provisional_code` nên tra được phiếu đã in offline. Mã ca còn về qua snapshot (`cashSessionCode`) |
+| Online | POS vẫn đi qua outbox nhưng đẩy ngay; màn hình in sau khi đẩy xong nên phiếu in có mã thật (giống số thứ tự gọi món, M3-21) |
+| Dữ liệu cũ | Migration `0021_document-codes` đánh số các ca, phiếu hoàn, phiếu thu/chi/chuyển quỹ, nộp/rút đã có theo thời gian xảy ra trong từng chi nhánh, rồi đặt bộ đếm bằng số cuối |
+| Tìm | Ô tìm của danh sách đơn Admin nhận cả mã phiếu hoàn (và mã tạm) để ra đơn của nó. Màn ca và sổ quỹ chưa có ô tìm |
+| Chứng từ kho (M6) | Phiếu nhập, xuất, kiểm kê dùng cùng bộ đếm với tiền tố riêng, chốt ở M6 |
+| Chưa đổi | Nhật ký (audit log) vẫn hiện loại và id rút gọn của đối tượng vì dùng cho mọi loại dữ liệu, kể cả loại không có mã |
+
 ## POS web (M3-16 →)
 
 App `apps/pos`. Mọi thao tác ghi đi qua outbox (SYNC-03, 04 mục "Đồng bộ trên POS web"), online hay offline đều cùng một đường; đọc danh sách đơn và báo cáo ca thì gọi API khi có mạng.

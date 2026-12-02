@@ -35,6 +35,7 @@ const session: StaffSession = {
 const shift: LocalShift = {
   id: '00000000-0000-7000-8000-000000000555',
   status: 'open',
+  code: null,
   openedAt: '2026-12-02T02:00:00.000Z',
   openedBy: staff.userId,
   openedByName: staff.fullName,

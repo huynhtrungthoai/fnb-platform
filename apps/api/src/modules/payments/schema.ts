@@ -93,6 +93,10 @@ export const refunds = pgTable(
     ...timestamps(),
     createdBy: uuid('created_by'),
     branchId: branchId().references(() => branches.id),
+    /** `HT-<branch code>-<number>` from the branch counter (M3-41). */
+    code: text('code').notNull().unique(),
+    /** `HT-<device code>-<seq>` the device printed before it synced. */
+    provisionalCode: text('provisional_code'),
     orderId: uuid('order_id')
       .notNull()
       .references(() => orders.id),

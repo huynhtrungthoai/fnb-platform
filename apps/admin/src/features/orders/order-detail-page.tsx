@@ -317,6 +317,7 @@ export function OrderDetailPage({ orderId, onBack }: OrderDetailPageProps) {
                   <li key={refund.id} className="flex flex-col">
                     <span className="flex justify-between gap-2 font-semibold">
                       <span>
+                        {refund.code} ·{' '}
                         {refund.isFull ? t('order.refunds.full') : t('order.refunds.partial')} ·{' '}
                         {t(`method.${refund.method}`)}
                       </span>
@@ -327,6 +328,9 @@ export function OrderDetailPage({ orderId, onBack }: OrderDetailPageProps) {
                         formatDateTime(refund.occurredAt, locale),
                         refund.reason,
                         refund.returnToStock ? t('order.refunds.toStock') : null,
+                        refund.provisionalCode
+                          ? t('order.refunds.provisional', { code: refund.provisionalCode })
+                          : null,
                       ]
                         .filter(Boolean)
                         .join(' · ')}

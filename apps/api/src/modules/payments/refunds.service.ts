@@ -3,12 +3,17 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 
 import { getLineRefundAmount } from '@fnb/pos-core';
 
-import { requireDevice, violation } from '../../common/commands/command-context.js';
+import {
+  provisionalCodeOf,
+  requireDevice,
+  violation,
+} from '../../common/commands/command-context.js';
 import { AppError, notFound } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
 import { PermissionGate } from '../approvals/permission-gate.js';
 import { AuditService } from '../audit/audit.service.js';
 import { BranchesService } from '../branches/branches.service.js';
+import { DocumentNumbersService } from '../branches/document-numbers.service.js';
 import { CashLedgerService } from '../cash/cash-ledger.service.js';
 import { OrderSettlementService } from '../orders/order-settlement.service.js';
 import { OrdersService } from '../orders/orders.service.js';
@@ -87,6 +92,7 @@ export class RefundsService {
     private readonly settlement: OrderSettlementService,
     private readonly ledger: CashLedgerService,
     private readonly branches: BranchesService,
+    private readonly numbers: DocumentNumbersService,
     private readonly gate: PermissionGate,
     private readonly audit: AuditService,
   ) {}
@@ -103,6 +109,7 @@ export class RefundsService {
       if (existing.orderId !== orderId) {
         throw new AppError('CONFLICT', 'Another refund already has this id');
       }
+      context.documentCode = existing.code;
       return this.orders.get(context.branchId, orderId);
     }
     const settings = await this.branches.getSettings(context.branchId);
@@ -132,8 +139,12 @@ export class RefundsService {
       });
       const session = await this.ledger.sessionForMoney(tx, context, deviceId, options.sessionId);
       const businessDate = this.orders.businessDate(settings, context.occurredAt);
+      const { code } = await this.numbers.next(tx, context.branchId, 'refund');
+      context.documentCode = code;
       await tx.insert(refunds).values({
         id: input.id,
+        code,
+        provisionalCode: provisionalCodeOf(context, 'refund'),
         branchId: context.branchId,
         orderId,
         deviceId,
@@ -194,7 +205,7 @@ export class RefundsService {
           entityType: 'order',
           entityId: orderId,
           before: { paidAmount: order.paidAmount, refundedAmount: order.refundedAmount },
-          after: { refundId: input.id, amount, isFull, items: lines },
+          after: { refundId: input.id, code, amount, isFull, items: lines },
           metadata: {
             reason: input.reason,
             invoiceNumber: order.invoiceNumber,
@@ -232,6 +243,8 @@ export class RefundsService {
             );
     return rows.map((row) => ({
       id: row.id,
+      code: row.code,
+      provisionalCode: row.provisionalCode,
       orderId: row.orderId,
       cashSessionId: row.cashSessionId,
       method: row.method,

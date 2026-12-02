@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import {
   apiErrorSchema,
+  refundSchema,
   apiSuccessSchema,
   orderSchema,
   syncPushResultSchema,
@@ -181,6 +182,14 @@ describe('POST /sync/push', () => {
       'accepted',
     ]);
     expect(first.contiguousSeq).toBe(3);
+    // M3-41: the session got its code from the branch counter, the device's provisional one
+    // (prefix, device code, outbox number) is kept with it.
+    expect(first.results[0]?.documentCode).toBe('CA-Q1-0001');
+    const [stored] = await test.db
+      .select({ code: cashSessions.code, provisionalCode: cashSessions.provisionalCode })
+      .from(cashSessions)
+      .where(eq(cashSessions.id, sessionId));
+    expect(stored).toEqual({ code: 'CA-Q1-0001', provisionalCode: 'CA-Q1-P01-0001' });
     const again = await push(commands);
     expect(again.results).toEqual(first.results);
     expect(await order(orderId)).toMatchObject({
@@ -190,6 +199,46 @@ describe('POST /sync/push', () => {
       cashSessionId: sessionId,
     });
     expect(await test.db.select().from(syncCommands)).toHaveLength(3);
+  });
+
+  it('answers the codes of pay-ins, pay-outs and refunds made offline (M3-41)', async () => {
+    const sessionId = uuidv7();
+    const orderId = uuidv7();
+    const refundId = uuidv7();
+    const commands = [
+      command('cash_session.open', sessionId, { id: sessionId, openingFloat: 200_000 }),
+      command('cash_session.movement', sessionId, {
+        id: uuidv7(),
+        kind: 'pay_in',
+        amount: 50_000,
+        reason: 'Tiền lẻ',
+      }),
+      createOrder(orderId, 1),
+      pay(orderId, sessionId),
+      command('order.refund', orderId, {
+        id: refundId,
+        items: null,
+        reason: 'Khách đổi ý',
+        cashSessionId: sessionId,
+        actorUserId: managerId,
+      }),
+    ];
+    const result = await push(commands);
+    expect(result.results.map((row) => [row.outcome, row.documentCode ?? null])).toEqual([
+      ['accepted', 'CA-Q1-0001'],
+      ['accepted', 'NT-Q1-0001'],
+      ['accepted', null],
+      ['accepted', null],
+      ['accepted', 'HT-Q1-0001'],
+    ]);
+    const list = await test.http
+      .get(`/orders/${orderId}/refunds`)
+      .set(cashier.headers(branchId))
+      .expect(200);
+    expect(apiSuccessSchema(refundSchema.array()).parse(list.body).data[0]).toMatchObject({
+      code: 'HT-Q1-0001',
+      provisionalCode: 'HT-Q1-P01-0005',
+    });
   });
 
   it('holds commands after a missing seq with retry, then applies them in order', async () => {

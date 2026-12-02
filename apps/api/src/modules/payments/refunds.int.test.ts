@@ -136,6 +136,11 @@ describe('POST /orders/:id/refunds', () => {
       [45_000, false, 1],
       [45_000, true, 1],
     ]);
+    // M3-41: refunds are numbered per branch; online ones have no provisional code.
+    expect(refunds.map((row) => [row.code, row.provisionalCode])).toEqual([
+      ['HT-Q1-0001', null],
+      ['HT-Q1-0002', null],
+    ]);
     const lines = await test.db
       .select({ kind: cashEntries.kind, amount: cashEntries.amount })
       .from(cashEntries)

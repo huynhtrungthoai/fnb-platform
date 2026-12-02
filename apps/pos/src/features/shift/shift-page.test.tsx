@@ -16,6 +16,7 @@ import type { LocalShift } from './shift-store';
 import type { PermissionCode } from '@fnb/contract';
 
 const staff = makeStaff();
+const DEVICE_CODE = makeSnapshot().device.code;
 const CASHIER: PermissionCode[] = ['cash.open_session', 'cash.close_session', 'cash.pay_in_out'];
 
 beforeEach(async () => {
@@ -38,6 +39,7 @@ beforeEach(async () => {
 const openShift = (openingFloat: number): LocalShift => ({
   id: '00000000-0000-7000-8000-000000000555',
   status: 'open',
+  code: null,
   openedAt: '2026-12-02T02:00:00.000Z',
   openedBy: staff.userId,
   openedByName: staff.fullName,
@@ -51,6 +53,7 @@ const openShift = (openingFloat: number): LocalShift => ({
       at: '2026-12-02T03:00:00.000Z',
       byName: staff.fullName,
       approverUserId: null,
+      code: null,
     },
   ],
   closedAt: null,
@@ -79,6 +82,12 @@ describe('ShiftPage (14 "Luồng trên POS")', () => {
     });
     const outbox = await db.outbox.toArray();
     expect(outbox.map((entry) => entry.type)).toContain('cash_session.open');
+    // M3-41: offline, the shift shows the device's provisional code until the server answers.
+    const open = outbox.find((entry) => entry.type === 'cash_session.open');
+    const code = `CA-${DEVICE_CODE}-${String(open?.seq ?? 0).padStart(4, '0')}`;
+    expect(shiftStore.get()?.code).toBe(code);
+    expect(await screen.findByText(code)).toBeTruthy();
+    expect(screen.getByText('Số tạm')).toBeTruthy();
   });
 
   it('counts blind without cash.view_expected, but asks a note when the cash differs (D-47)', async () => {

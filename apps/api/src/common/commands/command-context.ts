@@ -1,7 +1,9 @@
+import { formatProvisionalCode } from '@fnb/contract';
+
 import { AppError } from '../errors/app-error.js';
 
 import type { AuthContext } from '../decorators/access.decorators.js';
-import type { ErrorCode } from '@fnb/contract';
+import type { DocumentKind, ErrorCode } from '@fnb/contract';
 
 /** An approval given offline on the device: the approver picked their name and typed their PIN. */
 export interface OfflineApproval {
@@ -35,6 +37,20 @@ export interface CommandContext {
   approvalToken?: string;
   /** Offline: the approval given on the device. */
   offlineApproval?: OfflineApproval;
+  /**
+   * Offline: the pushing device's code and the command's outbox number, from which the device
+   * built the provisional code it showed (M3-41, `formatProvisionalCode`).
+   */
+  source?: { deviceCode: string; seq: number };
+  /** Set by the service when the command made a document with a code (M3-41). */
+  documentCode?: string;
+}
+
+/** The provisional code the device showed for a document made by an offline command. */
+export function provisionalCodeOf(context: CommandContext, kind: DocumentKind): string | null {
+  return context.source
+    ? formatProvisionalCode(kind, context.source.deviceCode, context.source.seq)
+    : null;
 }
 
 /** Context of an online request made by a signed-in caller. */

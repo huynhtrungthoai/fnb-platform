@@ -6,17 +6,25 @@ import { uuidv7 } from '@fnb/utils';
 import { violation } from '../../common/commands/command-context.js';
 import { AppError } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
+import { DocumentNumbersService } from '../branches/document-numbers.service.js';
 import {
   cashAccountBalances,
   cashAccounts,
   cashCategories,
   cashEntries,
   cashSessions,
+  cashVouchers,
 } from './schema.js';
 
 import type { CommandContext } from '../../common/commands/command-context.js';
 import type { Database, Executor } from '../../db/database.js';
-import type { CashCategoryKind, CashEntryKind, LocalizedText } from '@fnb/contract';
+import type { CashCategoryKind, CashEntryKind, DocumentKind, LocalizedText } from '@fnb/contract';
+
+/** Kinds of voucher that get a code in `cash_vouchers` (M3-41). */
+export type CashVoucherCodeKind = Extract<
+  DocumentKind,
+  'receipt' | 'payment' | 'transfer' | 'pay_in' | 'pay_out'
+>;
 
 /** A cashier session row. */
 export type CashSessionRow = typeof cashSessions.$inferSelect;
@@ -70,7 +78,43 @@ export interface NewCashEntry {
  */
 @Injectable()
 export class CashLedgerService {
-  constructor(@Inject(DB) private readonly db: Database) {}
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    private readonly numbers: DocumentNumbersService,
+  ) {}
+
+  /**
+   * Gives a voucher its code from the branch counter (M3-41) and keeps it in `cash_vouchers`;
+   * `id` is the `voucher_id` its lines carry. Returns the code.
+   */
+  async codeVoucher(
+    tx: Executor,
+    voucher: {
+      id: string;
+      branchId: string;
+      kind: CashVoucherCodeKind;
+      provisionalCode: string | null;
+    },
+  ): Promise<string> {
+    const { code } = await this.numbers.next(tx, voucher.branchId, voucher.kind);
+    await tx.insert(cashVouchers).values({
+      id: voucher.id,
+      branchId: voucher.branchId,
+      kind: voucher.kind,
+      code,
+      provisionalCode: voucher.provisionalCode,
+    });
+    return code;
+  }
+
+  /** Code of a voucher, or null when it has none (sales, refunds). */
+  async voucherCode(id: string, executor: Executor = this.db): Promise<string | null> {
+    const [row] = await executor
+      .select({ code: cashVouchers.code })
+      .from(cashVouchers)
+      .where(eq(cashVouchers.id, id));
+    return row?.code ?? null;
+  }
 
   /** The open session of a device, if any. */
   async findOpenSession(

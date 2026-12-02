@@ -170,6 +170,7 @@ export async function openCashSession(
   const [session] = await test.db
     .insert(cashSessions)
     .values({
+      code: `CA-TEST-${uuidv7()}`,
       branchId: input.branchId,
       deviceId: input.deviceId,
       cashAccountId: account?.id ?? '',

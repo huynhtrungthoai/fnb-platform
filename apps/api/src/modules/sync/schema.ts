@@ -43,6 +43,8 @@ export const syncCommands = pgTable(
     errorCode: text('error_code'),
     /** Data problems of a `flagged` command, for the control report. */
     flags: jsonb('flags').$type<string[]>().notNull().default([]),
+    /** Code the command's document got (M3-41), answered again when the command comes back. */
+    documentCode: text('document_code'),
     ...timestamps(),
   },
   (table) => [

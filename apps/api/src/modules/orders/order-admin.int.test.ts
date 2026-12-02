@@ -118,6 +118,28 @@ describe('Admin order reads', () => {
     expect(history[0]?.actorName).toBe('Test user');
   });
 
+  it('finds an order by the code of its refund (M3-41)', async () => {
+    const id = await createOrder(1);
+    await createOrder(2);
+    await openCashSession(test, { branchId, deviceId: device.id, userId: cashier.userId });
+    await test.http
+      .post(`/orders/${id}/payments`)
+      .set(cashier.headers(branchId))
+      .send({ id: uuidv7(), method: 'cash', amount: 45_000, tendered: 50_000 })
+      .expect(201);
+    const manager = await signInOnDevice(test, 'manager', branchId, device.id);
+    await test.http
+      .post(`/orders/${id}/refunds`)
+      .set(manager.headers(branchId))
+      .send({ id: uuidv7(), items: null, reason: 'Khách đổi ý' })
+      .expect(201);
+    const found = await test.http
+      .get('/orders?search=ht-q1-0001')
+      .set(cashier.headers(branchId))
+      .expect(200);
+    expect(listBody.parse(found.body).data.map((row) => row.id)).toEqual([id]);
+  });
+
   it('keeps another branch out of the history', async () => {
     const id = await createOrder(1);
     const other = await createBranch(test, 'Q3');

@@ -136,6 +136,7 @@ export class SyncSnapshotService {
         lastInvoiceNumber: invoice[0]?.lastNumber ?? 0,
       },
       cashSessionId: session?.id ?? null,
+      cashSessionCode: session?.code ?? null,
     };
   }
 

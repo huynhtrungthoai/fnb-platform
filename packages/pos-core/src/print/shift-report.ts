@@ -14,6 +14,8 @@ export interface MethodRevenue {
 /** What the shift report prints (CASH-07, PRINT-26; mockup `pos-shift-summary`). */
 export interface ShiftReportData {
   store: StoreInfo;
+  /** Code of the session (`CA-Q1-0005`, or the device's provisional one; M3-41). */
+  sessionCode?: string | null;
   cashierName: string;
   deviceName: string;
   openedAt: string;
@@ -59,6 +61,9 @@ export function buildShiftReportDocument(
     align: 'center',
     bold: true,
   });
+  if (data.sessionCode) {
+    doc.text(labels.slipNumber(data.sessionCode), { align: 'center' });
+  }
   doc.text(
     labels.shiftPeriod(
       format.dateTime(data.openedAt),

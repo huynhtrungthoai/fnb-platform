@@ -9,6 +9,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { BranchesService } from '../branches/branches.service.js';
 import { users } from '../users/schema.js';
 import { CashLedgerService } from './cash-ledger.service.js';
+import { CashReportRepository } from './cash-report.repository.js';
 import { cashAccountBalances, cashAccounts, cashCategories, cashEntries } from './schema.js';
 
 import type { Database } from '../../db/database.js';
@@ -45,7 +46,11 @@ function toCategory(row: CategoryRow): CashCategory {
   };
 }
 
-function toEntry(row: CashEntryRow, reversed: ReadonlySet<string>): CashEntry {
+function toEntry(
+  row: CashEntryRow,
+  reversed: ReadonlySet<string>,
+  codes: ReadonlyMap<string, string>,
+): CashEntry {
   return {
     id: row.id,
     cashAccountId: row.cashAccountId,
@@ -54,6 +59,7 @@ function toEntry(row: CashEntryRow, reversed: ReadonlySet<string>): CashEntry {
     categoryId: row.categoryId,
     amount: row.amount,
     voucherId: row.voucherId,
+    documentCode: codes.get(row.id) ?? null,
     sourceType: row.sourceType,
     sourceId: row.sourceId,
     counterparty: row.counterparty,
@@ -84,6 +90,7 @@ export class CashbookService {
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly ledger: CashLedgerService,
+    private readonly reports: CashReportRepository,
     private readonly branches: BranchesService,
     private readonly audit: AuditService,
   ) {}
@@ -246,6 +253,12 @@ export class CashbookService {
       createdBy: caller.userId,
     };
     await this.db.transaction(async (tx) => {
+      await this.ledger.codeVoucher(tx, {
+        id: input.id,
+        branchId: caller.branchId,
+        kind: input.kind,
+        provisionalCode: null,
+      });
       if (input.kind === 'transfer' && target) {
         await this.ledger.post(tx, {
           ...base,
@@ -446,6 +459,7 @@ export class CashbookService {
 
   private async withReversals(rows: readonly CashEntryRow[]): Promise<CashEntry[]> {
     const reversed = await this.reversedIds(rows.map((row) => row.id));
-    return rows.map((row) => toEntry(row, reversed));
+    const codes = await this.reports.documentCodes(rows);
+    return rows.map((row) => toEntry(row, reversed, codes));
   }
 }

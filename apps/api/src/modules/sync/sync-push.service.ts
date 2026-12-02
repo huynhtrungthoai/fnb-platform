@@ -11,6 +11,7 @@ import { REDIS } from '../../redis/redis.module.js';
 import { PermissionGate } from '../approvals/permission-gate.js';
 import { CashDrawerService } from '../cash/cash-drawer.service.js';
 import { CashSessionsService } from '../cash/cash-sessions.service.js';
+import { devices } from '../devices/schema.js';
 import { OrderAdjustmentsService } from '../orders/order-adjustments.service.js';
 import { OrderPrintsService } from '../orders/order-prints.service.js';
 import { OrdersService } from '../orders/orders.service.js';
@@ -35,6 +36,8 @@ import type { Redis } from 'ioredis';
 export interface PushingDevice {
   deviceId: string;
   branchId: string;
+  /** Its code, for the provisional codes it showed (M3-41); read from the database when absent. */
+  deviceCode?: string;
 }
 
 /** A device clock this far ahead of the server marks its commands (04 "Giờ của thiết bị"). */
@@ -61,6 +64,8 @@ interface Applied {
   outcome: SyncOutcome;
   errorCode: string | null;
   flags: string[];
+  /** Code of the document the command made (M3-41). */
+  documentCode?: string | null;
 }
 
 /**
@@ -115,9 +120,13 @@ export class SyncPushService {
   }
 
   private async pushLocked(
-    device: PushingDevice,
+    pushing: PushingDevice,
     commands: readonly SyncCommand[],
   ): Promise<SyncPushResult> {
+    const device: PushingDevice = {
+      ...pushing,
+      deviceCode: pushing.deviceCode ?? (await this.deviceCode(pushing.deviceId)),
+    };
     let contiguous = await this.contiguousSeq(device.deviceId);
     const answered = new Set(
       (
@@ -181,6 +190,7 @@ export class SyncPushService {
         id: command.id,
         outcome: applied.outcome,
         errorCode: applied.errorCode,
+        documentCode: applied.documentCode ?? null,
       });
       if (applied.outcome !== 'retry') {
         answered.add(command.seq);
@@ -236,6 +246,7 @@ export class SyncPushService {
       receivedAt,
       flags: [],
       ...(payload.approval ? { offlineApproval: payload.approval } : {}),
+      ...(device.deviceCode ? { source: { deviceCode: device.deviceCode, seq: command.seq } } : {}),
     };
     if (occurredAt.getTime() - receivedAt.getTime() > CLOCK_SKEW_MS) {
       context.flags.push('SYNC_CLOCK_SKEW');
@@ -258,6 +269,7 @@ export class SyncPushService {
       outcome: flags.length > 0 ? 'flagged' : 'accepted',
       errorCode: flags[0] ?? null,
       flags,
+      documentCode: context.documentCode ?? null,
     };
   }
 
@@ -374,6 +386,7 @@ export class SyncPushService {
       outcome: applied.outcome,
       errorCode: applied.errorCode,
       flags: applied.flags,
+      documentCode: applied.documentCode ?? null,
     };
     await this.db
       .insert(syncCommands)
@@ -384,6 +397,7 @@ export class SyncPushService {
           outcome: applied.outcome,
           errorCode: applied.errorCode,
           flags: applied.flags,
+          documentCode: applied.documentCode ?? null,
           receivedAt: new Date(),
           updatedAt: new Date(),
         },
@@ -396,10 +410,19 @@ export class SyncPushService {
         id: syncCommands.id,
         outcome: syncCommands.outcome,
         errorCode: syncCommands.errorCode,
+        documentCode: syncCommands.documentCode,
       })
       .from(syncCommands)
       .where(eq(syncCommands.id, id));
     return row ?? null;
+  }
+
+  private async deviceCode(deviceId: string): Promise<string | undefined> {
+    const [row] = await this.db
+      .select({ code: devices.code })
+      .from(devices)
+      .where(eq(devices.id, deviceId));
+    return row?.code;
   }
 
   private async contiguousSeq(deviceId: string): Promise<number> {

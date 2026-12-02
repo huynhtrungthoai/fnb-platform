@@ -7,6 +7,7 @@ export * from './cash-sessions.js';
 export * from './cashbook.js';
 export * from './catalog/index.js';
 export * from './devices.js';
+export * from './document-codes.js';
 export * from './errors.js';
 export * from './health.js';
 export * from './locale.js';

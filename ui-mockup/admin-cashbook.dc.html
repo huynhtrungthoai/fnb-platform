@@ -216,13 +216,13 @@ class Component extends DCLogic {
     }));
     const tagStyle = (t) => 'display: inline-flex; margin-top: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 700; align-items: center; ' + tone(t);
     const D = [
-      ['09:05', 'CQ-0041', 'Nhận tiền rút từ két POS-Q1-01 (ca chiều 25/11)', 'Chuyển quỹ', '500.000 ₫', '', '18.950.000 ₫', 'Trần Minh · tự động khi đóng ca'],
-      ['10:20', 'PC-0033', 'Mua đá viên và ly giấy', 'Mua nguyên liệu lẻ', '', '350.000 ₫', '18.600.000 ₫', 'Lê Hà', 'reversed'],
-      ['10:24', 'DC-0002', 'Đảo phiếu PC-0033: nhập sai số tiền', 'Bút toán đảo', '350.000 ₫', '', '18.950.000 ₫', 'Lê Hà · duyệt bởi Chủ quán', 'reversal'],
-      ['10:25', 'PC-0034', 'Mua đá viên và ly giấy', 'Mua nguyên liệu lẻ', '', '280.000 ₫', '18.670.000 ₫', 'Lê Hà'],
-      ['14:00', 'PC-0035', 'Tiền điện tháng 11', 'Tiền điện nước', '', '1.700.000 ₫', '16.970.000 ₫', 'Lê Hà · có ảnh chứng từ'],
-      ['15:10', 'PT-0012', 'Thu tiền thanh lý thùng carton', 'Thu khác', '120.000 ₫', '', '17.090.000 ₫', 'Lê Hà'],
-      ['16:30', 'CQ-0042', 'Nhận tiền rút từ két POS-Q1-01 (ca sáng 26/11)', 'Chuyển quỹ', '1.780.000 ₫', '', '18.870.000 ₫', 'Nguyễn Lan · nộp/rút trong ca']
+      ['09:05', 'CQ-Q1-0041', 'Nhận tiền rút từ két POS-Q1-01 (ca chiều 25/11)', 'Chuyển quỹ', '500.000 ₫', '', '18.950.000 ₫', 'Trần Minh · tự động khi đóng ca'],
+      ['10:20', 'PC-Q1-0033', 'Mua đá viên và ly giấy', 'Mua nguyên liệu lẻ', '', '350.000 ₫', '18.600.000 ₫', 'Lê Hà', 'reversed'],
+      ['10:24', 'PC-Q1-0033', 'Đảo phiếu PC-Q1-0033: nhập sai số tiền', 'Bút toán đảo', '350.000 ₫', '', '18.950.000 ₫', 'Lê Hà · duyệt bởi Chủ quán', 'reversal'],
+      ['10:25', 'PC-Q1-0034', 'Mua đá viên và ly giấy', 'Mua nguyên liệu lẻ', '', '280.000 ₫', '18.670.000 ₫', 'Lê Hà'],
+      ['14:00', 'PC-Q1-0035', 'Tiền điện tháng 11', 'Tiền điện nước', '', '1.700.000 ₫', '16.970.000 ₫', 'Lê Hà · có ảnh chứng từ'],
+      ['15:10', 'PT-Q1-0012', 'Thu tiền thanh lý thùng carton', 'Thu khác', '120.000 ₫', '', '17.090.000 ₫', 'Lê Hà'],
+      ['16:30', 'CQ-Q1-0042', 'Nhận tiền rút từ két POS-Q1-01 (ca sáng 26/11)', 'Chuyển quỹ', '1.780.000 ₫', '', '18.870.000 ₫', 'Nguyễn Lan · nộp/rút trong ca']
     ];
     const entries = D.map(([time, doc, desc, kind, inc, out, balance, by, flag]) => ({
       time, doc, desc, kind, inc, out, balance, by,

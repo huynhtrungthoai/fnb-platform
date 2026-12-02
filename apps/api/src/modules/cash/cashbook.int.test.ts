@@ -135,6 +135,51 @@ describe('cash book', () => {
       ['transfer_out', false],
       ['reversal', false],
     ]);
+    // M3-41: each voucher has a code of its kind from the branch counter; a reversal line shows
+    // the code of the voucher it cancels.
+    expect(data.entries.map((line) => line.documentCode)).toEqual([
+      'PT-Q1-0001',
+      'PC-Q1-0001',
+      'CQ-Q1-0001',
+      'PC-Q1-0001',
+    ]);
+    const second = await voucher({ accountId: safe.id, categoryId: income.id }).expect(201);
+    expect(apiSuccessSchema(cashEntrySchema.array()).parse(second.body).data[0]).toMatchObject({
+      documentCode: 'PT-Q1-0002',
+    });
+  });
+
+  it('numbers vouchers per branch, one at a time under concurrent requests', async () => {
+    const other = await createBranch(test, 'Q2');
+    const otherManager = await signInAs(test, 'manager', other);
+    const safe = await account('safe', 'Két chính');
+    const income = await category('income', 'Thu khác');
+    const responses = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        voucher({ accountId: safe.id, categoryId: income.id }).expect(201),
+      ),
+    );
+    const codes = responses
+      .map((response) => apiSuccessSchema(cashEntrySchema.array()).parse(response.body).data[0])
+      .map((line) => line?.documentCode)
+      .sort();
+    expect(codes).toEqual([1, 2, 3, 4, 5, 6].map((n) => `PT-Q1-000${String(n)}`));
+
+    const otherSafe = await test.http
+      .post('/cash-accounts')
+      .set(accountant.headers(other))
+      .send({ kind: 'safe', name: 'Két chính' })
+      .expect(201);
+    const otherId = apiSuccessSchema(cashAccountSchema).parse(otherSafe.body).data.id;
+    const first = await voucher(
+      { accountId: otherId, categoryId: income.id, kind: 'receipt' },
+      otherManager,
+    )
+      .set(otherManager.headers(other))
+      .expect(201);
+    expect(apiSuccessSchema(cashEntrySchema.array()).parse(first.body).data[0]).toMatchObject({
+      documentCode: 'PT-Q2-0001',
+    });
   });
 
   it('checks the category and the fund of a voucher', async () => {

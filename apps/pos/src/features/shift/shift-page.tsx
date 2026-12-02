@@ -21,6 +21,7 @@ import {
 } from '@fnb/ui-pos';
 
 import { useStore } from '../../lib/store';
+import { DocumentCode } from '../../shared-components/document-code';
 import { useApproval } from '../approval/use-approval';
 import { deviceStore } from '../device/device-store';
 import { DEFAULT_PAPER, methodName } from '../printing/documents';
@@ -30,6 +31,7 @@ import { printOnReceiptPrinter } from '../printing/printing';
 import { parkedStore, loadParked } from '../sale/parked-drafts';
 import { sessionStore } from '../session/session-store';
 import { PosScreen } from '../shell/pos-screen';
+import { isFinalCode } from '../sync/document-codes';
 import { snapshotStore } from '../sync/snapshot-store';
 import {
   carryOverOrders,
@@ -224,6 +226,9 @@ export function ShiftPage() {
         <section className="flex flex-1 flex-col gap-4">
           <div>
             <h1 className="text-2xl font-bold">{t('shift.title')}</h1>
+            {shift.code ? (
+              <DocumentCode code={shift.code} isProvisional={!isFinalCode(shift.code)} />
+            ) : null}
             <p className="text-text-muted">
               {t('shift.openedBy', {
                 name: shift.openedByName !== '' ? shift.openedByName : (session?.fullName ?? ''),

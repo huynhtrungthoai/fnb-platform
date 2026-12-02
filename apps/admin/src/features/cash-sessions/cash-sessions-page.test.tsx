@@ -10,6 +10,8 @@ import type { CashSessionListItem } from '@fnb/contract';
 
 const SESSION: CashSessionListItem = {
   id: '01930000-0000-7000-8000-0000000000f1',
+  code: 'CA-Q1-0005',
+  provisionalCode: null,
   branchId: '01930000-0000-7000-8000-0000000000b1',
   deviceId: '01930000-0000-7000-8000-0000000000d1',
   cashAccountId: '01930000-0000-7000-8000-0000000000a1',
@@ -81,6 +83,8 @@ describe('CashSessionsPage (CASH-09)', () => {
       { handler: api, permissions: ['cash.approve_session', 'cash.view_expected'] },
     );
     expect(await screen.findByText(/Thối nhầm/)).toBeTruthy();
+    // M3-41: the session is named by its code in the list and the panel.
+    expect(screen.getAllByText('CA-Q1-0005').length).toBeGreaterThan(0);
     const user = userEvent.setup();
     await user.type(screen.getByLabelText('Ghi chú duyệt'), 'Đã nhắc thu ngân');
     await user.click(screen.getByRole('button', { name: 'Duyệt và khoá ca' }));

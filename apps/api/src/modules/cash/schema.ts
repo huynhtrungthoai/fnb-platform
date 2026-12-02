@@ -31,6 +31,7 @@ import type {
   CashCategoryKind,
   CashEntryKind,
   CashSessionStatus,
+  DocumentKind,
 } from '@fnb/contract';
 
 /**
@@ -101,6 +102,10 @@ export const cashSessions = pgTable(
     id: primaryId(),
     ...timestamps(),
     branchId: branchId().references(() => branches.id),
+    /** `CA-<branch code>-<number>` from the branch counter (M3-41); given when the open arrives. */
+    code: text('code').notNull().unique(),
+    /** `CA-<device code>-<seq>` the device showed until it synced; null when opened online. */
+    provisionalCode: text('provisional_code'),
     deviceId: uuid('device_id')
       .notNull()
       .references(() => devices.id),
@@ -201,5 +206,33 @@ export const cashEntries = pgTable(
     index('cash_entries_voucher_idx').on(table.voucherId),
     uniqueIndex('cash_entries_reverses_unique').on(table.reversesEntryId),
     check('cash_entries_amount_not_zero', sql`${table.amount} <> 0`),
+  ],
+);
+
+/**
+ * The code of each voucher of the cash book (M3-41, D-58): receipts, payments and transfers
+ * written on Admin, pay-ins and pay-outs of a session. `id` is the `voucher_id` of its lines,
+ * so reversal lines show the code of the voucher they cancel. Sales and refunds are not here:
+ * their lines show the invoice number or the refund code.
+ */
+export const cashVouchers = pgTable(
+  'cash_vouchers',
+  {
+    id: primaryId(),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
+    branchId: branchId().references(() => branches.id),
+    kind: text('kind')
+      .$type<Extract<DocumentKind, 'receipt' | 'payment' | 'transfer' | 'pay_in' | 'pay_out'>>()
+      .notNull(),
+    code: text('code').notNull().unique(),
+    /** Code the device printed before it synced (pay-ins and pay-outs made offline). */
+    provisionalCode: text('provisional_code'),
+  },
+  (table) => [
+    index('cash_vouchers_branch_idx').on(table.branchId),
+    check(
+      'cash_vouchers_kind',
+      sql`${table.kind} in ('receipt', 'payment', 'transfer', 'pay_in', 'pay_out')`,
+    ),
   ],
 );

@@ -142,6 +142,11 @@ export const cashEntrySchema = z.object({
   categoryId: z.uuid().nullable(),
   amount: z.number().int(),
   voucherId: z.uuid(),
+  /**
+   * Code of the document the line belongs to (M3-41): the voucher (`PT`, `PC`, `CQ`, `NT`,
+   * `RT`), the refund (`HT`) or the invoice number of the order for a sale or a tip.
+   */
+  documentCode: z.string().nullable(),
   sourceType: z.string().nullable(),
   sourceId: z.uuid().nullable(),
   counterparty: z.string().nullable(),

@@ -63,7 +63,7 @@ Tạo ở M3-07, module `payments` (`apps/api/src/modules/payments/schema.ts`). 
 | (không có bảng) `payment_methods` | Danh mục phương thức cố định trong contract: `paymentMethodSchema` (`cash`, `qr`, `bank_transfer`, `card`, `ewallet`, `other`) |
 | `branch_payment_methods` | (`branch_id`, `method`): `is_enabled`, `cash_account_id` (quỹ ghi sổ). Không có dòng = bật và ghi vào quỹ mặc định; Admin sửa ở M3-29 (`GET /payment-methods`, `PUT /payment-methods/:method` với `payment.manage_methods`, DN, N: `{ isEnabled, cashAccountId }`; tiền mặt luôn vào két nên không nhận quỹ; quỹ phải là két chính hoặc ngân hàng của chi nhánh; audit `payment_method.update`; POS nhận qua snapshot) |
 | `payments` | id do POS sinh, `order_id`, `device_id`, `cash_session_id`, `method`, `amount` (> 0, phần tính vào đơn), `tendered`, `change_amount`, `tip_amount`, `rounding_amount`, `reference`, `is_unreconciled` (chuyển khoản ghi tay), `is_offline`, `business_date` |
-| `refunds` | `order_id`, `method`, `amount`, `is_full`, `reason` (+ `reason_id`), `return_to_stock`, `approved_by`, `cash_session_id`, `is_offline` |
+| `refunds` | `code` (`HT-<mã chi nhánh>-<số>`, M3-41) và `provisional_code` (mã tạm máy đã in), `order_id`, `method`, `amount`, `is_full`, `reason` (+ `reason_id`), `return_to_stock`, `approved_by`, `cash_session_id`, `is_offline` |
 | `refund_items` | món và số lượng của lần hoàn một phần, số tiền từng dòng |
 
 ## API thanh toán (M3-10 →)
@@ -75,7 +75,7 @@ Module `apps/api/src/modules/payments`; số tiền của đơn đổi qua `Orde
 | `POST /orders/:id/payments` | `payment.take` | Body `createPaymentSchema`: `id` do POS sinh (gửi lại không tính hai lần), `method`, `amount` (> 0, ≤ số còn phải trả: `409 PAYMENT_EXCEEDS_DUE`), `tendered` (chỉ tiền mặt; `400 CASH_TENDERED_TOO_LOW` khi < `amount + tipAmount`; tiền thừa = `tendered − amount − tip`), `tipAmount` (PAY-05), `reference`. Trả lại đơn |
 | `GET /orders/:id/payments` | `order.view` | Các lần thanh toán của đơn |
 | `POST /orders/:id/refunds` | `order.refund` | M3-11. Body `createRefundSchema`: `id` do POS sinh, `items` (`null` = hoàn hết số đã thu còn lại, kể cả phụ thu; danh sách `{ itemId, quantity }` = hoàn một phần), `reason` (+ `reasonId`), `returnToStock`, `method` (GĐ 1 chỉ `cash`). Trả lại đơn |
-| `GET /orders/:id/refunds` | `order.view` | Các lần hoàn của đơn, kèm dòng |
+| `GET /orders/:id/refunds` | `order.view` | Các lần hoàn của đơn, kèm dòng, mã `HT-…` và mã tạm (M3-41) |
 
 | Quy tắc | Chi tiết |
 |---|---|

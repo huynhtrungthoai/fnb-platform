@@ -2,6 +2,8 @@ import { uuidv7 } from '@fnb/utils';
 
 import { db } from '../../lib/db';
 import { listLocalOrders } from '../payment/order-history';
+import { provisionalCode } from '../sync/document-codes';
+import { snapshotStore } from '../sync/snapshot-store';
 import { syncEngine } from '../sync/sync-engine';
 import { saveShift } from './shift-store';
 
@@ -27,15 +29,31 @@ interface ActionContext {
   engine?: SyncEngine;
   database?: PosDatabase;
   now?: Date;
+  /** Code of this device, for provisional codes (M3-41); read from the snapshot by default. */
+  deviceCode?: string | null;
 }
+
+const deviceCodeOf = (context: ActionContext): string | null =>
+  context.deviceCode === undefined
+    ? (snapshotStore.get()?.device.code ?? null)
+    : context.deviceCode;
 
 /** Opens a shift on the device with the counted float (CASH-01); works offline. */
 export async function openShiftOnDevice(
   openingFloat: number,
-  { session, engine = syncEngine, database = db, now = new Date() }: ActionContext,
+  context: ActionContext,
 ): Promise<LocalShift> {
+  const { session, engine = syncEngine, database = db, now = new Date() } = context;
+  const id = uuidv7();
+  const entry = await engine.enqueue(
+    'cash_session.open',
+    id,
+    { id, openingFloat, actorUserId: session.userId, approval: null },
+    { deferPush: true },
+  );
   const shift: LocalShift = {
-    id: uuidv7(),
+    id,
+    code: provisionalCode('cash_session', deviceCodeOf(context), entry.seq),
     status: 'open',
     openedAt: now.toISOString(),
     openedBy: session.userId,
@@ -46,13 +64,8 @@ export async function openShiftOnDevice(
     countedAmount: null,
     note: null,
   };
-  await engine.enqueue('cash_session.open', shift.id, {
-    id: shift.id,
-    openingFloat,
-    actorUserId: session.userId,
-    approval: null,
-  });
   await saveShift(shift, database);
+  void engine.push();
   return shift;
 }
 
@@ -65,27 +78,40 @@ export async function recordMovement(
     reason: string;
     approverUserId: string | null;
   },
-  { session, engine = syncEngine, database = db, now = new Date() }: ActionContext,
+  context: ActionContext,
 ): Promise<LocalShift> {
+  const { session, engine = syncEngine, database = db, now = new Date() } = context;
   const id = uuidv7();
-  await engine.enqueue('cash_session.movement', shift.id, {
-    id,
-    kind: movement.kind,
-    amount: movement.amount,
-    reason: movement.reason,
-    actorUserId: session.userId,
-    approval: movement.approverUserId
-      ? { approverUserId: movement.approverUserId, reason: movement.reason }
-      : null,
-  });
+  const entry = await engine.enqueue(
+    'cash_session.movement',
+    shift.id,
+    {
+      id,
+      kind: movement.kind,
+      amount: movement.amount,
+      reason: movement.reason,
+      actorUserId: session.userId,
+      approval: movement.approverUserId
+        ? { approverUserId: movement.approverUserId, reason: movement.reason }
+        : null,
+    },
+    { deferPush: true },
+  );
   const next: LocalShift = {
     ...shift,
     movements: [
       ...shift.movements,
-      { id, ...movement, at: now.toISOString(), byName: session.fullName },
+      {
+        id,
+        ...movement,
+        at: now.toISOString(),
+        byName: session.fullName,
+        code: provisionalCode(movement.kind, deviceCodeOf(context), entry.seq),
+      },
     ],
   };
   await saveShift(next, database);
+  void engine.push();
   return next;
 }
 

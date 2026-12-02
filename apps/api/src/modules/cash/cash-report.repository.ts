@@ -5,7 +5,7 @@ import { DB } from '../../db/database.js';
 import { orders } from '../orders/schema.js';
 import { payments, refunds } from '../payments/schema.js';
 import { deviceSyncStates } from '../sync/schema.js';
-import { cashEntries, cashSessionCounts } from './schema.js';
+import { cashEntries, cashSessionCounts, cashVouchers } from './schema.js';
 
 import type { Database, Executor } from '../../db/database.js';
 import type { PaymentMethod } from '@fnb/contract';
@@ -36,6 +36,64 @@ export const UNPAID_STATUSES = ['unpaid', 'partially_paid'] as const;
 @Injectable()
 export class CashReportRepository {
   constructor(@Inject(DB) private readonly db: Database) {}
+
+  /**
+   * Code of the document of each cash book line (M3-41), by line id: the voucher's code, the
+   * refund's code, or the invoice number of the order a sale or tip was paid for.
+   */
+  async documentCodes(
+    lines: readonly {
+      id: string;
+      voucherId: string;
+      sourceType: string | null;
+      sourceId: string | null;
+    }[],
+    executor: Executor = this.db,
+  ): Promise<Map<string, string>> {
+    const ids = (type: string) => [
+      ...new Set(
+        lines.flatMap((line) => (line.sourceType === type && line.sourceId ? [line.sourceId] : [])),
+      ),
+    ];
+    const voucherIds = [...new Set(lines.map((line) => line.voucherId))];
+    const refundIds = ids('refund');
+    const paymentIds = ids('payment');
+    const vouchers =
+      voucherIds.length === 0
+        ? []
+        : await executor
+            .select({ id: cashVouchers.id, code: cashVouchers.code })
+            .from(cashVouchers)
+            .where(inArray(cashVouchers.id, voucherIds));
+    const refundRows =
+      refundIds.length === 0
+        ? []
+        : await executor
+            .select({ id: refunds.id, code: refunds.code })
+            .from(refunds)
+            .where(inArray(refunds.id, refundIds));
+    const paymentRows =
+      paymentIds.length === 0
+        ? []
+        : await executor
+            .select({ id: payments.id, code: orders.invoiceNumber })
+            .from(payments)
+            .innerJoin(orders, eq(orders.id, payments.orderId))
+            .where(inArray(payments.id, paymentIds));
+    const byVoucher = new Map(vouchers.map((row) => [row.id, row.code]));
+    const bySource = new Map(
+      [...refundRows, ...paymentRows].flatMap((row) => (row.code ? [[row.id, row.code]] : [])),
+    );
+    const result = new Map<string, string>();
+    for (const line of lines) {
+      const code =
+        byVoucher.get(line.voucherId) ?? (line.sourceId ? bySource.get(line.sourceId) : undefined);
+      if (code) {
+        result.set(line.id, code);
+      }
+    }
+    return result;
+  }
 
   async figures(sessionId: string, executor: Executor = this.db): Promise<SessionFigures> {
     const methodRows = await executor

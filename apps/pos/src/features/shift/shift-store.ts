@@ -15,6 +15,8 @@ export const shiftMovementSchema = z.object({
   at: z.string(),
   byName: z.string(),
   approverUserId: z.string().nullable(),
+  /** `NT-…`/`RT-…`: provisional until the server answers its code (M3-41). */
+  code: z.string().nullable().default(null),
 });
 
 /** A pay-in or pay-out. */
@@ -26,6 +28,8 @@ export type ShiftMovement = z.infer<typeof shiftMovementSchema>;
  */
 export const localShiftSchema = z.object({
   id: z.string(),
+  /** `CA-…`: provisional until the server answers its code (M3-41). */
+  code: z.string().nullable().default(null),
   status: z.enum(['open', 'closed']),
   openedAt: z.string(),
   openedBy: z.string(),
@@ -70,15 +74,21 @@ export async function adoptShiftFromSnapshot(
 ): Promise<void> {
   const id = snapshot?.cashSessionId ?? null;
   const current = shiftStore.get();
-  if (id === null || (current?.id === id && current.status === 'open')) {
+  if (id === null) {
     return;
   }
   if (current?.id === id) {
+    // The snapshot also brings the code of a session opened offline (M3-41).
+    const code = snapshot?.cashSessionCode ?? null;
+    if (code !== null && current.code !== code) {
+      await saveShift({ ...current, code }, database);
+    }
     return;
   }
   await saveShift(
     {
       id,
+      code: snapshot?.cashSessionCode ?? null,
       status: 'open',
       openedAt: snapshot?.generatedAt ?? new Date().toISOString(),
       openedBy: '',
@@ -96,4 +106,37 @@ export async function adoptShiftFromSnapshot(
 /** The session money can be taken in, or null (12: "Phải có ca thu ngân đang mở"). */
 export function openShift(shift: LocalShift | null): LocalShift | null {
   return shift?.status === 'open' ? shift : null;
+}
+
+/** Gives the session its code once the server answers it (M3-41). */
+export async function setShiftCode(
+  id: string,
+  code: string,
+  database: PosDatabase = db,
+): Promise<void> {
+  const shift = await loadShift(database);
+  if (shift?.id === id && shift.code !== code) {
+    await saveShift({ ...shift, code }, database);
+  }
+}
+
+/** Gives a pay-in or pay-out its code once the server answers it (M3-41). */
+export async function setMovementCode(
+  movementId: string,
+  code: string,
+  database: PosDatabase = db,
+): Promise<void> {
+  const shift = await loadShift(database);
+  if (!shift?.movements.some((movement) => movement.id === movementId)) {
+    return;
+  }
+  await saveShift(
+    {
+      ...shift,
+      movements: shift.movements.map((movement) =>
+        movement.id === movementId ? { ...movement, code } : movement,
+      ),
+    },
+    database,
+  );
 }

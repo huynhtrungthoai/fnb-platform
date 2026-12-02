@@ -43,6 +43,11 @@ export const syncCommandResultSchema = z.object({
   outcome: syncOutcomeSchema,
   /** Error code of `flagged`, `rejected` and `retry`. */
   errorCode: z.string().nullable(),
+  /**
+   * Code the server gave the document the command made (a refund, a session, a pay-in or
+   * pay-out; M3-41), so the device can replace its provisional one.
+   */
+  documentCode: z.string().nullish(),
 });
 
 /** Result of one command of a push. */

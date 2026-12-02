@@ -114,6 +114,10 @@ export type CreateRefundInput = z.input<typeof createRefundSchema>;
 /** A refund as stored. */
 export const refundSchema = z.object({
   id: z.uuid(),
+  /** `HT-<branch code>-<number>`, given by the server (M3-41). */
+  code: z.string(),
+  /** Code the device showed and printed before it synced (`HT-<device code>-<seq>`), or null. */
+  provisionalCode: z.string().nullable(),
   orderId: z.uuid(),
   cashSessionId: z.uuid().nullable(),
   method: paymentMethodSchema,

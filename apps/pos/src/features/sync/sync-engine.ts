@@ -9,6 +9,7 @@ import { createStore } from '../../lib/store';
 import { takeUnreportedPinFailures } from '../session/pin-failures';
 import { ensureInvoiceNumberAtLeast } from './counters';
 import { createDexieOutboxStorage } from './dexie-outbox-storage';
+import { applyDocumentCodes } from './document-codes';
 import { saveSnapshot, snapshotStore } from './snapshot-store';
 
 import type { PosDatabase } from '../../lib/db';
@@ -40,6 +41,11 @@ export type CommandPayload<T extends SyncCommandType> = z.input<(typeof SYNC_PAY
 export interface CommandVersions {
   catalogVersion?: number | null;
   calcVersion?: number | null;
+  /**
+   * Do not push at once: the caller first stores what the command made (with its provisional
+   * code) and pushes after, so the code the server answers always finds it (M3-41).
+   */
+  deferPush?: boolean;
 }
 
 export interface SyncEngineOptions {
@@ -95,7 +101,9 @@ export function createSyncEngine({
       calcVersion: versions.calcVersion ?? null,
     });
     await refreshStats();
-    void push();
+    if (!versions.deferPush) {
+      void push();
+    }
     return entry;
   }
 
@@ -135,6 +143,7 @@ export function createSyncEngine({
         const result = await client.sync.push(batch);
         reportRequest(null);
         await outbox.applyResults(ids, result.results);
+        await applyDocumentCodes(batch, result.results, database);
         state.set((current) => ({
           ...current,
           lastSyncedAt: now().toISOString(),

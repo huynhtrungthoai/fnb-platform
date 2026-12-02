@@ -2,13 +2,18 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, count, desc, eq, lte } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
-import { requireDevice, violation } from '../../common/commands/command-context.js';
+import {
+  provisionalCodeOf,
+  requireDevice,
+  violation,
+} from '../../common/commands/command-context.js';
 import { AppError, notFound } from '../../common/errors/app-error.js';
 import { Paginated, toLimitOffset } from '../../common/http/pagination.js';
 import { DB } from '../../db/database.js';
 import { PermissionGate } from '../approvals/permission-gate.js';
 import { AuditService } from '../audit/audit.service.js';
 import { BranchesService } from '../branches/branches.service.js';
+import { DocumentNumbersService } from '../branches/document-numbers.service.js';
 import { devices } from '../devices/schema.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { hasPermissionAt } from '../rbac/access.js';
@@ -46,6 +51,8 @@ const iso = (value: Date | null): string | null => value?.toISOString() ?? null;
 export function toCashSession(row: CashSessionRow, canSeeExpected: boolean): CashSession {
   return {
     id: row.id,
+    code: row.code,
+    provisionalCode: row.provisionalCode,
     branchId: row.branchId,
     deviceId: row.deviceId,
     cashAccountId: row.cashAccountId,
@@ -81,6 +88,7 @@ export class CashSessionsService {
     private readonly reports: CashReportRepository,
     private readonly orders: OrdersService,
     private readonly branches: BranchesService,
+    private readonly numbers: DocumentNumbersService,
     private readonly rbac: RbacService,
     private readonly gate: PermissionGate,
     private readonly audit: AuditService,
@@ -94,6 +102,7 @@ export class CashSessionsService {
       if (existing.deviceId !== deviceId) {
         throw new AppError('CONFLICT', 'Another session already has this id');
       }
+      context.documentCode = existing.code;
       return this.report(context, existing);
     }
     const device = await this.device(deviceId);
@@ -118,8 +127,12 @@ export class CashSessionsService {
     const settings = await this.branches.getSettings(context.branchId);
     await this.db.transaction(async (tx) => {
       const accountId = await this.drawerOf(tx, context.branchId, deviceId, device.code);
+      const { code } = await this.numbers.next(tx, context.branchId, 'cash_session');
+      context.documentCode = code;
       await tx.insert(cashSessions).values({
         id: input.id,
+        code,
+        provisionalCode: provisionalCodeOf(context, 'cash_session'),
         branchId: context.branchId,
         deviceId,
         cashAccountId: accountId,
@@ -132,7 +145,7 @@ export class CashSessionsService {
       });
       await this.orders.adoptCarriedOrders(tx, context, deviceId, input.id);
       await this.record(tx, context, 'cash_session.open', input.id, {
-        after: { openingFloat: input.openingFloat },
+        after: { code, openingFloat: input.openingFloat },
       });
     });
     return this.report(context, await this.requireSession(context, input.id));
@@ -154,7 +167,9 @@ export class CashSessionsService {
     input: CashMovement,
   ): Promise<CashSessionReport> {
     const [existing] = await this.db.select().from(cashEntries).where(eq(cashEntries.id, input.id));
-    if (!existing) {
+    if (existing) {
+      context.documentCode = (await this.ledger.voucherCode(existing.voucherId)) ?? undefined;
+    } else {
       await this.db.transaction(async (tx) => {
         const session = await this.requireOwnOpen(tx, context, sessionId);
         const gate = await this.gate.authorize(
@@ -164,8 +179,16 @@ export class CashSessionsService {
         );
         const settings = await this.branches.getSettings(context.branchId);
         const late = session.status === 'approved';
+        // The movement's id is its voucher id, so the code reads back from either.
+        context.documentCode = await this.ledger.codeVoucher(tx, {
+          id: input.id,
+          branchId: context.branchId,
+          kind: input.kind,
+          provisionalCode: provisionalCodeOf(context, input.kind),
+        });
         await this.ledger.post(tx, {
           id: input.id,
+          voucherId: input.id,
           branchId: context.branchId,
           cashAccountId: session.cashAccountId,
           cashSessionId: late ? null : session.id,
@@ -179,7 +202,12 @@ export class CashSessionsService {
           createdBy: context.actorUserId,
         });
         await this.record(tx, context, `cash_session.${input.kind}`, session.id, {
-          after: { movementId: input.id, amount: input.amount, reason: input.reason },
+          after: {
+            movementId: input.id,
+            code: context.documentCode,
+            amount: input.amount,
+            reason: input.reason,
+          },
           approverUserId: gate.approverUserId,
           approvalReason: gate.reason,
         });

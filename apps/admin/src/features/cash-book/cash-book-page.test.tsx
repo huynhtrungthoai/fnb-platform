@@ -32,6 +32,7 @@ const ENTRY = {
   categoryId: RENT.id,
   amount: -300_000,
   voucherId: '01930000-0000-7000-8000-0000000000e9',
+  documentCode: 'PC-Q1-0033',
   sourceType: null,
   sourceId: null,
   counterparty: 'EVN',
@@ -95,7 +96,9 @@ describe('CashBookPage (CASH-20 → 26)', () => {
     const table = await screen.findByRole('table', { name: 'Các dòng sổ quỹ' });
     expect((await within(table).findAllByText(/EVN/)).length).toBeGreaterThan(0);
     const user = userEvent.setup();
-    await user.click(within(table).getByRole('button', { name: /Huỷ phiếu/ }));
+    // M3-41: the voucher shows its code, not a shortened id.
+    expect(within(table).getByText('PC-Q1-0033')).toBeTruthy();
+    await user.click(within(table).getByRole('button', { name: 'Huỷ phiếu PC-Q1-0033' }));
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByRole('textbox'), 'Nhập nhầm số');
     await user.click(within(dialog).getByRole('button', { name: 'Huỷ phiếu' }));

@@ -7,3 +7,4 @@ Component nào dùng lại được cho cả POS lẫn KDS theo đúng tên chu�
 | Component     | File               | Việc                                                                                                  | Props                    |
 | ------------- | ------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------ |
 | `SettingsBar` | `settings-bar.tsx` | `LanguageSwitcher` và `ThemeSwitcher` đặt cạnh nhau, đọc ngôn ngữ và chế độ sáng/tối hiện tại của app | `onLocaleChange(locale)` |
+| `DocumentCode` | `document-code.tsx` | Mã ca, phiếu nộp/rút, phiếu hoàn (M3-41); gắn nhãn "Số tạm" khi còn là số của máy, chưa có số server cấp | `code`, `isProvisional` |

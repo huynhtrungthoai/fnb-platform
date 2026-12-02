@@ -79,7 +79,7 @@ Cây đầy đủ và ràng buộc import: [02-repo-setup.md](02-repo-setup.md) 
 | `auth` | Đăng nhập, refresh token, PIN, phiên thiết bị |
 | `rbac` | Quyền, nhóm quyền, hạn mức |
 | `approvals` | Duyệt tại chỗ bằng PIN (tách khỏi `rbac` vì cần kiểm tra PIN của `users`, mà `users` đã phụ thuộc `rbac`) |
-| `branches` | Chi nhánh, cấu hình chi nhánh |
+| `branches` | Chi nhánh, cấu hình chi nhánh, bộ đếm mã chứng từ theo chi nhánh (`document_counters`, `DocumentNumbersService`, M3-41) |
 | `users` | Nhân viên, gán chi nhánh, PIN và khoá tài khoản |
 | `devices` | Thiết bị POS, máy in, gắn máy in với thiết bị, mẫu in (18) |
 | `audit` | Nhật ký thao tác |
@@ -230,6 +230,7 @@ Loại lệnh và payload: `SYNC_PAYLOAD_SCHEMAS` trong `packages/contract/src/s
 | Một lần đẩy mỗi máy | Khoá Redis `sync:push:<deviceId>` (120 giây); lô thứ hai cùng lúc nhận `retry` `SYNC_BUSY` |
 | Sau mỗi lần đẩy | Lưu `contiguous_seq`; ca `syncing` có `last_seq` ≤ `contiguous_seq` chuyển `pending_approval` (14) |
 | PIN sai offline | `staff.pin_failed` `{ userId, count }` cộng vào bộ đếm khoá chung (`UserCredentialsService.recordOfflineFailures`) |
+| Mã chứng từ (M3-41, D-58) | Lệnh tạo chứng từ có mã (`cash_session.open`, `cash_session.movement`, `order.refund`) nhận mã do server cấp trong cùng transaction; kết quả của lệnh trả `documentCode`, lưu ở `sync_commands.document_code` để gửi lại trả đúng mã cũ. Server ghi kèm `provisional_code` = mã tạm máy đã hiện (`<tiền tố>-<mã máy>-<seq>`), dựng lại từ mã máy và `seq` của lệnh (`CommandContext.source`). Quy tắc mã ở 12 mục "Mã chứng từ" |
 
 ## Realtime
 

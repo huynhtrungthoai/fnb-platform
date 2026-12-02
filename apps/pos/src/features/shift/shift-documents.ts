@@ -25,6 +25,7 @@ export function shiftReportDocument(
   return buildShiftReportDocument(
     {
       store: storeInfo(options.snapshot),
+      sessionCode: shift.code,
       cashierName: options.cashierName,
       deviceName: options.deviceName,
       openedAt: shift.openedAt,
@@ -69,7 +70,7 @@ export function movementDocument(
     {
       kind: movement.kind,
       store: storeInfo(options.snapshot),
-      slipNumber: null,
+      slipNumber: movement.code,
       createdAt: movement.at,
       cashierName: movement.byName,
       deviceName: options.deviceName,

@@ -110,7 +110,9 @@ export function CashBookPage({ filters, onFiltersChange }: CashBookPageProps) {
       cell: (entry) => (
         <span className="flex flex-col items-start gap-1">
           <span>{t(`cashBook.entryKinds.${entry.kind}`)}</span>
-          <code className="text-text-muted text-xs">{entry.voucherId.slice(-8)}</code>
+          {entry.documentCode ? (
+            <code className="text-text-muted text-xs">{entry.documentCode}</code>
+          ) : null}
           {entry.isReversed ? <Badge icon="undo">{t('cashBook.reversed')}</Badge> : null}
           {entry.kind === 'reversal' ? (
             <Badge tone="info" icon="undo">
@@ -175,7 +177,7 @@ export function CashBookPage({ filters, onFiltersChange }: CashBookPageProps) {
               VOIDABLE.has(entry.kind) && !entry.isReversed ? (
                 <IconButton
                   icon="undo"
-                  label={t('cashBook.void.action', { id: entry.voucherId.slice(-8) })}
+                  label={t('cashBook.void.action', { id: entry.documentCode ?? '' })}
                   onClick={() => {
                     setVoiding(entry);
                   }}
@@ -350,7 +352,7 @@ export function CashBookPage({ filters, onFiltersChange }: CashBookPageProps) {
         <ConfirmDialog
           open
           tone="danger"
-          title={t('cashBook.void.title', { id: voiding.voucherId.slice(-8) })}
+          title={t('cashBook.void.title', { id: voiding.documentCode ?? '' })}
           description={t('cashBook.void.body')}
           confirmLabel={t('cashBook.void.confirm')}
           confirmIcon="undo"

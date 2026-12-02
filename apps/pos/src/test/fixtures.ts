@@ -298,6 +298,7 @@ export function makeSnapshot(patch: Partial<SyncSnapshot> = {}): SyncSnapshot {
     ],
     counters: { lastSeq: 0, lastInvoiceNumber: 0 },
     cashSessionId: null,
+    cashSessionCode: null,
     ...patch,
   };
 }

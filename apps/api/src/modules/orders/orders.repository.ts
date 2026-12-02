@@ -237,6 +237,10 @@ export class OrdersRepository {
         ilike(orders.invoiceNumber, pattern),
         ilike(sql`${orders.queueNumber}::text`, pattern),
         ilike(orders.customerPhone, pattern),
+        // M3-41: a refund code (or the provisional one on the slip) finds its order. Raw SQL
+        // because `refunds` belongs to the payments module, which depends on this one.
+        sql`exists (select 1 from refunds r where r.order_id = ${orders.id}
+          and (r.code ilike ${pattern} or r.provisional_code ilike ${pattern}))`,
       );
       if (search) conditions.push(search);
     }

@@ -8,6 +8,7 @@ import type { LocalShift } from './shift-store';
 const SHIFT: LocalShift = {
   id: 'shift-1',
   status: 'open',
+  code: null,
   openedAt: '2026-12-02T03:00:00.000Z',
   openedBy: 'cashier',
   openedByName: 'Nguyễn Lan',

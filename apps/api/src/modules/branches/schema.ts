@@ -5,11 +5,14 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   uuid,
 } from 'drizzle-orm/pg-core';
 
 import { standardColumns, timestamps } from '../../db/columns.js';
+
+import type { DocumentKind } from '@fnb/contract';
 
 /** Receipt header and footer of a branch. */
 export interface ReceiptInfo {
@@ -65,3 +68,21 @@ export const branchSettings = pgTable('branch_settings', {
   bankAccount: jsonb('bank_account').$type<BankAccount>(),
   ...timestamps(),
 });
+
+/**
+ * Running numbers of the documents of each branch (M3-41, D-58): receipts, payments, transfers,
+ * pay-ins, pay-outs, cashier sessions, refunds. The row is locked by the increment until the
+ * caller's transaction ends, so two documents never get the same number.
+ */
+export const documentCounters = pgTable(
+  'document_counters',
+  {
+    branchId: uuid('branch_id')
+      .notNull()
+      .references(() => branches.id),
+    kind: text('kind').$type<DocumentKind>().notNull(),
+    lastNumber: integer('last_number').notNull().default(0),
+    ...timestamps(),
+  },
+  (table) => [primaryKey({ columns: [table.branchId, table.kind] })],
+);

@@ -91,6 +91,7 @@ async function openSession(): Promise<{ sessionId: string; accountId: string }> 
   const [session] = await test.db
     .insert(cashSessions)
     .values({
+      code: `CA-T-${uuidv7()}`,
       branchId,
       deviceId,
       cashAccountId: accountId,
@@ -154,6 +155,7 @@ describe('cash', () => {
     expect(
       await failureCode(
         test.db.insert(cashSessions).values({
+          code: `CA-T-${uuidv7()}`,
           branchId,
           deviceId,
           cashAccountId: accountId,

@@ -74,7 +74,8 @@ export function CashSessionPanel({ session, onClose }: CashSessionPanelProps) {
       <div className="flex flex-col gap-4 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h2 className="text-text text-base font-semibold">{title}</h2>
+            <h2 className="text-text text-base font-semibold">{session.code}</h2>
+            <span className="text-text-muted text-sm">{title}</span>
             <span className="text-text-muted text-sm">
               {t('sessions.panelPeople', {
                 opened: session.openedByName ?? '—',

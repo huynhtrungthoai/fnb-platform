@@ -81,6 +81,8 @@ export const syncSnapshotSchema = z.object({
   }),
   /** Open cashier session of the device, if any. */
   cashSessionId: z.uuid().nullable(),
+  /** Its code (`CA-<branch code>-<number>`, M3-41). */
+  cashSessionCode: z.string().nullable().default(null),
 });
 
 /** Answer of `GET /sync/snapshot`. */

@@ -79,6 +79,10 @@ export type ApproveCashSession = z.infer<typeof approveCashSessionSchema>;
 /** A cashier session. Amounts of the close are null while it is open. */
 export const cashSessionSchema = z.object({
   id: z.uuid(),
+  /** `CA-<branch code>-<number>`, given by the server (M3-41). */
+  code: z.string(),
+  /** Code the device showed before it synced (`CA-<device code>-<seq>`), or null. */
+  provisionalCode: z.string().nullable(),
   branchId: z.uuid(),
   deviceId: z.uuid(),
   cashAccountId: z.uuid(),
