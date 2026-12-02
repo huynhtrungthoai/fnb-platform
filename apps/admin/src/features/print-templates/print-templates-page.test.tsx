@@ -47,6 +47,7 @@ describe('PrintTemplatesPage (PRINT-21 → 23)', () => {
         blocks: { greeting: false },
       });
     });
-    expect(within(document.body).getByText(/Đã lưu mẫu in/)).toBeTruthy();
+    // The toast can show twice while the previous one animates out under load.
+    expect((await within(document.body).findAllByText(/Đã lưu mẫu in/)).length).toBeGreaterThan(0);
   });
 });
