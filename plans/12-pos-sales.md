@@ -246,6 +246,31 @@ Package `packages/pos-core` (build ra `dist/` như `utils`), chỉ import `@fnb/
 | `outbox/*.test.ts` | Bộ test hợp đồng lưu trữ, thứ tự theo đơn qua nhiều lần thử lại khi các đơn đan xen |
 | `print/*.test.ts` | Snapshot K57/K80, tên rất dài, số tiền rất lớn, bill rỗng, song ngữ |
 
+## API đơn hàng (M3-08 →)
+
+Module `apps/api/src/modules/orders`. Mỗi thao tác chạy cùng một code cho request online và lệnh offline qua `/sync/push` (`CommandContext` ở `apps/api/src/common/commands/command-context.ts`): online thì lỗi dữ liệu bị từ chối; offline thì vẫn nhận, ghi mã lỗi vào `orders.flags` (và `sync_commands.flags`) để kiểm tra (RPT-34).
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `POST /orders` | `order.create` | Body `createOrderSchema`: `id` và `invoiceNumber` do POS sinh, `orderType`, `lines` (`orderLineSchema`), `note`, khách, `guestCount`, `surcharges`, `catalogVersion`, `calcVersion`, `clientTotal`. Cần phiên nhân viên trên thiết bị (`403 DEVICE_SESSION_REQUIRED`). Gửi lại cùng `id` và cùng số hoá đơn trả đơn đã lưu (idempotent); cùng `id` khác số: `409 CONFLICT` |
+| `PUT /orders/:id` | `order.create` | Thay toàn bộ giỏ của đơn `draft` + `unpaid` (`409 ORDER_NOT_EDITABLE`). Dòng giữ giảm giá theo `id`; dòng bị bỏ ra là huỷ món chưa gửi bếp (POS-20, không cần quyền) |
+| `GET /orders` | `order.view` | Lọc `businessDate`, `status`, `paymentStatus`, `orderType`, `cashSessionId`, `deviceId`, `search` (số hoá đơn, số thứ tự); phân trang (POS-40) |
+| `GET /orders/:id` | `order.view` | Đơn kèm dòng, tuỳ chọn, phụ thu |
+
+Server kiểm chứng (12 "Kiểm chứng ở server"):
+
+| Bước | Online | Offline |
+|---|---|---|
+| Dựng lại từng dòng từ snapshot thực đơn hiện tại (`buildOrderLine`) | Dòng của server thay dòng của máy (tên, giá lấy từ thực đơn). Dòng không dựng được: `400 ORDER_LINE_INVALID`, `issues` = `lines.<i>` + mã của `pos-core`. Dòng đã có trên đơn không bị chặn vì tạm hết | Giữ dòng của máy; lệch giá cờ `PRICE_MISMATCH`, dòng sai cờ `ORDER_LINE_INVALID` |
+| `calcVersion` khác `CALC_VERSION` | `409 CALC_VERSION_MISMATCH` | cờ cùng mã |
+| Tổng của server khác `clientTotal` | `409 ORDER_TOTAL_MISMATCH` (`params.total`, `params.catalogVersion`); POS tải lại thực đơn | Lưu `total` = số của máy, `computed_total` = số của server, cờ `ORDER_TOTAL_MISMATCH` |
+| `catalog_version` lưu | phiên bản server vừa dùng | phiên bản máy gửi |
+| Ngày kinh doanh | giờ server | `occurredAt` của lệnh |
+
+- Đơn chỉ tạo trên thiết bị POS đã đăng ký; số hoá đơn trùng: `409 INVOICE_NUMBER_TAKEN`.
+- Phí dịch vụ và VAT lấy từ `pricingSettingsFromBranch(branchSettings)`: chưa có cấu hình bật VAT, giá chưa gồm thuế, phí dịch vụ theo loại đơn nên dùng mặc định của `pos-core` (D-28; O-05 mặc định 0).
+- Mỗi thay đổi ghi `order_events` và phát `order.updated` `{ orderId }` cho room chi nhánh.
+
 ## Mã quyền
 
 `order.create`, `order.view`, `order.print_bill`, `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order`, `order.refund`, `order.reprint`, `order.open_drawer`.

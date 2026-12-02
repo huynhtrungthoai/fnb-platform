@@ -42,5 +42,6 @@ import { ProductsService } from './products.service.js';
     ProductsRepository,
     ProductsService,
   ],
+  exports: [MenuSnapshotService],
 })
 export class CatalogModule {}

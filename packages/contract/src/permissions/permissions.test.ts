@@ -94,7 +94,11 @@ describe('default groups', () => {
 
   it('gives the owner everything and the others what the declarations say', () => {
     expect(defaultPermissionsOf('owner')).toEqual(PERMISSION_CODES);
-    expect(defaultPermissionsOf('manager')).toEqual([
+    // Foundation and menu are pinned here; later modules pin theirs in their own test.
+    const LATER = ['order.', 'payment.', 'cash.', 'cashbook.'];
+    const early = (codes: PermissionCode[]) =>
+      codes.filter((code) => !LATER.some((prefix) => code.startsWith(prefix)));
+    expect(early(defaultPermissionsOf('manager'))).toEqual([
       'branch.view',
       'branch.settings',
       'user.view',
@@ -108,13 +112,23 @@ describe('default groups', () => {
       'menu.price',
       'menu.availability',
     ]);
-    expect(defaultPermissionsOf('accountant')).toEqual([
+    expect(early(defaultPermissionsOf('accountant'))).toEqual([
       'branch.view',
       'user.view',
       'audit.view',
       'menu.view',
     ]);
-    expect(defaultPermissionsOf('cashier')).toEqual(['menu.view', 'menu.availability']);
+    expect(early(defaultPermissionsOf('cashier'))).toEqual(['menu.view', 'menu.availability']);
+  });
+
+  it('gives the sales permissions to the groups of 06 section 4.3', () => {
+    const sales = (role: Parameters<typeof defaultPermissionsOf>[0]) =>
+      defaultPermissionsOf(role).filter((code) => code.startsWith('order.'));
+    expect(sales('manager')).toEqual(['order.create', 'order.view']);
+    expect(sales('cashier')).toEqual(['order.create', 'order.view']);
+    expect(sales('staff')).toEqual(['order.create', 'order.view']);
+    expect(sales('accountant')).toEqual(['order.view']);
+    expect(sales('kitchen')).toEqual([]);
   });
 
   it('gives every default group the permissions its own permissions require', () => {

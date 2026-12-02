@@ -1,0 +1,186 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, asc, count, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
+
+import { DB } from '../../db/database.js';
+import { orderEvents, orderItemModifiers, orderItems, orders, orderSurcharges } from './schema.js';
+
+import type { Database, Executor } from '../../db/database.js';
+import type { OrderListQuery } from '@fnb/contract';
+import type { SQL } from 'drizzle-orm';
+
+/** An order row. */
+export type OrderRow = typeof orders.$inferSelect;
+/** A line row. */
+export type OrderItemRow = typeof orderItems.$inferSelect;
+/** An option row of a line. */
+export type OrderItemModifierRow = typeof orderItemModifiers.$inferSelect;
+/** A surcharge row. */
+export type OrderSurchargeRow = typeof orderSurcharges.$inferSelect;
+
+/** An order with its lines, their options and its surcharges. */
+export interface OrderAggregate {
+  order: OrderRow;
+  items: (OrderItemRow & { modifiers: OrderItemModifierRow[] })[];
+  surcharges: OrderSurchargeRow[];
+}
+
+/** Values of a new order row. */
+export type NewOrderRow = typeof orders.$inferInsert;
+/** Values of a new line row. */
+export type NewOrderItemRow = typeof orderItems.$inferInsert;
+/** Values of a new option row. */
+export type NewOrderItemModifierRow = typeof orderItemModifiers.$inferInsert;
+/** Values of a new surcharge row. */
+export type NewOrderSurchargeRow = typeof orderSurcharges.$inferInsert;
+/** Values of a new history row. */
+export type NewOrderEventRow = typeof orderEvents.$inferInsert;
+
+const escapeLike = (value: string): string => value.replace(/[\\%_]/g, (char) => `\\${char}`);
+
+/** Queries on the order tables. Only the `orders` module writes them. */
+@Injectable()
+export class OrdersRepository {
+  constructor(@Inject(DB) private readonly db: Database) {}
+
+  /** The order row alone; `forUpdate` locks it until the transaction ends. */
+  async findRow(
+    id: string,
+    executor: Executor = this.db,
+    forUpdate = false,
+  ): Promise<OrderRow | undefined> {
+    const query = executor.select().from(orders).where(eq(orders.id, id));
+    const [row] = forUpdate ? await query.for('update') : await query;
+    return row;
+  }
+
+  /** The order with everything on it. */
+  async findAggregate(
+    id: string,
+    executor: Executor = this.db,
+    forUpdate = false,
+  ): Promise<OrderAggregate | undefined> {
+    const order = await this.findRow(id, executor, forUpdate);
+    if (!order) {
+      return undefined;
+    }
+    const items = await executor
+      .select()
+      .from(orderItems)
+      .where(eq(orderItems.orderId, id))
+      .orderBy(asc(orderItems.sortOrder));
+    const itemIds = items.map((item) => item.id);
+    const modifiers =
+      itemIds.length === 0
+        ? []
+        : await executor
+            .select()
+            .from(orderItemModifiers)
+            .where(inArray(orderItemModifiers.orderItemId, itemIds))
+            .orderBy(asc(orderItemModifiers.sortOrder));
+    const surcharges = await executor
+      .select()
+      .from(orderSurcharges)
+      .where(eq(orderSurcharges.orderId, id))
+      .orderBy(asc(orderSurcharges.sortOrder));
+    return {
+      order,
+      items: items.map((item) => ({
+        ...item,
+        modifiers: modifiers.filter((modifier) => modifier.orderItemId === item.id),
+      })),
+      surcharges,
+    };
+  }
+
+  async insertOrder(executor: Executor, values: NewOrderRow): Promise<void> {
+    await executor.insert(orders).values(values);
+  }
+
+  async updateOrder(executor: Executor, id: string, values: Partial<NewOrderRow>): Promise<void> {
+    await executor.update(orders).set(values).where(eq(orders.id, id));
+  }
+
+  /** Replaces every line of an order (only drafts are edited, so no line has a history yet). */
+  async replaceLines(
+    executor: Executor,
+    orderId: string,
+    items: readonly NewOrderItemRow[],
+    modifiers: readonly NewOrderItemModifierRow[],
+  ): Promise<void> {
+    await executor.delete(orderItems).where(eq(orderItems.orderId, orderId));
+    if (items.length > 0) {
+      await executor.insert(orderItems).values([...items]);
+    }
+    if (modifiers.length > 0) {
+      await executor.insert(orderItemModifiers).values([...modifiers]);
+    }
+  }
+
+  async replaceSurcharges(
+    executor: Executor,
+    orderId: string,
+    surcharges: readonly NewOrderSurchargeRow[],
+  ): Promise<void> {
+    await executor.delete(orderSurcharges).where(eq(orderSurcharges.orderId, orderId));
+    if (surcharges.length > 0) {
+      await executor.insert(orderSurcharges).values([...surcharges]);
+    }
+  }
+
+  async updateItem(
+    executor: Executor,
+    id: string,
+    values: Partial<NewOrderItemRow>,
+  ): Promise<void> {
+    await executor.update(orderItems).set(values).where(eq(orderItems.id, id));
+  }
+
+  async insertEvent(executor: Executor, values: NewOrderEventRow): Promise<void> {
+    await executor.insert(orderEvents).values(values);
+  }
+
+  /** History of an order, oldest first. */
+  events(orderId: string): Promise<(typeof orderEvents.$inferSelect)[]> {
+    return this.db
+      .select()
+      .from(orderEvents)
+      .where(eq(orderEvents.orderId, orderId))
+      .orderBy(asc(orderEvents.occurredAt), asc(orderEvents.id));
+  }
+
+  /** Orders of a branch, newest first (POS-40). */
+  async list(
+    branchId: string,
+    query: OrderListQuery,
+    limit: number,
+    offset: number,
+  ): Promise<{ rows: OrderRow[]; total: number }> {
+    const conditions: SQL[] = [eq(orders.branchId, branchId)];
+    if (query.businessDate) conditions.push(eq(orders.businessDate, query.businessDate));
+    if (query.status) conditions.push(eq(orders.status, query.status));
+    if (query.paymentStatus) conditions.push(eq(orders.paymentStatus, query.paymentStatus));
+    if (query.orderType) conditions.push(eq(orders.orderType, query.orderType));
+    if (query.cashSessionId) conditions.push(eq(orders.cashSessionId, query.cashSessionId));
+    if (query.deviceId) conditions.push(eq(orders.deviceId, query.deviceId));
+    if (query.search) {
+      const pattern = `%${escapeLike(query.search)}%`;
+      const search = or(
+        ilike(orders.invoiceNumber, pattern),
+        ilike(sql`${orders.queueNumber}::text`, pattern),
+      );
+      if (search) conditions.push(search);
+    }
+    const where = and(...conditions);
+    const [rows, totals] = await Promise.all([
+      this.db
+        .select()
+        .from(orders)
+        .where(where)
+        .orderBy(desc(orders.occurredAt), desc(orders.id))
+        .limit(limit)
+        .offset(offset),
+      this.db.select({ total: count() }).from(orders).where(where),
+    ]);
+    return { rows, total: totals[0]?.total ?? 0 };
+  }
+}

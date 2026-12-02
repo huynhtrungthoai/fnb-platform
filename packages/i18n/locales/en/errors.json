@@ -33,5 +33,12 @@
   "MEDIA_TOO_LARGE": "The image is too large. Choose one under 10 MB.",
   "CATEGORY_NOT_EMPTY": "This category still has products or sub-categories. Move or delete them first.",
   "SKU_TAKEN": "This product or variant code is already used by another product.",
-  "MODIFIER_GROUP_IN_USE": "This option group is still offered by products. Remove it from them first."
+  "MODIFIER_GROUP_IN_USE": "This option group is still offered by products. Remove it from them first.",
+  "DEVICE_SESSION_REQUIRED": "This can only be done on a registered POS device.",
+  "ORDER_LINE_INVALID": "Some items in the order are no longer valid (sold out, options changed or no price). Reload the menu and check the order.",
+  "ORDER_TOTAL_MISMATCH": "Prices on this device differ from the current ones. Reload the menu and check the order.",
+  "CALC_VERSION_MISMATCH": "The POS app needs an update to price orders correctly. Reload the app.",
+  "PRICE_MISMATCH": "Item prices on the device differ from the current menu.",
+  "ORDER_NOT_EDITABLE": "This order has been paid or voided and can no longer be changed.",
+  "INVOICE_NUMBER_TAKEN": "This invoice number is already used. Sync the device and try again."
 }

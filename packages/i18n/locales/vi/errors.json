@@ -33,5 +33,12 @@
   "MEDIA_TOO_LARGE": "Ảnh quá lớn. Chọn ảnh dưới 10 MB.",
   "CATEGORY_NOT_EMPTY": "Nhóm còn món hoặc nhóm con. Chuyển hoặc xoá chúng trước.",
   "SKU_TAKEN": "Mã món hoặc mã biến thể đã được dùng cho món khác.",
-  "MODIFIER_GROUP_IN_USE": "Nhóm tuỳ chọn đang được gán cho món. Bỏ nhóm khỏi các món đó trước."
+  "MODIFIER_GROUP_IN_USE": "Nhóm tuỳ chọn đang được gán cho món. Bỏ nhóm khỏi các món đó trước.",
+  "DEVICE_SESSION_REQUIRED": "Thao tác này chỉ làm được trên máy POS đã đăng ký.",
+  "ORDER_LINE_INVALID": "Có món trong đơn không còn hợp lệ (đã hết, đổi tuỳ chọn hoặc thiếu giá). Tải lại thực đơn rồi kiểm tra đơn.",
+  "ORDER_TOTAL_MISMATCH": "Giá trên máy khác với giá hiện tại. Tải lại thực đơn rồi kiểm tra đơn.",
+  "CALC_VERSION_MISMATCH": "Ứng dụng POS cần cập nhật để tính tiền đúng. Tải lại ứng dụng.",
+  "PRICE_MISMATCH": "Giá món trên máy khác với thực đơn hiện tại.",
+  "ORDER_NOT_EDITABLE": "Đơn đã thanh toán hoặc đã huỷ nên không sửa được.",
+  "INVOICE_NUMBER_TAKEN": "Số hoá đơn này đã được dùng. Đồng bộ lại máy rồi thử lại."
 }

@@ -34,12 +34,19 @@ export const permissionsChangedEventSchema = z.object({});
 export const catalogChangedEventSchema = z.object({ branchId: z.uuid().nullable() });
 
 /**
+ * `order.updated`: an order of the branch changed (created, edited, paid, refunded…). Screens
+ * showing it reload it (04, "Realtime").
+ */
+export const orderUpdatedEventSchema = z.object({ orderId: z.uuid() });
+
+/**
  * Every event the server pushes, with its payload. Events only say "something changed": the
  * client reloads the data through the API (04, "Realtime"). Later milestones add their events here.
  */
 export const REALTIME_EVENT_SCHEMAS = {
   'permissions.changed': permissionsChangedEventSchema,
   'catalog.changed': catalogChangedEventSchema,
+  'order.updated': orderUpdatedEventSchema,
 } as const;
 
 /** Name of a server event. */

@@ -1,7 +1,8 @@
 {
   "modules": {
     "foundation": "Nền tảng",
-    "menu": "Thực đơn"
+    "menu": "Thực đơn",
+    "sales": "Bán hàng"
   },
   "labels": {
     "sensitive": "Nhạy cảm",
@@ -80,6 +81,16 @@
       "availability": {
         "name": "Báo tạm hết",
         "description": "Đánh dấu món và tuỳ chọn tạm hết, mở bán lại."
+      }
+    },
+    "order": {
+      "create": {
+        "name": "Tạo đơn",
+        "description": "Tạo đơn, thêm và sửa món của đơn chưa thanh toán."
+      },
+      "view": {
+        "name": "Xem đơn",
+        "description": "Xem danh sách và chi tiết đơn của chi nhánh."
       }
     }
   }

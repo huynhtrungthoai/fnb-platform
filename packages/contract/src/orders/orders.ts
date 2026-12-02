@@ -1,0 +1,188 @@
+import { z } from 'zod';
+
+import { isoDateSchema } from '../branches.js';
+import { paginationQuerySchema } from '../pagination.js';
+import {
+  discountSchema,
+  ORDER_NOTE_MAX_LENGTH,
+  orderLineSchema,
+  orderNoteSchema,
+  orderTypeSchema,
+} from './order-lines.js';
+import { orderStatusSchema, paymentStatusSchema } from './order-status.js';
+import { surchargeSchema } from './pricing.js';
+
+/** Most lines on one order. */
+export const ORDER_MAX_LINES = 200;
+/** Most surcharges on one order. */
+export const ORDER_MAX_SURCHARGES = 20;
+
+/** A whole VND amount that may exceed one price (an order total). */
+export const moneyAmountSchema = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((value) => (value === null || value === undefined || value === '' ? null : value));
+
+/**
+ * What the POS sends for the editable part of an order (POS-01 → 08): the cart as the device
+ * priced it. Lines carry their snapshot; the server rebuilds them from the menu and recomputes
+ * the totals with `@fnb/pos-core` (12, "Kiểm chứng ở server"). Discounts are set through their
+ * own endpoints (M3-09); the `discount` of a line sent here is ignored.
+ */
+export const orderDraftSchema = z.object({
+  orderType: orderTypeSchema,
+  lines: z.array(orderLineSchema).max(ORDER_MAX_LINES),
+  note: orderNoteSchema.default(null),
+  customerName: optionalText(120),
+  /** POS-06: kept on the order in phase 1; the customer table comes in phase 3. */
+  customerPhone: optionalText(30),
+  deliveryAddress: optionalText(300),
+  /** POS-07. */
+  guestCount: z
+    .number()
+    .int()
+    .min(1)
+    .max(999)
+    .nullish()
+    .transform((value) => value ?? null),
+  surcharges: z.array(surchargeSchema).max(ORDER_MAX_SURCHARGES).default([]),
+  /** Menu version the device priced with. */
+  catalogVersion: z.number().int().min(0),
+  /** `CALC_VERSION` of the device's `pos-core`. */
+  calcVersion: z.number().int().min(1),
+  /** Total the device computed; online, a different server total refuses the change. */
+  clientTotal: moneyAmountSchema,
+});
+
+/** The editable part of an order. */
+export type OrderDraft = z.infer<typeof orderDraftSchema>;
+/** The editable part of an order before parsing. */
+export type OrderDraftInput = z.input<typeof orderDraftSchema>;
+
+/** Body of `POST /orders`. The POS makes the id (UUID v7) and the invoice number (SYNC-06). */
+export const createOrderSchema = orderDraftSchema.extend({
+  id: z.uuid(),
+  invoiceNumber: z.string().trim().min(1).max(40),
+});
+
+/** Body of `POST /orders`. */
+export type CreateOrder = z.infer<typeof createOrderSchema>;
+/** Body of `POST /orders` before parsing. */
+export type CreateOrderInput = z.input<typeof createOrderSchema>;
+
+/** Body of `PUT /orders/:id`: replaces the cart of a draft, unpaid order. */
+export const updateOrderSchema = orderDraftSchema;
+
+/** Body of `PUT /orders/:id`. */
+export type UpdateOrder = z.infer<typeof updateOrderSchema>;
+
+/** A line of a stored order: the sold line plus its money and refunds. */
+export const orderItemSchema = orderLineSchema.extend({
+  discountReason: z.string().nullable(),
+  sortOrder: z.number().int(),
+  gross: z.number().int(),
+  itemDiscount: z.number().int(),
+  /** What the customer pays for the line; the base of a partial refund (POS-23). */
+  lineTotal: z.number().int(),
+  refundedQuantity: z.number().int(),
+  refundedAmount: z.number().int(),
+  voidReason: z.string().nullable(),
+});
+
+/** A line of a stored order. */
+export type OrderItem = z.infer<typeof orderItemSchema>;
+
+/** A surcharge as stored, with its VAT. */
+export const orderSurchargeSchema = surchargeSchema.extend({ tax: z.number().int() });
+
+/** A stored order (12). */
+export const orderSchema = z.object({
+  id: z.uuid(),
+  branchId: z.uuid(),
+  deviceId: z.uuid().nullable(),
+  cashSessionId: z.uuid().nullable(),
+  invoiceNumber: z.string(),
+  /** Call number shown to the customer (POS-09); `queuePrefix` is set when issued offline. */
+  queueNumber: z.number().int().nullable(),
+  queuePrefix: z.string().nullable(),
+  orderType: orderTypeSchema,
+  status: orderStatusSchema,
+  paymentStatus: paymentStatusSchema,
+  businessDate: isoDateSchema,
+  occurredAt: z.iso.datetime(),
+  catalogVersion: z.number().int(),
+  calcVersion: z.number().int(),
+  customerName: z.string().nullable(),
+  customerPhone: z.string().nullable(),
+  deliveryAddress: z.string().nullable(),
+  guestCount: z.number().int().nullable(),
+  note: z.string().nullable(),
+  orderDiscount: discountSchema.nullable(),
+  orderDiscountReason: z.string().nullable(),
+  itemsGross: z.number().int(),
+  itemDiscount: z.number().int(),
+  subtotal: z.number().int(),
+  promotionDiscount: z.number().int(),
+  orderDiscountAmount: z.number().int(),
+  serviceCharge: z.number().int(),
+  surchargeTotal: z.number().int(),
+  taxTotal: z.number().int(),
+  taxes: z.array(
+    z.object({
+      ratePercent: z.number(),
+      taxableAmount: z.number().int(),
+      amount: z.number().int(),
+    }),
+  ),
+  /** What the customer owes. On a flagged offline order, the number the device printed. */
+  total: z.number().int(),
+  /** The server's own total; differs from `total` only on flagged offline orders. */
+  computedTotal: z.number().int(),
+  paidAmount: z.number().int(),
+  refundedAmount: z.number().int(),
+  tipAmount: z.number().int(),
+  roundingAmount: z.number().int(),
+  isOffline: z.boolean(),
+  /** Data problems of offline commands, for review (RPT-34). */
+  flags: z.array(z.string()),
+  lines: z.array(orderItemSchema),
+  surcharges: z.array(orderSurchargeSchema),
+  createdBy: z.uuid().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  paidAt: z.iso.datetime().nullable(),
+  voidedAt: z.iso.datetime().nullable(),
+  voidReason: z.string().nullable(),
+});
+
+/** A stored order. */
+export type Order = z.infer<typeof orderSchema>;
+
+/** One row of the order list (POS-40), without its lines. */
+export const orderSummarySchema = orderSchema.omit({ lines: true, surcharges: true, taxes: true });
+
+/** One row of the order list. */
+export type OrderSummary = z.infer<typeof orderSummarySchema>;
+
+/** Query of `GET /orders` (POS-40): the branch comes from `X-Branch-Id`. */
+export const orderListQuerySchema = paginationQuerySchema.extend({
+  businessDate: isoDateSchema.optional(),
+  status: orderStatusSchema.optional(),
+  paymentStatus: paymentStatusSchema.optional(),
+  orderType: orderTypeSchema.optional(),
+  cashSessionId: z.uuid().optional(),
+  deviceId: z.uuid().optional(),
+  /** Invoice number or call number, or part of it. */
+  search: z.string().trim().max(40).optional(),
+});
+
+/** Query of `GET /orders`. */
+export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
+
+/** Longest reason typed for a void, discount or refund. */
+export const REASON_MAX_LENGTH = ORDER_NOTE_MAX_LENGTH;

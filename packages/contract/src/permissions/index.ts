@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { foundationPermissions } from './foundation.js';
 import { menuPermissions } from './menu.js';
+import { salesPermissions } from './sales.js';
 
 import type {
   DefaultRoleCode,
@@ -20,6 +21,7 @@ export * from './roles.js';
 export const PERMISSIONS = {
   ...foundationPermissions,
   ...menuPermissions,
+  ...salesPermissions,
 } as const;
 
 /** A permission code. A misspelled code is a type error wherever this type is required. */
