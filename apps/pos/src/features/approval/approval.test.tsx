@@ -72,10 +72,11 @@ describe('approval rules (06 sections 5, 6)', () => {
     expect(await checkApproverPin(snapshot, IDS.manager, '000000')).toBe('locked');
     expect(await checkApproverPin(snapshot, IDS.manager, '135790')).toBe('locked');
     expect(await checkApproverPin(snapshot, IDS.cashier, '111111')).toBe('unavailable');
-  });
+  }, 20_000);
 });
 
 describe('discount above the limit (POS-11)', () => {
+  // Argon2id runs for real here (offline PIN check, 06 section 7.3); give it room on a busy machine.
   it('applies it once a manager types their PIN, and records who approved', async () => {
     await renderPage(SalePage);
     const user = userEvent.setup();
@@ -97,5 +98,5 @@ describe('discount above the limit (POS-11)', () => {
         approverUserId: IDS.manager,
       });
     });
-  });
+  }, 20_000);
 });
