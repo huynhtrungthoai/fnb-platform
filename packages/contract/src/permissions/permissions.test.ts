@@ -131,6 +131,8 @@ describe('default groups', () => {
       'order.print_bill',
       'order.reprint',
       'order.open_drawer',
+      // M3-40 (D-57): a branch manager keeps the reasons of their branch.
+      'order.manage_reasons',
       'order.discount_item',
       'order.discount_order',
       'order.void_item',

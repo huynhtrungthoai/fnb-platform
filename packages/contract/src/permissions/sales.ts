@@ -36,11 +36,15 @@ export const salesPermissions = definePermissions('sales', {
     sensitive: true,
     defaultRoles: ['manager', 'cashier'],
   },
+  /**
+   * Branch level (M3-40, D-57): reasons of the branches where it is held; reasons shared by every
+   * branch need it from the all-branches assignment (checked in the service).
+   */
   'order.manage_reasons': {
-    scope: 'business',
+    scope: 'branch',
     surfaces: ['admin'],
     requires: ['order.view'],
-    defaultRoles: [],
+    defaultRoles: ['manager'],
   },
   'order.discount_item': {
     scope: 'branch',

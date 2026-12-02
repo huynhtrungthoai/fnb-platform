@@ -54,7 +54,7 @@ async function snapshot() {
 }
 
 describe('order reasons (POS-24)', () => {
-  it('adds a shared and a branch reason, edits and deletes; only the owner group may', async () => {
+  it('adds a shared and a branch reason, edits and deletes; shared ones need all branches', async () => {
     const shared = await test.http
       .post('/order-reasons')
       .set(owner.headers(branchId))
@@ -71,10 +71,15 @@ describe('order reasons (POS-24)', () => {
       .set(owner.headers(branchId))
       .send({ name: { vi: 'Hết bánh mì' } })
       .expect(200);
+    // M3-40: a branch manager may not touch the shared reasons.
     await test.http
       .post('/order-reasons')
       .set(manager.headers(branchId))
       .send({ kind: 'void', name: { vi: 'Thử' } })
+      .expect(403);
+    await test.http
+      .delete(`/order-reasons/${apiSuccessSchema(orderReasonSchema).parse(shared.body).data.id}`)
+      .set(manager.headers(branchId))
       .expect(403);
 
     let reasons = (await snapshot()).reasons.filter((reason) => reason.kind === 'void');
@@ -91,6 +96,52 @@ describe('order reasons (POS-24)', () => {
       .expect(200);
     reasons = apiSuccessSchema(orderReasonSchema.array()).parse(list.body).data;
     expect(reasons.map((reason) => reason.name.vi)).toEqual(['Hết bánh mì']);
+  });
+});
+
+describe('branch reasons (M3-40)', () => {
+  it('lets a branch manager keep the reasons of their branch, and only theirs', async () => {
+    const other = await createBranch(test, 'Q9');
+    const created = await test.http
+      .post('/order-reasons')
+      .set(manager.headers(branchId))
+      .send({ kind: 'refund', name: { vi: 'Món nguội' }, branchId })
+      .expect(201);
+    const id = apiSuccessSchema(orderReasonSchema).parse(created.body).data.id;
+    await test.http
+      .patch(`/order-reasons/${id}`)
+      .set(manager.headers(branchId))
+      .send({ name: { vi: 'Món bị nguội' } })
+      .expect(200);
+    await test.http
+      .post('/order-reasons')
+      .set(manager.headers(branchId))
+      .send({ kind: 'refund', name: { vi: 'Khác' }, branchId: other })
+      .expect(403);
+    const theirs = await test.http
+      .post('/order-reasons')
+      .set(owner.headers(other))
+      .send({ kind: 'refund', name: { vi: 'Của Q9' }, branchId: other })
+      .expect(201);
+    await test.http
+      .delete(`/order-reasons/${apiSuccessSchema(orderReasonSchema).parse(theirs.body).data.id}`)
+      .set(manager.headers(branchId))
+      .expect(403);
+    const shared = await test.http
+      .post('/order-reasons')
+      .set(owner.headers(branchId))
+      .send({ kind: 'refund', name: { vi: 'Khách đổi ý' } })
+      .expect(201);
+    expect(apiSuccessSchema(orderReasonSchema).parse(shared.body).data.branchId).toBeNull();
+
+    // The POS of the branch gets the shared reasons and its own, not another branch's.
+    const names = (await snapshot()).reasons
+      .filter((reason) => reason.kind === 'refund')
+      .map((reason) => reason.name.vi);
+    expect(names).toEqual(expect.arrayContaining(['Món bị nguội', 'Khách đổi ý']));
+    expect(names).not.toContain('Của Q9');
+
+    await test.http.delete(`/order-reasons/${id}`).set(manager.headers(branchId)).expect(204);
   });
 });
 

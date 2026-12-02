@@ -122,7 +122,9 @@ export class OrderReasonsController {
     return this.adjustments.reasons(requireBranchId(auth), query.kind);
   }
 
-  @RequirePermission('order.manage_reasons')
+  // M3-40: held at any branch lets the request in; the service checks the reason's own branch
+  // (or the all-branches grant for a shared reason).
+  @RequirePermission('order.manage_reasons', { branch: 'any' })
   @Audited('order_reason.create')
   @ZResponse(orderReasonSchema, { summary: 'Add a reason for every branch or for one (POS-24)' })
   @Post()
@@ -130,25 +132,26 @@ export class OrderReasonsController {
     @Auth() auth: AuthContext,
     @ZBody(createOrderReasonSchema) body: CreateOrderReason,
   ): Promise<OrderReason> {
-    return this.reasons.create(body, auth.userId);
+    return this.reasons.create(auth.access, body, auth.userId);
   }
 
-  @RequirePermission('order.manage_reasons')
+  @RequirePermission('order.manage_reasons', { branch: 'any' })
   @Audited('order_reason.update')
   @ZResponse(orderReasonSchema)
   @Patch(':id')
   update(
+    @Auth() auth: AuthContext,
     @UuidParam() id: string,
     @ZBody(updateOrderReasonSchema) body: UpdateOrderReason,
   ): Promise<OrderReason> {
-    return this.reasons.update(id, body);
+    return this.reasons.update(auth.access, id, body);
   }
 
-  @RequirePermission('order.manage_reasons')
+  @RequirePermission('order.manage_reasons', { branch: 'any' })
   @Audited('order_reason.delete')
   @HttpCode(204)
   @Delete(':id')
-  remove(@UuidParam() id: string): Promise<void> {
-    return this.reasons.remove(id);
+  remove(@Auth() auth: AuthContext, @UuidParam() id: string): Promise<void> {
+    return this.reasons.remove(auth.access, id);
   }
 }

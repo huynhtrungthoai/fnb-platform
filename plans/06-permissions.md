@@ -144,7 +144,7 @@ Khai báo trong code ở `packages/contract/src/permissions/menu.ts` (module hi�
 
 ### 4.3 Bán hàng (12)
 
-Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hiển thị `sales`), mỗi mã cùng endpoint dùng nó: `order.create`, `order.view` từ M3-08; `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order` từ M3-09; `order.refund` từ M3-11; `order.manage_reasons` từ M3-29 (cấp doanh nghiệp vì lý do dùng chung mọi chi nhánh). `order.print_bill`, `order.reprint`, `order.open_drawer` khai báo ở M3-36 (D-53): in và két nằm trên máy, nên endpoint của chúng ghi nhận việc máy đã làm (`POST /orders/:id/prints`, `POST /orders/:id/reprints`, `POST /cash-drawer/openings`; offline là lệnh `order.print`, `order.reprint`, `cash_drawer.open`), 18 mục "Ghi nhận in và mở két".
+Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hiển thị `sales`), mỗi mã cùng endpoint dùng nó: `order.create`, `order.view` từ M3-08; `order.discount_item`, `order.discount_order`, `order.void_item`, `order.void_order` từ M3-09; `order.refund` từ M3-11; `order.manage_reasons` từ M3-29, đổi sang cấp chi nhánh ở M3-40 (D-57): quyền ở chi nhánh nào thì thêm, sửa, xoá lý do riêng của chi nhánh đó; lý do dùng chung mọi chi nhánh (`branch_id` null) cần quyền này từ bản gán tất cả chi nhánh, giống quyền cấp doanh nghiệp (endpoint khai báo `{ branch: 'any' }`, `OrderReasonsService` kiểm phạm vi của lý do bằng `canManageReasonsOf`; nhóm Quản lý chi nhánh có sẵn quyền, migration 0022 thêm cho nhóm Quản lý của CSDL đã cài). `order.print_bill`, `order.reprint`, `order.open_drawer` khai báo ở M3-36 (D-53): in và két nằm trên máy, nên endpoint của chúng ghi nhận việc máy đã làm (`POST /orders/:id/prints`, `POST /orders/:id/reprints`, `POST /cash-drawer/openings`; offline là lệnh `order.print`, `order.reprint`, `cash_drawer.open`), 18 mục "Ghi nhận in và mở két".
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
@@ -158,7 +158,7 @@ Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hi
 | `order.void_order` | Huỷ đơn | ● | | | | | | N, D |
 | `order.refund` | Quyết định trả hàng, hoàn tiền trên một đơn đã thanh toán (POS); hoàn tiền mặt chỉ cần quyền này | ● | | | | | | N, D |
 | `order.open_drawer` | Mở ngăn kéo tiền không qua bán hàng | ● | ● | | | | | N |
-| `order.manage_reasons` | Thêm, sửa, xoá lý do huỷ, giảm giá, hoàn tiền dùng chung hoặc theo chi nhánh (Admin, M3-29) | | | | | | | DN |
+| `order.manage_reasons` | Thêm, sửa, xoá lý do huỷ, giảm giá, hoàn tiền riêng của chi nhánh; lý do dùng chung cần quyền này ở bản gán tất cả chi nhánh (Admin, M3-29, M3-40) | ● | | | | | | |
 
 ### 4.4 Bàn và bếp (13)
 
