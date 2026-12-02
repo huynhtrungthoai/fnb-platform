@@ -14,7 +14,7 @@ const repoRoot = resolve(fileURLToPath(import.meta.url), '../..');
 const FILES = {
   adminFeature: 'apps/admin/src/features/home/home-page.tsx',
   adminShared: 'apps/admin/src/shared-components/settings-bar.tsx',
-  posFeature: 'apps/pos/src/features/home/home-page.tsx',
+  posFeature: 'apps/pos/src/features/dev-components/dev-components-page.tsx',
   api: 'apps/api/src/modules/health/health.service.ts',
   uiWeb: 'packages/ui-web/src/components/card.tsx',
   uiPos: 'packages/ui-pos/src/components/card.tsx',

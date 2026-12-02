@@ -1,0 +1,60 @@
+import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+
+import { IconButton, Menu, PosShell } from '@fnb/ui-pos';
+
+import { changeLocale } from '../../lib/i18n';
+import { networkStore } from '../../lib/network';
+import { useStore } from '../../lib/store';
+import { SettingsBar } from '../../shared-components/settings-bar';
+import { deviceStore } from '../device/device-store';
+import { lockDevice, sessionStore } from '../session/session-store';
+
+import type { MenuItem } from '@fnb/ui-pos';
+import type { ReactNode } from 'react';
+
+export interface PosScreenProps {
+  /** The bottom `ActionBar` of the screen. */
+  actionBar?: ReactNode;
+  children: ReactNode;
+}
+
+/** `PosShell` wired to the device, the staff session and the network; every signed-in screen. */
+export function PosScreen({ actionBar, children }: PosScreenProps) {
+  const { t } = useTranslation('pos');
+  const navigate = useNavigate();
+  const device = useStore(deviceStore);
+  const session = useStore(sessionStore);
+  const network = useStore(networkStore);
+
+  const items: MenuItem[] = [
+    {
+      key: 'lock',
+      label: t('app.lock'),
+      icon: 'lock',
+      onSelect: () => {
+        lockDevice();
+        void navigate({ to: '/lock' });
+      },
+    },
+  ];
+
+  return (
+    <PosShell
+      branch={`${device?.branchName ?? ''} · ${device?.code ?? ''}`}
+      {...(session ? { staff: session.fullName } : {})}
+      network={network}
+      sync={{ pending: 0, failed: 0 }}
+      end={
+        <Menu
+          trigger={<IconButton icon="menu" label={t('app.menu')} />}
+          items={items}
+          footer={<SettingsBar onLocaleChange={(locale) => void changeLocale(locale)} />}
+        />
+      }
+      {...(actionBar ? { actionBar } : {})}
+    >
+      {children}
+    </PosShell>
+  );
+}

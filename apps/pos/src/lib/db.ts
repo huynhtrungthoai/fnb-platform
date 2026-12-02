@@ -1,0 +1,32 @@
+import { Dexie } from 'dexie';
+
+import type { EntityTable } from 'dexie';
+
+/** A value kept under a fixed key (device registration, counters, the device key). */
+export interface KeyValueRow {
+  key: string;
+  value: unknown;
+}
+
+/**
+ * The POS local database (04: Dexie on the web). Everything read back from it is untrusted and
+ * parsed with Zod by the module that owns the row (docs/code-style.md section 3).
+ */
+export type PosDatabase = Dexie & {
+  kv: EntityTable<KeyValueRow, 'key'>;
+};
+
+/** Name of the database in the browser. */
+export const POS_DB_NAME = 'fnb-pos';
+
+/** Opens (and creates on first use) the local database; tests pass their own name. */
+export function createPosDatabase(name: string = POS_DB_NAME): PosDatabase {
+  const db = new Dexie(name) as PosDatabase;
+  db.version(1).stores({
+    kv: 'key',
+  });
+  return db;
+}
+
+/** The database of the running app. */
+export const db = createPosDatabase();

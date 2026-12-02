@@ -1,7 +1,17 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { HomePage } from '../features/home/home-page';
+import { deviceStore } from '../features/device/device-store';
+import { sessionStore } from '../features/session/session-store';
 
+/** Sends the device where it belongs: registration, the lock screen, or work. */
 export const Route = createFileRoute('/')({
-  component: HomePage,
+  beforeLoad: () => {
+    if (!deviceStore.get()) {
+      redirect({ to: '/register', throw: true });
+    }
+    if (!sessionStore.get()) {
+      redirect({ to: '/lock', throw: true });
+    }
+    redirect({ to: '/home', throw: true });
+  },
 });

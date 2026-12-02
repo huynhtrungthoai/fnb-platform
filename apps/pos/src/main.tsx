@@ -3,7 +3,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 
+import { ApiProvider } from '@fnb/api-client';
+
+import { loadDevice } from './features/device/device-store';
+import { loadSnapshot } from './features/sync/snapshot-store';
+import { api, queryClient } from './lib/api';
 import { i18n } from './lib/i18n';
+import { watchBrowserNetwork } from './lib/network';
 import { routeTree } from './route-tree.gen';
 
 import './styles.css';
@@ -21,10 +27,17 @@ if (!rootElement) {
   throw new Error('Root element #root is missing from index.html');
 }
 
+// The registration and the offline snapshot are read before the first screen, so the routes can
+// decide between registration, the lock screen and work without flashing.
+await Promise.all([loadDevice(), loadSnapshot()]);
+watchBrowserNetwork();
+
 createRoot(rootElement).render(
   <StrictMode>
     <I18nextProvider i18n={i18n}>
-      <RouterProvider router={router} />
+      <ApiProvider client={api} queryClient={queryClient}>
+        <RouterProvider router={router} />
+      </ApiProvider>
     </I18nextProvider>
   </StrictMode>,
 );
