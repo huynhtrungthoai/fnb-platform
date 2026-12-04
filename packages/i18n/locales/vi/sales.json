@@ -210,6 +210,16 @@
     "approve": "Duyệt và khoá ca",
     "approved": "Đã duyệt và khoá ca.",
     "syncingHint": "Ca đang chờ máy POS gửi đủ lệnh; duyệt được khi đã nhận đủ.",
+    "flaggedRefunds": {
+      "badge_other": "{{count}} lần hoàn cần kiểm tra",
+      "title": "Lần hoàn tiền cần kiểm tra",
+      "body": "Tiền đã ra khỏi két nên các lần hoàn này đã được ghi. Kiểm tra với thu ngân rồi ghi chú xác nhận để duyệt ca.",
+      "line": "{{code}} · đơn {{invoice}}",
+      "noteLabel": "Ghi chú xác nhận (bắt buộc)",
+      "notePlaceholder": "Ví dụ: đã kiểm tra với thu ngân, khách đã nhận tiền",
+      "alert": "Lần hoàn {{code}} của đơn {{invoice}} cần kiểm tra ({{amount}}).",
+      "view": "Xem ca"
+    },
     "confirmApprove": {
       "title": "Duyệt và khoá ca này?",
       "body": "Ca đã duyệt thì khoá, không điều chỉnh được nữa. Lệnh về muộn sẽ ghi ngoài ca."

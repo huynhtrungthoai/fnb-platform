@@ -210,6 +210,17 @@
     "approve": "Approve and lock",
     "approved": "Session approved and locked.",
     "syncingHint": "The session waits for the POS to send every command; it can be approved once they are all in.",
+    "flaggedRefunds": {
+      "badge_one": "{{count}} refund to check",
+      "badge_other": "{{count}} refunds to check",
+      "title": "Refunds to check",
+      "body": "The cash already left the drawer, so these refunds are recorded. Check them with the cashier, then add a note to approve the session.",
+      "line": "{{code}} · order {{invoice}}",
+      "noteLabel": "Acknowledgment note (required)",
+      "notePlaceholder": "For example: checked with the cashier, the customer got the cash",
+      "alert": "Refund {{code}} of order {{invoice}} needs a check ({{amount}}).",
+      "view": "Open sessions"
+    },
     "confirmApprove": {
       "title": "Approve and lock this session?",
       "body": "An approved session is locked and cannot be adjusted. Late commands are recorded outside it."
