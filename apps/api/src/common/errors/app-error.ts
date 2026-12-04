@@ -84,6 +84,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   INGREDIENT_CODE_TAKEN: 409,
   INGREDIENT_GROUP_IN_USE: 409,
   INGREDIENT_INACTIVE: 409,
+  RECIPE_TARGET_INVALID: 400,
 };
 
 /** Extra facts of an error. `params` reaches the client; `cause` only reaches the log. */

@@ -17,6 +17,13 @@ export const inventoryPermissions = definePermissions('inventory', {
     requires: ['inventory.view'],
     defaultRoles: [],
   },
+  'inventory.manage_recipes': {
+    // Recipes belong to the shared menu (D-41).
+    scope: 'business',
+    surfaces: ['admin'],
+    requires: ['inventory.view'],
+    defaultRoles: [],
+  },
   'inventory.view_cost': {
     scope: 'branch',
     surfaces: ['admin'],

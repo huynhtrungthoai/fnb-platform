@@ -92,6 +92,7 @@ export const AUDIT_ACTIONS = [
   'ingredient.update',
   'supplier.create',
   'supplier.update',
+  'recipe.update',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

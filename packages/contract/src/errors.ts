@@ -85,6 +85,7 @@ export const ERROR_CODES = [
   'INGREDIENT_CODE_TAKEN',
   'INGREDIENT_GROUP_IN_USE',
   'INGREDIENT_INACTIVE',
+  'RECIPE_TARGET_INVALID',
 ] as const;
 
 /** Schema of a business error code. */

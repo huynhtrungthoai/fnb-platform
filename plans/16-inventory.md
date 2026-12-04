@@ -147,6 +147,25 @@ Tên nhà cung cấp là tên riêng nên lưu một chuỗi, không tách vi/en
 | `GET /inventory/stock/value` | `inventory.view_cost` | Giá trị tồn của chi nhánh (phần tồn dương × giá bình quân), số nguyên liệu tồn thấp/hết, tồn âm |
 | `GET /inventory/stock-card?ingredientId&from&to&groupSales` | `inventory.view` | INV-43 theo ngày kinh doanh: tồn đầu kỳ, các dòng theo thời điểm phát sinh (đơn offline về muộn nằm đúng ngày bán) kèm số dư chạy, tổng nhập/xuất, tồn cuối kỳ, tồn và giá bình quân hiện tại; `groupSales=true` gộp các dòng bán cùng ngày |
 
+## API định lượng (M6-05)
+
+`RecipesService`. Định lượng thuộc thực đơn chung: đọc cần `inventory.view` (chi nhánh bất kỳ), lưu cần `inventory.manage_recipes` (DN).
+
+| Quy tắc | Chi tiết |
+|---|---|
+| Đối tượng | `product` (món), `variant` (biến thể), `modifier` (tuỳ chọn). Bán một dòng: dùng định lượng của biến thể nếu có (và không rỗng), không thì của món; cộng thêm định lượng của từng tuỳ chọn × số lượng tuỳ chọn |
+| Phiên bản | Mỗi lần lưu là một phiên bản mới, `effective_from` = lúc lưu; trừ kho dùng phiên bản mới nhất có `effective_from` ≤ thời điểm của đơn. Lưu đúng như phiên bản hiện tại thì không tạo phiên bản. Lưu danh sách rỗng = từ nay không trừ kho cho đối tượng đó |
+| Hao hụt (INV-12) | Theo từng dòng định lượng (`waste_percent`, 0–100, hai chữ số thập phân); lượng trừ = số lượng × (1 + hao hụt/100), làm tròn ba chữ số |
+| INV-14 | `GET /inventory/recipes`: mỗi món `complete` (món có định lượng, hoặc mọi biến thể có), `partial` (một số biến thể thiếu, kèm `missingVariantIds`), `missing` (bán không trừ kho) |
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /inventory/recipes` | `inventory.view` | Danh sách trạng thái định lượng (INV-14) |
+| `GET /inventory/recipes/products/:productId` | `inventory.view` | Định lượng hiện hành của món, từng biến thể và mọi tuỳ chọn trong các nhóm tuỳ chọn của món |
+| `GET /inventory/recipes/history?targetType&targetId` | `inventory.view` | Mọi phiên bản, mới trước ("Xem lịch sử phiên bản") |
+| `PUT /inventory/recipes` | `inventory.manage_recipes` | `{ targetType, targetId, items: [{ ingredientId, quantity, wastePercent }], note }`; đối tượng không tồn tại: `400 RECIPE_TARGET_INVALID`; nguyên liệu trùng: `400`; audit `recipe.update` (trước/sau) |
+| `GET /inventory/recipes/products/:productId/cost` | `inventory.view_cost` | INV-13 tại chi nhánh: giá vốn từng biến thể (hoặc món) theo giá bình quân hiện tại, giá bán chung, tỷ lệ giá vốn, lãi gộp; giá vốn thêm của từng tuỳ chọn; nguyên liệu chưa có giá vốn ở chi nhánh |
+
 ## Mã chứng từ kho (D-61)
 
 Phiếu kho dùng mã theo chi nhánh như chứng từ tiền (D-58, 12 mục "Mã chứng từ"): `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số, đếm riêng theo chi nhánh và loại trong `document_counters` (module `branches`, `DocumentNumbersService.next` trong transaction tạo phiếu). Không dùng dạng ngày + số (`PN-2611-03`).
