@@ -78,6 +78,13 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
           permission: 'menu.view',
         },
         {
+          key: 'kitchen-stations',
+          label: t('admin:nav.kitchenStations'),
+          icon: 'flame',
+          href: '/kitchen-stations',
+          permission: 'kitchen.view',
+        },
+        {
           key: 'note-presets',
           label: t('admin:nav.notePresets'),
           icon: 'note',

@@ -92,6 +92,16 @@ Bếp và bar nhận đúng món của mình ngay khi đơn thanh toán xong, th
 | Xem phiếu | `GET /kitchen/tickets?state=open\|done\|all&stationId=&orderId=&since=` (`kitchen.view`): `open` = phiếu `order` đang chờ hoặc đang làm, cũ trước; `done` = phiếu đã xong, mới trước, từ `since`; `all` gồm cả phiếu huỷ |
 | Realtime | `ticket.created { ticketId, stationId, orderId, kind }`, `ticket.updated { ticketId, stationId, orderId }` (khai báo ở `REALTIME_EVENT_SCHEMAS`) |
 
+## Admin: Trạm và định tuyến (M4-11)
+
+Route `/kitchen-stations` (TD4, mockup `admin-stations`), mục "Trạm chế biến" trong nhóm Thực đơn, mở với `kitchen.view`; sửa cần `kitchen.manage_stations` (không có thì chỉ xem và có dòng nhắc).
+
+| Phần | Cách làm |
+|---|---|
+| Thẻ trạm | Tên, số món đang về trạm (tính bằng `createKitchenRouter` trên bản nháp), "Ngừng dùng" khi tắt, cách nhận phiếu bằng `SegmentedControl` (đổi là lưu ngay, có toast), hai mốc phút; trạm chỉ nhận bằng màn hình có cảnh báo nên gắn máy in dự phòng (quy tắc mất mạng). Sửa tên, phút, đang dùng trong hộp `StationDialog`; xoá qua `ConfirmDialog` nguy hiểm |
+| Định tuyến | `DataTable` liệt kê nhóm món, nhóm con và món của thực đơn chi nhánh (`useMenuSnapshot`); mỗi dòng một `Select`: nhóm món chọn trạm hoặc "Không xuống bếp", nhóm con "Theo nhóm cha", món "Theo nhóm món"; cột "Món đi về" cho kết quả thực tế; huy hiệu "Món chưa về trạm nào: n". Nút "Lưu định tuyến" gửi `PUT /kitchen/routes` cả bảng, "Huỷ thay đổi" bỏ bản nháp |
+| Khác mockup | Chi nhánh là chi nhánh đang làm việc ở thanh trên (không có tab chi nhánh riêng); không có danh sách thiết bị/máy in của trạm vì việc gắn máy in với thiết bị chưa đồng bộ lên server (18, `device_printers`), thẻ ghi "Máy in của trạm gắn trên từng máy POS"; mốc phút sửa trong hộp thoại thay cho ô số trên thẻ; không có dòng combo (chưa có combo) |
+
 ## Quy tắc nghiệp vụ
 
 - Một bàn chỉ có một phiên đang mở. Gộp bàn thì các bàn cùng trỏ về một đơn.

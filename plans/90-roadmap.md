@@ -20,7 +20,7 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 38/42 |
-| GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Đang làm | 3/9 (6 hoãn) |
+| GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Đang làm | 4/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
 | GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/14 |
@@ -214,7 +214,7 @@ Bếp dùng cả phiếu in và màn hình, mỗi trạm chọn một hoặc c�
 - [x] **M4-08** Gửi bếp tự động khi đơn thanh toán xong: tách phiếu theo trạm, phiếu huỷ — KDS-10, 12, 13 — *phiếu tạo trong transaction thanh toán qua `OrderKitchenRelay`; giữ cách chia và id phiếu POS đã in (`kitchenTickets` của thanh toán, D-63), không dùng được thì server tự chia; hoàn tiền món chưa xong sinh phiếu huỷ; `GET /kitchen/tickets`, `POST /kitchen/orders/:orderId/priority`; sự kiện `ticket.created`/`ticket.updated` sau commit; thiết kế ở 13 mục "Gửi bếp và phiếu huỷ"*
 - [ ] **M4-09** Trạng thái phiếu và món, báo quầy đơn xong kèm số thứ tự qua socket — KDS-21, 24
 - [-] **M4-10** Admin: Khu vực, bàn, thiết kế sơ đồ
-- [ ] **M4-11** Admin: Trạm và định tuyến
+- [x] **M4-11** Admin: Trạm và định tuyến — *`/kitchen-stations` (TD4): thẻ trạm có cách nhận phiếu, mốc phút, cảnh báo trạm chỉ dùng màn hình; bảng định tuyến nhóm món/nhóm con/món với kết quả thực tế; khác mockup ghi ở 13 mục "Admin: Trạm và định tuyến" và `ui-mockup/README.md`*
 - [-] **M4-12** POS: Sơ đồ bàn realtime — TABLE-10, 11
 - [-] **M4-13** POS: Chi tiết bàn, chuyển/gộp/tách, tách thanh toán
 - [ ] **M4-14** Mẫu phiếu chế biến và phiếu huỷ ở K57/K80, máy in theo trạm và máy dự phòng — KDS-11, 14; PRINT-13, 25
@@ -472,3 +472,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-04 | Xong M4-01: schema module `kitchen` (migration `0023_kitchen`): trạm theo chi nhánh có cách nhận phiếu và hai ngưỡng giờ, định tuyến nhóm món/món về trạm (`kitchen_routes`, thay tên `product_stations`), phiếu chế biến và phiếu huỷ với dòng món chép tên lúc bán, số lượng đã huỷ. Test ràng buộc CSDL `kitchen/schema.int.test.ts`. |
 | 2026-12-04 | Xong M4-07: API trạm chế biến và định tuyến (`/kitchen/routing`, `/kitchen/stations`, `PUT /kitchen/routes`), quyền `kitchen.view` và `kitchen.manage_stations` (cần `view`); `pos-core` có `createKitchenRouter`/`splitByStation` (món → nhóm món → nhóm cha; món không định tuyến không xuống bếp); snapshot POS mang `kitchen` để in phiếu khi offline. Test `kitchen-stations.int.test.ts`, `routing.test.ts`. |
 | 2026-12-04 | Xong M4-08: đơn trả đủ tiền được chia phiếu chế biến theo trạm trong cùng transaction thanh toán (`OrderKitchenRelay` để `orders` không phụ thuộc `kitchen`); server giữ cách chia và id phiếu mà POS thu tiền đã in (`kitchenTickets` trong thanh toán, cả qua `/sync/push`), không dùng được thì tự chia bằng định tuyến; hoàn tiền món bếp chưa xong huỷ phần đó và sinh phiếu huỷ; đánh dấu gọi gấp/ra món sau; sự kiện realtime gửi sau commit (`afterCommit`). Test `kitchen-tickets.int.test.ts`. |
+| 2026-12-04 | Xong M4-11: màn Admin "Trạm chế biến" (`/kitchen-stations`): thêm/sửa/xoá trạm, đổi cách nhận phiếu ngay trên thẻ, cảnh báo trạm chỉ dùng màn hình, bảng định tuyến nhóm món → món với kết quả tính bằng `pos-core`. Khác mockup (không có tab chi nhánh, không có máy in của trạm, mốc phút trong hộp thoại) ghi ở 13 và `ui-mockup/README.md`, chưa vẽ lại canvas. Test màn hình `kitchen-stations-page.test.tsx`. |

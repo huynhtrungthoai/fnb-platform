@@ -77,6 +77,14 @@ Code POS web làm theo các màn trên; những điểm dưới đây khác mock
 | `admin-print-templates` | Áp dụng cho chi nhánh đang làm việc (chọn ở thanh trên, không có nút "Áp dụng cho" riêng); chỉ "Bill thanh toán và tạm tính" sửa được, các mẫu khác ghi "Có ở M4" hoặc "Bố cục cố định"; thêm ô wifi, chọn cỡ chữ, số bản, ngôn ngữ dạng nút; xem trước dạng chữ nên không có logo |
 | `admin-order-detail` | Chỉ xem: không có nút "Hoàn tiền" và "In lại bill" (hoàn tiền mặt cần két của ca trên POS, hoàn chuyển khoản ở M5, in lại trên POS); chưa có khối "Phiếu chế biến" (M4); thêm khối "Hoàn tiền" và cột người duyệt trong lịch sử |
 
+### Bếp M4 (M4-11 →): chỗ code khác mockup, chờ sửa trên canvas
+
+Theo quyết định ngày 2026-12-02 (D-56), các khác biệt dưới đây chỉ ghi ở đây và trong plan 13, **chưa vẽ lại trên canvas**.
+
+| Màn | Khác biệt |
+|---|---|
+| `admin-stations` | Dùng chi nhánh đang làm việc (không có tab Quận 1/Quận 3/Thủ Đức); không có danh sách máy in/màn hình gắn với trạm (gắn máy in với thiết bị chưa đồng bộ lên server), thẻ ghi máy in gắn trên từng POS; cách nhận phiếu đổi là lưu ngay; hai mốc phút sửa trong hộp "Sửa trạm" thay cho ô số trên thẻ; bảng định tuyến liệt kê mọi nhóm món, nhóm con và món (chọn "Không xuống bếp", "Theo nhóm cha", "Theo nhóm món"), cột "Món đi về" cho kết quả thực tế; không có dòng combo (thực đơn chưa có combo); nút cuối trang là "Lưu định tuyến" |
+
 ## Web · `@fnb/ui-web` (Admin + web khách)
 
 | File | Nội dung | Kích thước |
