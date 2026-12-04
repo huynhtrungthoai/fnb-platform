@@ -238,7 +238,10 @@
       "paid": "Đã trả",
       "partially_refunded": "Hoàn một phần",
       "refunded": "Đã hoàn"
-    }
+    },
+    "otherDevice": "Đơn thu trên máy khác, xem từ máy chủ.",
+    "paid": "Đã thu",
+    "refunded": "Đã hoàn"
   },
   "shift": {
     "title": "Ca thu ngân",
@@ -423,6 +426,8 @@
     "done": "Đã hoàn tiền.",
     "failed": "Không lưu được lần hoàn tiền. Thử lại.",
     "listTitle": "Đã hoàn tiền",
-    "approvedBy": "duyệt: {{name}}"
+    "approvedBy": "duyệt: {{name}}",
+    "needsNetwork": "Đơn của máy khác chỉ hoàn được khi có mạng.",
+    "notRecorded": "Máy chủ không ghi nhận lần hoàn này. Tải lại đơn rồi thử lại."
   }
 }

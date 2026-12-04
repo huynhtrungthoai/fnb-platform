@@ -238,7 +238,10 @@
       "paid": "Paid",
       "partially_refunded": "Part refunded",
       "refunded": "Refunded"
-    }
+    },
+    "otherDevice": "Paid on another device, read from the server.",
+    "paid": "Paid",
+    "refunded": "Refunded"
   },
   "shift": {
     "title": "Cashier shift",
@@ -423,6 +426,8 @@
     "done": "Refund done.",
     "failed": "The refund could not be saved. Try again.",
     "listTitle": "Refunds",
-    "approvedBy": "approved by {{name}}"
+    "approvedBy": "approved by {{name}}",
+    "needsNetwork": "Orders of another device can only be refunded online.",
+    "notRecorded": "The server did not record this refund. Reload the order and try again."
   }
 }
