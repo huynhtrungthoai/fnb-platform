@@ -59,6 +59,14 @@ const BASE_PERMISSION: Partial<Record<SyncCommandType, PermissionCode>> = {
   'cash_session.close': 'cash.close_session',
 };
 
+/**
+ * D-65: a refund whose cash the device gave because its online push got no answer. A rejection
+ * stored for it (the answer the device never got) does not stand: the command runs again, once.
+ */
+function hasHandedOutCash(command: SyncCommand): boolean {
+  return command.type === 'order.refund' && command.payload.cashHandedOut === true;
+}
+
 /** What applying one command gave. */
 interface Applied {
   outcome: SyncOutcome;
@@ -78,7 +86,9 @@ interface Applied {
  *  - once a command gets `retry`, every later command of the same aggregate in the push gets
  *    `retry` too, so an order's commands are never applied out of order;
  *  - bad format or an unknown type: `rejected`; a data problem: applied and `flagged` (or not
- *    applied but `flagged` when the service could not apply it); a system error: `retry`.
+ *    applied but `flagged` when the service could not apply it); a system error: `retry`;
+ *  - D-65: a refund stored `rejected` that comes back with `cashHandedOut` is run again, once,
+ *    offline: the rejection wrote nothing, so the refund is still recorded exactly once.
  */
 @Injectable()
 export class SyncPushService {
@@ -148,7 +158,8 @@ export class SyncPushService {
     const sorted = [...commands].sort((a, b) => a.seq - b.seq);
     for (const command of sorted) {
       const stored = await this.stored(command.id);
-      if (stored && stored.outcome !== 'retry') {
+      const isAfterReject = stored?.outcome === 'rejected' && hasHandedOutCash(command);
+      if (stored && stored.outcome !== 'retry' && !isAfterReject) {
         byId.set(command.id, stored);
         continue;
       }
@@ -168,7 +179,9 @@ export class SyncPushService {
       }
       let applied: Applied;
       try {
-        applied = await this.apply(device, command);
+        applied = await this.apply(device, command, {
+          rejectedCode: isAfterReject ? (stored?.errorCode ?? null) : undefined,
+        });
       } catch (error) {
         this.logger.error(
           `Command ${command.id} (${command.type}) failed`,
@@ -222,8 +235,15 @@ export class SyncPushService {
     };
   }
 
-  /** Applies one command; throws only on a system error (the device tries again). */
-  private async apply(device: PushingDevice, command: SyncCommand): Promise<Applied> {
+  /**
+   * Applies one command; throws only on a system error (the device tries again). `rejectedCode`
+   * is set when a refund the server rejected comes back with its cash given (D-65).
+   */
+  private async apply(
+    device: PushingDevice,
+    command: SyncCommand,
+    rerun: { rejectedCode: string | null | undefined },
+  ): Promise<Applied> {
     if (!isSyncCommandType(command.type)) {
       return { outcome: 'rejected', errorCode: 'SYNC_UNKNOWN_COMMAND', flags: [] };
     }
@@ -255,10 +275,14 @@ export class SyncPushService {
     if (base) {
       await this.gate.authorize(context, base);
     }
-    // D-62: a refund the device sent online and waits on is refused like an online request.
-    const isOnline = 'isOnline' in parsed.data && parsed.data.isOnline;
+    // D-62: a refund the device sent online and waits on is refused like an online request,
+    // unless the device gave the cash after its push got no answer (D-65).
+    const isOnline =
+      'isOnline' in parsed.data &&
+      parsed.data.isOnline &&
+      !('cashHandedOut' in parsed.data && parsed.data.cashHandedOut);
     try {
-      await this.run(context, command, command.type);
+      await this.run(context, command, command.type, rerun.rejectedCode);
     } catch (error) {
       if (isOnline && error instanceof AppError && error.status < 500) {
         // Nothing was written and the device has not given the cash: it rolls the refund back.
@@ -283,6 +307,7 @@ export class SyncPushService {
     context: CommandContext,
     command: SyncCommand,
     type: SyncCommandType,
+    rejectedCode: string | null | undefined,
   ): Promise<void> {
     const aggregateId = command.aggregateId ?? '';
     const versions = {
@@ -340,8 +365,9 @@ export class SyncPushService {
         const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);
         await this.refunds.refund(context, aggregateId, input, {
           sessionId: input.cashSessionId,
-          isOnline: input.isOnline,
+          isOnline: input.isOnline && !input.cashHandedOut,
           deviceAmount: input.amount,
+          ...(rejectedCode === undefined ? {} : { afterReject: { rejectedCode } }),
         });
         return;
       }
@@ -404,6 +430,8 @@ export class SyncPushService {
       .onConflictDoUpdate({
         target: syncCommands.id,
         set: {
+          // The latest copy the device sent: a retried or rerun command may carry new flags.
+          payload: command.payload,
           outcome: applied.outcome,
           errorCode: applied.errorCode,
           flags: applied.flags,

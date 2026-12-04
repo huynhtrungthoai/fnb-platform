@@ -46,6 +46,11 @@ export interface RefundOptions {
    * booked at this amount and flagged so the drawer matches (D-62).
    */
   deviceAmount?: number | null;
+  /**
+   * D-65: the server rejected this command online, the device never got the answer and gave the
+   * cash. It is recorded like an offline command and flagged `REFUND_AFTER_REJECT`.
+   */
+  afterReject?: { rejectedCode: string | null };
 }
 
 /**
@@ -136,8 +141,17 @@ export class RefundsService {
       // D-62: online (a request, or a command the device waits on) a refund above what is left
       // is refused, nothing is written; offline the cash already left the drawer, so it is
       // recorded and flagged.
-      const isStrict = context.mode === 'online' || options.isOnline === true;
+      const isStrict =
+        context.mode === 'online' || (options.isOnline === true && !options.afterReject);
       let isExcess = false;
+      if (options.afterReject) {
+        violation(
+          context,
+          new AppError('REFUND_AFTER_REJECT', 'Recorded after a rejection the device never got', {
+            params: { rejectedCode: options.afterReject.rejectedCode },
+          }),
+        );
+      }
       const excess = (error: AppError) => {
         if (isStrict) {
           throw error;
@@ -246,6 +260,9 @@ export class RefundsService {
             reason: input.reason,
             invoiceNumber: order.invoiceNumber,
             isOffline: context.mode === 'offline',
+            ...(options.afterReject
+              ? { recordedAfterReject: { rejectedCode: options.afterReject.rejectedCode } }
+              : {}),
             ...(gate.approverUserId
               ? { approval: { approverUserId: gate.approverUserId, reason: gate.reason } }
               : {}),

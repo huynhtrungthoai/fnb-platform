@@ -92,6 +92,16 @@ export const SYNC_PAYLOAD_SCHEMAS = {
       .boolean()
       .nullish()
       .transform((value) => value ?? false),
+    /**
+     * D-65: the push sent online got no answer, so the device gave the cash and turned the
+     * command offline. The server never refuses it for being above what is left; a rejection it
+     * stored for this id (the answer the device never got) is run again once, offline, and the
+     * refund is recorded at `amount`, flagged `REFUND_AFTER_REJECT`.
+     */
+    cashHandedOut: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
   }),
   'cash_session.open': openCashSessionSchema.extend(actorFields),
   'cash_session.movement': cashMovementSchema.extend(actorFields),

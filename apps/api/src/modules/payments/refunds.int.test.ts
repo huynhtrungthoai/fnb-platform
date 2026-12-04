@@ -26,6 +26,7 @@ import { createTestApp } from '../../test/test-app.js';
 import { cashEntries } from '../cash/schema.js';
 import { RbacService } from '../rbac/rbac.service.js';
 import { roles } from '../rbac/schema.js';
+import { syncCommands } from '../sync/schema.js';
 import { refunds as refundRows } from './schema.js';
 
 import type { TestSession } from '../../test/auth-helpers.js';
@@ -284,6 +285,7 @@ describe('refund above what is left (D-62)', () => {
     order: Order,
     payload: Record<string, unknown>,
     seq = 1,
+    commandId = uuidv7(),
   ) {
     const response = await test.http
       .post('/sync/push')
@@ -291,7 +293,7 @@ describe('refund above what is left (D-62)', () => {
       .send({
         commands: [
           {
-            id: uuidv7(),
+            id: commandId,
             seq,
             type: 'order.refund',
             aggregateId: order.id,
@@ -391,6 +393,66 @@ describe('refund above what is left (D-62)', () => {
     // Never more refunded than paid; the flag shows on the Admin order detail.
     expect(data.refundedAmount).toBe(90_000);
     expect(data.flags).toContain('REFUND_EXCEEDS_PAID');
+  });
+
+  it('records a rejected online refund once its cash was given after a lost answer (D-65)', async () => {
+    const order = await refundedElsewhere();
+    const refundId = uuidv7();
+    const commandId = uuidv7();
+    const refund = {
+      id: refundId,
+      items: [{ itemId: order.lines[0]?.id ?? '', quantity: 1 }],
+      amount: 45_000,
+      cashSessionId: drawer.sessionId,
+    };
+    // The server rejects the online copy; the answer never reaches the device.
+    const first = await pushRefund(manager, order, { ...refund, isOnline: true }, 1, commandId);
+    expect(first?.outcome).toBe('rejected');
+    // The device gave the cash and sends the command again, offline, saying so.
+    const handedOut = { ...refund, isOnline: false, cashHandedOut: true };
+    const second = await pushRefund(manager, order, handedOut, 1, commandId);
+    expect(second).toMatchObject({ outcome: 'flagged', documentCode: 'HT-Q1-0002' });
+    const [command] = await test.db
+      .select()
+      .from(syncCommands)
+      .where(eq(syncCommands.id, commandId));
+    expect(command?.outcome).toBe('flagged');
+    expect(command?.flags).toEqual(
+      expect.arrayContaining(['REFUND_AFTER_REJECT', 'REFUND_EXCEEDS_PAID']),
+    );
+    expect(command?.payload).toMatchObject({ cashHandedOut: true });
+    // Sent again: answered from the log, recorded once.
+    const third = await pushRefund(manager, order, handedOut, 1, commandId);
+    expect(third).toMatchObject({ outcome: 'flagged', documentCode: 'HT-Q1-0002' });
+    const stored = await test.db.select().from(refundRows).where(eq(refundRows.id, refundId));
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({ amount: 45_000, isOffline: true });
+    // The drawer's book matches the cash that left it, once.
+    expect(await drawerLines()).toEqual([
+      { kind: 'sale', amount: 90_000 },
+      { kind: 'refund', amount: -45_000 },
+    ]);
+    const after = await test.http
+      .get(`/orders/${order.id}`)
+      .set(cashier.headers(branchId))
+      .expect(200);
+    expect(orderBody.parse(after.body).data.flags).toContain('REFUND_AFTER_REJECT');
+  });
+
+  it('keeps a rejection when the command comes back without the cash given', async () => {
+    const order = await refundedElsewhere();
+    const commandId = uuidv7();
+    const refund = {
+      id: uuidv7(),
+      items: null,
+      amount: 90_000,
+      cashSessionId: drawer.sessionId,
+      isOnline: true,
+    };
+    expect((await pushRefund(manager, order, refund, 1, commandId))?.outcome).toBe('rejected');
+    const again = await pushRefund(manager, order, { ...refund, isOnline: false }, 1, commandId);
+    expect(again?.outcome).toBe('rejected');
+    expect(await drawerLines()).toEqual([{ kind: 'sale', amount: 90_000 }]);
   });
 
   it('still accepts an online command within what is left', async () => {

@@ -14,7 +14,7 @@ import { saveSnapshot, snapshotStore } from './snapshot-store';
 
 import type { PosDatabase } from '../../lib/db';
 import type { ApiClient } from '@fnb/api-client';
-import type { SyncCommandType, SyncSnapshot } from '@fnb/contract';
+import type { SyncCommand, SyncCommandResult, SyncCommandType, SyncSnapshot } from '@fnb/contract';
 import type { OutboxEntry, OutboxStats } from '@fnb/pos-core';
 import type { z } from 'zod';
 
@@ -123,6 +123,31 @@ export function createSyncEngine({
     }
   }
 
+  /**
+   * D-65: a refund turned offline (cash given) while a push still carried its online copy. The
+   * server's rejection answers that copy, not the cash given: the command goes back in line and
+   * is sent again at once with `cashHandedOut`, which the server always records. A rejection of a
+   * copy that already carried the flag stands (a manager looks at it on the sync screen).
+   */
+  async function sendAgainHandedOut(
+    batch: readonly SyncCommand[],
+    results: readonly SyncCommandResult[],
+  ): Promise<void> {
+    for (const result of results) {
+      if (result.outcome !== 'rejected') {
+        continue;
+      }
+      const sent = batch.find((command) => command.id === result.id);
+      if (sent?.type !== 'order.refund' || sent.payload.cashHandedOut === true) {
+        continue;
+      }
+      const entry = await storage.get(result.id);
+      if (entry?.status === 'failed' && entry.payload.cashHandedOut === true) {
+        await outbox.retryFailed(entry.id);
+      }
+    }
+  }
+
   async function pushLoop(): Promise<void> {
     if (!recovered) {
       await outbox.recover();
@@ -144,6 +169,7 @@ export function createSyncEngine({
         const result = await client.sync.push(batch);
         reportRequest(null);
         await outbox.applyResults(ids, result.results);
+        await sendAgainHandedOut(batch, result.results);
         await applyDocumentCodes(batch, result.results, database);
         state.set((current) => ({
           ...current,
@@ -221,15 +247,23 @@ export function createSyncEngine({
   }
 
   /**
-   * D-62: a refund sent online got no answer (the network dropped), so the cash is given anyway:
-   * the command turns offline and the server records it, flagged, whatever is left.
+   * D-62, D-65: a refund sent online got no answer (the network dropped), so the cash is given
+   * anyway: the command turns offline and says the cash left the drawer. The server records it,
+   * flagged, whatever is left, even if it had rejected the online copy whose answer was lost.
    */
   async function markOffline(id: string): Promise<void> {
     const entry = await storage.get(id);
     if (!entry || entry.status === 'done' || entry.payload.isOnline !== true) {
       return;
     }
-    await storage.put({ ...entry, payload: { ...entry.payload, isOnline: false } });
+    await storage.put({
+      ...entry,
+      payload: { ...entry.payload, isOnline: false, cashHandedOut: true },
+    });
+    if (entry.status === 'failed') {
+      // Rejected just before: it goes back in line with the flag.
+      await outbox.retryFailed(id);
+    }
   }
 
   /**
