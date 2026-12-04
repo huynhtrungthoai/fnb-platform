@@ -1,6 +1,7 @@
 import { uuidv7 } from '@fnb/utils';
 
 import { db } from '../../lib/db';
+import { listBranchRefunds } from '../orders/branch-refunds';
 import { listLocalOrders } from '../payment/order-history';
 import { provisionalCode } from '../sync/document-codes';
 import { receivedCode } from '../sync/received-codes';
@@ -9,7 +10,7 @@ import { syncEngine } from '../sync/sync-engine';
 import { readShift, saveShift, shiftStore, writeShift } from './shift-store';
 
 import type { PosDatabase } from '../../lib/db';
-import type { LocalOrder } from '../payment/order-history';
+import type { LocalOrder, LocalRefund } from '../payment/order-history';
 import type { StaffSession } from '../session/session-store';
 import type { SyncEngine } from '../sync/sync-engine';
 import type { LocalShift, ShiftMovement } from './shift-store';
@@ -192,15 +193,24 @@ export interface ShiftSummary {
   expectedCash: number | null;
 }
 
-/** Sums the device's paid orders and movements of the shift. */
-export function summarizeShift(shift: LocalShift, orders: readonly LocalOrder[]): ShiftSummary {
+/**
+ * Sums the device's paid orders and movements of the shift, and the refunds it gave on other
+ * devices' orders (M3-42): their cash also left this drawer.
+ */
+export function summarizeShift(
+  shift: LocalShift,
+  orders: readonly LocalOrder[],
+  branchRefunds: readonly LocalRefund[] = [],
+): ShiftSummary {
   const byMethod = new Map<PaymentMethod, number>();
   let cashSales = 0;
   let cashTips = 0;
   let tips = 0;
   let orderCount = 0;
   let revenue = 0;
-  let cashRefunds = 0;
+  let cashRefunds = branchRefunds
+    .filter((refund) => refund.cashSessionId === shift.id)
+    .reduce((sum, refund) => sum + refund.amount, 0);
   for (const order of orders) {
     cashRefunds += order.refunds
       .filter((refund) => refund.cashSessionId === shift.id)
@@ -248,5 +258,9 @@ export async function loadShiftSummary(
   shift: LocalShift,
   database: PosDatabase = db,
 ): Promise<ShiftSummary> {
-  return summarizeShift(shift, await listLocalOrders(database));
+  return summarizeShift(
+    shift,
+    await listLocalOrders(database),
+    (await listBranchRefunds(database)).map((row) => row.refund),
+  );
 }

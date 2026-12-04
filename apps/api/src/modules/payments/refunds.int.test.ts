@@ -8,6 +8,7 @@ import {
   approvalSchema,
   orderSchema,
   refundSchema,
+  syncPushResultSchema,
 } from '@fnb/contract';
 import { CALC_VERSION } from '@fnb/pos-core';
 import { uuidv7 } from '@fnb/utils';
@@ -25,6 +26,7 @@ import { createTestApp } from '../../test/test-app.js';
 import { cashEntries } from '../cash/schema.js';
 import { RbacService } from '../rbac/rbac.service.js';
 import { roles } from '../rbac/schema.js';
+import { refunds as refundRows } from './schema.js';
 
 import type { TestSession } from '../../test/auth-helpers.js';
 import type { TestMenu } from '../../test/pos-helpers.js';
@@ -201,5 +203,76 @@ describe('POST /orders/:id/refunds', () => {
     const response = await refund(order, {});
     expect(response.status).toBe(403);
     expect(errorOf(response)).toMatchObject({ code: 'LIMIT_EXCEEDED', params: { limit: 50_000 } });
+  });
+});
+
+describe('refund from another device of the branch (M3-42, D-60)', () => {
+  it('takes the cash from the refunding device and its open session', async () => {
+    const order = await paidOrder();
+    const other = await createDevice(test, branchId, 'Q1-P02');
+    const otherManager = await openSession(test, managerId, { deviceId: other.id });
+    const otherDrawer = await openCashSession(test, {
+      branchId,
+      deviceId: other.id,
+      userId: managerId,
+    });
+    const refundId = uuidv7();
+    const response = await test.http
+      .post('/sync/push')
+      .set(otherManager.headers(branchId))
+      .send({
+        commands: [
+          {
+            id: uuidv7(),
+            seq: 1,
+            type: 'order.refund',
+            aggregateId: order.id,
+            occurredAt: new Date().toISOString(),
+            catalogVersion: null,
+            calcVersion: null,
+            payload: {
+              id: refundId,
+              method: 'cash',
+              items: null,
+              reason: 'Khách đổi ý',
+              reasonId: null,
+              returnToStock: false,
+              cashSessionId: otherDrawer.sessionId,
+              actorUserId: managerId,
+              approval: null,
+            },
+          },
+        ],
+      });
+    expect(response.status, JSON.stringify(response.body)).toBe(200);
+    const result = apiSuccessSchema(syncPushResultSchema).parse(response.body).data;
+    expect(result.results.map((row) => [row.outcome, row.errorCode, row.documentCode])).toEqual([
+      ['accepted', null, 'HT-Q1-0001'],
+    ]);
+    const [stored] = await test.db.select().from(refundRows).where(eq(refundRows.id, refundId));
+    expect(stored).toMatchObject({
+      orderId: order.id,
+      deviceId: other.id,
+      cashSessionId: otherDrawer.sessionId,
+      amount: 90_000,
+      provisionalCode: 'HT-Q1-P02-0001',
+    });
+    // The order was taken on the first device; the refund leaves the second device's drawer.
+    expect(order.deviceId).toBe(device.id);
+    const drawerLines = async (accountId: string) =>
+      test.db
+        .select({ kind: cashEntries.kind, amount: cashEntries.amount })
+        .from(cashEntries)
+        .where(eq(cashEntries.cashAccountId, accountId));
+    expect(await drawerLines(otherDrawer.accountId)).toEqual([{ kind: 'refund', amount: -90_000 }]);
+    expect(await drawerLines(drawer.accountId)).toEqual([{ kind: 'sale', amount: 90_000 }]);
+    const after = await test.http
+      .get(`/orders/${order.id}`)
+      .set(cashier.headers(branchId))
+      .expect(200);
+    expect(orderBody.parse(after.body).data).toMatchObject({
+      paymentStatus: 'refunded',
+      refundedAmount: 90_000,
+    });
   });
 });

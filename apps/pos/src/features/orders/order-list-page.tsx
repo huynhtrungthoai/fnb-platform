@@ -19,6 +19,7 @@ import { useStore } from '../../lib/store';
 import { listLocalOrders } from '../payment/order-history';
 import { formatQueueNumber } from '../payment/queue-number';
 import { PosScreen } from '../shell/pos-screen';
+import { BranchOrderDetailDialog } from './branch-order-detail-dialog';
 import { OrderDetailDialog } from './order-detail-dialog';
 
 import type { LocalOrder } from '../payment/order-history';
@@ -51,7 +52,8 @@ function matches(order: LocalOrder, search: string, type: TypeFilter): boolean {
 /**
  * Orders (POS-40, mockup `pos-order-list`): the orders paid on this device work offline; the
  * whole branch is read from the server when online (12: offline, other devices' orders are not
- * shown).
+ * shown). An order of another device opens its detail from the server and can be refunded
+ * online (M3-42, D-60).
  */
 export function OrderListPage() {
   const { t } = useTranslation('pos');
@@ -61,6 +63,8 @@ export function OrderListPage() {
   const [search, setSearch] = useState('');
   const [local, setLocal] = useState<LocalOrder[] | null>(null);
   const [selected, setSelected] = useState<LocalOrder | null>(null);
+  /** An order of another device, read from the server (M3-42). */
+  const [branchOrderId, setBranchOrderId] = useState<string | null>(null);
   const branch = useOrders(
     {
       ...(type === 'all' ? {} : { orderType: type }),
@@ -179,6 +183,20 @@ export function OrderListPage() {
                       {t(`orders.paymentStatus.${order.paymentStatus}`)}
                     </Badge>
                     <Money amount={order.total} className="font-semibold" />
+                    <Button
+                      size="md"
+                      onClick={() => {
+                        // An order of this device opens from the device; others from the server.
+                        const own = (local ?? []).find((item) => item.id === order.id);
+                        if (own) {
+                          setSelected(own);
+                        } else {
+                          setBranchOrderId(order.id);
+                        }
+                      }}
+                    >
+                      {t('orders.view')}
+                    </Button>
                   </span>
                 </li>
               ))}
@@ -196,6 +214,15 @@ export function OrderListPage() {
             setLocal((current) =>
               (current ?? []).map((item) => (item.id === next.id ? next : item)),
             );
+          }}
+        />
+      ) : null}
+      {branchOrderId ? (
+        <BranchOrderDetailDialog
+          orderId={branchOrderId}
+          onClose={() => {
+            setBranchOrderId(null);
+            void branch.refetch();
           }}
         />
       ) : null}

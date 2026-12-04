@@ -1,21 +1,27 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createMenuIndex } from '@fnb/pos-core';
 
 import { db } from '../../lib/db';
+import { networkStore } from '../../lib/network';
 import { DEVICE, IDS, makeSnapshot, makeStaff, MENU } from '../../test/fixtures';
 import { renderPage } from '../../test/render-page';
 import { deviceStore } from '../device/device-store';
 import { getLocalOrder, listLocalOrders, saveLocalOrder } from '../payment/order-history';
 import { addSelection, createDraft, draftStore } from '../sale/draft-store';
 import { sessionStore } from '../session/session-store';
+import { loadShiftSummary } from '../shift/shift-actions';
 import { shiftStore } from '../shift/shift-store';
 import { snapshotStore } from '../sync/snapshot-store';
+import { listBranchRefunds } from './branch-refunds';
 import { OrderListPage } from './order-list-page';
 
+import type { FakeRequest } from '../../test/fake-api';
 import type { LocalOrder } from '../payment/order-history';
+import type { LocalShift } from '../shift/shift-store';
+import type { Order } from '@fnb/contract';
 
 const staff = makeStaff();
 
@@ -57,8 +63,119 @@ function paidOrder(invoiceNumber: string, queueNumber: number): LocalOrder {
   };
 }
 
+/** An order paid on another device of the branch (M3-42): two hotdogs, one refunded. */
+const OTHER: Order = {
+  id: '01930000-0000-7000-8000-0000000000a1',
+  branchId: '01930000-0000-7000-8000-0000000000b1',
+  deviceId: '01930000-0000-7000-8000-0000000000d2',
+  cashSessionId: '01930000-0000-7000-8000-0000000000c2',
+  invoiceNumber: 'Q1-P02-000041',
+  queueNumber: 41,
+  queuePrefix: null,
+  orderType: 'takeaway',
+  status: 'sent',
+  paymentStatus: 'partially_refunded',
+  businessDate: '2026-12-02',
+  occurredAt: '2026-12-02T04:10:00.000Z',
+  catalogVersion: 1,
+  calcVersion: 1,
+  customerName: null,
+  customerPhone: null,
+  deliveryAddress: null,
+  guestCount: null,
+  note: null,
+  orderDiscount: null,
+  orderDiscountReason: null,
+  itemsGross: 90_000,
+  itemDiscount: 0,
+  subtotal: 90_000,
+  promotionDiscount: 0,
+  orderDiscountAmount: 0,
+  serviceCharge: 0,
+  surchargeTotal: 0,
+  taxTotal: 0,
+  taxes: [],
+  total: 90_000,
+  computedTotal: 90_000,
+  paidAmount: 90_000,
+  refundedAmount: 45_000,
+  tipAmount: 0,
+  roundingAmount: 0,
+  isOffline: false,
+  flags: [],
+  lines: [
+    {
+      id: '01930000-0000-7000-8000-0000000000e1',
+      productId: '01930000-0000-7000-8000-0000000000f1',
+      variantId: null,
+      name: { vi: 'Hotdog phô mai' },
+      variantName: null,
+      unitPrice: 45_000,
+      modifiers: [],
+      quantity: 2,
+      note: null,
+      taxRatePercent: null,
+      discount: null,
+      status: 'sent',
+      discountReason: null,
+      sortOrder: 0,
+      gross: 90_000,
+      itemDiscount: 0,
+      lineTotal: 90_000,
+      refundedQuantity: 1,
+      refundedAmount: 45_000,
+      voidReason: null,
+    },
+  ],
+  surcharges: [],
+  createdBy: null,
+  createdAt: '2026-12-02T04:10:00.000Z',
+  updatedAt: '2026-12-02T04:10:00.000Z',
+  paidAt: '2026-12-02T04:12:00.000Z',
+  voidedAt: null,
+  voidReason: null,
+};
+
+/** The server as the branch list and the order detail read it. */
+function branchApi(request: FakeRequest) {
+  const path = request.path.split('?')[0] ?? '';
+  if (path === '/orders') {
+    const { lines: _lines, surcharges: _surcharges, taxes: _taxes, ...summary } = OTHER;
+    return {
+      status: 200,
+      body: {
+        data: [{ ...summary, createdByName: 'Trần Minh', deviceCode: 'Q1-P02' }],
+        meta: { page: 1, pageSize: 50, total: 1, totalPages: 1 },
+      },
+    };
+  }
+  if (path === `/orders/${OTHER.id}`) {
+    return { status: 200, body: { data: OTHER } };
+  }
+  if (path === `/orders/${OTHER.id}/refunds`) {
+    return { status: 200, body: { data: [] } };
+  }
+  return { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found' } } };
+}
+
+const OPEN_SHIFT: LocalShift = {
+  id: '00000000-0000-7000-8000-000000000777',
+  code: 'CA-Q1-0005',
+  status: 'open',
+  openedAt: '2026-12-02T02:00:00.000Z',
+  openedBy: staff.userId,
+  openedByName: staff.fullName,
+  openingFloat: 0,
+  movements: [],
+  closedAt: null,
+  countedAmount: null,
+  note: null,
+};
+
 beforeEach(async () => {
   await db.orders.clear();
+  await db.kv.delete('branch-refunds');
+  networkStore.set('online');
   deviceStore.set(DEVICE);
   sessionStore.set({
     userId: staff.userId,
@@ -177,5 +294,91 @@ describe('OrderListPage (POS-40, 41)', () => {
     await user.click(within(detail).getByRole('button', { name: 'Hoàn tiền' }));
     expect(await screen.findByText(/Cần mở ca trước khi hoàn tiền/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Tiếp tục' })).toHaveProperty('disabled', true);
+  });
+
+  it('refunds an order of another device online, from the shift of this device (M3-42)', async () => {
+    sessionStore.set({
+      userId: staff.userId,
+      fullName: staff.fullName,
+      roleName: staff.roleName,
+      permissions: [...staff.permissions, 'order.refund'],
+      limits: staff.limits,
+      isOffline: false,
+      unlockedAt: '2026-12-02T03:00:00.000Z',
+    });
+    shiftStore.set(OPEN_SHIFT);
+    await renderPage(OrderListPage, {
+      path: '/orders',
+      permissions: ['order.view'],
+      api: branchApi,
+    });
+    const user = userEvent.setup();
+    await screen.findByText(/Q1-P01-000002/);
+    await user.click(screen.getByRole('radio', { name: 'Cả chi nhánh' }));
+    await screen.findByText(/Q1-P02-000041/);
+    await user.click(screen.getByRole('button', { name: 'Xem' }));
+    const detail = await screen.findByRole('dialog', { name: 'Đơn Q1-P02-000041' });
+    // The full order comes from the server: its line and what is still refundable.
+    expect(await within(detail).findByText(/Hotdog phô mai/)).toBeTruthy();
+    expect(within(detail).getByText('Còn hoàn được 1/2')).toBeTruthy();
+    await user.click(within(detail).getByRole('button', { name: 'Hoàn tiền' }));
+    const refund = await screen.findByRole('dialog', { name: 'Hoàn tiền đơn Q1-P02-000041' });
+    // pos-core gives back what is left: 90,000 paid, 45,000 already refunded.
+    expect(within(refund).getByText(/45\.000/)).toBeTruthy();
+    await user.click(within(refund).getByRole('button', { name: 'Tiếp tục' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Hoàn tiền cho khách?' });
+    await user.type(within(confirm).getByRole('textbox'), 'Món nguội');
+    await user.click(within(confirm).getByRole('button', { name: 'Hoàn tiền' }));
+    await waitFor(async () => {
+      const command = (await db.outbox.toArray()).find(
+        (entry) => entry.type === 'order.refund' && entry.aggregateId === OTHER.id,
+      );
+      expect(command?.payload).toMatchObject({
+        items: null,
+        reason: 'Món nguội',
+        returnToStock: false,
+        cashSessionId: OPEN_SHIFT.id,
+      });
+    });
+    await waitFor(async () => {
+      const [kept] = await listBranchRefunds();
+      expect(kept).toMatchObject({
+        orderId: OTHER.id,
+        invoiceNumber: 'Q1-P02-000041',
+        refund: { amount: 45_000, isFull: true, cashSessionId: OPEN_SHIFT.id },
+      });
+    });
+    // The cash left this device's drawer: the shift summary counts it.
+    expect((await loadShiftSummary(OPEN_SHIFT)).cashRefunds).toBe(45_000);
+  });
+
+  it('keeps the refund of an order of another device disabled offline, with the reason', async () => {
+    shiftStore.set(OPEN_SHIFT);
+    await renderPage(OrderListPage, {
+      path: '/orders',
+      permissions: ['order.view'],
+      api: branchApi,
+    });
+    const user = userEvent.setup();
+    await screen.findByText(/Q1-P01-000002/);
+    await user.click(screen.getByRole('radio', { name: 'Cả chi nhánh' }));
+    await screen.findByText(/Q1-P02-000041/);
+    await user.click(screen.getByRole('button', { name: 'Xem' }));
+    const detail = await screen.findByRole('dialog', { name: 'Đơn Q1-P02-000041' });
+    await within(detail).findByText(/Hotdog phô mai/);
+    expect(within(detail).getByRole('button', { name: 'Hoàn tiền' })).toHaveProperty(
+      'disabled',
+      false,
+    );
+    act(() => {
+      networkStore.set('offline');
+    });
+    expect(
+      await within(detail).findByText('Đơn của máy khác chỉ hoàn được khi có mạng.'),
+    ).toBeTruthy();
+    expect(within(detail).getByRole('button', { name: 'Hoàn tiền' })).toHaveProperty(
+      'disabled',
+      true,
+    );
   });
 });

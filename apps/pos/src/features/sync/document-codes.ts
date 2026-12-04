@@ -1,6 +1,7 @@
 import { formatProvisionalCode, isDocumentCode } from '@fnb/contract';
 
 import { db } from '../../lib/db';
+import { setBranchRefundCode } from '../orders/branch-refunds';
 import { setRefundCode } from '../payment/order-history';
 import { loadShift, setMovementCode, setShiftCode } from '../shift/shift-store';
 import { rememberCodes } from './received-codes';
@@ -71,7 +72,9 @@ async function applyCode(command: SyncCommand, code: string, database: PosDataba
       await setMovementCode(idOf(command), code, database);
       break;
     case 'order.refund':
+      // On an order of this device, or of another device of the branch (M3-42).
       await setRefundCode(command.aggregateId ?? '', idOf(command), code, database);
+      await setBranchRefundCode(idOf(command), code, database);
       break;
     default:
       break;

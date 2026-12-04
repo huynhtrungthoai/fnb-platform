@@ -13,7 +13,7 @@ import { lineDetails } from '../sale/cart-panel';
 import { draftTotals } from '../sale/draft-store';
 import { isFinalCode } from '../sync/document-codes';
 import { snapshotStore } from '../sync/snapshot-store';
-import { canRefund } from './refund';
+import { canRefund, giveRefund, refundTargetOfLocal, settleRefundCode } from './refund';
 import { RefundDialog } from './refund-dialog';
 import { useReprint } from './use-reprint';
 
@@ -38,6 +38,7 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
   });
   const totals = draftTotals(order, snapshot);
   const queue = formatQueueNumber(order.queueNumber, order.queuePrefix);
+  const target = refundTargetOfLocal(order, snapshot);
 
   return (
     <Dialog
@@ -49,7 +50,7 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
         <>
           <Button onClick={onClose}>{t('orders.close')}</Button>
           {/* `order.refund` is approvable: without it a manager approves on the spot (M3-39). */}
-          {canRefund(order) ? (
+          {canRefund(target) ? (
             <Can permission="order.view">
               <DangerButton
                 icon="retry"
@@ -143,11 +144,17 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
       </div>
       {isRefunding ? (
         <RefundDialog
-          order={order}
+          target={target}
+          give={async (request, context) => {
+            const saved = await giveRefund(order, request, context);
+            const id = saved.refunds.at(-1)?.id;
+            const next = await settleRefundCode(saved);
+            onChanged(next);
+            return next.refunds.find((refund) => refund.id === id) ?? null;
+          }}
           onClose={() => {
             setRefunding(false);
           }}
-          onRefunded={onChanged}
         />
       ) : null}
       {preview ? (

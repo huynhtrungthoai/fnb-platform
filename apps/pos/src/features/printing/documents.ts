@@ -13,7 +13,7 @@ import { createPrintText } from './print-text';
 
 import type { LocalOrder, LocalRefund } from '../payment/order-history';
 import type { DraftOrder } from '../sale/draft-schema';
-import type { PaymentMethod, SyncSnapshot } from '@fnb/contract';
+import type { LocalizedText, PaymentMethod, SyncSnapshot } from '@fnb/contract';
 import type {
   BillData,
   PaperSettings,
@@ -143,9 +143,12 @@ export function billDocument(
   );
 }
 
-/** The slip of a refund given on the device (POS-23, M3-39): lines, cash given back, signatures. */
+/**
+ * The slip of a refund given on the device (POS-23, M3-39): lines, cash given back, signatures.
+ * The order is one of this device or, online, of another device of the branch (M3-42).
+ */
 export function refundSlipDocument(
-  order: LocalOrder,
+  order: { invoiceNumber: string; lines: readonly { lineId: string; name: LocalizedText }[] },
   refund: LocalRefund,
   options: { snapshot: SyncSnapshot | null; deviceName: string; paper?: PaperSettings },
 ): PrintDocument {
@@ -153,7 +156,7 @@ export function refundSlipDocument(
     {
       store: storeInfo(options.snapshot),
       code: refund.code,
-      invoiceNumber: order.invoiceNumber ?? '',
+      invoiceNumber: order.invoiceNumber,
       createdAt: refund.at,
       cashierName: refund.byName,
       deviceName: options.deviceName,
@@ -161,7 +164,7 @@ export function refundSlipDocument(
       reason: refund.reason,
       isFull: refund.isFull,
       lines: refund.items.map((item) => {
-        const line = order.cart.lines.find((row) => row.id === item.lineId);
+        const line = order.lines.find((row) => row.lineId === item.lineId);
         return {
           name: line ? localize(line.name, 'vi') : '',
           quantity: item.quantity,

@@ -74,7 +74,7 @@ Module `apps/api/src/modules/payments`; số tiền của đơn đổi qua `Orde
 |---|---|---|
 | `POST /orders/:id/payments` | `payment.take` | Body `createPaymentSchema`: `id` do POS sinh (gửi lại không tính hai lần), `method`, `amount` (> 0, ≤ số còn phải trả: `409 PAYMENT_EXCEEDS_DUE`), `tendered` (chỉ tiền mặt; `400 CASH_TENDERED_TOO_LOW` khi < `amount + tipAmount`; tiền thừa = `tendered − amount − tip`), `tipAmount` (PAY-05), `reference`. Trả lại đơn |
 | `GET /orders/:id/payments` | `order.view` | Các lần thanh toán của đơn |
-| `POST /orders/:id/refunds` | `order.refund` | M3-11. Body `createRefundSchema`: `id` do POS sinh, `items` (`null` = hoàn hết số đã thu còn lại, kể cả phụ thu; danh sách `{ itemId, quantity }` = hoàn một phần), `reason` (+ `reasonId`), `returnToStock`, `method` (GĐ 1 chỉ `cash`). Trả lại đơn |
+| `POST /orders/:id/refunds` | `order.refund` | M3-11. Body `createRefundSchema`: `id` do POS sinh, `items` (`null` = hoàn hết số đã thu còn lại, kể cả phụ thu; danh sách `{ itemId, quantity }` = hoàn một phần), `reason` (+ `reasonId`), `returnToStock`, `method` (GĐ 1 chỉ `cash`). Trả lại đơn. Máy hoàn có thể khác máy bán (M3-42, D-60): tiền lấy từ két và ca của máy gửi lệnh, `refunds.device_id` là máy hoàn |
 | `GET /orders/:id/refunds` | `order.view` | Các lần hoàn của đơn, kèm dòng, mã `HT-…` và mã tạm (M3-41) |
 
 | Quy tắc | Chi tiết |

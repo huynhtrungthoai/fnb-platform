@@ -12,6 +12,7 @@ import {
   toast,
 } from '@fnb/ui-pos';
 
+import { networkStore } from '../../lib/network';
 import { useStore } from '../../lib/store';
 import { useApproval } from '../approval/use-approval';
 import { deviceStore } from '../device/device-store';
@@ -21,56 +22,67 @@ import { printOnReceiptPrinter } from '../printing/printing';
 import { sessionStore } from '../session/session-store';
 import { openShift, shiftStore } from '../shift/shift-store';
 import { snapshotStore } from '../sync/snapshot-store';
-import {
-  giveRefund,
-  refundPlanOf,
-  refundableLines,
-  refundedAmountOf,
-  settleRefundCode,
-} from './refund';
+import { refundPlanOf } from './refund';
 
-import type { LocalOrder } from '../payment/order-history';
+import type { LocalRefund } from '../payment/order-history';
+import type { StaffSession } from '../session/session-store';
+import type { RefundRequest, RefundTarget } from './refund';
 
 type Scope = 'full' | 'lines';
 
+/** Who gives the refund and from which drawer. */
+export interface RefundGiveContext {
+  session: StaffSession;
+  /** Open shift of this device: the cash leaves its drawer (PAY-20). */
+  cashSessionId: string;
+  deviceCode: string | null;
+}
+
 export interface RefundDialogProps {
-  order: LocalOrder;
+  target: RefundTarget;
+  /**
+   * An order of another device read from the server (M3-42, D-60): the refund needs the
+   * network; offline the dialog explains it and cannot go on.
+   */
+  needsNetwork?: boolean;
+  /** Records the refund; resolves with it, or null when the server refused it. */
+  give: (request: RefundRequest, context: RefundGiveContext) => Promise<LocalRefund | null>;
   onClose: () => void;
-  /** Called with the order once the refund is kept on the device. */
-  onRefunded: (order: LocalOrder) => void;
 }
 
 /**
- * POS-23, PAY-20, 22 (M3-39): gives money back on a paid order of this device, the whole order
- * or some lines. The amount comes from `pos-core` (`planRefund`), as the server computes it.
- * Needs an open shift (the cash leaves its drawer), a reason, `order.refund` within
- * `maxRefundAmount` or a manager's PIN, and a danger confirmation. Works offline.
+ * POS-23, PAY-20, 22 (M3-39, M3-42): gives money back on a paid order, the whole order or some
+ * lines. The amount comes from `pos-core` (`planRefund`), as the server computes it. Needs an
+ * open shift (the cash leaves its drawer), a reason, `order.refund` within `maxRefundAmount` or
+ * a manager's PIN, and a danger confirmation. Works offline for orders of this device.
  */
-export function RefundDialog({ order, onClose, onRefunded }: RefundDialogProps) {
+export function RefundDialog({ target, needsNetwork = false, give, onClose }: RefundDialogProps) {
   const { t, i18n } = useTranslation('pos');
   const locale = resolveLocale(i18n.language);
   const session = useStore(sessionStore);
   const snapshot = useStore(snapshotStore);
   const device = useStore(deviceStore);
   const shift = openShift(useStore(shiftStore));
+  const network = useStore(networkStore);
+  const isBlockedOffline = needsNetwork && network === 'offline';
   const approval = useApproval();
   const [scope, setScope] = useState<Scope>('full');
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [isConfirmOpen, setConfirmOpen] = useState(false);
   const [isBusy, setBusy] = useState(false);
 
-  const lines = refundableLines(order, snapshot);
+  const { lines } = target;
   const selection =
     scope === 'full'
       ? null
       : Object.entries(picked)
           .filter(([, quantity]) => quantity > 0)
           .map(([lineId, quantity]) => ({ lineId, quantity }));
-  const plan = refundPlanOf(order, snapshot, selection);
+  const plan = refundPlanOf(target, selection);
   const reasons = (snapshot?.reasons ?? [])
     .filter((reason) => reason.kind === 'refund')
     .map((reason) => ({ id: reason.id, label: localize(reason.name, locale) }));
-  const alreadyRefunded = refundedAmountOf(order);
+  const alreadyRefunded = target.refundedAmount;
 
   const commit = (reason: string, reasonId: string | null) => {
     if (!session || !shift) {
@@ -82,14 +94,13 @@ export function RefundDialog({ order, onClose, onRefunded }: RefundDialogProps) 
         permission: 'order.refund',
         limit: { kind: 'maxRefundAmount', value: alreadyRefunded + plan.amount },
       },
-      t('refund.approvalAction', { number: order.invoiceNumber ?? '' }),
+      t('refund.approvalAction', { number: target.invoiceNumber }),
       (approverUserId) => {
         setBusy(true);
         void (async () => {
           try {
             const approver = snapshot?.staff.find((person) => person.userId === approverUserId);
-            const saved = await giveRefund(
-              order,
+            const refund = await give(
               {
                 plan,
                 reason,
@@ -103,14 +114,11 @@ export function RefundDialog({ order, onClose, onRefunded }: RefundDialogProps) 
                 deviceCode: snapshot?.device.code ?? null,
               },
             );
-            const next = await settleRefundCode(saved);
-            const refund = next.refunds.at(-1);
-            onRefunded(next);
-            toast({ tone: 'success', message: t('refund.done') });
             if (refund) {
+              toast({ tone: 'success', message: t('refund.done') });
               announcePrint(
                 await printOnReceiptPrinter('refund', (paper) =>
-                  refundSlipDocument(next, refund, {
+                  refundSlipDocument(target, refund, {
                     snapshot,
                     deviceName: device?.name ?? '',
                     paper,
@@ -118,6 +126,8 @@ export function RefundDialog({ order, onClose, onRefunded }: RefundDialogProps) 
                 ),
                 t,
               );
+            } else {
+              toast({ tone: 'danger', message: t('refund.notRecorded') });
             }
             onClose();
           } catch {
@@ -135,7 +145,7 @@ export function RefundDialog({ order, onClose, onRefunded }: RefundDialogProps) 
       <Dialog
         open
         onClose={onClose}
-        title={t('refund.title', { number: order.invoiceNumber ?? '' })}
+        title={t('refund.title', { number: target.invoiceNumber })}
         size="lg"
         footer={
           <>
@@ -144,7 +154,7 @@ export function RefundDialog({ order, onClose, onRefunded }: RefundDialogProps) 
               variant="primary"
               icon="retry"
               loading={isBusy}
-              disabled={!shift || plan.amount <= 0}
+              disabled={!shift || plan.amount <= 0 || isBlockedOffline}
               onClick={() => {
                 setConfirmOpen(true);
               }}
@@ -160,6 +170,11 @@ export function RefundDialog({ order, onClose, onRefunded }: RefundDialogProps) 
               {t('refund.needsShift')}
             </p>
           )}
+          {isBlockedOffline ? (
+            <p role="alert" className="text-danger-text">
+              {t('refund.needsNetwork')}
+            </p>
+          ) : null}
           <SegmentedControl
             label={t('refund.scope')}
             value={scope}
@@ -172,8 +187,7 @@ export function RefundDialog({ order, onClose, onRefunded }: RefundDialogProps) 
           {scope === 'lines' ? (
             <ul className="flex flex-col gap-2">
               {lines.map((line) => {
-                const cartLine = order.cart.lines.find((row) => row.id === line.lineId);
-                const name = cartLine ? localize(cartLine.name, locale) : '';
+                const name = localize(line.name, locale);
                 const left = line.quantity - line.refundedQuantity;
                 return (
                   <li
@@ -216,7 +230,7 @@ export function RefundDialog({ order, onClose, onRefunded }: RefundDialogProps) 
         tone="danger"
         title={t('refund.confirmTitle')}
         description={t('refund.confirmBody', {
-          number: order.invoiceNumber ?? '',
+          number: target.invoiceNumber,
           amount: formatMoney(plan.amount, locale),
         })}
         confirmLabel={t('refund.confirm')}
