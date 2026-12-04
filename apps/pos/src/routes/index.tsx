@@ -12,6 +12,7 @@ export const Route = createFileRoute('/')({
     if (!sessionStore.get()) {
       redirect({ to: '/lock', throw: true });
     }
-    redirect({ to: '/sale', throw: true });
+    // A kitchen screen device opens on the board (M4-15); every other device sells.
+    redirect({ to: deviceStore.get()?.kind === 'kds' ? '/kitchen' : '/sale', throw: true });
   },
 });

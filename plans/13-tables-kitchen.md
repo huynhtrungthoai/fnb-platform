@@ -127,6 +127,19 @@ Phiếu in đi từ **máy POS thu tiền**, qua hàng đợi in, có mạng hay
 | POS "Gọi số" | Route `/pickup` (menu thiết bị, cần `kitchen.view`; mockup `pos-orders`): cột "Món xong · gọi số" (số lớn, "Đủ món", giờ xong, món, "Gọi lại" phát âm báo, "Đã giao cho khách") và cột "Đang ở bếp" (trạng thái chờ/đang làm/quá giờ, cờ gọi gấp/ra món sau, thanh tiến độ theo món, thời gian chờ, menu "Gọi gấp"/"Ra món sau"/"Bỏ đánh dấu"/"Đã giao"). `order.ready` phát âm báo và toast. Cần mạng; offline hiện lời nhắc |
 | Realtime trên POS | `_app` mở socket (`useRealtimeConnection`) khi phiên nhân viên online; hook `usePickupBoard`, `useKitchenTickets` (`api-client`) tải lại khi có `ticket.created`, `ticket.updated`, `order.ready`, `order.updated` và tự hỏi lại mỗi 10 giây khi socket mất (04 "Realtime"); màn hình hiện dòng "Mất kết nối" |
 
+## Màn hình bếp (M4-15)
+
+KDS là route `/kitchen` của `apps/pos` (04, D-63), bộ `@fnb/ui-pos`, theme `kds` (mặc định tối, chữ một bậc lớn hơn POS). Thiết bị đăng ký loại `kds` (10, CORE-30) mở thẳng vào `/kitchen` sau khi mở khoá và mặc theme `kds`; máy POS có `kitchen.view` mở được từ menu thiết bị.
+
+| Phần | Cách làm |
+|---|---|
+| Khung | `KdsShell`: tên chi nhánh, mốc quá giờ của trạm đang chọn, tab "Tất cả" + các trạm **có dùng màn hình** (trạm chỉ in giấy không hiện) kèm số phiếu, đếm chờ/đang làm/quá giờ, trạng thái kết nối, đồng hồ, menu thiết bị (khoá máy, ngôn ngữ, sáng/tối) |
+| Phiếu (KDS-20) | `useKitchenTickets({ state: 'open' })`: phiếu `order` đang chờ/đang làm, cũ trước, lọc theo trạm. `TicketCard`: số thứ tự, loại đơn và giờ gọi, thời gian chờ, món chữ lớn kèm biến thể/tuỳ chọn, ghi chú đậm màu `danger`, món huỷ gạch ngang có chữ "Đã huỷ" |
+| Màu (KDS-22) | Đầu phiếu `warning` khi chờ, `accent` khi đã có món bắt đầu, `danger` khi quá `overdue_minutes` của trạm; quá `warn_minutes` thì cờ "Sắp quá giờ". Cờ khác: "Phiếu mới" (60 giây đầu), "Gọi gấp", "Ra món sau" (KDS-12) |
+| Thao tác (KDS-21) | Cần `kitchen.update`; thiếu thì chỉ xem kèm dòng nhắc. Chạm một món: chờ → đang làm → xong → chờ. Nút lớn "Bắt đầu làm" khi còn món chờ, sau đó "Xong · báo quầy gọi số" |
+| Âm báo (KDS-27) | `ticket.created` loại `order` của trạm đang hiện phát chuông (Web Audio, `lib/chime.ts`; trình duyệt chỉ cho phát sau lần chạm đầu) |
+| Mất kết nối | Socket hoặc mạng mất: nhãn "Mất kết nối" đỏ và dải cảnh báo "màn hình không nhận phiếu mới"; danh sách tự hỏi lại mỗi 10 giây; mất quá 10 giây thì phát chuông cảnh báo một lần (04 "Realtime"); kết nối lại thì tải lại toàn bộ |
+
 ## Quy tắc nghiệp vụ
 
 - Một bàn chỉ có một phiên đang mở. Gộp bàn thì các bàn cùng trỏ về một đơn.

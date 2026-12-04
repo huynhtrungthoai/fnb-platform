@@ -21,6 +21,7 @@ import { Route as AppSaleRouteImport } from './routes/_app/sale'
 import { Route as AppShiftRouteImport } from './routes/_app/shift'
 import { Route as AppSyncRouteImport } from './routes/_app/sync'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
+import { Route as AppKitchenIndexRouteImport } from './routes/_app/kitchen/index'
 import { Route as AppPaidIdRouteImport } from './routes/_app/paid/$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -82,6 +83,11 @@ const DevComponentsRoute = DevComponentsRouteImport.update({
   path: '/dev/components',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppKitchenIndexRoute = AppKitchenIndexRouteImport.update({
+  id: '/kitchen/',
+  path: '/kitchen/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPaidIdRoute = AppPaidIdRouteImport.update({
   id: '/paid/$id',
   path: '/paid/$id',
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/sync': typeof AppSyncRoute
   '/dev/components': typeof DevComponentsRoute
   '/paid/$id': typeof AppPaidIdRoute
+  '/kitchen/': typeof AppKitchenIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/sync': typeof AppSyncRoute
   '/dev/components': typeof DevComponentsRoute
   '/paid/$id': typeof AppPaidIdRoute
+  '/kitchen': typeof AppKitchenIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/_app/sync': typeof AppSyncRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/paid/$id': typeof AppPaidIdRoute
+  '/_app/kitchen/': typeof AppKitchenIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/sync'
     | '/dev/components'
     | '/paid/$id'
+    | '/kitchen/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/sync'
     | '/dev/components'
     | '/paid/$id'
+    | '/kitchen'
   id:
     | '__root__'
     | '/'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/_app/sync'
     | '/dev/components'
     | '/_app/paid/$id'
+    | '/_app/kitchen/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -272,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevComponentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/kitchen/': {
+      id: '/_app/kitchen/'
+      path: '/kitchen'
+      fullPath: '/kitchen/'
+      preLoaderRoute: typeof AppKitchenIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/paid/$id': {
       id: '/_app/paid/$id'
       path: '/paid/$id'
@@ -291,6 +310,7 @@ interface AppRouteChildren {
   AppShiftRoute: typeof AppShiftRoute
   AppSyncRoute: typeof AppSyncRoute
   AppPaidIdRoute: typeof AppPaidIdRoute
+  AppKitchenIndexRoute: typeof AppKitchenIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -302,6 +322,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppShiftRoute: AppShiftRoute,
   AppSyncRoute: AppSyncRoute,
   AppPaidIdRoute: AppPaidIdRoute,
+  AppKitchenIndexRoute: AppKitchenIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

@@ -4,10 +4,13 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, EmptyState, ErrorState, ThemeProvider, Toaster } from '@fnb/ui-pos';
 
+import { deviceStore } from '../features/device/device-store';
 import { UpdatePrompt } from '../features/shell/update-prompt';
+import { useStore } from '../lib/store';
 
 function RootLayout() {
   const { t, i18n } = useTranslation('common');
+  const device = useStore(deviceStore);
 
   useEffect(() => {
     // The brand name is configuration data (M1); until then the tab shows the app's role.
@@ -15,7 +18,8 @@ function RootLayout() {
   }, [t, i18n.language]);
 
   return (
-    <ThemeProvider theme="pos">
+    // A kitchen screen device wears the `kds` theme (03 section 5: dark by default, larger text).
+    <ThemeProvider theme={device?.kind === 'kds' ? 'kds' : 'pos'}>
       <Outlet />
       <Toaster />
       <UpdatePrompt />

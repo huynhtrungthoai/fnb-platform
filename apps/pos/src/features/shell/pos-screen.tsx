@@ -70,6 +70,14 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
               void navigate({ to: '/pickup' });
             },
           },
+          {
+            key: 'kitchen',
+            label: t('app.kitchen'),
+            icon: 'flame' as const,
+            onSelect: () => {
+              void navigate({ to: '/kitchen' });
+            },
+          },
         ]
       : []),
     {

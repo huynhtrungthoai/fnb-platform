@@ -90,6 +90,7 @@ Theo quyết định ngày 2026-12-02 (D-56), các khác biệt dưới đây ch
 | `pos-order-detail` | Thêm nút "In lại phiếu bếp" (KDS-14) với đơn của máy có phiếu bếp (M4-14) |
 | `admin-print-templates` | Phiếu chế biến, phiếu huỷ ghi "Bố cục cố định, in tiếng Việt, không in giá" thay cho "Có ở M4" (M4-14) |
 | `pos-orders` | Màn "Gọi số" là route `/pickup` mở từ menu thiết bị; mỗi dòng "Đang ở bếp" có thêm menu "Gọi gấp", "Ra món sau", "Bỏ đánh dấu", "Đã giao cho khách" (KDS-12); thanh tiến độ chia đoạn theo món; đơn chỉ có trạm in giấy ghi "Bếp in phiếu giấy" thay cho tiến độ; dòng cảnh báo khi mất kết nối socket (M4-09) |
+| `kds-board` | Lưới phiếu co theo bề rộng (1 → 5 cột); trạm chỉ in giấy không có tab; thêm cờ "Sắp quá giờ" (mốc `warn_minutes`); thiếu `kitchen.update` thì không có nút và có dòng "Chỉ xem"; mất kết nối có nhãn đỏ và dải cảnh báo; nút cuối thanh trên là menu thiết bị (khoá máy, ngôn ngữ, sáng/tối) (M4-15) |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)
 
