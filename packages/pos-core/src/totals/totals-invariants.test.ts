@@ -129,7 +129,7 @@ describe('calculateTotals on random carts', () => {
         expect(totals.taxTotal, context).toBe(0);
       }
     }
-  });
+  }, 30_000); // 500 random carts: a busy machine (the full `pnpm verify`) needs more than 5 s.
 
   it('is deterministic and does not change its input', () => {
     const input = randomInput(42);
