@@ -17,4 +17,10 @@ export const inventoryPermissions = definePermissions('inventory', {
     requires: ['inventory.view'],
     defaultRoles: [],
   },
+  'supplier.manage': {
+    scope: 'business',
+    surfaces: ['admin'],
+    requires: ['inventory.view'],
+    defaultRoles: [],
+  },
 });

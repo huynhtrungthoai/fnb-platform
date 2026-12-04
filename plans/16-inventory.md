@@ -113,6 +113,18 @@ Module `inventory`, `IngredientsService`. Dữ liệu dùng chung mọi chi nhá
 
 Nguyên liệu không xoá, chỉ ngừng dùng (sổ kho và định lượng cũ còn trỏ tới). Phiếu và định lượng mới chọn nguyên liệu đã ngừng: `409 INGREDIENT_INACTIVE`. Audit: `ingredient.create`, `update`, `ingredient_group.create`, `update`, `delete`.
 
+## API nhà cung cấp và kho (M6-03)
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /inventory/suppliers?includeInactive` | `inventory.view` (chi nhánh bất kỳ) | Kèm nguyên liệu thường mua, ngày và tổng tiền phiếu nhập hoàn tất gần nhất (mọi chi nhánh) |
+| `GET /inventory/suppliers/:id` | `inventory.view` | |
+| `GET /inventory/suppliers/:id/prices` | `inventory.view` | INV-03 "giá gần nhất": mỗi nguyên liệu một dòng từ phiếu nhập hoàn tất mới nhất (đơn vị mua, hệ số, đơn giá, mã phiếu) |
+| `POST /inventory/suppliers`, `PATCH /:id` | `supplier.manage` (DN) | `{ name, contactName, phone, email, address, taxCode, note, ingredientIds }`; `ingredientIds` thay cả danh sách; `isActive: false` để ngừng dùng, không xoá |
+| `GET /inventory/warehouses` | `inventory.view` | Kho của chi nhánh trong `X-Branch-Id`; GĐ 1 một kho mặc định, tên `Kho <tên chi nhánh>`, tự tạo lần đầu (`WarehousesService.defaultFor`) |
+
+Tên nhà cung cấp là tên riêng nên lưu một chuỗi, không tách vi/en. Audit: `supplier.create`, `update`.
+
 ## Mã chứng từ kho (D-61)
 
 Phiếu kho dùng mã theo chi nhánh như chứng từ tiền (D-58, 12 mục "Mã chứng từ"): `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số, đếm riêng theo chi nhánh và loại trong `document_counters` (module `branches`, `DocumentNumbersService.next` trong transaction tạo phiếu). Không dùng dạng ngày + số (`PN-2611-03`).
