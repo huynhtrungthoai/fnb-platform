@@ -2,6 +2,8 @@
 
 Giai đoạn: **GĐ 1 (M4)** · Module API: `tables`, `kitchen`, `realtime`
 
+**Cách nhận phiếu (D-63):** bếp dùng cả phiếu in và màn hình bếp; mỗi trạm chọn nhận bằng máy in, màn hình, hoặc cả hai. Phiếu in được ưu tiên làm trước. Phiếu in ra từ máy POS thu tiền (chạy cả khi mất mạng); màn hình bếp là route `/kitchen` của `apps/pos`.
+
 **Phạm vi GĐ 1 (D-26):** quán gọi món tại quầy và thanh toán ngay, nên M4 **chỉ làm phần bếp** (KDS-01 → KDS-27). Toàn bộ phần bàn (TABLE-01 → TABLE-19) **hoãn sang GĐ 6** (EXT-47); đặc tả giữ lại dưới đây để dùng khi cần. Phiếu chế biến hiện **số thứ tự gọi món** (12: POS-09) thay cho tên bàn.
 
 ## Mục tiêu
@@ -102,4 +104,4 @@ Toàn bộ phần bàn (EXT-47). Đặt bàn trước và khách tự gọi món
 
 ## Câu hỏi mở
 
-- Bếp muốn dùng màn hình, phiếu in, hay cả hai?
+Không còn. Đã chốt (D-63, 2026-12-04): bếp dùng **cả phiếu in và màn hình**, mỗi trạm chọn máy in, màn hình hoặc cả hai (KDS-03); phiếu in làm trước, màn hình bếp sau.
