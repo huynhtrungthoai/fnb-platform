@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { branchSettingsSchema, branchSummarySchema } from './branches.js';
 import { menuSnapshotSchema } from './catalog/snapshot.js';
 import { deviceKindSchema } from './devices.js';
+import { kitchenRoutingSchema } from './kitchen.js';
 import { localizedTextSchema } from './localized-text.js';
 import { orderReasonSchema } from './orders/orders.js';
 import { paymentMethodSchema } from './payments.js';
@@ -72,6 +73,11 @@ export const syncSnapshotSchema = z.object({
   printers: z.array(printerSchema).default([]),
   /** The branch's receipt template (PRINT-21, M3-32); null: the default one. */
   receiptTemplate: receiptTemplateSchema.nullable().default(null),
+  /**
+   * Active kitchen stations of the branch and their routes (KDS-02, M4-07): the POS splits a paid
+   * order into kitchen tickets and prints them even offline (D-63).
+   */
+  kitchen: kitchenRoutingSchema.default({ stations: [], routes: [] }),
   /** Counters the device takes back after its data was wiped (SYNC-06, M3-15). */
   counters: z.object({
     /** Highest outbox `seq` the server received from the device. */

@@ -68,6 +68,17 @@ Bếp và bar nhận đúng món của mình ngay khi đơn thanh toán xong, th
 | KDS-26 | Bếp báo tạm hết món ngay trên màn hình |
 | KDS-27 | Âm báo khi có phiếu mới |
 
+## Trạm và định tuyến (M4-07)
+
+| Phần | Cách làm |
+|---|---|
+| Trạm (KDS-01, 03) | Theo chi nhánh; tên `{vi,en}`, cách nhận phiếu `printer`/`screen`/`both` (mặc định `both`, D-63), "sắp quá giờ" và "quá giờ" tính bằng phút (mặc định 8 và 12, `warn ≤ overdue`), thứ tự, đang dùng. Trạm thêm sau đứng cuối. Xoá là xoá mềm và bỏ luôn định tuyến về trạm đó |
+| Định tuyến (KDS-02) | Món đi về trạm của **chính món** nếu có, không thì trạm của **nhóm món**, không thì trạm của **nhóm cha**. Trạm ngừng dùng không nhận gì. Món không có định tuyến nào **không xuống bếp** (nước đóng chai); màn Admin cảnh báo nhóm món chưa có trạm. Một món chỉ về một trạm. Thực đơn chưa có combo nên không có dòng "tách theo món trong combo" của mockup |
+| Logic dùng chung | `createKitchenRouter(routing, { categoryOf, parentOf })` và `splitByStation(lines, router)` trong `pos-core` (`src/kitchen/routing.ts`): POS chia phiếu để in, server chia phiếu để lưu, cùng một luật |
+| API | `GET /kitchen/routing` (`kitchen.view`): trạm còn sống và định tuyến của chi nhánh trong `X-Branch-Id`. `POST /kitchen/stations`, `PATCH /kitchen/stations/:id`, `DELETE /kitchen/stations/:id`, `PUT /kitchen/routes` (thay toàn bộ định tuyến, mỗi nhóm món/món tối đa một lần) cần `kitchen.manage_stations`; audit `kitchen_station.create/update/delete`, `kitchen_routing.update` |
+| Snapshot | `GET /sync/snapshot` có `kitchen: { stations, routes }`: trạm đang dùng và định tuyến về chúng, để POS chia và in phiếu cả khi mất mạng (D-63) |
+| Client | `useKitchenRouting`, `useCreateKitchenStation`, `useUpdateKitchenStation`, `useDeleteKitchenStation`, `useReplaceKitchenRoutes` (`packages/api-client/src/kitchen`) |
+
 ## Quy tắc nghiệp vụ
 
 - Một bàn chỉ có một phiên đang mở. Gộp bàn thì các bàn cùng trỏ về một đơn.

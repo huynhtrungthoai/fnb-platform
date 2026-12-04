@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { cashPermissions } from './cash.js';
 import { foundationPermissions } from './foundation.js';
+import { kitchenPermissions } from './kitchen.js';
 import { menuPermissions } from './menu.js';
 import { paymentPermissions } from './payments.js';
 import { salesPermissions } from './sales.js';
@@ -26,6 +27,7 @@ export const PERMISSIONS = {
   ...salesPermissions,
   ...paymentPermissions,
   ...cashPermissions,
+  ...kitchenPermissions,
 } as const;
 
 /** A permission code. A misspelled code is a type error wherever this type is required. */

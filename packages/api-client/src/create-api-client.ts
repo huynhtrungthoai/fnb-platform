@@ -13,6 +13,7 @@ import { createPosDeviceApi } from './devices/pos-device-api';
 import { createPrintTemplatesApi } from './devices/print-templates-api';
 import { createPrintersApi } from './devices/printers-api';
 import { createHttpClient } from './http-client';
+import { createKitchenApi } from './kitchen/kitchen-api';
 import { createMediaApi } from './media/media-api';
 import { createOrdersApi } from './orders/orders-api';
 import { createPaymentMethodsApi } from './payments/payment-methods-api';
@@ -36,6 +37,7 @@ import type { PosDeviceApi } from './devices/pos-device-api';
 import type { PrintTemplatesApi } from './devices/print-templates-api';
 import type { PrintersApi } from './devices/printers-api';
 import type { HttpClient, HttpClientOptions } from './http-client';
+import type { KitchenApi } from './kitchen/kitchen-api';
 import type { MediaApi } from './media/media-api';
 import type { OrdersApi } from './orders/orders-api';
 import type { PaymentMethodsApi } from './payments/payment-methods-api';
@@ -68,6 +70,7 @@ export interface ApiClient {
   paymentMethods: PaymentMethodsApi;
   printers: PrintersApi;
   printTemplates: PrintTemplatesApi;
+  kitchen: KitchenApi;
   /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
   realtime: RealtimeClient;
 }
@@ -103,6 +106,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     paymentMethods: createPaymentMethodsApi(http),
     printers: createPrintersApi(http),
     printTemplates: createPrintTemplatesApi(http),
+    kitchen: createKitchenApi(http),
     realtime: createRealtimeClient({
       baseUrl: options.baseUrl,
       http,

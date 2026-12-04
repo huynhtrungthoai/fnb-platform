@@ -14,6 +14,7 @@ import { MenuSnapshotService } from '../catalog/menu-snapshot.service.js';
 import { PrintTemplatesService } from '../devices/print-templates.service.js';
 import { PrintersService } from '../devices/printers.service.js';
 import { devices } from '../devices/schema.js';
+import { KitchenStationsService } from '../kitchen/kitchen-stations.service.js';
 import { OrderAdjustmentsService } from '../orders/order-adjustments.service.js';
 import { invoiceCounters } from '../orders/schema.js';
 import { branchPaymentMethods } from '../payments/schema.js';
@@ -78,6 +79,7 @@ export class SyncSnapshotService {
     private readonly ledger: CashLedgerService,
     private readonly printers: PrintersService,
     private readonly templates: PrintTemplatesService,
+    private readonly kitchen: KitchenStationsService,
   ) {}
 
   async snapshot(deviceId: string, now: Date = new Date()): Promise<SyncSnapshot> {
@@ -98,6 +100,7 @@ export class SyncSnapshotService {
       session,
       printers,
       receiptTemplate,
+      kitchen,
     ] = await Promise.all([
       this.branches.getById(branchId),
       this.branches.getSettings(branchId, now),
@@ -113,6 +116,7 @@ export class SyncSnapshotService {
       this.ledger.findOpenSession(deviceId),
       this.printers.list(branchId, true),
       this.templates.stored(branchId),
+      this.kitchen.snapshotRouting(branchId),
     ]);
     const disabled = new Set(methodRows.filter((row) => !row.isEnabled).map((row) => row.method));
     return {
@@ -131,6 +135,7 @@ export class SyncSnapshotService {
       })),
       printers,
       receiptTemplate,
+      kitchen,
       counters: {
         lastSeq: sync[0]?.contiguousSeq ?? 0,
         lastInvoiceNumber: invoice[0]?.lastNumber ?? 0,

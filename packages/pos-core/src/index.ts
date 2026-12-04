@@ -7,3 +7,4 @@ export * from './totals/index.js';
 export * from './order-state/index.js';
 export * from './outbox/index.js';
 export * from './print/index.js';
+export * from './kitchen/index.js';

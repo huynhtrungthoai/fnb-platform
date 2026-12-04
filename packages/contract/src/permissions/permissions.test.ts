@@ -95,7 +95,7 @@ describe('default groups', () => {
   it('gives the owner everything and the others what the declarations say', () => {
     expect(defaultPermissionsOf('owner')).toEqual(PERMISSION_CODES);
     // Foundation and menu are pinned here; later modules pin theirs in their own test.
-    const LATER = ['order.', 'payment.', 'cash.', 'cashbook.'];
+    const LATER = ['order.', 'payment.', 'cash.', 'cashbook.', 'kitchen.'];
     const early = (codes: PermissionCode[]) =>
       codes.filter((code) => !LATER.some((prefix) => code.startsWith(prefix)));
     expect(early(defaultPermissionsOf('manager'))).toEqual([
@@ -159,6 +159,16 @@ describe('default groups', () => {
     expect(cash('cashier')).toEqual(['cash.open_session', 'cash.close_session', 'cash.pay_in_out']);
     expect(cash('accountant')).toEqual(['cash.view_expected', 'cash.approve_session']);
     expect(cash('staff')).toEqual([]);
+  });
+
+  it('gives the kitchen permissions to the groups of 06 section 4.4', () => {
+    const kitchen = (role: Parameters<typeof defaultPermissionsOf>[0]) =>
+      defaultPermissionsOf(role).filter((code) => code.startsWith('kitchen.'));
+    expect(kitchen('manager')).toEqual(['kitchen.view', 'kitchen.manage_stations']);
+    expect(kitchen('cashier')).toEqual(['kitchen.view']);
+    expect(kitchen('staff')).toEqual(['kitchen.view']);
+    expect(kitchen('kitchen')).toEqual(['kitchen.view']);
+    expect(kitchen('stock_keeper')).toEqual([]);
   });
 
   it('gives every default group the permissions its own permissions require', () => {

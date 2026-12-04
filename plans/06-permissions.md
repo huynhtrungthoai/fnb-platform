@@ -162,7 +162,7 @@ Khai báo trong code ở `packages/contract/src/permissions/sales.ts` (module hi
 
 ### 4.4 Bàn và bếp (13)
 
-`table.manage` và `table.operate` thuộc phần bàn đã hoãn (D-26, EXT-47): giữ trong danh mục, chỉ khai báo trong code khi làm phần đó.
+`table.manage` và `table.operate` thuộc phần bàn đã hoãn (D-26, EXT-47): giữ trong danh mục, chỉ khai báo trong code khi làm phần đó. Ba mã `kitchen.*` khai báo ở `packages/contract/src/permissions/kitchen.ts` (module hiển thị `kitchen`): `kitchen.view`, `kitchen.manage_stations` từ M4-07 (`manage_stations` cần `view`), `kitchen.update` từ M4-09.
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|

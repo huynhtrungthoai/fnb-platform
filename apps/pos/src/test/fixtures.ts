@@ -291,6 +291,7 @@ export function makeSnapshot(patch: Partial<SyncSnapshot> = {}): SyncSnapshot {
     ],
     printers: [],
     receiptTemplate: null,
+    kitchen: { stations: [], routes: [] },
     paymentMethods: [
       { method: 'cash', isEnabled: true },
       { method: 'bank_transfer', isEnabled: true },

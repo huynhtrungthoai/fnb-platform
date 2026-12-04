@@ -80,6 +80,10 @@ export const queryKeys = {
   printTemplates: {
     receipt: ['print-templates', 'receipt'] as const,
   },
+  kitchen: {
+    all: ['kitchen'] as const,
+    routing: ['kitchen', 'routing'] as const,
+  },
   audit: {
     all: ['audit'] as const,
     list: (query: Partial<AuditLogQuery>) => ['audit', 'list', query] as const,

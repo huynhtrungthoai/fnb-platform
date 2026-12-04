@@ -11,6 +11,7 @@ import { CashModule } from './modules/cash/cash.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { DocsModule } from './modules/docs/docs.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { KitchenModule } from './modules/kitchen/kitchen.module.js';
 import { MediaModule } from './modules/media/media.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
@@ -36,6 +37,7 @@ import { RedisModule } from './redis/redis.module.js';
     CatalogModule,
     DocsModule,
     HealthModule,
+    KitchenModule,
     MediaModule,
     OrdersModule,
     PaymentsModule,

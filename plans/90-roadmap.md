@@ -20,7 +20,7 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 38/42 |
-| GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Đang làm | 1/9 (6 hoãn) |
+| GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Đang làm | 2/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
 | GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/14 |
@@ -210,7 +210,7 @@ Bếp dùng cả phiếu in và màn hình, mỗi trạm chọn một hoặc c�
 - [-] **M4-04** API khu vực, bàn, tạo hàng loạt, QR bàn — TABLE-01 → 05
 - [-] **M4-05** Phiên bàn: mở, gọi thêm, khoá đơn có hết hạn và giành lại — TABLE-12, 18
 - [-] **M4-06** Chuyển, gộp, tách đơn, chuyển món, tách bàn đã gộp — TABLE-13 → 17, 19
-- [ ] **M4-07** Trạm chế biến và định tuyến — KDS-01, 02, 03
+- [x] **M4-07** Trạm chế biến và định tuyến — KDS-01, 02, 03 — *`/kitchen/routing`, `/kitchen/stations`, `PUT /kitchen/routes`; quyền `kitchen.view`, `kitchen.manage_stations`; định tuyến món → nhóm món → nhóm cha bằng `createKitchenRouter` của `pos-core`, món không định tuyến không xuống bếp; snapshot POS có `kitchen`; thiết kế ở 13 mục "Trạm và định tuyến"*
 - [ ] **M4-08** Gửi bếp tự động khi đơn thanh toán xong: tách phiếu theo trạm, phiếu huỷ — KDS-10, 12, 13
 - [ ] **M4-09** Trạng thái phiếu và món, báo quầy đơn xong kèm số thứ tự qua socket — KDS-21, 24
 - [-] **M4-10** Admin: Khu vực, bàn, thiết kế sơ đồ
@@ -470,3 +470,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-04 | Sửa lỗi của M3-42 theo trả lời của chủ quán (D-62): máy A không thấy lần hoàn máy B đã làm trên đơn của A và vẫn cho hoàn tiếp. Có mạng, POS đọc lại đơn và các lần hoàn từ server trước khi mở và trước khi xác nhận hoàn (cả đơn của máy), chỉ cho hoàn phần còn lại (`refundTargetOfOwn`, `isSamePlan`, dòng "Còn hoàn được"). Lệnh `order.refund` mang `amount` và `isOnline`; server từ chối hẳn lệnh online vượt số còn lại (`rejected`, request trực tiếp `409`), POS bỏ lần hoàn cục bộ, không in phiếu, tiền dự kiến không trừ; lệnh offline vượt số còn lại vẫn ghi theo số máy đã đưa và gắn cờ `REFUND_EXCEEDS_PAID` (Admin thấy ở chi tiết đơn; chưa có màn lệnh bị gắn cờ, chờ RPT-34 ở M7-05). Test: `refunds.int.test.ts` (online vượt → từ chối, offline vượt → ghi và gắn cờ, online hợp lệ vẫn nhận), `refund-settle.test.ts`, `order-list-page.test.tsx`, Admin `orders-pages.test.tsx`. Sửa 04, 05, 12, 15, mockup `pos-order-detail`; bỏ câu hỏi khỏi "Việc đang chờ bạn". |
 | 2026-12-04 | Chủ quán trả lời câu hỏi mở của 13 (D-63): bếp dùng cả phiếu in và màn hình bếp, mỗi trạm chọn máy in, màn hình hoặc cả hai (KDS-03); phiếu in làm trước. Thứ tự M4: M4-01 → 07 → 08 → 11 → 14 → 09 → 15 → 16 → 17. Phiếu in ra từ máy POS thu tiền qua hàng đợi in, kể cả offline; màn hình bếp là route `/kitchen` của `apps/pos`. Đóng câu hỏi mở của 13. |
 | 2026-12-04 | Xong M4-01: schema module `kitchen` (migration `0023_kitchen`): trạm theo chi nhánh có cách nhận phiếu và hai ngưỡng giờ, định tuyến nhóm món/món về trạm (`kitchen_routes`, thay tên `product_stations`), phiếu chế biến và phiếu huỷ với dòng món chép tên lúc bán, số lượng đã huỷ. Test ràng buộc CSDL `kitchen/schema.int.test.ts`. |
+| 2026-12-04 | Xong M4-07: API trạm chế biến và định tuyến (`/kitchen/routing`, `/kitchen/stations`, `PUT /kitchen/routes`), quyền `kitchen.view` và `kitchen.manage_stations` (cần `view`); `pos-core` có `createKitchenRouter`/`splitByStation` (món → nhóm món → nhóm cha; món không định tuyến không xuống bếp); snapshot POS mang `kitchen` để in phiếu khi offline. Test `kitchen-stations.int.test.ts`, `routing.test.ts`. |
