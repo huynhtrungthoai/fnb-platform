@@ -428,6 +428,11 @@
     "listTitle": "Đã hoàn tiền",
     "approvedBy": "duyệt: {{name}}",
     "needsNetwork": "Đơn của máy khác chỉ hoàn được khi có mạng.",
-    "notRecorded": "Máy chủ không ghi nhận lần hoàn này. Tải lại đơn rồi thử lại."
+    "notRecorded": "Máy chủ không ghi nhận lần hoàn này. Tải lại đơn rồi thử lại.",
+    "remaining": "Còn hoàn được",
+    "otherDevice": "hoàn trên máy khác",
+    "changed": "Đơn vừa được hoàn ở nơi khác nên số còn hoàn được đã đổi. Xem lại rồi hoàn tiếp.",
+    "reloadFailed": "Không tải lại được đơn từ máy chủ. Kiểm tra mạng rồi thử lại.",
+    "refused": "Máy chủ từ chối lần hoàn này: {{reason}} Chưa trừ tiền két, không in phiếu; đơn đã được tải lại."
   }
 }

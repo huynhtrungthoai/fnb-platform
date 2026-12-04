@@ -428,6 +428,11 @@
     "listTitle": "Refunds",
     "approvedBy": "approved by {{name}}",
     "needsNetwork": "Orders of another device can only be refunded online.",
-    "notRecorded": "The server did not record this refund. Reload the order and try again."
+    "notRecorded": "The server did not record this refund. Reload the order and try again.",
+    "remaining": "Left to refund",
+    "otherDevice": "refunded on another device",
+    "changed": "The order was just refunded elsewhere, so what is left to refund changed. Check it and refund again.",
+    "reloadFailed": "The order could not be read again from the server. Check the network and try again.",
+    "refused": "The server refused this refund: {{reason}} The drawer keeps the cash and no slip is printed; the order was read again."
   }
 }
