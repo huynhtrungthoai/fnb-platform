@@ -44,6 +44,25 @@ export interface CommandContext {
   source?: { deviceCode: string; seq: number };
   /** Set by the service when the command made a document with a code (M3-41). */
   documentCode?: string;
+  /**
+   * Signals to send once the change is committed (realtime events, M4-08): sent earlier, a
+   * screen reloading at once would not see the change yet. `OrdersService.publish` runs them.
+   */
+  afterCommit?: (() => void)[];
+}
+
+/** Queues a signal to send once the command's transaction is committed. */
+export function afterCommit(context: CommandContext, signal: () => void): void {
+  context.afterCommit = [...(context.afterCommit ?? []), signal];
+}
+
+/** Sends the queued signals of a committed command, once. */
+export function flushAfterCommit(context: CommandContext): void {
+  const signals = context.afterCommit ?? [];
+  context.afterCommit = [];
+  for (const signal of signals) {
+    signal();
+  }
 }
 
 /** The provisional code the device showed for a document made by an offline command. */

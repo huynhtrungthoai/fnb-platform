@@ -40,6 +40,24 @@ export const catalogChangedEventSchema = z.object({ branchId: z.uuid().nullable(
 export const orderUpdatedEventSchema = z.object({ orderId: z.uuid() });
 
 /**
+ * `ticket.created`: a kitchen ticket reached a station (KDS-10, 13). Kitchen screens reload their
+ * board and ring for an order ticket (KDS-27).
+ */
+export const ticketCreatedEventSchema = z.object({
+  ticketId: z.uuid(),
+  stationId: z.uuid(),
+  orderId: z.uuid(),
+  kind: z.enum(['order', 'void']),
+});
+
+/** `ticket.updated`: a ticket changed state, priority or lines; screens showing it reload. */
+export const ticketUpdatedEventSchema = z.object({
+  ticketId: z.uuid(),
+  stationId: z.uuid(),
+  orderId: z.uuid(),
+});
+
+/**
  * Every event the server pushes, with its payload. Events only say "something changed": the
  * client reloads the data through the API (04, "Realtime"). Later milestones add their events here.
  */
@@ -47,6 +65,8 @@ export const REALTIME_EVENT_SCHEMAS = {
   'permissions.changed': permissionsChangedEventSchema,
   'catalog.changed': catalogChangedEventSchema,
   'order.updated': orderUpdatedEventSchema,
+  'ticket.created': ticketCreatedEventSchema,
+  'ticket.updated': ticketUpdatedEventSchema,
 } as const;
 
 /** Name of a server event. */

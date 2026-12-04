@@ -254,7 +254,7 @@ export class RefundsService {
         tx,
       );
     });
-    return this.orders.publish(context.branchId, orderId);
+    return this.orders.publish(context.branchId, orderId, context);
   }
 
   /** Refunds of an order of the branch, oldest first, with their lines. */

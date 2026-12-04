@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { localizedTextSchema } from './localized-text.js';
+import { orderTypeSchema } from './orders/order-lines.js';
 
 /**
  * How a station receives its tickets (KDS-03, D-63): printed on its kitchen printer, shown on the
@@ -140,3 +141,88 @@ export const kitchenRoutingSchema = z.object({
 
 /** Stations and routes of a branch. */
 export type KitchenRouting = z.infer<typeof kitchenRoutingSchema>;
+
+/** An option of a ticket line, as sold. */
+export const kitchenTicketModifierSchema = z.object({
+  name: localizedTextSchema,
+  quantity: z.number().int(),
+});
+
+/** A line of a kitchen ticket, with names as sold (KDS-11). */
+export const kitchenTicketItemSchema = z.object({
+  id: z.uuid(),
+  orderItemId: z.uuid(),
+  productId: z.uuid(),
+  name: localizedTextSchema,
+  variantName: localizedTextSchema.nullable(),
+  modifiers: z.array(kitchenTicketModifierSchema),
+  note: z.string().nullable(),
+  quantity: z.number().int(),
+  /** Taken back by a refund before the kitchen finished it (KDS-13). */
+  cancelledQuantity: z.number().int(),
+  status: kitchenTicketStatusSchema,
+});
+
+/** A line of a kitchen ticket. */
+export type KitchenTicketItem = z.infer<typeof kitchenTicketItemSchema>;
+
+/** A kitchen ticket of one station (KDS-10 → 14). */
+export const kitchenTicketSchema = z.object({
+  id: z.uuid(),
+  branchId: z.uuid(),
+  orderId: z.uuid(),
+  stationId: z.uuid(),
+  kind: kitchenTicketKindSchema,
+  /** The ticket whose lines a void ticket cancels. */
+  voidsTicketId: z.uuid().nullable(),
+  status: kitchenTicketStatusSchema,
+  priority: kitchenPrioritySchema,
+  /** Call number of the order (POS-09); the prefix names the device of a number given offline. */
+  queueNumber: z.number().int().nullable(),
+  queuePrefix: z.string().nullable(),
+  orderType: orderTypeSchema,
+  businessDate: z.iso.date(),
+  /** When the order was paid; the kitchen counts the waiting time from here. */
+  sentAt: z.iso.datetime(),
+  startedAt: z.iso.datetime().nullable(),
+  doneAt: z.iso.datetime().nullable(),
+  items: z.array(kitchenTicketItemSchema),
+});
+
+/** A kitchen ticket. */
+export type KitchenTicket = z.infer<typeof kitchenTicketSchema>;
+
+/**
+ * Query of `GET /kitchen/tickets`: `open` is what the kitchen still works on (waiting or
+ * preparing), `done` what it finished since `since` (KDS-25), `all` both, with the void tickets.
+ */
+export const kitchenTicketListQuerySchema = z.object({
+  state: z.enum(['open', 'done', 'all']).default('open'),
+  stationId: z.uuid().optional(),
+  orderId: z.uuid().optional(),
+  /** `done`: finished at or after this instant. */
+  since: z.iso.datetime().optional(),
+});
+
+/** Query of `GET /kitchen/tickets`. */
+export type KitchenTicketListQuery = z.infer<typeof kitchenTicketListQuerySchema>;
+
+/**
+ * How the paying POS split the order (D-63): each ticket it printed, with its id, station and
+ * order lines. The server keeps that split, so the printed ticket and the kitchen screen agree;
+ * a split it cannot use (unknown station, foreign line) is replaced by its own.
+ */
+export const deviceKitchenTicketSchema = z.object({
+  id: z.uuid(),
+  stationId: z.uuid(),
+  itemIds: z.array(z.uuid()).min(1).max(200),
+});
+
+/** A kitchen ticket as the paying POS split it. */
+export type DeviceKitchenTicket = z.infer<typeof deviceKitchenTicketSchema>;
+
+/** Body of `POST /kitchen/orders/:orderId/priority` (KDS-12). */
+export const setKitchenPrioritySchema = z.object({ priority: kitchenPrioritySchema });
+
+/** Body of `POST /kitchen/orders/:orderId/priority`. */
+export type SetKitchenPriority = z.infer<typeof setKitchenPrioritySchema>;

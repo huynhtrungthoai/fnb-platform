@@ -158,6 +158,7 @@ export class PaymentsService {
         roundingAmount,
         cashSessionId: session?.id ?? null,
         deviceQueueNumber: options.queueNumber ?? null,
+        kitchenTickets: input.kitchenTickets,
       });
       const accountId = isCash
         ? session?.cashAccountId
@@ -193,7 +194,7 @@ export class PaymentsService {
         }
       }
     });
-    return this.orders.publish(context.branchId, orderId);
+    return this.orders.publish(context.branchId, orderId, context);
   }
 
   /** Payments of an order of the branch, oldest first. */

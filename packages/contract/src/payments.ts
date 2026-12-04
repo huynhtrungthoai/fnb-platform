@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { deviceKitchenTicketSchema } from './kitchen.js';
+
 /**
  * Payment methods (PAY-01). Cash and QR transfer are handled by the system; card, e-wallet and
  * plain transfer are recorded by hand. `qr` needs the gateway of M5.
@@ -50,6 +52,15 @@ export const createPaymentSchema = z.object({
     .max(REFERENCE_MAX_LENGTH)
     .nullish()
     .transform((value) => (value === null || value === undefined || value === '' ? null : value)),
+  /**
+   * The kitchen tickets the POS printed when this payment settled the order (D-63, M4-08);
+   * null: the server splits the order itself with the branch routing.
+   */
+  kitchenTickets: z
+    .array(deviceKitchenTicketSchema)
+    .max(50)
+    .nullish()
+    .transform((value) => value ?? null),
 });
 
 /** Body of `POST /orders/:id/payments`. */

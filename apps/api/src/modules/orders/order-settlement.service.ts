@@ -2,13 +2,14 @@ import { Injectable } from '@nestjs/common';
 
 import { derivePaymentStatus, transitionOrder } from '@fnb/pos-core';
 
+import { OrderKitchenRelay } from './order-kitchen-relay.js';
 import { OrdersRepository } from './orders.repository.js';
 import { OrdersService } from './orders.service.js';
 
 import type { CommandContext } from '../../common/commands/command-context.js';
 import type { Executor } from '../../db/database.js';
 import type { OrderAggregate } from './orders.repository.js';
-import type { PaymentMethod } from '@fnb/contract';
+import type { DeviceKitchenTicket, PaymentMethod } from '@fnb/contract';
 
 /** A payment as the order sees it. */
 export interface PaymentApplied {
@@ -21,6 +22,8 @@ export interface PaymentApplied {
   cashSessionId: string | null;
   /** Call number the device gave offline (POS-09); null: the server gives one. */
   deviceQueueNumber?: number | null;
+  /** Kitchen tickets the paying POS printed (D-63); null: the server splits the order. */
+  kitchenTickets?: readonly DeviceKitchenTicket[] | null;
 }
 
 /** A refund as the order sees it. */
@@ -43,6 +46,7 @@ export class OrderSettlementService {
   constructor(
     private readonly orders: OrdersService,
     private readonly repository: OrdersRepository,
+    private readonly kitchen: OrderKitchenRelay,
   ) {}
 
   /**
@@ -72,10 +76,11 @@ export class OrderSettlementService {
             aggregate.items,
           )
         : null;
-    const queue =
+    const given =
       sent?.ok && order.queueNumber === null
         ? await this.queueNumber(tx, context, order, payment)
-        : {};
+        : null;
+    const queue = given ?? {};
     await this.repository.updateOrder(tx, order.id, {
       ...queue,
       paidAmount,
@@ -98,12 +103,22 @@ export class OrderSettlementService {
       },
     });
     if (sent?.ok) {
+      const itemIds: string[] = [];
       for (const item of aggregate.items) {
         if (item.status === 'pending') {
           await this.repository.updateItem(tx, item.id, { status: 'sent' });
+          itemIds.push(item.id);
         }
       }
       await this.orders.recordEvent(tx, context, order.id, { type: 'sent_to_kitchen' });
+      // KDS-10: split into kitchen tickets per station in the same transaction (M4-08).
+      await this.kitchen.sent(tx, context, {
+        aggregate,
+        itemIds,
+        queueNumber: given?.queueNumber ?? order.queueNumber,
+        queuePrefix: given ? given.queuePrefix : order.queuePrefix,
+        deviceTickets: payment.kitchenTickets ?? null,
+      });
     }
   }
 
@@ -146,6 +161,11 @@ export class OrderSettlementService {
         ...(isGone ? { status: 'voided' as const } : {}),
       });
     }
+    // KDS-13: lines the kitchen has not finished get a void ticket.
+    await this.kitchen.takenBack(tx, context, {
+      orderId: order.id,
+      lines: refund.items.map((line) => ({ itemId: line.itemId, quantity: line.quantity })),
+    });
     await this.orders.recordEvent(tx, context, order.id, {
       type: 'refund',
       reason: refund.reason,

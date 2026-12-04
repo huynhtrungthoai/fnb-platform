@@ -9,6 +9,7 @@ import {
   OrderReasonsController,
 } from './order-adjustments.controller.js';
 import { OrderAdjustmentsService } from './order-adjustments.service.js';
+import { OrderKitchenRelay } from './order-kitchen-relay.js';
 import { OrderPrintsController } from './order-prints.controller.js';
 import { OrderPrintsService } from './order-prints.service.js';
 import { OrderReasonsService } from './order-reasons.service.js';
@@ -33,7 +34,15 @@ import { OrdersService } from './orders.service.js';
     OrderSettlementService,
     OrderPrintsService,
     OrderReasonsService,
+    OrderKitchenRelay,
   ],
-  exports: [OrdersService, OrderAdjustmentsService, OrderSettlementService, OrderPrintsService],
+  exports: [
+    OrdersService,
+    OrdersRepository,
+    OrderAdjustmentsService,
+    OrderSettlementService,
+    OrderPrintsService,
+    OrderKitchenRelay,
+  ],
 })
 export class OrdersModule {}

@@ -79,6 +79,19 @@ Bếp và bar nhận đúng món của mình ngay khi đơn thanh toán xong, th
 | Snapshot | `GET /sync/snapshot` có `kitchen: { stations, routes }`: trạm đang dùng và định tuyến về chúng, để POS chia và in phiếu cả khi mất mạng (D-63) |
 | Client | `useKitchenRouting`, `useCreateKitchenStation`, `useUpdateKitchenStation`, `useDeleteKitchenStation`, `useReplaceKitchenRoutes` (`packages/api-client/src/kitchen`) |
 
+## Gửi bếp và phiếu huỷ (M4-08)
+
+| Phần | Cách làm |
+|---|---|
+| Khi nào gửi (KDS-10) | Đơn trả đủ tiền thì `OrderSettlementService.applyPayment` chuyển đơn sang `sent`, món `pending` sang `sent` và, **trong cùng transaction**, module `kitchen` tạo phiếu: mỗi trạm một phiếu `order` (trạng thái `waiting`) với các món về trạm đó, chép tên, biến thể, tuỳ chọn, ghi chú, số lượng, số thứ tự, loại đơn; `sent_at` = giờ thanh toán trên máy. Đơn trả một phần chưa có phiếu. Gửi lại cùng lệnh không tạo thêm phiếu |
+| Ranh giới module | `orders` không phụ thuộc `kitchen`: `OrderKitchenRelay` (module `orders`) nhận hai hook `sent` và `takenBack` mà `KitchenModule` đăng ký lúc khởi động; mỗi module chỉ ghi bảng của mình. Sự kiện realtime gửi **sau khi commit** (`afterCommit` của `CommandContext`, chạy trong `OrdersService.publish`) để màn hình tải lại là thấy phiếu |
+| Phiếu POS đã in (D-63) | Thanh toán có thể mang `kitchenTickets: [{ id, stationId, itemIds }]`: cách máy thu tiền đã chia và in (kể cả offline). Server giữ nguyên cách chia và id đó nếu mọi trạm còn sống ở chi nhánh, mọi món thuộc phần vừa gửi và không món nào nằm ở hai phiếu; không thì tự chia bằng định tuyến hiện tại (`createKitchenRouter`). Nhờ vậy phiếu in và màn hình bếp là một |
+| Đơn trả offline | Máy chia và in ngay bằng định tuyến trong snapshot; phiếu trên server tạo khi lệnh `payment.create` lên tới `/sync/push` (kèm `kitchenTickets` của máy), màn hình bếp chỉ thấy phiếu từ lúc đó (đã ghi ở quy tắc mất mạng) |
+| Ưu tiên (KDS-12) | `POST /kitchen/orders/:orderId/priority { priority: normal \| rush \| later }` (`order.create`: người bán đánh dấu theo yêu cầu khách) đổi mọi phiếu đang mở của đơn; `404` khi đơn không còn phiếu mở |
+| Phiếu huỷ (KDS-13) | Theo D-26 món đã gửi bếp chỉ bị lấy lại bằng **hoàn tiền**. Khi hoàn món (cả đơn hoặc từng món), phần chưa làm xong (`waiting`/`preparing`) được huỷ trên phiếu gốc (`cancelled_quantity`, hết thì món `cancelled`, hết món thì phiếu `cancelled`) và trạm nhận một phiếu `void` (`voids_ticket_id` trỏ phiếu gốc, trạng thái `done`, dòng `cancelled` ghi số lượng huỷ). Món đã xong không sinh phiếu huỷ. `POST /orders/:id/items/:itemId/void` chỉ dùng cho chế độ trả sau (EXT-47) nên chưa sinh phiếu huỷ |
+| Xem phiếu | `GET /kitchen/tickets?state=open\|done\|all&stationId=&orderId=&since=` (`kitchen.view`): `open` = phiếu `order` đang chờ hoặc đang làm, cũ trước; `done` = phiếu đã xong, mới trước, từ `since`; `all` gồm cả phiếu huỷ |
+| Realtime | `ticket.created { ticketId, stationId, orderId, kind }`, `ticket.updated { ticketId, stationId, orderId }` (khai báo ở `REALTIME_EVENT_SCHEMAS`) |
+
 ## Quy tắc nghiệp vụ
 
 - Một bàn chỉ có một phiên đang mở. Gộp bàn thì các bàn cùng trỏ về một đơn.

@@ -10,7 +10,11 @@ import {
 } from '@fnb/pos-core';
 import { getBusinessDate } from '@fnb/utils';
 
-import { requireDevice, violation } from '../../common/commands/command-context.js';
+import {
+  flushAfterCommit,
+  requireDevice,
+  violation,
+} from '../../common/commands/command-context.js';
 import { AppError, notFound } from '../../common/errors/app-error.js';
 import { Paginated, toLimitOffset } from '../../common/http/pagination.js';
 import { DB } from '../../db/database.js';
@@ -430,12 +434,15 @@ export class OrdersService {
   }
 
   /** Reads the order back and tells the branch it changed. */
-  async publish(branchId: string, id: string): Promise<Order> {
+  async publish(branchId: string, id: string, context?: CommandContext): Promise<Order> {
     const aggregate = await this.repository.findAggregate(id);
     if (!aggregate) {
       throw notFound('order', id);
     }
     this.realtime.emitToBranch(branchId, 'order.updated', { orderId: id });
+    if (context) {
+      flushAfterCommit(context);
+    }
     return toOrder(aggregate);
   }
 
