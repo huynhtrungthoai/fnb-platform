@@ -19,7 +19,7 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 37/41 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 37/42 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
@@ -195,6 +195,7 @@ Bổ sung sau khi làm xong M3 (yêu cầu ngày 2026-12-02)
 - [x] **M3-39** Hoàn tiền trên POS (D-56): chi tiết đơn → hoàn cả đơn hoặc từng món, lý do, số hoàn từ `pos-core` (`planRefund`), `order.refund` và `maxRefundAmount` hoặc duyệt PIN tại chỗ (offline), `ConfirmDialog` nguy hiểm, tiền mặt từ két của ca, lệnh outbox `order.refund`, phiếu hoàn in K57/K80; Admin xem các lần hoàn trong chi tiết đơn — POS-23, PAY-20, 22 — *API và lệnh `order.refund` của `/sync/push` đã có từ M3-11, M3-14; hoàn kho chờ M6, hoàn đơn của máy khác chưa làm; thiết kế ở 12 mục "POS web" dòng "Hoàn tiền"*
 - [x] **M3-40** Quản lý chi nhánh tự thêm lý do riêng của chi nhánh (D-57): `order.manage_reasons` thành quyền cấp chi nhánh, có ở nhóm Quản lý; lý do dùng chung cần bản gán tất cả chi nhánh; màn Admin "Lý do" có lọc phạm vi và ô chọn chi nhánh — POS-24; 06 mục 4.3 — *endpoint `{ branch: 'any' }`, `canManageReasonsOf` trong `OrderReasonsService`; migration 0022 thêm quyền cho nhóm Quản lý đã có; snapshot POS giữ nguyên (dùng chung + riêng chi nhánh)*
 - [x] **M3-41** Mã chứng từ đánh số theo chi nhánh (D-58): phiếu thu/chi/chuyển quỹ `PT`/`PC`/`CQ`, nộp/rút két `NT`/`RT`, ca `CA`, phiếu hoàn `HT` thay cho id rút gọn trên Admin, POS và bản in — *bộ đếm `document_counters` (module `branches`, khoá dòng trong transaction), bảng `cash_vouchers`, cột `code`/`provisional_code` của `cash_sessions` và `refunds`, migration 0021 đánh số dữ liệu cũ; POS hiện mã tạm `<tiền tố>-<mã máy>-<seq>` tới khi `/sync/push` trả `documentCode`; tìm đơn theo mã phiếu hoàn; số hoá đơn giữ dạng M3-15; thiết kế ở 12 mục "Mã chứng từ"*
+- [ ] **M3-42** Hoàn đơn của máy khác cùng chi nhánh trên POS khi có mạng (D-60): chi tiết đơn tải từ `GET /orders/:id`, dùng lại hộp hoàn tiền của M3-39, tiền mặt từ két của ca đang mở trên máy hoàn; offline khoá nút kèm lời giải thích; test tích hợp API và test màn POS — POS-23, PAY-20, 22
 
 Kiểm chứng
 - [~] **M3-30** Test tích hợp (tính tiền, idempotency, đối soát ca) + thử offline thủ công + in thử trên máy in thật ở K57 và K80 — ***đã làm** phần tự động: `apps/api/src/pos-flows.int.test.ts` (tổng của `pos-core` khớp server có phí dịch vụ, giảm giá, phụ thu; sai tổng online bị từ chối, offline bị gắn cờ; một ca offline đẩy hai lần chỉ ghi một lần; tiền dự kiến của ca khớp sổ quỹ, đếm đúng thì chênh lệch 0 và duyệt được); **còn lại, chờ bạn**: thử offline thủ công trên máy POS thật và in thử K57/K80 trên máy in thật (cần máy in, M3-00); thiết kế ở 12 mục "Test tích hợp (M3-30)"*
@@ -243,11 +244,11 @@ Kết quả: bán một món thì nguyên liệu tự giảm đúng định lư�
 - [ ] **M6-03** Nhà cung cấp, kho theo chi nhánh — INV-03, 04
 - [ ] **M6-04** Lõi sổ kho: ghi biến động + cập nhật tồn + giá vốn bình quân trong một transaction; quy tắc khi tồn âm và khi đảo phiếu (16)
 - [ ] **M6-05** Định lượng món, biến thể, tuỳ chọn; giá vốn món — INV-10 → 14
-- [ ] **M6-06** Phiếu nhập, thanh toán phiếu nhập — INV-20, 21, 22
-- [ ] **M6-07** Phiếu xuất huỷ, điều chỉnh, đảo phiếu — INV-23, 24, 25
+- [ ] **M6-06** Phiếu nhập, thanh toán phiếu nhập — INV-20, 21, 22 — *mã `PN-<chi nhánh>-<số>` theo D-61*
+- [ ] **M6-07** Phiếu xuất huỷ, điều chỉnh, đảo phiếu — INV-23, 24, 25 — *mã `XH`, `DC` theo D-61*
 - [ ] **M6-08** Job trừ kho khi đơn thanh toán (hàng đợi từ M1-25), idempotent, định lượng theo ngày hiệu lực — INV-30, 33, 34
-- [ ] **M6-09** Hoàn kho khi hoàn tiền; hao hụt khi huỷ món — INV-31, 32
-- [ ] **M6-10** Kiểm kê — INV-40, 41
+- [ ] **M6-09** Hoàn kho khi hoàn tiền do quản lý quyết định trên Admin (nút "Hoàn kho" trên lần hoàn ở chi tiết đơn, D-59; POS giữ `returnToStock = false`); hao hụt khi huỷ món — INV-31, 32
+- [ ] **M6-10** Kiểm kê — INV-40, 41 — *mã `KK`, chốt tạo phiếu `DC` theo D-61*
 - [ ] **M6-11** Admin: Nguyên liệu, nhà cung cấp
 - [ ] **M6-12** Admin: Định lượng trong form món
 - [ ] **M6-13** Admin: Phiếu nhập, phiếu xuất huỷ
@@ -368,9 +369,7 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | Thông tin máy in (hãng, K57/K80, LAN/Bluetooth), mẫu máy cầm tay; cho mượn một máy in thật để làm spike | M3-00 |
 | Mở tài khoản SePay và tài khoản ngân hàng nhận tiền (D-44) | M5-01 |
 | Thử thủ công trên máy POS thật: tắt mạng giữa ca, bán, thu tiền, đóng ca rồi bật mạng và xem đồng bộ; in thử bill, tạm tính, báo cáo ca trên máy in thật ở khổ K57 và K80 (cần máy in của spike M3-00) | M3-30 |
-| Hoàn tiền trên POS (M3-39) chưa có ô "Hoàn kho": `returnToStock` luôn `false` vì kho làm ở M6. Có cần cho thu ngân chọn hoàn kho ngay khi có M6 không, hay chỉ quản lý quyết định trên Admin? | M6 |
-| POS chỉ hoàn được đơn thu trên chính máy đó (đơn của máy khác chỉ xem dòng tóm tắt). Có cần hoàn đơn của máy khác trong chi nhánh (khi có mạng) không? | M3-39 / M7 |
-| Chứng từ kho (M6) sẽ dùng bộ đếm theo chi nhánh như D-58 (ví dụ `PN-Q1-0001` phiếu nhập); mockup kho đang ghi `PN-2611-03` (ngày + số). Chọn dạng nào? | M6 |
+| Hoàn kho trên Admin (D-59) cần quyền nào: dùng `inventory.adjust` (đề xuất) hay thêm mã riêng như `inventory.return_refund`? | M6-09 |
 
 ## Nhật ký
 
@@ -464,3 +463,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-02 | Xong M3-39 (D-56, trả lời câu hỏi hoàn tiền trên POS): chi tiết đơn của máy có nút "Hoàn tiền" mở `RefundDialog` (cả đơn hoặc chọn món và số lượng; tiền hoàn từ `planRefund` mới của `pos-core`, cùng cách tính với server), cần ca đang mở, `ConfirmDialog` nguy hiểm bắt buộc lý do (chip lý do loại hoàn tiền), thiếu `order.refund` hoặc vượt `maxRefundAmount` thì `ApprovalDialog` chạy offline. Lệnh `order.refund` qua outbox (đã có ở `/sync/push` từ M3-14, idempotent theo id phiếu hoàn); lần hoàn lưu trên đơn của máy với mã tạm `HT-<mã máy>-<seq>`, có mạng thì đẩy ngay để in mã thật. `pos-core`: `buildRefundSlipDocument` + snapshot K57/K80, nhãn in mới. Xem nhanh và báo cáo ca trừ hoàn tiền mặt. Admin: test khối hoàn tiền của chi tiết đơn. Mockup `pos-order-detail`, `spec-pos` sửa trong repo; theo yêu cầu ngày 2026-12-02 **chưa cần đưa mockup lên canvas** (bỏ việc này khỏi "Việc đang chờ bạn", ghi ở `ui-mockup/README.md`). Chưa làm: hoàn kho (M6), hoàn đơn của máy khác. |
 | 2026-12-02 | Xong M3-40 (D-57, trả lời câu hỏi lý do của chi nhánh): `order.manage_reasons` đổi từ cấp doanh nghiệp sang cấp chi nhánh, thêm vào nhóm Quản lý (`defaultRoles`; migration 0022 cấp cho nhóm Quản lý của CSDL đã cài và tăng `version`). Thêm/sửa/xoá lý do khai báo `{ branch: 'any' }`; service kiểm phạm vi của lý do: riêng chi nhánh cần quyền ở chi nhánh đó, dùng chung cần quyền ở bản gán tất cả chi nhánh. Admin "Lý do": lọc Tất cả/Mọi chi nhánh/Riêng chi nhánh, ô chọn phạm vi khi thêm (mọi chi nhánh nếu được, các chi nhánh người dùng quản lý), nút sửa/xoá chỉ trên lý do được quản lý. Snapshot POS đã gồm lý do dùng chung và của chi nhánh (test mới). Bảng quyền 06 mục 4.3 sửa theo. |
 | 2026-12-04 | Sửa lỗi của M3-41: lần đẩy outbox đang chạy có thể trả mã thật trước khi máy lưu ca, phiếu nộp/rút hay phiếu hoàn vừa tạo, làm phiếu nộp/rút (và phiếu hoàn) giữ mã tạm mãi. `applyDocumentCodes` nhớ mã theo id chứng từ (`received-codes.ts`) trong cùng transaction Dexie với việc gắn mã; `openShiftOnDevice`, `recordMovement`, `giveRefund` lưu chứng từ trong transaction và lấy mã đã nhận trước mã tạm; `recordMovement` đọc ca mới nhất trong transaction nên không ghi đè mã ca. Test `document-codes-race.test.ts` dựng đúng thứ tự lỗi. Ghi ở 12 mục "Mã chứng từ". |
+| 2026-12-04 | Chủ quán trả lời ba câu hỏi còn lại của M3: hoàn kho khi hoàn tiền do quản lý quyết định trên Admin ở M6, POS giữ `returnToStock = false` (D-59; sửa M6-09, 16 INV-31 và mục quy tắc, 12 POS-23, 15); POS hoàn được đơn của máy khác cùng chi nhánh khi có mạng (D-60, task mới M3-42); chứng từ kho dùng mã theo chi nhánh `PN`/`XH`/`DC`/`KK-<chi nhánh>-<số>` (D-61, bổ sung D-58; 16 mục "Mã chứng từ kho", 12 mục "Mã chứng từ"; mockup `admin-stock-docs`, `admin-stock-in`, `admin-stocktake`, `admin-stock-card` đổi mã mẫu trong repo). Bỏ ba câu hỏi khỏi "Việc đang chờ bạn", thêm câu hỏi quyền của hoàn kho. |

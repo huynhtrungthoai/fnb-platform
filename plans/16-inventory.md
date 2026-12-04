@@ -53,7 +53,7 @@ Biết tồn kho nguyên liệu theo từng chi nhánh, tự trừ khi bán theo
 | Mã | Chức năng |
 |---|---|
 | INV-30 | Khi đơn thanh toán xong: tính tiêu hao theo định lượng của món, biến thể, tuỳ chọn và ghi sổ kho (chạy qua hàng đợi) |
-| INV-31 | Hoàn kho khi hoàn tiền, nếu người hoàn chọn "trả lại kho" |
+| INV-31 | Hoàn kho khi hoàn tiền: **quản lý quyết định trên Admin** (D-59), không phải thu ngân trên POS. Chi tiết đơn Admin có nút "Hoàn kho" trên từng lần hoàn chưa hoàn kho; xác nhận thì ghi sổ kho trả lại nguyên liệu của các món trong lần hoàn |
 | INV-32 | Món đã gửi bếp rồi huỷ: ghi nhận hao hụt hay không tuỳ lý do huỷ |
 | INV-33 | Cho phép tồn âm, đánh dấu để kiểm tra |
 | INV-34 | Ghi giá vốn vào từng món trong đơn tại thời điểm bán |
@@ -95,11 +95,25 @@ Biết tồn kho nguyên liệu theo từng chi nhánh, tự trừ khi bán theo
 - Mỗi biến động có nguồn gốc: loại chứng từ + id chứng từ.
 - Trừ kho idempotent theo id đơn: xử lý lại không trừ hai lần.
 - Thay đổi định lượng chỉ áp dụng cho đơn sau thời điểm thay đổi.
+- **Hoàn kho khi hoàn tiền (INV-31, D-59):** POS luôn gửi `returnToStock = false` (thu ngân không chọn). Quản lý chọn "Hoàn kho" trên một lần hoàn ở chi tiết đơn Admin. Module `inventory` ghi bảng riêng `refund_stock_returns` (`refund_id` duy nhất, người quyết định, thời điểm) và biến động sổ kho loại `refund_return` với nguồn = phiếu hoàn: số lượng = định lượng có hiệu lực tại `occurred_at` của đơn × số lượng món trong lần hoàn (`refund_items`; hoàn cả đơn = mọi món còn lại lúc hoàn), giá = giá vốn đã ghi trên món lúc bán (INV-34). Idempotent theo id phiếu hoàn: bấm hai lần không cộng hai lần. Không sửa bảng `refunds` của module `payments`; Admin đọc trạng thái hoàn kho từ `inventory`. Ghi audit log `inventory.refund_return`. Quyền: đề xuất `inventory.adjust` (chờ xác nhận ở M6).
 - Kiểm kê: mỗi dòng lưu số đếm và **tồn sổ sách tại lúc nhập số đếm của dòng đó**. Khi chốt, điều chỉnh = số đếm − tồn sổ sách lúc đếm; biến động ghi sau thời điểm đếm (kể cả đơn offline về muộn) cộng trừ bình thường lên tồn sau điều chỉnh. Nên kiểm kê ngoài giờ bán và sau khi mọi POS đã đồng bộ; màn hình kiểm kê cảnh báo nếu còn thiết bị chưa đồng bộ.
+
+## Mã chứng từ kho (D-61)
+
+Phiếu kho dùng mã theo chi nhánh như chứng từ tiền (D-58, 12 mục "Mã chứng từ"): `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số, đếm riêng theo chi nhánh và loại trong `document_counters` (module `branches`, `DocumentNumbersService.next` trong transaction tạo phiếu). Không dùng dạng ngày + số (`PN-2611-03`).
+
+| Phiếu | Tiền tố | Ví dụ | Cấp khi |
+|---|---|---|---|
+| Phiếu nhập (INV-20) | `PN` | `PN-Q1-0012` | Tạo phiếu, kể cả nháp |
+| Phiếu xuất huỷ (INV-23) | `XH` | `XH-Q1-0003` | Tạo phiếu |
+| Phiếu điều chỉnh (INV-24, INV-41) | `DC` | `DC-Q1-0003` | Tạo phiếu; chốt kiểm kê tạo một phiếu `DC` |
+| Phiếu kiểm kê (INV-40) | `KK` | `KK-Q1-0004` | Tạo phiếu |
+
+Phiếu nháp bị xoá vẫn giữ số đã cấp (số không dùng lại). Đảo phiếu (INV-25) không cấp mã mới: dòng đảo hiện mã của phiếu bị đảo. Thêm các loại `goods_receipt`, `stock_issue`, `stock_adjustment`, `stock_count` vào `DOCUMENT_CODE_PREFIXES` của contract khi làm M6. Mockup `admin-stock-docs`, `admin-stock-in`, `admin-stocktake`, `admin-stock-card` đã đổi theo dạng này.
 
 ## Dữ liệu chính
 
-`ingredients`, `ingredient_units`, `suppliers`, `warehouses`, `recipes` (có `effective_from`), `recipe_items`, `stock_movements` (sổ kho), `stock_levels`, `goods_receipts`, `goods_receipt_items`, `stock_issues`, `stock_counts`, `stock_count_items`.
+`ingredients`, `ingredient_units`, `suppliers`, `warehouses`, `recipes` (có `effective_from`), `recipe_items`, `stock_movements` (sổ kho), `stock_levels`, `refund_stock_returns` (D-59), `goods_receipts`, `goods_receipt_items`, `stock_issues`, `stock_counts`, `stock_count_items`.
 
 ## Mã quyền
 

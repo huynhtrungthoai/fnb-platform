@@ -210,15 +210,15 @@ class Component extends DCLogic {
       rev: ['b-danger', 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5', 'Đã đảo']
     };
     const rows = [
-      ['PN-2611-03', 'Phiếu nhập', 'Quận 1', 'Lò bánh Đức Phát', '1.790.000 ₫', 'Chưa trả', 'draft', 'Lê Hà', '26/11 09:40'],
-      ['PN-2611-02', 'Phiếu nhập', 'Quận 3', 'CP Foods', '4.250.000 ₫', 'Chưa trả', 'done', 'Phạm Quân', '26/11 08:15'],
-      ['XH-2511-01', 'Xuất huỷ', 'Quận 1', 'Hết hạn: bánh mì 18 cái', '50.400 ₫', '—', 'done', 'Nguyễn Lan', '25/11 21:50'],
-      ['PN-2411-05', 'Phiếu nhập', 'Quận 1', 'CP Foods', '8.450.000 ₫', 'Đã trả · tiền mặt', 'done', 'Lê Hà', '24/11 10:05'],
-      ['DC-2311-01', 'Điều chỉnh', 'Thủ Đức', 'Kiểm kê KK-2311-01', '-212.000 ₫', '—', 'done', 'Võ Ngọc', '23/11 22:10'],
-      ['PN-2211-02', 'Phiếu nhập', 'Quận 3', 'Mega Market', '3.120.000 ₫', 'Đã trả · chuyển khoản', 'done', 'Phạm Quân', '22/11 14:30'],
-      ['PN-2211-01', 'Phiếu nhập', 'Quận 3', 'Mega Market (nhập trùng)', '1.310.000 ₫', 'Đã trả · tiền mặt', 'rev', 'Phạm Quân', '22/11 14:02'],
-      ['XH-2111-02', 'Xuất huỷ', 'Thủ Đức', 'Đổ vỡ: ly giấy 40 cái', '46.000 ₫', '—', 'done', 'Võ Ngọc', '21/11 19:20'],
-      ['PN-2011-04', 'Phiếu nhập', 'Thủ Đức', 'Aviko VN', '2.900.000 ₫', 'Đã trả · chuyển khoản', 'done', 'Võ Ngọc', '20/11 09:00']
+      ['PN-Q1-0012', 'Phiếu nhập', 'Quận 1', 'Lò bánh Đức Phát', '1.790.000 ₫', 'Chưa trả', 'draft', 'Lê Hà', '26/11 09:40'],
+      ['PN-Q3-0008', 'Phiếu nhập', 'Quận 3', 'CP Foods', '4.250.000 ₫', 'Chưa trả', 'done', 'Phạm Quân', '26/11 08:15'],
+      ['XH-Q1-0003', 'Xuất huỷ', 'Quận 1', 'Hết hạn: bánh mì 18 cái', '50.400 ₫', '—', 'done', 'Nguyễn Lan', '25/11 21:50'],
+      ['PN-Q1-0010', 'Phiếu nhập', 'Quận 1', 'CP Foods', '8.450.000 ₫', 'Đã trả · tiền mặt', 'done', 'Lê Hà', '24/11 10:05'],
+      ['DC-TD-0002', 'Điều chỉnh', 'Thủ Đức', 'Kiểm kê KK-TD-0002', '-212.000 ₫', '—', 'done', 'Võ Ngọc', '23/11 22:10'],
+      ['PN-Q3-0007', 'Phiếu nhập', 'Quận 3', 'Mega Market', '3.120.000 ₫', 'Đã trả · chuyển khoản', 'done', 'Phạm Quân', '22/11 14:30'],
+      ['PN-Q3-0006', 'Phiếu nhập', 'Quận 3', 'Mega Market (nhập trùng)', '1.310.000 ₫', 'Đã trả · tiền mặt', 'rev', 'Phạm Quân', '22/11 14:02'],
+      ['XH-TD-0004', 'Xuất huỷ', 'Thủ Đức', 'Đổ vỡ: ly giấy 40 cái', '46.000 ₫', '—', 'done', 'Võ Ngọc', '21/11 19:20'],
+      ['PN-TD-0005', 'Phiếu nhập', 'Thủ Đức', 'Aviko VN', '2.900.000 ₫', 'Đã trả · chuyển khoản', 'done', 'Võ Ngọc', '20/11 09:00']
     ].map(([no, type, branch, party, value, pay, st, by, date]) => ({ no, type, branch, party, value, pay, by, date, bcls: ST[st][0], bicon: ST[st][1], blabel: ST[st][2] }));
     return { themeClass: this.props.dark ? 'dark' : '', nav, tabs, rows };
   }
