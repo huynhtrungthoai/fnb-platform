@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { IconButton, Menu, PosShell } from '@fnb/ui-pos';
+import { Button, IconButton, Menu, PosShell } from '@fnb/ui-pos';
 
 import { changeLocale } from '../../lib/i18n';
 import { networkStore } from '../../lib/network';
@@ -127,6 +127,24 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
       }
       {...(actionBar ? { actionBar } : {})}
     >
+      {printing.kitchenFailed > 0 ? (
+        // 18: a kitchen ticket that failed means the kitchen never got the order; say it loudly.
+        <div
+          role="alert"
+          className="bg-danger-subtle text-danger-text flex flex-wrap items-center gap-3 px-4 py-2 font-semibold"
+        >
+          <span className="flex-1">{t('kitchenPrint.failed')}</span>
+          <Button
+            size="md"
+            icon="printer"
+            onClick={() => {
+              void navigate({ to: '/printers' });
+            }}
+          >
+            {t('kitchenPrint.openQueue')}
+          </Button>
+        </div>
+      ) : null}
       {children}
     </PosShell>
   );

@@ -20,7 +20,7 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 38/42 |
-| GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Đang làm | 4/9 (6 hoãn) |
+| GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Đang làm | 5/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
 | GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/14 |
@@ -217,7 +217,7 @@ Bếp dùng cả phiếu in và màn hình, mỗi trạm chọn một hoặc c�
 - [x] **M4-11** Admin: Trạm và định tuyến — *`/kitchen-stations` (TD4): thẻ trạm có cách nhận phiếu, mốc phút, cảnh báo trạm chỉ dùng màn hình; bảng định tuyến nhóm món/nhóm con/món với kết quả thực tế; khác mockup ghi ở 13 mục "Admin: Trạm và định tuyến" và `ui-mockup/README.md`*
 - [-] **M4-12** POS: Sơ đồ bàn realtime — TABLE-10, 11
 - [-] **M4-13** POS: Chi tiết bàn, chuyển/gộp/tách, tách thanh toán
-- [ ] **M4-14** Mẫu phiếu chế biến và phiếu huỷ ở K57/K80, máy in theo trạm và máy dự phòng — KDS-11, 14; PRINT-13, 25
+- [x] **M4-14** Mẫu phiếu chế biến và phiếu huỷ ở K57/K80, máy in theo trạm và máy dự phòng — KDS-11, 14; PRINT-13, 25 — *`buildKitchenTicketDocument` (snapshot `kitchen-*`, `void-*`); POS thu tiền chia phiếu bằng snapshot, gửi cách chia kèm thanh toán, in qua hàng đợi (trạm màn hình chỉ in ra máy dự phòng khi offline), phiếu huỷ khi hoàn món, in lại phiếu bếp; máy in có trạm chính/dự phòng, tự chuyển sang máy dự phòng khi hỏng, cảnh báo phiếu bếp lỗi. **Chỉ còn thiếu phần cứng**: in LAN/Bluetooth thật chờ spike M3-00 (`TODO(M3-00)`), hiện in qua máy in xem trước; thiết kế ở 13 mục "In phiếu chế biến", 18*
 - [ ] **M4-15** KDS: bảng phiếu, cảnh báo quá giờ, âm báo — KDS-20, 22, 27
 - [ ] **M4-16** KDS: xem gộp, lịch sử, báo tạm hết — KDS-23, 25, 26
 - [ ] **M4-17** Test tích hợp: định tuyến, gửi bếp sau thanh toán; thử POS và KDS cùng lúc
@@ -473,3 +473,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-04 | Xong M4-07: API trạm chế biến và định tuyến (`/kitchen/routing`, `/kitchen/stations`, `PUT /kitchen/routes`), quyền `kitchen.view` và `kitchen.manage_stations` (cần `view`); `pos-core` có `createKitchenRouter`/`splitByStation` (món → nhóm món → nhóm cha; món không định tuyến không xuống bếp); snapshot POS mang `kitchen` để in phiếu khi offline. Test `kitchen-stations.int.test.ts`, `routing.test.ts`. |
 | 2026-12-04 | Xong M4-08: đơn trả đủ tiền được chia phiếu chế biến theo trạm trong cùng transaction thanh toán (`OrderKitchenRelay` để `orders` không phụ thuộc `kitchen`); server giữ cách chia và id phiếu mà POS thu tiền đã in (`kitchenTickets` trong thanh toán, cả qua `/sync/push`), không dùng được thì tự chia bằng định tuyến; hoàn tiền món bếp chưa xong huỷ phần đó và sinh phiếu huỷ; đánh dấu gọi gấp/ra món sau; sự kiện realtime gửi sau commit (`afterCommit`). Test `kitchen-tickets.int.test.ts`. |
 | 2026-12-04 | Xong M4-11: màn Admin "Trạm chế biến" (`/kitchen-stations`): thêm/sửa/xoá trạm, đổi cách nhận phiếu ngay trên thẻ, cảnh báo trạm chỉ dùng màn hình, bảng định tuyến nhóm món → món với kết quả tính bằng `pos-core`. Khác mockup (không có tab chi nhánh, không có máy in của trạm, mốc phút trong hộp thoại) ghi ở 13 và `ui-mockup/README.md`, chưa vẽ lại canvas. Test màn hình `kitchen-stations-page.test.tsx`. |
+| 2026-12-04 | Xong M4-14 (phần không cần máy in thật): mẫu phiếu chế biến và phiếu huỷ trong `pos-core` có snapshot K57/K80; POS thu tiền chia đơn theo trạm bằng snapshot, gửi cách chia kèm `payment.create`, in phiếu qua hàng đợi kể cả offline (trạm chỉ dùng màn hình in ra máy dự phòng khi offline), in phiếu huỷ khi hoàn món, "In lại phiếu bếp" ở chi tiết đơn; máy in của thiết bị gán trạm chính/dự phòng, phiếu bếp lỗi hẳn tự chuyển sang máy dự phòng, dải cảnh báo khi phiếu bếp lỗi. In LAN/Bluetooth thật vẫn chờ M3-00. Khác mockup ghi ở `ui-mockup/README.md`. |

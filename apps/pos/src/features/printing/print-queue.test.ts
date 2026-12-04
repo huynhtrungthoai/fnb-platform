@@ -23,6 +23,8 @@ const printer = (patch: Partial<Printer>): Printer => ({
   charsPerLine: null,
   roles: ['bill'],
   isFallback: false,
+  stationIds: [],
+  fallbackStationIds: [],
   hasDrawer: true,
   ...patch,
 });
@@ -70,7 +72,7 @@ describe('print queue (PRINT-06, 07, 18)', () => {
       ...ESC_POS.openDrawer,
     ]);
     expect(await queue.list()).toEqual([]);
-    expect(queue.state.get()).toEqual({ queued: 0, failed: 0 });
+    expect(queue.state.get()).toEqual({ queued: 0, failed: 0, kitchenFailed: 0 });
   });
 
   it('retries a failing printer, then keeps the job failed until moved to the fallback', async () => {

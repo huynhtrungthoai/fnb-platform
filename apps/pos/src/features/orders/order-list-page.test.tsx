@@ -60,6 +60,8 @@ function paidOrder(invoiceNumber: string, queueNumber: number): LocalOrder {
     businessDate: '2026-12-02',
     paidAt: `2026-12-02T04:0${String(queueNumber)}:00.000Z`,
     reprintCount: 0,
+    kitchenTickets: [],
+    kitchenReprintCount: 0,
   };
 }
 

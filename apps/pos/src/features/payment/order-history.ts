@@ -29,6 +29,19 @@ export const localRefundSchema = z.object({
 export type LocalRefund = z.infer<typeof localRefundSchema>;
 
 /**
+ * A kitchen ticket the device made when the order was paid in full (D-63, M4-14): sent with the
+ * payment so the server keeps the same split, and kept here for reprints and void tickets.
+ */
+export const localKitchenTicketSchema = z.object({
+  id: z.string(),
+  stationId: z.string(),
+  itemIds: z.array(z.string()),
+});
+
+/** A kitchen ticket the device made. */
+export type LocalKitchenTicket = z.infer<typeof localKitchenTicketSchema>;
+
+/**
  * An order paid on this device, kept for the order list, reprints and the shift summary while
  * offline (POS-40, 41; 12 "Khi offline: không xem đơn của máy khác").
  */
@@ -43,6 +56,10 @@ export const localOrderSchema = draftOrderSchema.extend({
   businessDate: z.string(),
   paidAt: z.string(),
   reprintCount: z.number().int().default(0),
+  /** Older records have none. */
+  kitchenTickets: z.array(localKitchenTicketSchema).default([]),
+  /** KDS-14: how often the kitchen tickets were printed again. */
+  kitchenReprintCount: z.number().int().default(0),
 });
 
 /** An order paid on this device. */

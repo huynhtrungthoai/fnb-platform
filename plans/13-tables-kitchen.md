@@ -102,6 +102,20 @@ Route `/kitchen-stations` (TD4, mockup `admin-stations`), mục "Trạm chế bi
 | Định tuyến | `DataTable` liệt kê nhóm món, nhóm con và món của thực đơn chi nhánh (`useMenuSnapshot`); mỗi dòng một `Select`: nhóm món chọn trạm hoặc "Không xuống bếp", nhóm con "Theo nhóm cha", món "Theo nhóm món"; cột "Món đi về" cho kết quả thực tế; huy hiệu "Món chưa về trạm nào: n". Nút "Lưu định tuyến" gửi `PUT /kitchen/routes` cả bảng, "Huỷ thay đổi" bỏ bản nháp |
 | Khác mockup | Chi nhánh là chi nhánh đang làm việc ở thanh trên (không có tab chi nhánh riêng); không có danh sách thiết bị/máy in của trạm vì việc gắn máy in với thiết bị chưa đồng bộ lên server (18, `device_printers`), thẻ ghi "Máy in của trạm gắn trên từng máy POS"; mốc phút sửa trong hộp thoại thay cho ô số trên thẻ; không có dòng combo (chưa có combo) |
 
+## In phiếu chế biến và phiếu huỷ (M4-14)
+
+Phiếu in đi từ **máy POS thu tiền**, qua hàng đợi in, có mạng hay không (D-63). Chi tiết mẫu in, máy in theo trạm và máy dự phòng: 18 mục "`PrintDocument` trong `pos-core`" và "POS web".
+
+| Tình huống | Phiếu giấy | Màn hình bếp |
+|---|---|---|
+| Có mạng, trạm `printer` | In ra máy của trạm (không có thì máy dự phòng) | Không hiện |
+| Có mạng, trạm `screen` | Không in | Nhận ngay (`ticket.created`) |
+| Có mạng, trạm `both` | In | Nhận ngay |
+| Mất mạng, trạm `printer`/`both` | In như trên | Nhận khi lệnh thanh toán lên server |
+| Mất mạng, trạm `screen` | In ra **máy dự phòng của trạm** nếu có; không có thì cảnh báo thu ngân | Nhận khi lệnh thanh toán lên server |
+
+Đường truyền LAN/Bluetooth thật chờ spike M3-00; tới lúc đó phiếu đi qua máy in "Xem trước trên màn hình".
+
 ## Quy tắc nghiệp vụ
 
 - Một bàn chỉ có một phiên đang mở. Gộp bàn thì các bàn cùng trỏ về một đơn.

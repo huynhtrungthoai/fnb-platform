@@ -2,6 +2,7 @@ export * from './bill.js';
 export * from './cash-movement.js';
 export * from './document.js';
 export * from './labels.js';
+export * from './kitchen-ticket.js';
 export * from './layout.js';
 export * from './refund-slip.js';
 export * from './sample.js';

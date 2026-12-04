@@ -17,7 +17,10 @@ import { networkStore } from '../../lib/network';
 import { useStore } from '../../lib/store';
 import { useApproval } from '../approval/use-approval';
 import { deviceStore } from '../device/device-store';
+import { getLocalOrder } from '../payment/order-history';
 import { refundSlipDocument } from '../printing/documents';
+import { announceKitchenPrint } from '../printing/kitchen-print-toast';
+import { printVoidTickets } from '../printing/kitchen-tickets';
 import { announcePrint } from '../printing/print-toast';
 import { printOnReceiptPrinter } from '../printing/printing';
 import { sessionStore } from '../session/session-store';
@@ -160,6 +163,17 @@ export function RefundDialog({
                 ),
                 t,
               );
+              // KDS-13: stations of this device's order get a void ticket on paper.
+              const local = await getLocalOrder(target.orderId);
+              if (local) {
+                announceKitchenPrint(
+                  await printVoidTickets(local, refund.items, {
+                    snapshot,
+                    isOffline: networkStore.get() === 'offline',
+                  }),
+                  t,
+                );
+              }
             }
             onClose();
           } catch {

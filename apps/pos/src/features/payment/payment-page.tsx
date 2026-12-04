@@ -22,6 +22,8 @@ import { useStore } from '../../lib/store';
 import { deviceStore } from '../device/device-store';
 import { sendDraft } from '../orders/order-commands';
 import { billDocument, DEFAULT_PAPER, methodName } from '../printing/documents';
+import { announceKitchenPrint } from '../printing/kitchen-print-toast';
+import { printKitchenTickets } from '../printing/kitchen-tickets';
 import { recordOrderPrint } from '../printing/print-records';
 import { announcePrint } from '../printing/print-toast';
 import { printOnReceiptPrinter } from '../printing/printing';
@@ -30,6 +32,7 @@ import { sessionStore } from '../session/session-store';
 import { PosScreen } from '../shell/pos-screen';
 import { openShift, shiftStore } from '../shift/shift-store';
 import { snapshotStore } from '../sync/snapshot-store';
+import { fetchServerQueueNumber } from './server-queue-number';
 import { paymentFigures, takePayment } from './take-payment';
 
 import type { PaymentProblem } from './take-payment';
@@ -165,6 +168,13 @@ export function PaymentPage() {
             }),
           );
         }
+        // KDS-10, 11: kitchen tickets print whatever the permissions, online or not (D-63); online
+        // they wait a moment for the call number the server gives (POS-09).
+        void (async () => {
+          const isOffline = networkStore.get() === 'offline';
+          const withNumber = isOffline ? paid : await fetchServerQueueNumber(paid);
+          announceKitchenPrint(await printKitchenTickets(withNumber, { snapshot, isOffline }), t);
+        })();
         draftStore.set(createDraft(draft.orderType));
         await navigate({ to: '/paid/$id', params: { id: result.paidOrder.id } });
         return;

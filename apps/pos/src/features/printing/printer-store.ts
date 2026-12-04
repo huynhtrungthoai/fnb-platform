@@ -17,9 +17,14 @@ export const printerSchema = z.object({
   /** PRINT-08: image (default) or text when the printer has a Vietnamese code page. */
   renderMode: z.enum(['raster', 'text']),
   charsPerLine: z.number().int().min(16).max(64).nullable(),
-  /** PRINT-13: what this printer prints on this device; kitchen roles come with M4. */
+  /** PRINT-13: what this printer prints on this device. */
   roles: z.array(z.enum(['bill'])),
+  /** Bill role only: the fallback of the receipt printer. */
   isFallback: z.boolean(),
+  /** M4-14: kitchen stations whose tickets it prints; older records have none. */
+  stationIds: z.array(z.string()).default([]),
+  /** M4-14: stations it is the fallback printer of (13: offline, screen-only stations print here). */
+  fallbackStationIds: z.array(z.string()).default([]),
   /** PRINT-07: a cash drawer is wired to it. */
   hasDrawer: z.boolean(),
 });

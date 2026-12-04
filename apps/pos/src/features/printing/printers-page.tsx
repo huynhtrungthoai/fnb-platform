@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { localize, resolveLocale } from '@fnb/i18n';
 import {
   Badge,
   Button,
@@ -32,6 +33,26 @@ import type { Printer } from './printer-store';
 import type { PrintTransport } from './transport';
 import type { BadgeTone } from '@fnb/ui-pos';
 
+/** Key of the `printers.jobs` label of a job kind. */
+function jobKey(
+  kind: PrintJob['kind'],
+):
+  | Exclude<PrintJob['kind'], 'shift_report' | 'cash_movement' | 'kitchen_void'>
+  | 'shiftReport'
+  | 'cashMovement'
+  | 'kitchenVoid' {
+  switch (kind) {
+    case 'shift_report':
+      return 'shiftReport';
+    case 'cash_movement':
+      return 'cashMovement';
+    case 'kitchen_void':
+      return 'kitchenVoid';
+    default:
+      return kind;
+  }
+}
+
 const JOB_TONES: Record<PrintJob['status'], BadgeTone> = {
   queued: 'info',
   printing: 'info',
@@ -56,7 +77,7 @@ function transportOf(printer: Printer): PrintTransport {
  * reconnect and the queue need no permission (18 "Mã quyền").
  */
 export function PrintersPage() {
-  const { t } = useTranslation('pos');
+  const { t, i18n } = useTranslation('pos');
   const printers = useStore(printersStore);
   const snapshot = useStore(snapshotStore);
   const queueState = useStore(printQueue.state);
@@ -64,6 +85,10 @@ export function PrintersPage() {
   const [editing, setEditing] = useState<Printer | 'new' | null>(null);
   const [removing, setRemoving] = useState<Printer | null>(null);
   const fallback = billPrinters(printers).find((printer) => printer.isFallback);
+  const stationName = (id: string) => {
+    const station = snapshot?.kitchen.stations.find((item) => item.id === id);
+    return station ? localize(station.name, resolveLocale(i18n.language)) : '—';
+  };
 
   useEffect(() => {
     const reload = () => {
@@ -158,6 +183,18 @@ export function PrintersPage() {
                                   : t('printers.roles.main')}
                               </Badge>
                             ) : null}
+                            {printer.stationIds.map((stationId) => (
+                              <Badge key={stationId} tone="neutral" icon="dine-in">
+                                {t('printers.kitchenBadge', { station: stationName(stationId) })}
+                              </Badge>
+                            ))}
+                            {printer.fallbackStationIds.map((stationId) => (
+                              <Badge key={stationId} tone="neutral" icon="dine-in">
+                                {t('printers.kitchenFallbackBadge', {
+                                  station: stationName(stationId),
+                                })}
+                              </Badge>
+                            ))}
                             {failure ? (
                               <Badge tone="danger" icon="circle-alert">
                                 {errorText(failure.lastError)}
@@ -228,10 +265,7 @@ export function PrintersPage() {
                   >
                     <span className="flex flex-col">
                       <span className="font-semibold">
-                        {t(
-                          `printers.jobs.${job.kind === 'shift_report' ? 'shiftReport' : job.kind === 'cash_movement' ? 'cashMovement' : job.kind}`,
-                        )}{' '}
-                        · {printer?.name ?? '—'}
+                        {t(`printers.jobs.${jobKey(job.kind)}`)} · {printer?.name ?? '—'}
                       </span>
                       <span className="text-text-muted text-sm">
                         <DateTime value={job.createdAt} format="time" />
@@ -280,6 +314,7 @@ export function PrintersPage() {
         <PrinterForm
           printer={editing === 'new' ? null : editing}
           branchPrinters={snapshot?.printers ?? []}
+          stations={snapshot?.kitchen.stations ?? []}
           onClose={() => {
             setEditing(null);
           }}

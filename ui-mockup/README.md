@@ -84,6 +84,11 @@ Theo quyết định ngày 2026-12-02 (D-56), các khác biệt dưới đây ch
 | Màn | Khác biệt |
 |---|---|
 | `admin-stations` | Dùng chi nhánh đang làm việc (không có tab Quận 1/Quận 3/Thủ Đức); không có danh sách máy in/màn hình gắn với trạm (gắn máy in với thiết bị chưa đồng bộ lên server), thẻ ghi máy in gắn trên từng POS; cách nhận phiếu đổi là lưu ngay; hai mốc phút sửa trong hộp "Sửa trạm" thay cho ô số trên thẻ; bảng định tuyến liệt kê mọi nhóm món, nhóm con và món (chọn "Không xuống bếp", "Theo nhóm cha", "Theo nhóm món"), cột "Món đi về" cho kết quả thực tế; không có dòng combo (thực đơn chưa có combo); nút cuối trang là "Lưu định tuyến" |
+| `pos-printers` | Hộp thêm/sửa máy in có hai nhóm chip "In phiếu bếp cho trạm" và "Dự phòng phiếu bếp cho trạm" (thay cho vai trò "Bếp · Bếp nóng" chọn một); thẻ máy in hiện "Bếp · <trạm>", "Dự phòng bếp · <trạm>" (M4-14) |
+| `pos-print-queue` | Phiếu bếp lỗi hẳn ở máy chính tự chuyển một lần sang máy dự phòng của trạm; còn lỗi thì dải cảnh báo đỏ dưới thanh trạng thái "Phiếu bếp in lỗi: bếp chưa nhận món" kèm "Mở hàng đợi in" (M4-14) |
+| `pos-paid` | Dòng "Đã gửi bếp: Bếp nóng 3 món, Bar 1 món" lấy từ cách chia của máy; đơn không có món nào xuống bếp ghi "Không có món nào cần làm ở bếp." (M4-14) |
+| `pos-order-detail` | Thêm nút "In lại phiếu bếp" (KDS-14) với đơn của máy có phiếu bếp (M4-14) |
+| `admin-print-templates` | Phiếu chế biến, phiếu huỷ ghi "Bố cục cố định, in tiếng Việt, không in giá" thay cho "Có ở M4" (M4-14) |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)
 

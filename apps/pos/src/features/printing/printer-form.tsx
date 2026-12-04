@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { localize, resolveLocale } from '@fnb/i18n';
 import { Button, ChipGroup, Dialog, Input, SegmentedControl } from '@fnb/ui-pos';
 import { uuidv7 } from '@fnb/utils';
 
 import type { Printer } from './printer-store';
-import type { Printer as BranchPrinter } from '@fnb/contract';
+import type { Printer as BranchPrinter, KitchenStation } from '@fnb/contract';
 
 export interface PrinterFormProps {
   printer: Printer | null;
   /** Printers declared for the branch on Admin (PRINT-12, M3-29), offered to start from. */
   branchPrinters?: readonly BranchPrinter[];
+  /** Active kitchen stations of the branch (snapshot `kitchen`, M4-14). */
+  stations?: readonly KitchenStation[];
   onClose: () => void;
   onSave: (printer: Printer) => void;
 }
@@ -33,8 +36,15 @@ export function normalizeLanAddress(value: string): string | null {
  * scanning and LAN sending wait for the hardware spike (TODO(M3-00)); a "preview" printer prints
  * on screen meanwhile.
  */
-export function PrinterForm({ printer, branchPrinters = [], onClose, onSave }: PrinterFormProps) {
-  const { t } = useTranslation('pos');
+export function PrinterForm({
+  printer,
+  branchPrinters = [],
+  stations = [],
+  onClose,
+  onSave,
+}: PrinterFormProps) {
+  const { t, i18n } = useTranslation('pos');
+  const locale = resolveLocale(i18n.language);
   const [name, setName] = useState(printer?.name ?? '');
   const [connection, setConnection] = useState<Printer['connection']>(
     printer?.connection ?? 'preview',
@@ -48,6 +58,12 @@ export function PrinterForm({ printer, branchPrinters = [], onClose, onSave }: P
   const [role, setRole] = useState<'main' | 'fallback' | 'none'>(
     printer?.roles.length === 0 ? 'none' : printer?.isFallback ? 'fallback' : 'main',
   );
+  const [stationIds, setStationIds] = useState<string[]>(printer?.stationIds ?? []);
+  const [fallbackStationIds, setFallbackStationIds] = useState<string[]>(
+    printer?.fallbackStationIds ?? [],
+  );
+  const toggle = (list: string[], id: string) =>
+    list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
   const [hasDrawer, setHasDrawer] = useState<'yes' | 'no'>(
     printer?.hasDrawer === false ? 'no' : 'yes',
   );
@@ -106,6 +122,8 @@ export function PrinterForm({ printer, branchPrinters = [], onClose, onSave }: P
                 charsPerLine: charsValue,
                 roles: role === 'none' ? [] : ['bill'],
                 isFallback: role === 'fallback',
+                stationIds,
+                fallbackStationIds: fallbackStationIds.filter((id) => !stationIds.includes(id)),
                 hasDrawer: hasDrawer === 'yes',
               });
             }}
@@ -199,6 +217,38 @@ export function PrinterForm({ printer, branchPrinters = [], onClose, onSave }: P
           ]}
           onChange={setRole}
         />
+        <div className="flex flex-col gap-2">
+          <span className="font-medium">{t('printers.kitchenStations')}</span>
+          {stations.length === 0 ? (
+            <span className="text-text-muted text-sm">{t('printers.noStations')}</span>
+          ) : (
+            <>
+              <ChipGroup
+                label={t('printers.kitchenStations')}
+                options={stations.map((station) => ({
+                  value: station.id,
+                  label: localize(station.name, locale),
+                }))}
+                selected={stationIds}
+                onToggle={(id) => {
+                  setStationIds(toggle(stationIds, id));
+                }}
+              />
+              <span className="font-medium">{t('printers.kitchenFallback')}</span>
+              <ChipGroup
+                label={t('printers.kitchenFallback')}
+                options={stations
+                  .filter((station) => !stationIds.includes(station.id))
+                  .map((station) => ({ value: station.id, label: localize(station.name, locale) }))}
+                selected={fallbackStationIds}
+                onToggle={(id) => {
+                  setFallbackStationIds(toggle(fallbackStationIds, id));
+                }}
+              />
+              <span className="text-text-muted text-sm">{t('printers.kitchenHint')}</span>
+            </>
+          )}
+        </div>
         <SegmentedControl
           label={t('printers.drawer')}
           value={hasDrawer}

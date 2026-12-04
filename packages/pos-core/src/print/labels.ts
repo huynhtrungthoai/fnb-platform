@@ -75,6 +75,14 @@ export interface PrintLabels {
   refundTotal: string;
   signatureCustomer: string;
 
+  /** Kitchen and void tickets (M4-14). */
+  voidBanner: string;
+  voidHint: string;
+  priorityRush: string;
+  priorityLater: string;
+  /** "HĐ Q1-P01-000123". */
+  ticketInvoice: (invoiceNumber: string) => string;
+
   testPageTitle: string;
   printer: (name: string) => string;
   paper: (paper: string, charsPerLine: number) => string;
@@ -169,6 +177,11 @@ export function printLabelsFrom(t: PrintTranslate): PrintLabels {
     refundFull: t('refundFull'),
     refundTotal: t('refundTotal'),
     signatureCustomer: t('signatureCustomer'),
+    voidBanner: t('voidBanner'),
+    voidHint: t('voidHint'),
+    priorityRush: t('priorityRush'),
+    priorityLater: t('priorityLater'),
+    ticketInvoice: (invoiceNumber) => t('ticketInvoice', { number: invoiceNumber }),
     testPageTitle: t('testPageTitle'),
     printer: (name) => t('printer', { name }),
     paper: (paper, chars) => t('paper', { paper: paper.toUpperCase(), chars: String(chars) }),

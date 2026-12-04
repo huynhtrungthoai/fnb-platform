@@ -28,6 +28,8 @@ export const printJobKindSchema = z.enum([
   'shift_report',
   'cash_movement',
   'refund',
+  'kitchen',
+  'kitchen_void',
   'test',
   'drawer',
 ]);
@@ -41,6 +43,8 @@ export const printJobSchema = z.object({
   document: z.unknown().nullable(),
   /** PRINT-07: open the drawer after printing. */
   openDrawer: z.boolean(),
+  /** Kitchen tickets: the station's fallback printer, used once the main one keeps failing. */
+  fallbackPrinterId: z.string().nullable().default(null),
   status: z.enum(['queued', 'printing', 'done', 'failed']),
   attempts: z.number().int().min(0),
   lastError: z.string().nullable(),
@@ -54,6 +58,8 @@ export type PrintJob = z.infer<typeof printJobSchema>;
 export interface PrintQueueState {
   queued: number;
   failed: number;
+  /** 18: failed kitchen tickets, shown loudly because the kitchen did not get the order. */
+  kitchenFailed: number;
 }
 
 export interface PrintQueueOptions {
@@ -92,7 +98,7 @@ export function createPrintQueue(options: PrintQueueOptions) {
   const database = options.database ?? db;
   const transportFor = options.transportFor ?? defaultTransport;
   const render = options.render ?? defaultRender;
-  const state = createStore<PrintQueueState>({ queued: 0, failed: 0 });
+  const state = createStore<PrintQueueState>({ queued: 0, failed: 0, kitchenFailed: 0 });
   let running: Promise<void> | null = null;
 
   async function list(): Promise<PrintJob[]> {
@@ -108,6 +114,9 @@ export function createPrintQueue(options: PrintQueueOptions) {
     state.set({
       queued: jobs.filter((job) => job.status === 'queued' || job.status === 'printing').length,
       failed: jobs.filter((job) => job.status === 'failed').length,
+      kitchenFailed: jobs.filter(
+        (job) => job.status === 'failed' && (job.kind === 'kitchen' || job.kind === 'kitchen_void'),
+      ).length,
     });
   }
 
@@ -125,12 +134,26 @@ export function createPrintQueue(options: PrintQueueOptions) {
     } catch (error) {
       const attempts = job.attempts + 1;
       const code = error instanceof TransportError ? error.code : 'send_failed';
+      const isFinal = attempts >= PRINT_MAX_ATTEMPTS || code === 'not_supported';
+      const fallback = job.fallbackPrinterId;
+      if (isFinal && fallback !== null && fallback !== job.printerId) {
+        // 18: a kitchen ticket must not wait on a broken printer; it moves to the fallback once.
+        await database.printJobs.put({
+          ...job,
+          printerId: fallback,
+          fallbackPrinterId: null,
+          attempts: 0,
+          lastError: code,
+          status: 'queued',
+        });
+        return;
+      }
       await database.printJobs.put({
         ...job,
         attempts,
         lastError: code,
         // A printer that cannot be reached at all is not retried in a loop.
-        status: attempts >= PRINT_MAX_ATTEMPTS || code === 'not_supported' ? 'failed' : 'queued',
+        status: isFinal ? 'failed' : 'queued',
       });
     }
   }
@@ -162,6 +185,7 @@ export function createPrintQueue(options: PrintQueueOptions) {
     kind: PrintJob['kind'];
     document: PrintDocument | null;
     openDrawer?: boolean;
+    fallbackPrinterId?: string | null;
   }): Promise<PrintJob> {
     const stored: PrintJob = {
       id: uuidv7(),
@@ -169,6 +193,7 @@ export function createPrintQueue(options: PrintQueueOptions) {
       kind: job.kind,
       document: job.document,
       openDrawer: job.openDrawer ?? false,
+      fallbackPrinterId: job.fallbackPrinterId ?? null,
       status: 'queued',
       attempts: 0,
       lastError: null,

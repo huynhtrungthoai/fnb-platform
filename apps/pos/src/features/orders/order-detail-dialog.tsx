@@ -3,13 +3,25 @@ import { useTranslation } from 'react-i18next';
 
 import { localize, resolveLocale } from '@fnb/i18n';
 import { printDocumentToText } from '@fnb/pos-core';
-import { Button, Can, DangerButton, DateTime, Dialog, Money, ReceiptPreview } from '@fnb/ui-pos';
+import {
+  Button,
+  Can,
+  DangerButton,
+  DateTime,
+  Dialog,
+  Money,
+  ReceiptPreview,
+  toast,
+} from '@fnb/ui-pos';
 
 import { networkStore } from '../../lib/network';
 import { useStore } from '../../lib/store';
 import { DocumentCode } from '../../shared-components/document-code';
+import { saveLocalOrder } from '../payment/order-history';
 import { formatQueueNumber } from '../payment/queue-number';
 import { billDocument, DEFAULT_PAPER, methodName } from '../printing/documents';
+import { announceKitchenPrint } from '../printing/kitchen-print-toast';
+import { printKitchenTickets } from '../printing/kitchen-tickets';
 import { lineDetails } from '../sale/cart-panel';
 import { draftTotals } from '../sale/draft-store';
 import { isFinalCode } from '../sync/document-codes';
@@ -50,6 +62,22 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
   const target = refundTargetOfOwn(order, snapshot, server.state);
   const elsewhere = refundsElsewhere(order, server.state?.refunds ?? null);
 
+  /** KDS-14: the kitchen tickets again, marked as a copy; no permission, like a test print. */
+  const reprintKitchen = async () => {
+    const next = { ...order, kitchenReprintCount: order.kitchenReprintCount + 1 };
+    await saveLocalOrder(next);
+    onChanged(next);
+    const result = await printKitchenTickets(next, {
+      snapshot,
+      isOffline: !isOnline,
+      reprintCount: next.kitchenReprintCount,
+    });
+    announceKitchenPrint(result, t);
+    if (result.printed.length > 0) {
+      toast({ tone: 'info', message: t('orders.kitchenReprinted') });
+    }
+  };
+
   /** The target from the server's copy read now; offline, the device's own figures. */
   const refreshTarget = async () =>
     refundTargetOfOwn(order, snapshot, isOnline ? await server.reload() : null);
@@ -82,6 +110,16 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
                 {t('refund.action')}
               </DangerButton>
             </Can>
+          ) : null}
+          {order.kitchenTickets.length > 0 ? (
+            <Button
+              icon="printer"
+              onClick={() => {
+                void reprintKitchen();
+              }}
+            >
+              {t('orders.reprintKitchen')}
+            </Button>
           ) : null}
           {/* `order.reprint` is approvable: without it a manager approves on the spot. */}
           <Can permission="order.view">

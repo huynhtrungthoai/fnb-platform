@@ -15,6 +15,7 @@ import {
   type ReceiptTemplate,
 } from './bill.js';
 import { buildCashMovementDocument, type CashMovementData } from './cash-movement.js';
+import { buildKitchenTicketDocument, type KitchenTicketData } from './kitchen-ticket.js';
 import { buildRefundSlipDocument, type RefundSlipData } from './refund-slip.js';
 import { sampleBillData } from './sample.js';
 import { buildShiftReportDocument, type ShiftReportData } from './shift-report.js';
@@ -158,6 +159,37 @@ function expectFits(document: PrintDocument) {
   }
 }
 
+const KITCHEN: KitchenTicketData = {
+  kind: 'order',
+  stationName: 'BẾP NÓNG',
+  queueNumber: '045',
+  orderType: 'dine_in',
+  createdAt: '2026-11-26T12:31:00.000Z',
+  invoiceNumber: 'Q1-P02-000318',
+  cashierName: 'Nguyễn Lan',
+  priority: 'rush',
+  reprintCount: 0,
+  lines: [
+    {
+      quantity: 2,
+      name: 'Hotdog phô mai',
+      variantName: null,
+      modifiers: [
+        { name: 'Sốt cay', quantity: 1 },
+        { name: 'Phô mai', quantity: 2 },
+      ],
+      note: null,
+    },
+    {
+      quantity: 1,
+      name: 'Burger bò',
+      variantName: 'Lớn',
+      modifiers: [],
+      note: 'Không hành, nướng kỹ, dị ứng đậu phộng',
+    },
+  ],
+};
+
 describe.each(PAPERS)('templates on %s', (paper) => {
   const settings = { paper };
 
@@ -208,6 +240,32 @@ describe.each(PAPERS)('templates on %s', (paper) => {
     expectFits(document);
     await expect(printDocumentToText(document)).toMatchFileSnapshot(
       `./snapshots/pay-out-${paper}.txt`,
+    );
+  });
+
+  it('kitchen ticket (M4-14)', async () => {
+    const document = buildKitchenTicketDocument(KITCHEN, settings, PRINT_TEXT);
+    expectFits(document);
+    await expect(printDocumentToText(document)).toMatchFileSnapshot(
+      `./snapshots/kitchen-${paper}.txt`,
+    );
+  });
+
+  it('void ticket, printed again (M4-14)', async () => {
+    const document = buildKitchenTicketDocument(
+      {
+        ...KITCHEN,
+        kind: 'void',
+        priority: 'normal',
+        reprintCount: 1,
+        lines: [{ ...KITCHEN.lines[0], quantity: 1 } as KitchenTicketData['lines'][number]],
+      },
+      settings,
+      PRINT_TEXT,
+    );
+    expectFits(document);
+    await expect(printDocumentToText(document)).toMatchFileSnapshot(
+      `./snapshots/void-${paper}.txt`,
     );
   });
 

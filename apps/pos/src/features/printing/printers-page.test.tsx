@@ -138,6 +138,8 @@ describe('PrintersPage (PRINT-10 → 18)', () => {
         charsPerLine: null,
         roles: ['bill'],
         isFallback: false,
+        stationIds: [],
+        fallbackStationIds: [],
         hasDrawer: false,
       },
     ]);

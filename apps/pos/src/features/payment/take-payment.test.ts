@@ -160,6 +160,41 @@ describe('takePayment', () => {
     });
   });
 
+  it('splits a paid order into kitchen tickets and sends them with the payment (D-63)', async () => {
+    const station = {
+      id: '00000000-0000-7000-8000-000000000700',
+      branchId: IDS.branch,
+      name: { vi: 'Bar' },
+      receiveMode: 'printer' as const,
+      warnMinutes: 8,
+      overdueMinutes: 12,
+      sortOrder: 0,
+      isActive: true,
+      updatedAt: '2026-12-02T00:00:00.000Z',
+    };
+    const result = await takePayment(
+      teaAndFish(),
+      { method: 'cash', amount: 52_300, tendered: null, reference: null },
+      {
+        ...context(),
+        snapshot: {
+          ...snapshot,
+          kitchen: {
+            stations: [station],
+            routes: [{ stationId: station.id, categoryId: null, productId: IDS.tea }],
+          },
+        },
+      },
+    );
+    const paid = result.ok ? result.paidOrder : null;
+    const tea = paid?.cart.lines.find((line) => line.productId === IDS.tea);
+    expect(paid?.kitchenTickets).toEqual([
+      { id: expect.any(String) as string, stationId: station.id, itemIds: [tea?.id] },
+    ]);
+    const sent = (await engine.listOpen()).reverse();
+    expect(sent[1]?.payload).toMatchObject({ kitchenTickets: paid?.kitchenTickets });
+  });
+
   it('takes a part by card, then the rest in cash (POS-31)', async () => {
     const first = await takePayment(
       teaAndFish(),

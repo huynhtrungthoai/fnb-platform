@@ -110,11 +110,12 @@ pos-core                         app (web / Android)
 | Báo cáo ca | `buildShiftReportDocument(ShiftReportData, …)` | Theo mockup `pos-shift-summary`: số đơn, doanh thu theo phương thức, giảm giá, huỷ món, hoàn; đầu ca, thu và hoàn tiền mặt, nộp, rút; tiền dự kiến (ẩn khi `expectedCash` null: thiếu `cash.view_expected` hoặc đếm mù), tiền đếm, chênh lệch. Ca chưa đóng in tiêu đề "tạm" |
 | Phiếu nộp/rút | `buildCashMovementDocument(CashMovementData, …)` | Số phiếu (`NT-…`/`RT-…`, M3-41), giờ, thu ngân, máy, người duyệt, lý do, số tiền, hai chỗ ký |
 | Phiếu hoàn tiền (M3-39) | `buildRefundSlipDocument(RefundSlipData, …)` | Mã phiếu `HT-…` (mã tạm của máy khi offline), giờ, số hoá đơn của đơn, thu ngân, máy, người duyệt; "Hoàn toàn bộ đơn" hoặc từng món "SL x tên" và tiền; lý do; tiền hoàn; chỗ ký thu ngân và khách. Bố cục cố định, snapshot K57/K80 `refund-k57.txt`, `refund-k80.txt`. Job in loại `refund` ra máy in bill |
+| Phiếu chế biến, phiếu huỷ (M4-14) | `buildKitchenTicketDocument(KitchenTicketData, …)` | PRINT-25, KDS-11, 13: tên trạm, số thứ tự cỡ lớn, loại đơn và giờ thanh toán, "GỌI GẤP"/"RA MÓN SAU" cỡ lớn khi có (KDS-12), "BẢN IN LẠI (lần n)" khi in lại (KDS-14); mỗi món "SL x tên (biến thể)" cỡ lớn đậm, tuỳ chọn "+ tên xN", ghi chú "* …" cỡ lớn đậm; số hoá đơn và thu ngân ở cuối. Phiếu huỷ (`kind: 'void'`) mở đầu bằng "*** HUỶ MÓN ***" cỡ lớn và "Ngưng làm các món dưới đây". Không in giá; in tiếng Việt (40 mục 6). Bố cục cố định, chưa có tuỳ chọn mẫu theo trạm (PRINT-22). Snapshot `kitchen-k57/k80.txt`, `void-k57/k80.txt` |
 | Trang in thử | `buildTestPageDocument(TestPageData, …)`, `ruler(width)` | PRINT-14: logo, tên máy in, khổ và số ký tự, thước `1234567890…` đúng một dòng, câu đủ dấu tiếng Việt (thường và đậm), chữ lớn, QR, cắt giấy |
 | Chữ | `PrintText { labels: PrintLabels, format: PrintFormatters }`; `printLabelsFrom(t)` (M3-32) dựng nhãn từ chuỗi `print` qua `t` của app nên POS và bản xem trước trên Admin in cùng chữ | `pos-core` không import i18n: app truyền nhãn đã dịch (ngôn ngữ của bill) và hàm định dạng tiền (không ký hiệu ₫, như mockup), ngày giờ theo múi giờ chi nhánh, số. Namespace i18n `print` thêm khi app nối vào (M3-26, M3-32) |
 | Xem trước | `printDocumentToText(document)` | Bản chữ thuần, mỗi dòng giấy một dòng; dùng cho test snapshot và có thể cho `ReceiptPreview` |
 
-Test snapshot: `packages/pos-core/src/print/snapshots/<mẫu>-<k57|k80>.txt` (`toMatchFileSnapshot`), mỗi mẫu ở cả hai khổ; test kiểm mọi dòng vừa khổ giấy. Phiếu chế biến và phiếu huỷ làm ở M4-14.
+Test snapshot: `packages/pos-core/src/print/snapshots/<mẫu>-<k57|k80>.txt` (`toMatchFileSnapshot`), mỗi mẫu ở cả hai khổ; test kiểm mọi dòng vừa khổ giấy. Phiếu chế biến và phiếu huỷ có từ M4-14.
 
 ### Đường truyền theo nền tảng
 
@@ -142,6 +143,9 @@ Kết quả spike ghi vào 05 (O-03, O-18) và sửa bảng trên.
 | Ngăn kéo (PRINT-07) | Lệnh mở két (`ESC p`) gửi kèm bill của đơn có trả tiền mặt nếu máy in có `hasDrawer`. Nút "Mở két" không qua bán hàng ở màn Ca (`OpenDrawerButton`, quyền `order.open_drawer`, bắt buộc lý do): lệnh `drawer` không có nội dung in tới máy in bill có ngăn kéo |
 | Nơi in | Bill tự in khi thu đủ (chỉ khi người bán có `order.print_bill`); nút "In tạm tính" cần `order.print_bill`, gửi đơn lên outbox trước để server ghi nhận được; tạm tính, in lại (từ màn "Thanh toán xong" và chi tiết đơn), báo cáo ca, phiếu nộp/rút in ra máy có vai trò `bill` của thiết bị; không có máy in thì báo "Chưa có máy in" |
 | Màn "Máy in" (PRINT-10 → 18, M3-31) | `/printers`: danh sách máy in của thiết bị (lưu ở `kv`; máy in khai báo ở Admin đến qua snapshot `printers`, chọn "Lấy từ máy in đã khai báo ở Admin" để điền sẵn), thêm/sửa (kết nối xem trước/LAN/Bluetooth, địa chỉ IP mặc định cổng 9100, khổ K57/K80, ảnh/chữ, số ký tự mỗi dòng, vai trò bill chính/dự phòng, ngăn kéo), lưu xong in thử, gỡ qua `ConfirmDialog` nguy hiểm, kết nối lại, hàng đợi in (in lại, in ở máy dự phòng, huỷ). Thêm/sửa/gỡ cần `printer.manage` (D-53, M3-29). Quét Bluetooth và gửi qua LAN chờ M3-00 |
+| Phiếu bếp (M4-14, D-63) | Máy POS thu tiền chia đơn trả đủ thành phiếu theo trạm bằng định tuyến trong snapshot (`kitchenTicketsFor`), gửi cách chia kèm `payment.create` (`kitchenTickets`) và lưu ở đơn trên máy (`LocalOrder.kitchenTickets`). In qua hàng đợi (job `kitchen`): trạm `printer`/`both` in ra máy chính của trạm, không có thì máy dự phòng; trạm `screen` không in, **trừ khi máy POS đang offline** thì in ra máy dự phòng của trạm (màn hình bếp không nhận phiếu lúc đó). Có mạng thì chờ số thứ tự server cấp rồi mới in. Trạm cần giấy mà máy không có máy in thì toast "Chưa có máy in phiếu bếp cho: …". Hoàn món của đơn trên máy in phiếu huỷ (job `kitchen_void`) ra trạm của món; máy không biết bếp đã làm xong chưa nên luôn in, bếp bỏ qua phiếu huỷ của món đã ra. Chi tiết đơn có "In lại phiếu bếp" (KDS-14, không cần quyền như in thử, đếm `kitchenReprintCount`) |
+| Máy in theo trạm (PRINT-13) | Máy in của thiết bị có thêm `stationIds` (in phiếu của các trạm) và `fallbackStationIds` (dự phòng của các trạm); hộp thêm/sửa máy in có hai nhóm chip trạm lấy từ snapshot `kitchen.stations`; thẻ máy in hiện "Bếp · <trạm>", "Dự phòng bếp · <trạm>". Lệnh in phiếu bếp mang `fallbackPrinterId`: hỏng hẳn ở máy chính (3 lần hoặc `not_supported`) thì **tự chuyển một lần** sang máy dự phòng của trạm |
+| Cảnh báo phiếu bếp lỗi | `PosScreen` hiện dải cảnh báo `role="alert"` "Phiếu bếp in lỗi: bếp chưa nhận món" kèm nút "Mở hàng đợi in" khi hàng đợi có lệnh `kitchen`/`kitchen_void` `failed` (quy tắc nghiệp vụ của plan này) |
 | Trạng thái (PRINT-15) | `PrinterStatus` trên `PosShell`: chưa có máy, sẵn sàng, đang chờ n lệnh, lỗi (có lệnh `failed`) |
 
 ### Ghi nhận in và mở két (M3-36, D-53)
@@ -162,7 +166,7 @@ Máy POS tự in và tự mở két, có mạng hay không. Server chỉ **ghi n
 
 | Phần | Cách làm |
 |---|---|
-| Phạm vi | Mẫu "Bill thanh toán và tạm tính" tuỳ biến theo chi nhánh. Phiếu chế biến, phiếu huỷ có ở M4; báo cáo ca, phiếu nộp/rút, phiếu hoàn tiền, trang in thử giữ bố cục cố định của `pos-core` |
+| Phạm vi | Mẫu "Bill thanh toán và tạm tính" tuỳ biến theo chi nhánh. Phiếu chế biến, phiếu huỷ (M4-14) giữ bố cục cố định của `pos-core`; báo cáo ca, phiếu nộp/rút, phiếu hoàn tiền, trang in thử giữ bố cục cố định của `pos-core` |
 | Dữ liệu | Bảng `print_templates` (module `devices`, migration `0020`): `branch_id`, `type` (`receipt`), `settings` jsonb theo `receiptTemplateSchema` (khối bật/tắt, lời chào `{vi,en}`, wifi, `language`, `copies` 1–3, `fontSize`); duy nhất theo (chi nhánh, loại). Không có dòng = `DEFAULT_RECEIPT_TEMPLATE_SETTINGS` |
 | API | `GET /print-templates/receipt`, `PUT /print-templates/receipt` cho chi nhánh trong `X-Branch-Id`, quyền `printer.manage`, audit `print_template.update` |
 | POS | Snapshot có `receiptTemplate` (null = mặc định); bill và tạm tính in theo mẫu đó từ lần in kế tiếp. Màn Máy in có "Xem trước mẫu in": bill mẫu (`sampleBillData` của `pos-core`) ở K57 và K80 |
@@ -233,7 +237,7 @@ Tick ở `90-roadmap.md`.
 - [x] M3-36: quyền in bill, in lại, mở két thành quyền thật; endpoint và lệnh outbox ghi nhận (D-53).
 - [~] M3-31: màn hình Máy in trên POS — xong phần không cần phần cứng; quét Bluetooth, LAN thật chờ M3-00.
 - [x] M3-32: mẫu in theo chi nhánh và xem trước.
-- [ ] M4-14: mẫu phiếu chế biến, phiếu huỷ; máy in theo trạm.
+- [x] M4-14: mẫu phiếu chế biến, phiếu huỷ; máy in theo trạm và máy dự phòng — in thật qua LAN/Bluetooth vẫn chờ M3-00.
 - [ ] M8-06: renderer và đường truyền native cho POS Android.
 
 ## Câu hỏi mở

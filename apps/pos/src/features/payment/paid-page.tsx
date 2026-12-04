@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { resolveLocale } from '@fnb/i18n';
 import { printDocumentToText } from '@fnb/pos-core';
 import {
   ActionBar,
@@ -18,6 +19,7 @@ import {
 import { useStore } from '../../lib/store';
 import { useReprint } from '../orders/use-reprint';
 import { billDocument, DEFAULT_PAPER, methodName } from '../printing/documents';
+import { kitchenSummary } from '../printing/kitchen-tickets';
 import { PosScreen } from '../shell/pos-screen';
 import { snapshotStore } from '../sync/snapshot-store';
 import { getLocalOrder } from './order-history';
@@ -62,6 +64,8 @@ export function PaidPage({ orderId }: PaidPageProps) {
       isActive = false;
     };
   }, [orderId]);
+
+  const stations = order ? kitchenSummary(order, snapshot, resolveLocale(i18n.language)) : [];
 
   const newOrder = () => {
     void navigate({ to: '/sale' });
@@ -145,7 +149,19 @@ export function PaidPage({ orderId }: PaidPageProps) {
             </span>
           </div>
         ) : null}
-        <p className="text-text-muted">{t('paid.kitchenSent')}</p>
+        <p className="text-text-muted">
+          {stations.length > 0
+            ? t('paid.kitchenTo', {
+                stations: stations
+                  .map((station) =>
+                    t('paid.kitchenStation', { name: station.name, count: station.count }),
+                  )
+                  .join(', '),
+              })
+            : (snapshot?.kitchen.stations.length ?? 0) > 0
+              ? t('paid.kitchenNone')
+              : t('paid.kitchenSent')}
+        </p>
       </div>
       <Dialog
         open={isPreviewOpen}

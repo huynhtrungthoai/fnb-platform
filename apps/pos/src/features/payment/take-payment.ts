@@ -4,6 +4,7 @@ import { getBusinessDate, uuidv7 } from '@fnb/utils';
 import { db } from '../../lib/db';
 import { networkStore } from '../../lib/network';
 import { sendDraft } from '../orders/order-commands';
+import { kitchenTicketsFor } from '../printing/kitchen-tickets';
 import { draftTotals } from '../sale/draft-store';
 import { syncEngine } from '../sync/sync-engine';
 import { saveLocalOrder } from './order-history';
@@ -132,6 +133,9 @@ export async function takePayment(
     isFull && networkStore.get() === 'offline'
       ? await nextOfflineQueueNumber(businessDate, database)
       : null;
+  // D-63: the device splits the order per station now, prints those tickets and sends the split
+  // with the payment, so the kitchen screen shows the same tickets (13 "Gửi bếp").
+  const kitchenTickets = isFull ? kitchenTicketsFor(sent.cart.lines, snapshot) : [];
   const payment: LocalPayment = {
     id: uuidv7(),
     method: input.method,
@@ -156,6 +160,7 @@ export async function takePayment(
     approval: null,
     cashSessionId: shift.id,
     queueNumber: offlineNumber,
+    kitchenTickets: kitchenTickets.length > 0 ? kitchenTickets : null,
   });
   const next: DraftOrder = {
     ...sent,
@@ -176,6 +181,8 @@ export async function takePayment(
     businessDate,
     paidAt: now.toISOString(),
     reprintCount: 0,
+    kitchenTickets,
+    kitchenReprintCount: 0,
   };
   await saveLocalOrder(paidOrder, database);
   await database.drafts.delete(draft.id);
