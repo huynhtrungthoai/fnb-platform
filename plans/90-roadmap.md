@@ -19,11 +19,11 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 0 | M0 | Scaffold monorepo | Đang làm | 13/14 |
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
-| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 38/42 |
+| GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 38/44 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Xong | 9/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
-| GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/14 |
+| GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/15 |
 | GĐ 1.5 | M8 | POS Android | Chưa bắt đầu | 0/10 |
 | GĐ 2 | M9 | Nhân sự, chấm công, lương | Chưa bắt đầu | 0/9 |
 | GĐ 3 | M10 | Web khách hàng | Chưa bắt đầu | 0/11 |
@@ -196,6 +196,8 @@ Bổ sung sau khi làm xong M3 (yêu cầu ngày 2026-12-02)
 - [x] **M3-40** Quản lý chi nhánh tự thêm lý do riêng của chi nhánh (D-57): `order.manage_reasons` thành quyền cấp chi nhánh, có ở nhóm Quản lý; lý do dùng chung cần bản gán tất cả chi nhánh; màn Admin "Lý do" có lọc phạm vi và ô chọn chi nhánh — POS-24; 06 mục 4.3 — *endpoint `{ branch: 'any' }`, `canManageReasonsOf` trong `OrderReasonsService`; migration 0022 thêm quyền cho nhóm Quản lý đã có; snapshot POS giữ nguyên (dùng chung + riêng chi nhánh)*
 - [x] **M3-41** Mã chứng từ đánh số theo chi nhánh (D-58): phiếu thu/chi/chuyển quỹ `PT`/`PC`/`CQ`, nộp/rút két `NT`/`RT`, ca `CA`, phiếu hoàn `HT` thay cho id rút gọn trên Admin, POS và bản in — *bộ đếm `document_counters` (module `branches`, khoá dòng trong transaction), bảng `cash_vouchers`, cột `code`/`provisional_code` của `cash_sessions` và `refunds`, migration 0021 đánh số dữ liệu cũ; POS hiện mã tạm `<tiền tố>-<mã máy>-<seq>` tới khi `/sync/push` trả `documentCode`; tìm đơn theo mã phiếu hoàn; số hoá đơn giữ dạng M3-15; thiết kế ở 12 mục "Mã chứng từ"*
 - [x] **M3-42** Hoàn đơn của máy khác cùng chi nhánh trên POS khi có mạng (D-60; sửa theo D-62: đọc lại đơn từ server trước khi hoàn, server từ chối lệnh online vượt số còn lại): chi tiết đơn tải từ `GET /orders/:id`, dùng lại hộp hoàn tiền của M3-39, tiền mặt từ két của ca đang mở trên máy hoàn; offline khoá nút kèm lời giải thích; test tích hợp API và test màn POS — POS-23, PAY-20, 22 — *`BranchOrderDetailDialog`, `RefundTarget` chung cho đơn của máy và của server, lần hoàn lưu ở `kv` `branch-refunds` cho báo cáo ca; server không phải sửa; thiết kế ở 12 mục "POS web" dòng "Hoàn đơn của máy khác"*
+- [ ] **M3-43** Tiền đã ra khỏi két thì server luôn ghi lần hoàn (D-65): lệnh `order.refund` mang `cashHandedOut`, server chạy lại một lần lệnh đã `rejected` khi lần gửi lại mang cờ, cờ `REFUND_AFTER_REJECT`; POS gắn cờ khi chuyển lệnh sang offline và không để lệnh nằm ở danh sách bị từ chối — POS-23, SYNC-04
+- [ ] **M3-44** Báo quản lý khi có lần hoàn bị gắn cờ (D-66): cột `refunds.flags`, sự kiện `refund.flagged` tới người có `cash.approve_session`, `Toast` trên Admin, badge ở danh sách ca, khối cảnh báo và ghi chú bắt buộc khi duyệt ca — CASH-09, POS-23
 
 Kiểm chứng
 - [~] **M3-30** Test tích hợp (tính tiền, idempotency, đối soát ca) + thử offline thủ công + in thử trên máy in thật ở K57 và K80 — ***đã làm** phần tự động: `apps/api/src/pos-flows.int.test.ts` (tổng của `pos-core` khớp server có phí dịch vụ, giảm giá, phụ thu; sai tổng online bị từ chối, offline bị gắn cờ; một ca offline đẩy hai lần chỉ ghi một lần; tiền dự kiến của ca khớp sổ quỹ, đếm đúng thì chênh lệch 0 và duyệt được); **còn lại, chờ bạn**: thử offline thủ công trên máy POS thật và in thử K57/K80 trên máy in thật (cần máy in, M3-00); thiết kế ở 12 mục "Test tích hợp (M3-30)"*
@@ -277,6 +279,7 @@ Kết quả: chạy thử thật ở một chi nhánh.
 - [ ] **M7-12** Tài liệu hướng dẫn sử dụng cho thu ngân, bếp, quản lý
 - [ ] **M7-13** Chạy thử tại một chi nhánh, thu phản hồi, sửa lỗi
 - [ ] **M7-14** Kế hoạch và script chuyển từ hệ thống cũ: thực đơn, nhân viên, tồn đầu kỳ, quỹ đầu kỳ, ngày chuyển, quay lui (00 mục 2.1)
+- [ ] **M7-15** Gửi cảnh báo lần hoàn bị gắn cờ (`refund.flagged`, D-66) ra Discord và thông báo đẩy qua module `notifications` của M7-07, tới quản lý chi nhánh — D-33, D-66
 
 ---
 
@@ -485,3 +488,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-04 | Xong M4-16: cột "Tổng món cần làm" trên màn hình bếp; màn "Phiếu đã xong" `/kitchen/history` (15 phút/1 giờ/24 giờ) với hoàn tác `POST /kitchen/tickets/:id/undo` (ghi audit, quầy bỏ số khỏi cột món xong); bếp báo tạm hết/mở bán lại món của trạm mình bằng API sold-out có sẵn. Test `kitchen-history-page.test.tsx`, ca hoàn tác trong `kitchen-serving.int.test.ts`. |
 | 2026-12-04 | Xong M4-17 và mốc M4 (phần bếp): test tích hợp `kitchen-flows.int.test.ts` chạy máy POS và màn hình bếp cùng lúc trên socket thật, thanh toán offline giữ cách chia của máy khi định tuyến đổi trước lúc đồng bộ, hoàn tiền sinh phiếu huỷ. Chạy thật với `pnpm dev`: Admin cấu hình trạm, POS bán, màn hình bếp nhận phiếu tức thời, quầy nhận báo xong, hoàn tác, giao đơn. Sửa `ThemeProvider` của `ui-pos` để đọc lại chế độ sáng/tối khi theme đổi lúc chạy (máy vừa đăng ký thành `kds`). Còn chờ phần cứng: in LAN/Bluetooth thật (M3-00). |
 | 2026-12-04 | Ghi các câu hỏi phát sinh khi làm M4 vào "Việc đang chờ bạn": tuỳ chọn mẫu phiếu bếp theo trạm, khi nào in phiếu huỷ, đơn chỉ có trạm in giấy ở màn Gọi số, quyền đánh dấu gọi gấp, đồng bộ máy in của trạm; thêm việc in thử phiếu bếp trên máy in thật. |
+| 2026-12-04 | Chủ quán trả lời các câu hỏi tiếp theo của D-62: xác nhận lệnh hoàn offline vượt số còn lại ghi theo số máy đã đưa và gắn cờ (D-64, đúng như code hiện tại); chọn phương án B, tiền đã ra khỏi két thì server luôn ghi lần hoàn kể cả khi đã từ chối lần gửi online mà máy không nhận được trả lời (D-65, task mới M3-43); chọn phương án C, báo realtime cho người có `cash.approve_session` ở chi nhánh, badge ở danh sách ca, cảnh báo và ghi chú bắt buộc khi duyệt ca (D-66, task mới M3-44), Discord và thông báo đẩy nối sau ở M7-15. Sửa 04, 06, 12, 14, 15. Các câu hỏi này được hỏi trực tiếp, không có dòng nào trong "Việc đang chờ bạn" cần bỏ. |

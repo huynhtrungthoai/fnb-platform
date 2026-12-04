@@ -103,7 +103,7 @@ Module `apps/api/src/modules/cash`: `CashSessionsService` (ca), `CashLedgerServi
 | `POST /cash-sessions/:id/movements` | `cash.pay_in_out` | CASH-04. `{ id, kind: pay_in \| pay_out, amount, reason }`; dòng sổ quỹ `pay_in`/`pay_out` vào két của ca, id dòng = id gửi lên. Rút vượt `max_pay_out_amount` cần token duyệt |
 | `POST /cash-sessions/:id/carry-over` | `cash.carry_over_orders` | CASH-08: gỡ các đơn chưa trả (`unpaid`, `partially_paid`, chưa huỷ) khỏi ca, ghi `order_events` `carried_over`; duyệt tại chỗ được |
 | `POST /cash-sessions/:id/close` | `cash.close_session` | CASH-05 → 08. `{ counts? (mệnh giá, số tờ) \| countedAmount?, note, lastSeq? }`. Còn đơn chưa trả: `409 CASH_SESSION_HAS_UNPAID_ORDERS` (`params.count`). Lệch mà không ghi chú: `400 CASH_DIFFERENCE_NOTE_REQUIRED` |
-| `POST /cash-sessions/:id/approve` | `cash.approve_session` | CASH-09. Chỉ ca `pending_approval` (`409 CASH_SESSION_NOT_APPROVABLE`, `params.status`); duyệt xong thì khoá |
+| `POST /cash-sessions/:id/approve` | `cash.approve_session` | CASH-09. Chỉ ca `pending_approval` (`409 CASH_SESSION_NOT_APPROVABLE`, `params.status`); duyệt xong thì khoá. Ca có lần hoàn bị gắn cờ (D-66) thì bắt buộc `note` (`400 CASH_FLAGGED_REFUNDS_NOTE_REQUIRED`); audit ghi id các lần hoàn đó |
 | `GET /cash-sessions` | `cash.approve_session` | Ca của chi nhánh, lọc `status`, `businessDate`, `deviceId`; phân trang. Mỗi dòng (`cashSessionListItemSchema`, M3-28) kèm `deviceCode`, tên người mở/đóng/duyệt và `revenue` (tổng tiền thu trong ca, không gồm tip, làm tròn) |
 | `GET /cash-sessions/:id` | `cash.view_expected` | Báo cáo ca (CASH-07) |
 
@@ -150,6 +150,7 @@ Tự ghi sổ (CASH-24) ở M3: bán hàng và tip (M3-10), hoàn tiền (M3-11)
 | Nộp/rút (CASH-04) | Hộp nộp/rút (`cash.pay_in_out`); rút vượt `maxPayOutAmount` thì `ApprovalDialog`; lệnh `cash_session.movement` kèm `approval`; xem trước phiếu nộp/rút |
 | Đóng ca (CASH-05 → 08) | Còn đơn tạm thì cảnh báo và cho chuyển sang ca sau (`cash_session.carry_over`, quyền `cash.carry_over_orders`); đếm theo mệnh giá; người có `cash.view_expected` thấy dự kiến và chênh lệch; có chênh lệch thì bắt buộc ghi chú (D-47; người đếm mù chỉ biết là có chênh lệch, không thấy số); `ConfirmDialog` kiểu nguy hiểm; lệnh `cash_session.close` mang `lastSeq` = số outbox cuối trước lệnh đóng; xem trước báo cáo ca |
 | Hoàn tiền (M3-39) | Hoàn tiền mặt trên máy (12 mục "POS web", dòng "Hoàn tiền") trừ vào tiền mặt dự kiến của ca; xem nhanh có dòng "Hoàn tiền mặt", báo cáo ca in hoàn tiền và hoàn tiền mặt |
+| Hoàn tiền gắn cờ (D-66) | Lần hoàn được ghi với cờ hoàn tiền (vượt số còn lại, hoặc ghi sau khi server đã từ chối mà máy đã đưa tiền, D-65): server phát `refund.flagged` tới người có `cash.approve_session` ở chi nhánh; Admin hiện `Toast`. Danh sách ca có `flaggedRefundCount`, báo cáo ca có `flaggedRefunds` (mã `HT-…`, số hoá đơn, số tiền, cờ); duyệt ca có lần hoàn gắn cờ cần ghi chú xác nhận. Discord và thông báo đẩy nối ở M7-15 |
 | Chưa có | Báo cáo ca từ server (`GET /cash-sessions/:id`) trên POS; giảm giá, huỷ trong báo cáo ca in từ máy đang để 0 |
 
 ## Admin (M3-28)

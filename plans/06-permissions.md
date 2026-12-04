@@ -189,6 +189,8 @@ Khai báo trong code ở `packages/contract/src/permissions/cash.ts` (module hi�
 | `cashbook.void` | Huỷ phiếu thu, chi | | | | | | ● | N |
 | `cashbook.manage_accounts` | Quản lý quỹ và loại thu chi | | | | | | ● | DN |
 
+Người có `cash.approve_session` ở chi nhánh nhận cảnh báo realtime `refund.flagged` khi một lần hoàn bị gắn cờ (D-66); không thêm mã quyền mới.
+
 ### 4.6 Thanh toán (15)
 
 Khai báo trong code ở `packages/contract/src/permissions/payments.ts` (module hiển thị `payments`): `payment.take` từ M3-10; `payment.manage_methods` từ M3-29 (`GET/PUT /payment-methods`); các mã còn lại cùng QR và đối soát (M5).
