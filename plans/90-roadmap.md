@@ -20,7 +20,7 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 38/42 |
-| GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Chưa bắt đầu | 0/9 (6 hoãn) |
+| GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Đang làm | 1/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
 | GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/14 |
@@ -206,7 +206,7 @@ Kết quả: đơn thanh toán xong thì phiếu xuống đúng trạm, bếp b�
 
 Bếp dùng cả phiếu in và màn hình, mỗi trạm chọn một hoặc cả hai; phiếu in làm trước (D-63). Thứ tự làm: M4-01 → M4-07 → M4-08 → M4-11 → M4-14 → M4-09 → M4-15 → M4-16 → M4-17.
 
-- [ ] **M4-01** Schema `kitchen`
+- [x] **M4-01** Schema `kitchen` — *4 bảng `kitchen_stations`, `kitchen_routes`, `kitchen_tickets`, `kitchen_ticket_items` (migration `0023_kitchen`); `kitchen_routes` thay tên `product_stations` vì định tuyến cả nhóm món và món; enum trạng thái, loại phiếu, ưu tiên ở `packages/contract/src/kitchen.ts`; thiết kế ở 13 mục "Dữ liệu chính"*
 - [-] **M4-04** API khu vực, bàn, tạo hàng loạt, QR bàn — TABLE-01 → 05
 - [-] **M4-05** Phiên bàn: mở, gọi thêm, khoá đơn có hết hạn và giành lại — TABLE-12, 18
 - [-] **M4-06** Chuyển, gộp, tách đơn, chuyển món, tách bàn đã gộp — TABLE-13 → 17, 19
@@ -469,3 +469,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-04 | Chủ quán trả lời câu hỏi quyền của hoàn kho (D-59): "Hoàn kho" trên Admin ở M6 dùng mã có sẵn `inventory.adjust`, không thêm mã mới. Sửa D-59, 16 (mục quy tắc hoàn kho), 06 (dòng `inventory.adjust`); bỏ câu hỏi khỏi "Việc đang chờ bạn". |
 | 2026-12-04 | Sửa lỗi của M3-42 theo trả lời của chủ quán (D-62): máy A không thấy lần hoàn máy B đã làm trên đơn của A và vẫn cho hoàn tiếp. Có mạng, POS đọc lại đơn và các lần hoàn từ server trước khi mở và trước khi xác nhận hoàn (cả đơn của máy), chỉ cho hoàn phần còn lại (`refundTargetOfOwn`, `isSamePlan`, dòng "Còn hoàn được"). Lệnh `order.refund` mang `amount` và `isOnline`; server từ chối hẳn lệnh online vượt số còn lại (`rejected`, request trực tiếp `409`), POS bỏ lần hoàn cục bộ, không in phiếu, tiền dự kiến không trừ; lệnh offline vượt số còn lại vẫn ghi theo số máy đã đưa và gắn cờ `REFUND_EXCEEDS_PAID` (Admin thấy ở chi tiết đơn; chưa có màn lệnh bị gắn cờ, chờ RPT-34 ở M7-05). Test: `refunds.int.test.ts` (online vượt → từ chối, offline vượt → ghi và gắn cờ, online hợp lệ vẫn nhận), `refund-settle.test.ts`, `order-list-page.test.tsx`, Admin `orders-pages.test.tsx`. Sửa 04, 05, 12, 15, mockup `pos-order-detail`; bỏ câu hỏi khỏi "Việc đang chờ bạn". |
 | 2026-12-04 | Chủ quán trả lời câu hỏi mở của 13 (D-63): bếp dùng cả phiếu in và màn hình bếp, mỗi trạm chọn máy in, màn hình hoặc cả hai (KDS-03); phiếu in làm trước. Thứ tự M4: M4-01 → 07 → 08 → 11 → 14 → 09 → 15 → 16 → 17. Phiếu in ra từ máy POS thu tiền qua hàng đợi in, kể cả offline; màn hình bếp là route `/kitchen` của `apps/pos`. Đóng câu hỏi mở của 13. |
+| 2026-12-04 | Xong M4-01: schema module `kitchen` (migration `0023_kitchen`): trạm theo chi nhánh có cách nhận phiếu và hai ngưỡng giờ, định tuyến nhóm món/món về trạm (`kitchen_routes`, thay tên `product_stations`), phiếu chế biến và phiếu huỷ với dòng món chép tên lúc bán, số lượng đã huỷ. Test ràng buộc CSDL `kitchen/schema.int.test.ts`. |

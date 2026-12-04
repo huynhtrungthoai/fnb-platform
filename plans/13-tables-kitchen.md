@@ -80,7 +80,16 @@ Bếp và bar nhận đúng món của mình ngay khi đơn thanh toán xong, th
 
 ## Dữ liệu chính
 
-`areas`, `tables`, `table_sessions`, `kitchen_stations`, `product_stations`, `kitchen_tickets`, `kitchen_ticket_items`.
+Phần bàn (hoãn): `areas`, `tables`, `table_sessions`.
+
+Phần bếp (module `kitchen`, migration `0023_kitchen`, M4-01):
+
+| Bảng | Cột chính |
+|---|---|
+| `kitchen_stations` | `branch_id`, `name` `{vi,en}`, `receive_mode` (`printer`/`screen`/`both`, KDS-03), `warn_minutes` (sắp quá giờ, mặc định 8), `overdue_minutes` (quá giờ, mặc định 12; `warn ≤ overdue`, KDS-22), `sort_order`, `is_active`, xoá mềm |
+| `kitchen_routes` | `branch_id`, `station_id`, **một trong hai** `category_id` hoặc `product_id` (KDS-02); mỗi nhóm món và mỗi món có tối đa một trạm ở một chi nhánh. Thay cho tên `product_stations` dự kiến trước đây, vì một dòng định tuyến cả nhóm món lẫn món |
+| `kitchen_tickets` | `branch_id`, `order_id`, `station_id`, `kind` (`order`/`void`), `voids_ticket_id`, `status` (`waiting`/`preparing`/`done`/`cancelled`), `priority` (`normal`/`rush`/`later`, KDS-12), `queue_number` + `queue_prefix` và `order_type` chép từ đơn, `business_date`, `sent_at` (giờ thanh toán trên máy), `started_at`, `done_at`, `done_by`, `device_id` (máy thu tiền và in phiếu). Id có thể do POS sinh để phiếu in và màn hình là một |
+| `kitchen_ticket_items` | `branch_id`, `ticket_id`, `order_item_id`, `product_id`, `name`/`variant_name` `{vi,en}`, `modifiers` (jsonb: tên `{vi,en}`, số lượng), `note`, `quantity`, `cancelled_quantity` (≤ `quantity`, KDS-13), `status`, `sort_order` |
 
 ## Sự kiện realtime
 

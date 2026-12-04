@@ -162,6 +162,13 @@
       "when": 1796203136438,
       "tag": "0022_manager-manages-reasons",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796372751512,
+      "tag": "0023_kitchen",
+      "breakpoints": true
     }
   ]
 }

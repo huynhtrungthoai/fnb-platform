@@ -10,6 +10,7 @@ export * from './devices.js';
 export * from './document-codes.js';
 export * from './errors.js';
 export * from './health.js';
+export * from './kitchen.js';
 export * from './locale.js';
 export * from './localized-text.js';
 export * from './media.js';

@@ -8,6 +8,7 @@ export * from '../modules/branches/schema.js';
 export * from '../modules/cash/schema.js';
 export * from '../modules/catalog/schema.js';
 export * from '../modules/devices/schema.js';
+export * from '../modules/kitchen/schema.js';
 export * from '../modules/media/schema.js';
 export * from '../modules/orders/schema.js';
 export * from '../modules/payments/schema.js';
