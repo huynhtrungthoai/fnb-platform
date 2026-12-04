@@ -134,5 +134,24 @@
     "noteChips": "Ghi chú nhanh",
     "noteLessSpicy": "Ít cay",
     "noteNoOnion": "Không hành"
+  },
+  "kds": {
+    "title": "Component màn hình bếp (M4)",
+    "ticketNumber": "#038",
+    "ticketMeta": "Ăn tại quán · gọi lúc 19:18",
+    "stateCooking": "Đang làm",
+    "rush": "Gọi gấp",
+    "item1": "Hotdog phô mai",
+    "item2": "Khoai tây chiên",
+    "options": "Sốt cay · Size L",
+    "note": "Ghi chú: {{note}}",
+    "noteText": "Dị ứng đậu phộng",
+    "cancelled": "Đã huỷ",
+    "itemLabel": "{{name}}, {{state}}",
+    "bump": "Xong · báo quầy gọi số",
+    "totals": "Tổng món cần làm",
+    "totalsHint": "Gộp từ các phiếu chưa xong",
+    "totalsEmpty": "Không còn món nào",
+    "ticketLabel": "Phiếu #038, đang làm"
   }
 }

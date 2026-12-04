@@ -117,8 +117,8 @@
     },
     "notes": {
       "receipt": "Tuỳ biến theo chi nhánh",
-      "kitchen": "Có ở mốc bếp (M4)",
-      "void": "Có ở mốc bếp (M4)",
+      "kitchen": "Bố cục cố định, in tiếng Việt, không in giá",
+      "void": "Bố cục cố định, in tiếng Việt, không in giá",
       "shiftReport": "Bố cục cố định",
       "cashMovement": "Bố cục cố định",
       "testPage": "Bố cục cố định"

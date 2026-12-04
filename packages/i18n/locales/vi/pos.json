@@ -65,7 +65,9 @@
     "shift": "Ca thu ngân",
     "shiftOpen": "Ca của {{name}}",
     "sync": "Đồng bộ",
-    "printers": "Máy in"
+    "printers": "Máy in",
+    "pickup": "Gọi số",
+    "kitchen": "Màn hình bếp"
   },
   "sale": {
     "orderType": "Loại đơn",
@@ -216,7 +218,10 @@
     "receipt": "In hoá đơn",
     "newOrder": "Đơn mới",
     "notFound": "Không tìm thấy đơn trên máy này",
-    "reprint": "In lại"
+    "reprint": "In lại",
+    "kitchenTo": "Đã gửi bếp: {{stations}}",
+    "kitchenStation": "{{name}} {{count}} món",
+    "kitchenNone": "Không có món nào cần làm ở bếp."
   },
   "orders": {
     "title": "Đơn hàng",
@@ -241,7 +246,9 @@
     },
     "otherDevice": "Đơn thu trên máy khác, xem từ máy chủ.",
     "paid": "Đã thu",
-    "refunded": "Đã hoàn"
+    "refunded": "Đã hoàn",
+    "reprintKitchen": "In lại phiếu bếp",
+    "kitchenReprinted": "Đã gửi lại phiếu bếp ra máy in."
   },
   "shift": {
     "title": "Ca thu ngân",
@@ -385,7 +392,9 @@
       "cashMovement": "Phiếu nộp/rút",
       "test": "Trang in thử",
       "drawer": "Mở két",
-      "refund": "Phiếu hoàn tiền"
+      "refund": "Phiếu hoàn tiền",
+      "kitchen": "Phiếu bếp",
+      "kitchenVoid": "Phiếu huỷ món"
     },
     "jobStatus": {
       "queued": "Chờ in",
@@ -400,7 +409,13 @@
     },
     "fromBranch": "Lấy từ máy in đã khai báo ở Admin",
     "templatePreview": "Xem trước mẫu in",
-    "templatePreviewHint": "Mẫu bill của chi nhánh (sửa ở Admin) với dữ liệu mẫu, ở khổ K57 và K80."
+    "templatePreviewHint": "Mẫu bill của chi nhánh (sửa ở Admin) với dữ liệu mẫu, ở khổ K57 và K80.",
+    "kitchenStations": "In phiếu bếp cho trạm",
+    "kitchenFallback": "Dự phòng phiếu bếp cho trạm",
+    "kitchenHint": "Máy dự phòng nhận phiếu khi máy chính lỗi, và nhận phiếu của trạm chỉ dùng màn hình khi máy POS mất mạng.",
+    "noStations": "Chi nhánh chưa có trạm chế biến (thêm ở Admin, màn Trạm chế biến).",
+    "kitchenBadge": "Bếp · {{station}}",
+    "kitchenFallbackBadge": "Dự phòng bếp · {{station}}"
   },
   "documents": {
     "provisional": "Số tạm"
@@ -434,5 +449,52 @@
     "changed": "Đơn vừa được hoàn ở nơi khác nên số còn hoàn được đã đổi. Xem lại rồi hoàn tiếp.",
     "reloadFailed": "Không tải lại được đơn từ máy chủ. Kiểm tra mạng rồi thử lại.",
     "refused": "Máy chủ từ chối lần hoàn này: {{reason}} Chưa trừ tiền két, không in phiếu; đơn đã được tải lại."
+  },
+  "kitchenPrint": {
+    "failed": "Phiếu bếp in lỗi: bếp chưa nhận món. Mở hàng đợi in để in lại hoặc chuyển máy.",
+    "openQueue": "Mở hàng đợi in",
+    "missing": "Chưa có máy in phiếu bếp cho: {{stations}}. Gán máy in cho trạm ở màn Máy in."
+  },
+  "pickup": {
+    "title": "Gọi số tại quầy",
+    "readyTitle": "Món xong · gọi số",
+    "orderCount": "{{count}} đơn",
+    "readyEmpty": "Chưa có đơn nào xong",
+    "readyEmptyHint": "Khi bếp báo xong, số thứ tự hiện ở đây kèm âm báo.",
+    "complete": "Đủ món",
+    "readyAt": "Xong lúc {{time}}",
+    "callAgain": "Gọi lại",
+    "calling": "Mời khách số {{number}}",
+    "handOver": "Đã giao cho khách",
+    "handedOver": "Đã giao đơn {{number}}",
+    "cookingTitle": "Đang ở bếp",
+    "cookingEmpty": "Không có đơn nào đang làm",
+    "states": {
+      "waiting": "Chờ bếp",
+      "preparing": "Đang làm",
+      "overdue": "Quá giờ"
+    },
+    "progress": "{{done}}/{{total}} món xong",
+    "paperOnly": "Bếp in phiếu giấy",
+    "priority": {
+      "rush": "Gọi gấp",
+      "later": "Ra món sau"
+    },
+    "actions": {
+      "menu": "Thao tác với đơn {{number}}",
+      "rush": "Gọi gấp",
+      "later": "Ra món sau",
+      "normal": "Bỏ đánh dấu"
+    },
+    "priorityDone": "Đã báo bếp: {{state}}",
+    "normalState": "bình thường",
+    "findOrders": "Tìm đơn hôm nay",
+    "handedToday": "Đã giao hôm nay: {{count}}",
+    "newOrder": "Đơn mới",
+    "needsNetwork": "Cần mạng để xem bếp và gọi số",
+    "needsNetworkHint": "Khi mất mạng, phiếu bếp vẫn in ra máy in của trạm.",
+    "disconnected": "Mất kết nối tới máy chủ, đang thử lại. Danh sách tự tải lại mỗi 10 giây.",
+    "readyToast": "Đơn {{number}} đã xong, mời gọi khách",
+    "noNumber": "Chưa có số"
   }
 }

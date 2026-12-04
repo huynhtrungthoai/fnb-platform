@@ -134,5 +134,24 @@
     "noteChips": "Quick notes",
     "noteLessSpicy": "Less spicy",
     "noteNoOnion": "No onion"
+  },
+  "kds": {
+    "title": "Kitchen screen components (M4)",
+    "ticketNumber": "#038",
+    "ticketMeta": "Dine in · ordered at 19:18",
+    "stateCooking": "Preparing",
+    "rush": "Rush",
+    "item1": "Cheese hotdog",
+    "item2": "French fries",
+    "options": "Hot sauce · Size L",
+    "note": "Note: {{note}}",
+    "noteText": "Peanut allergy",
+    "cancelled": "Cancelled",
+    "itemLabel": "{{name}}, {{state}}",
+    "bump": "Done · tell the counter",
+    "totals": "Items to make",
+    "totalsHint": "Summed from open tickets",
+    "totalsEmpty": "Nothing left",
+    "ticketLabel": "Ticket #038, preparing"
   }
 }

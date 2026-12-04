@@ -1,7 +1,7 @@
 import tokens from '../tokens.json' with { type: 'json' };
 
-/** Themes generated so far. `customer`, `kds` and `mobile` are added with their apps. */
-export const THEME_NAMES = ['admin', 'pos'] as const;
+/** Themes generated so far. `customer` and `mobile` are added with their apps; `kds` came with M4. */
+export const THEME_NAMES = ['admin', 'pos', 'kds'] as const;
 
 /** Name of a theme; each app applies exactly one. */
 export type ThemeName = (typeof THEME_NAMES)[number];
@@ -179,6 +179,7 @@ export function resolveTheme(name: ThemeName, mode: ThemeMode): ResolvedTheme {
 export const themes: Record<ThemeName, Record<ThemeMode, ResolvedTheme>> = {
   admin: { light: resolveTheme('admin', 'light'), dark: resolveTheme('admin', 'dark') },
   pos: { light: resolveTheme('pos', 'light'), dark: resolveTheme('pos', 'dark') },
+  kds: { light: resolveTheme('kds', 'light'), dark: resolveTheme('kds', 'dark') },
 };
 
 /** Shared metrics that do not change with the theme (plans/03-design-system.md sections 3, 4). */

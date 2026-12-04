@@ -52,6 +52,12 @@ export function ThemeProvider({ theme, storageKey, children }: ThemeProviderProp
   const [systemDark, setSystemDark] = useState<boolean>(isSystemDark);
 
   useEffect(() => {
+    // The theme can change once at runtime (a POS device registered as a kitchen screen, M4-15):
+    // its own stored choice, or its default, applies then.
+    setPreferenceState(readStoredPreference(key) ?? getDefaultModePreference(theme));
+  }, [key, theme]);
+
+  useEffect(() => {
     if (typeof window.matchMedia !== 'function') {
       return undefined;
     }

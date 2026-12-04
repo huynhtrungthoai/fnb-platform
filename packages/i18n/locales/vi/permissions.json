@@ -4,7 +4,8 @@
     "menu": "Thực đơn",
     "sales": "Bán hàng",
     "payments": "Thanh toán",
-    "cash": "Ca thu ngân"
+    "cash": "Ca thu ngân",
+    "kitchen": "Bếp"
   },
   "labels": {
     "sensitive": "Nhạy cảm",
@@ -189,6 +190,20 @@
       "manage": {
         "name": "Quản lý máy in",
         "description": "Khai báo, sửa, gỡ máy in của chi nhánh; thêm máy in, gán vai trò trên POS; sửa mẫu in."
+      }
+    },
+    "kitchen": {
+      "view": {
+        "name": "Xem màn hình bếp",
+        "description": "Xem bảng phiếu chế biến, các trạm và màn gọi số ở quầy."
+      },
+      "update": {
+        "name": "Đổi trạng thái phiếu chế biến",
+        "description": "Bấm bắt đầu làm, xong, hoàn tác phiếu và món trên màn hình bếp."
+      },
+      "manage_stations": {
+        "name": "Cấu hình trạm chế biến",
+        "description": "Thêm, sửa, xoá trạm và định tuyến món về trạm của chi nhánh."
       }
     }
   }

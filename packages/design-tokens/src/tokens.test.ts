@@ -78,9 +78,11 @@ describe('themes', () => {
     expect(themes.pos.light.metrics.bodyText).toBeGreaterThan(themes.admin.light.metrics.bodyText);
   });
 
-  it('starts admin in system mode and POS in light mode', () => {
+  it('starts admin in system mode, POS in light mode and the kitchen screen dark', () => {
     expect(getDefaultModePreference('admin')).toBe('system');
     expect(getDefaultModePreference('pos')).toBe('light');
+    expect(getDefaultModePreference('kds')).toBe('dark');
+    expect(themes.kds.light.metrics.bodyText).toBeGreaterThan(themes.pos.light.metrics.bodyText);
   });
 
   it('keeps the shared scales from the design system', () => {

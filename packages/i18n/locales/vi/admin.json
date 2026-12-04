@@ -64,7 +64,8 @@
     "cashBook": "Sổ quỹ",
     "payments": "Thanh toán",
     "orderReasons": "Lý do",
-    "printTemplates": "Mẫu in"
+    "printTemplates": "Mẫu in",
+    "kitchenStations": "Trạm chế biến"
   },
   "home": {
     "title": "Tổng quan",

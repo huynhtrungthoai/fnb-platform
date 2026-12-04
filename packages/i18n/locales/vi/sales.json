@@ -147,7 +147,9 @@
         "carried_over": "Chuyển sang ca sau",
         "offline_adjustment": "Điều chỉnh từ lệnh offline",
         "printed": "In bill",
-        "reprinted": "In lại bill"
+        "reprinted": "In lại bill",
+        "ready": "Bếp làm xong",
+        "handed_over": "Đã giao cho khách"
       },
       "printKind": {
         "bill": "bill thanh toán",

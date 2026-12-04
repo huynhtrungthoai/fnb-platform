@@ -65,7 +65,9 @@
     "shift": "Cashier shift",
     "shiftOpen": "{{name}}'s shift",
     "sync": "Sync",
-    "printers": "Printers"
+    "printers": "Printers",
+    "pickup": "Pickup counter",
+    "kitchen": "Kitchen screen"
   },
   "sale": {
     "orderType": "Order type",
@@ -216,7 +218,10 @@
     "receipt": "Print receipt",
     "newOrder": "New order",
     "notFound": "This order is not on this device",
-    "reprint": "Reprint"
+    "reprint": "Reprint",
+    "kitchenTo": "Sent to the kitchen: {{stations}}",
+    "kitchenStation": "{{name}} {{count}} items",
+    "kitchenNone": "No item needs the kitchen."
   },
   "orders": {
     "title": "Orders",
@@ -241,7 +246,9 @@
     },
     "otherDevice": "Paid on another device, read from the server.",
     "paid": "Paid",
-    "refunded": "Refunded"
+    "refunded": "Refunded",
+    "reprintKitchen": "Reprint kitchen tickets",
+    "kitchenReprinted": "Kitchen tickets sent to the printer again."
   },
   "shift": {
     "title": "Cashier shift",
@@ -385,7 +392,9 @@
       "cashMovement": "Pay in/out slip",
       "test": "Test page",
       "drawer": "Open drawer",
-      "refund": "Refund slip"
+      "refund": "Refund slip",
+      "kitchen": "Kitchen ticket",
+      "kitchenVoid": "Void ticket"
     },
     "jobStatus": {
       "queued": "Waiting",
@@ -400,7 +409,13 @@
     },
     "fromBranch": "Start from a printer declared on Admin",
     "templatePreview": "Preview the template",
-    "templatePreviewHint": "The branch's receipt template (edited on Admin) with sample data, on K57 and K80."
+    "templatePreviewHint": "The branch's receipt template (edited on Admin) with sample data, on K57 and K80.",
+    "kitchenStations": "Print kitchen tickets of",
+    "kitchenFallback": "Fallback for the kitchen tickets of",
+    "kitchenHint": "A fallback printer takes the tickets when the main one fails, and those of a screen-only station while the POS is offline.",
+    "noStations": "The branch has no kitchen station yet (add them on Admin, Kitchen stations).",
+    "kitchenBadge": "Kitchen · {{station}}",
+    "kitchenFallbackBadge": "Kitchen fallback · {{station}}"
   },
   "documents": {
     "provisional": "Provisional"
@@ -434,5 +449,52 @@
     "changed": "The order was just refunded elsewhere, so what is left to refund changed. Check it and refund again.",
     "reloadFailed": "The order could not be read again from the server. Check the network and try again.",
     "refused": "The server refused this refund: {{reason}} The drawer keeps the cash and no slip is printed; the order was read again."
+  },
+  "kitchenPrint": {
+    "failed": "A kitchen ticket failed to print: the kitchen did not get the order. Open the print queue to print it again or move it.",
+    "openQueue": "Open the print queue",
+    "missing": "No kitchen printer for: {{stations}}. Assign one to the station on the Printers screen."
+  },
+  "pickup": {
+    "title": "Pickup counter",
+    "readyTitle": "Ready · call the number",
+    "orderCount": "Orders: {{count}}",
+    "readyEmpty": "No order is ready yet",
+    "readyEmptyHint": "When the kitchen finishes, the number shows here with a chime.",
+    "complete": "All items",
+    "readyAt": "Ready at {{time}}",
+    "callAgain": "Call again",
+    "calling": "Calling number {{number}}",
+    "handOver": "Handed to the customer",
+    "handedOver": "Order {{number}} handed out",
+    "cookingTitle": "In the kitchen",
+    "cookingEmpty": "No order in the kitchen",
+    "states": {
+      "waiting": "Waiting",
+      "preparing": "Preparing",
+      "overdue": "Late"
+    },
+    "progress": "{{done}}/{{total}} items done",
+    "paperOnly": "Paper tickets only",
+    "priority": {
+      "rush": "Rush",
+      "later": "Hold"
+    },
+    "actions": {
+      "menu": "Actions for order {{number}}",
+      "rush": "Rush",
+      "later": "Hold",
+      "normal": "Clear the mark"
+    },
+    "priorityDone": "Kitchen told: {{state}}",
+    "normalState": "normal",
+    "findOrders": "Find today's orders",
+    "handedToday": "Handed out today: {{count}}",
+    "newOrder": "New order",
+    "needsNetwork": "The kitchen board needs the network",
+    "needsNetworkHint": "Offline, kitchen tickets still print on the station printers.",
+    "disconnected": "Disconnected from the server, retrying. The list reloads every 10 seconds.",
+    "readyToast": "Order {{number}} is ready, call the customer",
+    "noNumber": "No number"
   }
 }

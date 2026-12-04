@@ -35,7 +35,10 @@
     "order_reason": "Lý do",
     "payment_method": "Phương thức thanh toán",
     "printer": "Máy in",
-    "print_template": "Mẫu in"
+    "print_template": "Mẫu in",
+    "kitchen_station": "Trạm chế biến",
+    "kitchen_routing": "Định tuyến bếp",
+    "kitchen_ticket": "Phiếu chế biến"
   },
   "columns": {
     "time": "Thời gian",
@@ -181,6 +184,17 @@
     },
     "print_template": {
       "update": "Sửa mẫu in"
+    },
+    "kitchen_station": {
+      "create": "Thêm trạm chế biến",
+      "update": "Sửa trạm chế biến",
+      "delete": "Xoá trạm chế biến"
+    },
+    "kitchen_routing": {
+      "update": "Sửa định tuyến món về trạm"
+    },
+    "kitchen_ticket": {
+      "undo": "Hoàn tác phiếu đã xong"
     }
   },
   "staffTab": "Nhật ký",

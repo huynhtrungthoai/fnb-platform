@@ -162,6 +162,13 @@
       "changeApprover": "Approver: {{name}} · Change",
       "pinOf": "PIN of {{name}}",
       "checking": "Checking the PIN"
+    },
+    "kds": {
+      "waiting": "Waiting",
+      "preparing": "Preparing",
+      "late": "Late",
+      "disconnected": "Disconnected",
+      "offline": "Disconnected from the server: no new tickets reach this screen until the network is back. Tickets still print on the station fallback printer."
     }
   },
   "receipt": {

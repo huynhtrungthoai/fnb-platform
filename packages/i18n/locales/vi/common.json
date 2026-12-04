@@ -162,6 +162,13 @@
       "changeApprover": "Người duyệt: {{name}} · Đổi người",
       "pinOf": "Mã PIN của {{name}}",
       "checking": "Đang kiểm tra PIN"
+    },
+    "kds": {
+      "waiting": "Chờ",
+      "preparing": "Đang làm",
+      "late": "Quá giờ",
+      "disconnected": "Mất kết nối",
+      "offline": "Mất kết nối tới máy chủ: màn hình không nhận phiếu mới cho tới khi có mạng. Phiếu vẫn in ra máy in dự phòng của trạm."
     }
   },
   "receipt": {

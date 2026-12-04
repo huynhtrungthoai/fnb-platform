@@ -1,5 +1,12 @@
 import {
   ArrowDownToLine,
+  Ban,
+  Bell,
+  Circle,
+  Flame,
+  History,
+  Undo2,
+  Zap,
   ArrowUpFromLine,
   Banknote,
   Check,
@@ -62,6 +69,13 @@ import type { LucideIcon } from 'lucide-react';
  */
 const ICONS = {
   backspace: Delete,
+  ban: Ban,
+  bell: Bell,
+  circle: Circle,
+  flame: Flame,
+  history: History,
+  undo: Undo2,
+  zap: Zap,
   banknote: Banknote,
   card: CreditCard,
   check: Check,

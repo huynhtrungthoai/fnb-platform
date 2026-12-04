@@ -35,7 +35,10 @@
     "order_reason": "Reasons",
     "payment_method": "Payment methods",
     "printer": "Printers",
-    "print_template": "Print templates"
+    "print_template": "Print templates",
+    "kitchen_station": "Kitchen station",
+    "kitchen_routing": "Kitchen routing",
+    "kitchen_ticket": "Kitchen ticket"
   },
   "columns": {
     "time": "Time",
@@ -181,6 +184,17 @@
     },
     "print_template": {
       "update": "Edit print template"
+    },
+    "kitchen_station": {
+      "create": "Add a kitchen station",
+      "update": "Edit a kitchen station",
+      "delete": "Remove a kitchen station"
+    },
+    "kitchen_routing": {
+      "update": "Edit the routing of products to stations"
+    },
+    "kitchen_ticket": {
+      "undo": "Undo a finished ticket"
     }
   },
   "staffTab": "Activity",

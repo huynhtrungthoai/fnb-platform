@@ -64,7 +64,8 @@
     "cashBook": "Cash book",
     "payments": "Payments",
     "orderReasons": "Reasons",
-    "printTemplates": "Print templates"
+    "printTemplates": "Print templates",
+    "kitchenStations": "Kitchen stations"
   },
   "home": {
     "title": "Overview",

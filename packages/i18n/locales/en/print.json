@@ -81,5 +81,10 @@
   "refundFor": "Refund of invoice: {{number}}",
   "refundFull": "Whole order refunded",
   "refundTotal": "REFUNDED",
-  "signatureCustomer": "Customer"
+  "signatureCustomer": "Customer",
+  "voidBanner": "*** VOID ***",
+  "voidHint": "Stop making the items below",
+  "priorityRush": "RUSH",
+  "priorityLater": "HOLD",
+  "ticketInvoice": "Bill {{number}}"
 }

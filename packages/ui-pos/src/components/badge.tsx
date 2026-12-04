@@ -5,7 +5,7 @@ import type { IconName } from './icon';
 import type { ReactNode } from 'react';
 
 /** Meaning of a badge; colour follows meaning, never decoration (docs/ui-rules.md section 2). */
-export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'accent';
 
 export interface BadgeProps {
   tone?: BadgeTone;
@@ -20,6 +20,8 @@ const TONES: Record<BadgeTone, string> = {
   success: 'bg-success-subtle text-success-text',
   warning: 'bg-warning-subtle text-warning-text',
   danger: 'bg-danger-subtle text-danger-text',
+  /** Work in progress (kitchen "preparing", plans/03 section 2.3). */
+  accent: 'bg-accent-subtle text-accent-text',
 };
 
 /** A short status label, for example the payment state of an order. */

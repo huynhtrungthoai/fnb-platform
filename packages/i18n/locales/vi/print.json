@@ -81,5 +81,10 @@
   "refundFor": "Hoàn cho HĐ: {{number}}",
   "refundFull": "Hoàn toàn bộ đơn",
   "refundTotal": "TIỀN HOÀN",
-  "signatureCustomer": "Khách nhận"
+  "signatureCustomer": "Khách nhận",
+  "voidBanner": "*** HUỶ MÓN ***",
+  "voidHint": "Ngưng làm các món dưới đây",
+  "priorityRush": "GỌI GẤP",
+  "priorityLater": "RA MÓN SAU",
+  "ticketInvoice": "HĐ {{number}}"
 }

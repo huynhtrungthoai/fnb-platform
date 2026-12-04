@@ -1,0 +1,150 @@
+{
+  "stations": {
+    "crumb": "Menu",
+    "title": "Kitchen stations and routing",
+    "description": "{{branch}} · paid orders are split into tickets per station and sent.",
+    "add": "Add station",
+    "readOnly": "View only: setting up stations needs the kitchen station permission.",
+    "empty": {
+      "title": "No kitchen station yet",
+      "description": "Add stations such as Hot kitchen or Bar so paid orders reach the right place."
+    },
+    "card": {
+      "products": "Products sent here: {{count}}",
+      "mode": "Receives tickets by",
+      "modeLabel": "How {{name}} receives tickets",
+      "timing": "Nearly late after {{warn}} min · late after {{over}} min",
+      "inactive": "Stopped",
+      "screenOnly": "This station only uses the screen: offline, the screen gets no new tickets. Set a fallback printer for it on the POS.",
+      "printers": "The station printers are set on each POS, on the Printers screen."
+    },
+    "modes": {
+      "printer": "Printer",
+      "screen": "Screen",
+      "both": "Both"
+    },
+    "actions": {
+      "edit": "Edit {{name}}",
+      "delete": "Remove {{name}}"
+    },
+    "dialog": {
+      "createTitle": "Add a kitchen station",
+      "editTitle": "Edit {{name}}",
+      "description": "Name in both languages; the minutes colour tickets on the kitchen screen.",
+      "name": "Station name",
+      "warn": "Nearly late (minutes)",
+      "over": "Late (minutes)",
+      "active": "In use",
+      "activeHint": "A stopped station gets no new tickets.",
+      "warnAfterOver": "Nearly late must come before or with late.",
+      "minutes": "From 1 to 240 minutes."
+    },
+    "confirmDelete": {
+      "title": "Remove {{name}}?",
+      "body": "Categories and products sent here will not reach the kitchen until you route them again. Old tickets stay.",
+      "confirm": "Remove station"
+    },
+    "toast": {
+      "created": "Added {{name}}",
+      "saved": "Saved {{name}}",
+      "deleted": "Removed {{name}}",
+      "routesSaved": "Routing saved"
+    },
+    "routing": {
+      "title": "Route products to stations",
+      "description": "By category by default; a product with its own station overrides it. A product goes to one station.",
+      "table": "Routing of products to stations",
+      "target": "Category / product",
+      "station": "Station",
+      "result": "Goes to",
+      "stationOf": "Station of {{name}}",
+      "none": "Not sent to the kitchen",
+      "inherit": "As its category",
+      "inheritParent": "As its parent category",
+      "goesTo": "To {{station}}",
+      "goesNowhere": "Not sent",
+      "unrouted": "Products sent nowhere: {{count}}",
+      "noStations": "Add a station first to route products.",
+      "save": "Save routing",
+      "reset": "Discard changes"
+    }
+  },
+  "board": {
+    "title": "Kitchen screen · {{branch}}",
+    "subtitle": "Late after {{minutes}} min",
+    "subtitleAll": "Each station has its own late time",
+    "stations": "Kitchen stations",
+    "all": "All",
+    "empty": "No ticket waiting",
+    "emptyHint": "New tickets show here with a chime.",
+    "noStations": "No station of the branch uses the kitchen screen",
+    "noStationsHint": "A manager sets a station to \"Screen\" or \"Both\" on Admin, Kitchen stations.",
+    "meta": "{{type}} · ordered at {{time}}",
+    "states": {
+      "waiting": "Waiting",
+      "preparing": "Preparing",
+      "late": "Late"
+    },
+    "flags": {
+      "new": "New ticket",
+      "rush": "Rush",
+      "later": "Hold",
+      "warn": "Nearly late"
+    },
+    "itemStates": {
+      "waiting": "waiting",
+      "preparing": "preparing",
+      "done": "done",
+      "cancelled": "cancelled"
+    },
+    "itemLabel": "{{quantity}} {{name}}, {{state}}",
+    "ticketLabel": "Ticket {{number}}, {{state}}",
+    "note": "Note: {{note}}",
+    "cancelled": "Cancelled",
+    "start": "Start",
+    "done": "Done · tell the counter",
+    "noNumber": "No number",
+    "history": "Finished tickets",
+    "menu": "Device menu",
+    "lock": "Lock",
+    "readOnly": "View only: changing tickets needs the kitchen ticket permission.",
+    "soundHint": "Tap the screen once to turn the chime on."
+  },
+  "totals": {
+    "title": "Items to make",
+    "description": "Summed from the open tickets",
+    "empty": "Nothing left to make"
+  },
+  "history": {
+    "title": "Finished tickets · {{branch}}",
+    "subtitle": "Undo to put a ticket finished by mistake back on the board",
+    "back": "Back to the board",
+    "range": "Time range",
+    "ranges": {
+      "15m": "15 minutes",
+      "1h": "1 hour",
+      "24h": "24 hours"
+    },
+    "empty": "No ticket finished in this range",
+    "done": "Done",
+    "doneLate": "Done · late",
+    "timing": "Done {{time}} · took {{minutes}} min",
+    "undo": "Undo",
+    "undone": "Ticket {{number}} is back on the board · the counter stops calling",
+    "ticketLabel": "Ticket {{number}} done"
+  },
+  "soldOut": {
+    "action": "Mark sold out",
+    "title": "Mark items sold out",
+    "description": "A sold-out item cannot be sold on the POS or online until the end of the business day, or until it is back.",
+    "search": "Search items",
+    "soldOut": "Sold out",
+    "markOut": "Mark {{name}} sold out",
+    "markBack": "Sell {{name}} again",
+    "doneOut": "{{name}} marked sold out",
+    "doneBack": "{{name}} is back on sale",
+    "close": "Close",
+    "empty": "No item of these stations",
+    "noPermission": "Marking items sold out needs the permission."
+  }
+}

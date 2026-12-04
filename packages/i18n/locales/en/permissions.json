@@ -4,7 +4,8 @@
     "menu": "Menu",
     "sales": "Sales",
     "payments": "Payments",
-    "cash": "Cashier sessions"
+    "cash": "Cashier sessions",
+    "kitchen": "Kitchen"
   },
   "labels": {
     "sensitive": "Sensitive",
@@ -189,6 +190,20 @@
       "manage": {
         "name": "Manage printers",
         "description": "Declare, edit and remove the branch printers; add printers and roles on the POS; edit print templates."
+      }
+    },
+    "kitchen": {
+      "view": {
+        "name": "View the kitchen screen",
+        "description": "See the kitchen ticket board, the stations and the pickup screen at the counter."
+      },
+      "update": {
+        "name": "Change kitchen ticket states",
+        "description": "Start, finish and undo tickets and items on the kitchen screen."
+      },
+      "manage_stations": {
+        "name": "Set up kitchen stations",
+        "description": "Add, edit and remove stations and route products to them at the branch."
       }
     }
   }

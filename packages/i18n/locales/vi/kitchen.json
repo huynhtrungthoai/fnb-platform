@@ -1,0 +1,150 @@
+{
+  "stations": {
+    "crumb": "Thực đơn",
+    "title": "Trạm chế biến và định tuyến",
+    "description": "{{branch}} · đơn thanh toán xong được tách phiếu theo trạm và gửi đi.",
+    "add": "Thêm trạm",
+    "readOnly": "Bạn chỉ xem được; cần quyền cấu hình trạm chế biến để sửa.",
+    "empty": {
+      "title": "Chưa có trạm chế biến",
+      "description": "Thêm trạm như Bếp nóng, Bar để đơn thanh toán xong tới đúng nơi."
+    },
+    "card": {
+      "products": "Món về trạm: {{count}}",
+      "mode": "Nhận phiếu bằng",
+      "modeLabel": "Cách nhận phiếu của {{name}}",
+      "timing": "Sắp quá giờ sau {{warn}} phút · quá giờ sau {{over}} phút",
+      "inactive": "Ngừng dùng",
+      "screenOnly": "Trạm chỉ nhận bằng màn hình: khi mất mạng màn hình không nhận phiếu mới. Nên gắn thêm máy in dự phòng cho trạm trên máy POS.",
+      "printers": "Máy in của trạm gắn trên từng máy POS, ở màn Máy in."
+    },
+    "modes": {
+      "printer": "Máy in",
+      "screen": "Màn hình",
+      "both": "Cả hai"
+    },
+    "actions": {
+      "edit": "Sửa {{name}}",
+      "delete": "Xoá {{name}}"
+    },
+    "dialog": {
+      "createTitle": "Thêm trạm chế biến",
+      "editTitle": "Sửa {{name}}",
+      "description": "Tên hai ngôn ngữ; số phút dùng để tô màu phiếu trên màn hình bếp.",
+      "name": "Tên trạm",
+      "warn": "Sắp quá giờ (phút)",
+      "over": "Quá giờ (phút)",
+      "active": "Đang dùng",
+      "activeHint": "Trạm ngừng dùng không nhận phiếu mới.",
+      "warnAfterOver": "Mốc sắp quá giờ phải nhỏ hơn hoặc bằng mốc quá giờ.",
+      "minutes": "Từ 1 đến 240 phút."
+    },
+    "confirmDelete": {
+      "title": "Xoá trạm {{name}}?",
+      "body": "Nhóm món và món đang về trạm này sẽ không xuống bếp cho tới khi bạn định tuyến lại. Phiếu cũ vẫn giữ.",
+      "confirm": "Xoá trạm"
+    },
+    "toast": {
+      "created": "Đã thêm trạm {{name}}",
+      "saved": "Đã lưu trạm {{name}}",
+      "deleted": "Đã xoá trạm {{name}}",
+      "routesSaved": "Đã lưu định tuyến"
+    },
+    "routing": {
+      "title": "Định tuyến món về trạm",
+      "description": "Mặc định theo nhóm món; món nào đặt trạm riêng thì ghi đè. Một món chỉ về một trạm.",
+      "table": "Định tuyến món về trạm",
+      "target": "Nhóm món / món",
+      "station": "Trạm",
+      "result": "Món đi về",
+      "stationOf": "Trạm của {{name}}",
+      "none": "Không xuống bếp",
+      "inherit": "Theo nhóm món",
+      "inheritParent": "Theo nhóm cha",
+      "goesTo": "Về {{station}}",
+      "goesNowhere": "Không xuống bếp",
+      "unrouted": "Món chưa về trạm nào: {{count}}",
+      "noStations": "Thêm trạm trước để định tuyến món.",
+      "save": "Lưu định tuyến",
+      "reset": "Huỷ thay đổi"
+    }
+  },
+  "board": {
+    "title": "Màn hình bếp · {{branch}}",
+    "subtitle": "Cảnh báo quá giờ sau {{minutes}} phút",
+    "subtitleAll": "Mỗi trạm có mốc quá giờ riêng",
+    "stations": "Trạm chế biến",
+    "all": "Tất cả",
+    "empty": "Không có phiếu chờ",
+    "emptyHint": "Phiếu mới sẽ hiện ở đây kèm âm báo.",
+    "noStations": "Chi nhánh chưa có trạm dùng màn hình bếp",
+    "noStationsHint": "Quản lý chọn cách nhận phiếu \"Màn hình\" hoặc \"Cả hai\" cho trạm ở Admin, màn Trạm chế biến.",
+    "meta": "{{type}} · gọi lúc {{time}}",
+    "states": {
+      "waiting": "Chờ",
+      "preparing": "Đang làm",
+      "late": "Quá giờ"
+    },
+    "flags": {
+      "new": "Phiếu mới",
+      "rush": "Gọi gấp",
+      "later": "Ra món sau",
+      "warn": "Sắp quá giờ"
+    },
+    "itemStates": {
+      "waiting": "chờ",
+      "preparing": "đang làm",
+      "done": "xong",
+      "cancelled": "đã huỷ"
+    },
+    "itemLabel": "{{quantity}} {{name}}, {{state}}",
+    "ticketLabel": "Phiếu {{number}}, {{state}}",
+    "note": "Ghi chú: {{note}}",
+    "cancelled": "Đã huỷ",
+    "start": "Bắt đầu làm",
+    "done": "Xong · báo quầy gọi số",
+    "noNumber": "Chưa có số",
+    "history": "Phiếu đã xong",
+    "menu": "Menu thiết bị",
+    "lock": "Khoá máy",
+    "readOnly": "Chỉ xem: cần quyền đổi trạng thái phiếu chế biến để bấm.",
+    "soundHint": "Chạm vào màn hình một lần để bật âm báo."
+  },
+  "totals": {
+    "title": "Tổng món cần làm",
+    "description": "Gộp từ các phiếu chưa xong",
+    "empty": "Không còn món nào cần làm"
+  },
+  "history": {
+    "title": "Phiếu đã xong · {{branch}}",
+    "subtitle": "Hoàn tác để đưa phiếu về bảng nếu báo xong nhầm",
+    "back": "Về bảng phiếu",
+    "range": "Khoảng giờ",
+    "ranges": {
+      "15m": "15 phút",
+      "1h": "1 giờ",
+      "24h": "24 giờ"
+    },
+    "empty": "Chưa có phiếu nào xong trong khoảng này",
+    "done": "Xong",
+    "doneLate": "Xong · quá giờ",
+    "timing": "Xong {{time}} · làm {{minutes}} phút",
+    "undo": "Hoàn tác",
+    "undone": "Đã đưa phiếu {{number}} về bảng · quầy được báo huỷ gọi số",
+    "ticketLabel": "Phiếu {{number}} đã xong"
+  },
+  "soldOut": {
+    "action": "Báo tạm hết món",
+    "title": "Báo tạm hết món",
+    "description": "Món tạm hết không bán được trên POS và kênh khách tới hết ngày kinh doanh, hoặc tới khi mở bán lại.",
+    "search": "Tìm món",
+    "soldOut": "Tạm hết",
+    "markOut": "Báo hết {{name}}",
+    "markBack": "Mở bán lại {{name}}",
+    "doneOut": "Đã báo tạm hết {{name}}",
+    "doneBack": "Đã mở bán lại {{name}}",
+    "close": "Đóng",
+    "empty": "Không có món nào của các trạm này",
+    "noPermission": "Cần quyền báo tạm hết món."
+  }
+}

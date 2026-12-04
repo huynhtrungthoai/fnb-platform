@@ -147,7 +147,9 @@
         "carried_over": "Moved to the next session",
         "offline_adjustment": "Adjusted from an offline command",
         "printed": "Receipt printed",
-        "reprinted": "Receipt reprinted"
+        "reprinted": "Receipt reprinted",
+        "ready": "Kitchen finished",
+        "handed_over": "Handed to the customer"
       },
       "printKind": {
         "bill": "receipt",

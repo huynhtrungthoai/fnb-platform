@@ -118,8 +118,8 @@
     },
     "notes": {
       "receipt": "Set per branch",
-      "kitchen": "Comes with the kitchen (M4)",
-      "void": "Comes with the kitchen (M4)",
+      "kitchen": "Fixed layout, printed in Vietnamese, no prices",
+      "void": "Fixed layout, printed in Vietnamese, no prices",
       "shiftReport": "Fixed layout",
       "cashMovement": "Fixed layout",
       "testPage": "Fixed layout"
