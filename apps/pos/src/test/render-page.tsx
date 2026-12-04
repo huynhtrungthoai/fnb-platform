@@ -29,6 +29,9 @@ const OTHER_PATHS = [
   '/shift',
   '/sync',
   '/printers',
+  '/pickup',
+  '/kitchen',
+  '/kitchen/history',
 ];
 
 /**

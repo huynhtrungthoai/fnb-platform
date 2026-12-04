@@ -10,6 +10,12 @@ export const kitchenPermissions = definePermissions('kitchen', {
     surfaces: ['admin', 'pos', 'kds'],
     defaultRoles: ['manager', 'cashier', 'staff', 'kitchen'],
   },
+  'kitchen.update': {
+    scope: 'branch',
+    surfaces: ['kds'],
+    requires: ['kitchen.view'],
+    defaultRoles: ['manager', 'kitchen'],
+  },
   'kitchen.manage_stations': {
     scope: 'branch',
     surfaces: ['admin'],

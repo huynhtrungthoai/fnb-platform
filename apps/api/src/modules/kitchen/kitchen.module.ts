@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 
+import { BranchesModule } from '../branches/branches.module.js';
 import { OrderKitchenRelay } from '../orders/order-kitchen-relay.js';
 import { OrdersModule } from '../orders/orders.module.js';
 import { RealtimeModule } from '../realtime/realtime.module.js';
+import { KitchenPickupService } from './kitchen-pickup.service.js';
 import { KitchenStationsController } from './kitchen-stations.controller.js';
 import { KitchenStationsService } from './kitchen-stations.service.js';
 import { KitchenTicketsController } from './kitchen-tickets.controller.js';
@@ -12,9 +14,9 @@ import type { OnModuleInit } from '@nestjs/common';
 
 /** Kitchen stations, routing and kitchen tickets (plans/13-tables-kitchen.md). */
 @Module({
-  imports: [OrdersModule, RealtimeModule],
+  imports: [BranchesModule, OrdersModule, RealtimeModule],
   controllers: [KitchenStationsController, KitchenTicketsController],
-  providers: [KitchenStationsService, KitchenTicketsService],
+  providers: [KitchenStationsService, KitchenTicketsService, KitchenPickupService],
   exports: [KitchenStationsService, KitchenTicketsService],
 })
 export class KitchenModule implements OnModuleInit {
@@ -28,6 +30,7 @@ export class KitchenModule implements OnModuleInit {
     this.relay.register({
       sent: (tx, context, order) => this.tickets.dispatch(tx, context, order),
       takenBack: (tx, context, change) => this.tickets.takeBack(tx, context, change),
+      handedOver: (tx, context, orderId) => this.tickets.closeForOrder(tx, context, orderId),
     });
   }
 }

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put } from '@nestjs/common';
+import { Controller, Get, HttpCode, Post, Put } from '@nestjs/common';
 
 import {
   createOrderSchema,
@@ -18,6 +18,7 @@ import {
   requireBranchId,
 } from '../../common/decorators/access.decorators.js';
 import { UuidParam, ZBody, ZQuery, ZResponse } from '../../common/zod/zod.decorators.js';
+import { OrderServingService } from './order-serving.service.js';
 import { OrdersService } from './orders.service.js';
 
 import type { AuthContext } from '../../common/decorators/access.decorators.js';
@@ -39,7 +40,19 @@ import type {
  */
 @Controller('orders')
 export class OrdersController {
-  constructor(private readonly orders: OrdersService) {}
+  constructor(
+    private readonly orders: OrdersService,
+    private readonly serving: OrderServingService,
+  ) {}
+
+  /** M4-09: the counter called the number and handed the order to the customer. */
+  @RequirePermission('order.create')
+  @ZResponse(orderSchema, { summary: 'Hand an order out at the counter; a paid one completes' })
+  @HttpCode(200)
+  @Post(':id/hand-over')
+  handOver(@Auth() auth: AuthContext, @UuidParam() id: string): Promise<Order> {
+    return this.serving.handOver(onlineContext(auth, requireBranchId(auth)), id);
+  }
 
   @RequirePermission('order.create')
   @ZResponse(orderSchema, { summary: 'Create a draft order made on this device (POS-01 → 08)' })

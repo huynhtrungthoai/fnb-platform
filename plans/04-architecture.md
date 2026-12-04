@@ -244,7 +244,7 @@ Loại lệnh và payload: `SYNC_PAYLOAD_SCHEMAS` trong `packages/contract/src/s
 |---|---|---|
 | Quyền thay đổi | `permissions.changed` | Tải lại `/auth/me` |
 | Bếp có phiếu mới, phiếu đổi trạng thái | `ticket.created { ticketId, stationId, orderId, kind }`, `ticket.updated { ticketId, stationId, orderId }` (M4-08; gửi sau khi transaction commit) | Tải lại danh sách phiếu của trạm; phát âm báo với phiếu `order` mới |
-| Đơn đã xong, gọi số | `order.ready` | Quầy hiện số thứ tự cần gọi |
+| Đơn đã xong, gọi số | `order.ready { orderId, queueNumber, queuePrefix }` (M4-09: mọi phiếu ở trạm có màn hình đã xong) | Quầy hiện số thứ tự cần gọi, phát âm báo |
 | Khách đã chuyển khoản | `payment.confirmed` | POS đóng màn hình QR, in bill |
 | Thực đơn đổi, món tạm hết | `catalog.changed` `{ branchId }` (`null`: thực đơn chung, gửi mọi socket; có giá trị: gửi room chi nhánh). Tạm hết dùng chung sự kiện này, không có sự kiện riêng (M2-07) | So `version`, tải lại thực đơn |
 | Đơn thay đổi | `order.updated` | Tải lại đơn đang mở |

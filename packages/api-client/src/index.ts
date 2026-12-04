@@ -29,6 +29,7 @@ export * from './devices/use-devices';
 export * from './devices/use-print-templates';
 export * from './devices/use-printers';
 export * from './kitchen/kitchen-api';
+export * from './kitchen/use-kitchen-board';
 export * from './kitchen/use-kitchen-stations';
 export * from './http-client';
 export * from './media/media-api';

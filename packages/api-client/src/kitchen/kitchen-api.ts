@@ -1,4 +1,10 @@
-import { kitchenRoutingSchema, kitchenStationSchema, kitchenTicketSchema } from '@fnb/contract';
+import {
+  kitchenRoutingSchema,
+  kitchenStationSchema,
+  kitchenTicketSchema,
+  orderSchema,
+  pickupBoardSchema,
+} from '@fnb/contract';
 
 import { emptySchema } from '../http-client';
 
@@ -10,7 +16,10 @@ import type {
   KitchenStation,
   KitchenTicket,
   KitchenTicketListQuery,
+  Order,
+  PickupBoard,
   ReplaceKitchenRoutes,
+  SetTicketItemStatus,
   UpdateKitchenStation,
 } from '@fnb/contract';
 
@@ -25,11 +34,20 @@ export interface KitchenApi {
   tickets(query: Partial<KitchenTicketListQuery>, signal?: AbortSignal): Promise<KitchenTicket[]>;
   /** KDS-12: rush or hold an order in the kitchen. */
   setPriority(orderId: string, priority: KitchenPriority): Promise<KitchenTicket[]>;
+  /** KDS-21: start or finish a whole ticket, or move one line. */
+  startTicket(id: string): Promise<KitchenTicket>;
+  finishTicket(id: string): Promise<KitchenTicket>;
+  setTicketItem(id: string, itemId: string, input: SetTicketItemStatus): Promise<KitchenTicket>;
+  /** KDS-24: the counter's board. */
+  pickup(signal?: AbortSignal): Promise<PickupBoard>;
+  /** The counter handed the order to the customer; answers its new state. */
+  handOver(orderId: string): Promise<Pick<Order, 'id' | 'status'>>;
 }
 
 /** Binds the kitchen calls to an HTTP client. */
 export function createKitchenApi(http: HttpClient): KitchenApi {
   const station = (id: string) => `/kitchen/stations/${encodeURIComponent(id)}`;
+  const ticket = (id: string) => `/kitchen/tickets/${encodeURIComponent(id)}`;
   return {
     routing: (signal) =>
       http.get('/kitchen/routing', kitchenRoutingSchema, signal ? { signal } : {}),
@@ -49,6 +67,18 @@ export function createKitchenApi(http: HttpClient): KitchenApi {
         `/kitchen/orders/${encodeURIComponent(orderId)}/priority`,
         kitchenTicketSchema.array(),
         { body: { priority } },
+      ),
+    startTicket: (id) => http.post(`${ticket(id)}/start`, kitchenTicketSchema),
+    finishTicket: (id) => http.post(`${ticket(id)}/done`, kitchenTicketSchema),
+    setTicketItem: (id, itemId, input) =>
+      http.post(`${ticket(id)}/items/${encodeURIComponent(itemId)}/status`, kitchenTicketSchema, {
+        body: input,
+      }),
+    pickup: (signal) => http.get('/kitchen/pickup', pickupBoardSchema, signal ? { signal } : {}),
+    handOver: (orderId) =>
+      http.post(
+        `/orders/${encodeURIComponent(orderId)}/hand-over`,
+        orderSchema.pick({ id: true, status: true }),
       ),
   };
 }

@@ -89,6 +89,7 @@ Theo quyết định ngày 2026-12-02 (D-56), các khác biệt dưới đây ch
 | `pos-paid` | Dòng "Đã gửi bếp: Bếp nóng 3 món, Bar 1 món" lấy từ cách chia của máy; đơn không có món nào xuống bếp ghi "Không có món nào cần làm ở bếp." (M4-14) |
 | `pos-order-detail` | Thêm nút "In lại phiếu bếp" (KDS-14) với đơn của máy có phiếu bếp (M4-14) |
 | `admin-print-templates` | Phiếu chế biến, phiếu huỷ ghi "Bố cục cố định, in tiếng Việt, không in giá" thay cho "Có ở M4" (M4-14) |
+| `pos-orders` | Màn "Gọi số" là route `/pickup` mở từ menu thiết bị; mỗi dòng "Đang ở bếp" có thêm menu "Gọi gấp", "Ra món sau", "Bỏ đánh dấu", "Đã giao cho khách" (KDS-12); thanh tiến độ chia đoạn theo món; đơn chỉ có trạm in giấy ghi "Bếp in phiếu giấy" thay cho tiến độ; dòng cảnh báo khi mất kết nối socket (M4-09) |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)
 

@@ -226,3 +226,46 @@ export const setKitchenPrioritySchema = z.object({ priority: kitchenPrioritySche
 
 /** Body of `POST /kitchen/orders/:orderId/priority`. */
 export type SetKitchenPriority = z.infer<typeof setKitchenPrioritySchema>;
+
+/** Body of `POST /kitchen/tickets/:id/items/:itemId/status` (KDS-21): one line moves. */
+export const setTicketItemStatusSchema = z.object({
+  status: z.enum(['waiting', 'preparing', 'done']),
+});
+
+/** Body of `POST /kitchen/tickets/:id/items/:itemId/status`. */
+export type SetTicketItemStatus = z.infer<typeof setTicketItemStatusSchema>;
+
+/**
+ * An order at the counter (KDS-24, mockup `pos-orders`): still in the kitchen or ready to be
+ * called. Progress counts the lines of stations that use the kitchen screen; an order whose
+ * stations all print on paper only is never "ready" by itself.
+ */
+export const pickupOrderSchema = z.object({
+  orderId: z.uuid(),
+  queueNumber: z.number().int().nullable(),
+  queuePrefix: z.string().nullable(),
+  orderType: orderTypeSchema,
+  priority: kitchenPrioritySchema,
+  state: z.enum(['waiting', 'preparing', 'ready']),
+  sentAt: z.iso.datetime(),
+  /** When the last tracked ticket was done. */
+  readyAt: z.iso.datetime().nullable(),
+  /** When the order turns late: its sending plus the shortest "late" minutes of its stations. */
+  overdueAt: z.iso.datetime().nullable(),
+  itemsDone: z.number().int(),
+  itemsTotal: z.number().int(),
+  items: z.array(z.object({ name: localizedTextSchema, quantity: z.number().int() })),
+});
+
+/** An order at the counter. */
+export type PickupOrder = z.infer<typeof pickupOrderSchema>;
+
+/** Answer of `GET /kitchen/pickup`: orders of the business day still to hand out. */
+export const pickupBoardSchema = z.object({
+  orders: z.array(pickupOrderSchema),
+  /** Orders handed out today, for the counter's footer. */
+  handedOverToday: z.number().int(),
+});
+
+/** Answer of `GET /kitchen/pickup`. */
+export type PickupBoard = z.infer<typeof pickupBoardSchema>;

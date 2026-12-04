@@ -58,6 +58,16 @@ export const ticketUpdatedEventSchema = z.object({
 });
 
 /**
+ * `order.ready`: every kitchen ticket of the order is done (KDS-24); the counter shows the call
+ * number and rings. Sent again when a ticket is undone and finished again.
+ */
+export const orderReadyEventSchema = z.object({
+  orderId: z.uuid(),
+  queueNumber: z.number().int().nullable(),
+  queuePrefix: z.string().nullable(),
+});
+
+/**
  * Every event the server pushes, with its payload. Events only say "something changed": the
  * client reloads the data through the API (04, "Realtime"). Later milestones add their events here.
  */
@@ -67,6 +77,7 @@ export const REALTIME_EVENT_SCHEMAS = {
   'order.updated': orderUpdatedEventSchema,
   'ticket.created': ticketCreatedEventSchema,
   'ticket.updated': ticketUpdatedEventSchema,
+  'order.ready': orderReadyEventSchema,
 } as const;
 
 /** Name of a server event. */

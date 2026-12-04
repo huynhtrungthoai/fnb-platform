@@ -83,6 +83,8 @@ export const queryKeys = {
   kitchen: {
     all: ['kitchen'] as const,
     routing: ['kitchen', 'routing'] as const,
+    tickets: (query: object) => ['kitchen', 'tickets', query] as const,
+    pickup: ['kitchen', 'pickup'] as const,
   },
   audit: {
     all: ['audit'] as const,

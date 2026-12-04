@@ -19,6 +19,10 @@ export const orderEventTypeSchema = z.enum([
   'offline_adjustment',
   'printed',
   'reprinted',
+  /** Every kitchen ticket of the order is done (KDS-24, M4-09). */
+  'ready',
+  /** The counter handed the order to the customer (M4-09). */
+  'handed_over',
 ]);
 
 /** What happened to an order. */

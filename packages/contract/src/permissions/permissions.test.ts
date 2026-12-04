@@ -164,10 +164,14 @@ describe('default groups', () => {
   it('gives the kitchen permissions to the groups of 06 section 4.4', () => {
     const kitchen = (role: Parameters<typeof defaultPermissionsOf>[0]) =>
       defaultPermissionsOf(role).filter((code) => code.startsWith('kitchen.'));
-    expect(kitchen('manager')).toEqual(['kitchen.view', 'kitchen.manage_stations']);
+    expect(kitchen('manager')).toEqual([
+      'kitchen.view',
+      'kitchen.update',
+      'kitchen.manage_stations',
+    ]);
     expect(kitchen('cashier')).toEqual(['kitchen.view']);
     expect(kitchen('staff')).toEqual(['kitchen.view']);
-    expect(kitchen('kitchen')).toEqual(['kitchen.view']);
+    expect(kitchen('kitchen')).toEqual(['kitchen.view', 'kitchen.update']);
     expect(kitchen('stock_keeper')).toEqual([]);
   });
 

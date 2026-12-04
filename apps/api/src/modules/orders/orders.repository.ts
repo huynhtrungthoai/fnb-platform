@@ -148,6 +148,22 @@ export class OrdersRepository {
     await executor.update(orderItems).set(values).where(eq(orderItems.id, id));
   }
 
+  /** Orders of a business day handed to their customer at the counter (M4-09). */
+  async countServed(branchId: string, businessDate: string): Promise<number> {
+    const [row] = await this.db
+      .select({ count: sql<number>`count(distinct ${orderEvents.orderId})::int` })
+      .from(orderEvents)
+      .innerJoin(orders, eq(orders.id, orderEvents.orderId))
+      .where(
+        and(
+          eq(orders.branchId, branchId),
+          eq(orders.businessDate, businessDate),
+          eq(orderEvents.type, 'handed_over'),
+        ),
+      );
+    return row?.count ?? 0;
+  }
+
   async insertEvent(executor: Executor, values: NewOrderEventRow): Promise<void> {
     await executor.insert(orderEvents).values(values);
   }

@@ -4,13 +4,14 @@ import { and, asc, desc, eq, gte, inArray, ne } from 'drizzle-orm';
 import { createKitchenRouter, splitByStation } from '@fnb/pos-core';
 import { uuidv7 } from '@fnb/utils';
 
-import { afterCommit } from '../../common/commands/command-context.js';
-import { notFound } from '../../common/errors/app-error.js';
+import { afterCommit, flushAfterCommit } from '../../common/commands/command-context.js';
+import { AppError, notFound } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
 import { categories, products } from '../catalog/schema.js';
+import { OrderServingService } from '../orders/order-serving.service.js';
 import { RealtimeGateway } from '../realtime/realtime.gateway.js';
 import { KitchenStationsService } from './kitchen-stations.service.js';
-import { kitchenTicketItems, kitchenTickets } from './schema.js';
+import { kitchenStations, kitchenTicketItems, kitchenTickets } from './schema.js';
 
 import type { CommandContext } from '../../common/commands/command-context.js';
 import type { Database, Executor } from '../../db/database.js';
@@ -22,11 +23,15 @@ import type {
   KitchenTicket,
   KitchenTicketListQuery,
   KitchenTicketStatus,
+  SetTicketItemStatus,
 } from '@fnb/contract';
 
 type TicketRow = typeof kitchenTickets.$inferSelect;
 type TicketItemRow = typeof kitchenTicketItems.$inferSelect;
 type OrderLine = OrderAggregate['items'][number];
+
+/** Order line state that mirrors a ticket line state (KDS-21). */
+const LINE_STATUS = { waiting: 'sent', preparing: 'preparing', done: 'ready' } as const;
 
 /** Open tickets: what the kitchen still works on. */
 const OPEN: KitchenTicketStatus[] = ['waiting', 'preparing'];
@@ -98,6 +103,7 @@ export class KitchenTicketsService {
     @Inject(DB) private readonly db: Database,
     private readonly stations: KitchenStationsService,
     private readonly realtime: RealtimeGateway,
+    private readonly serving: OrderServingService,
   ) {}
 
   /** KDS-10: one ticket per station for the lines that just went to the kitchen. */
@@ -323,6 +329,173 @@ export class KitchenTicketsService {
       });
     }
     return this.withItems(rows);
+  }
+
+  /** KDS-21: the kitchen starts a whole ticket; its waiting lines become "preparing". */
+  async start(context: CommandContext, ticketId: string): Promise<KitchenTicket> {
+    return this.move(context, ticketId, (item) =>
+      item.status === 'waiting' ? 'preparing' : item.status,
+    );
+  }
+
+  /** KDS-21: the whole ticket is done; every line still to make is done. */
+  async finish(context: CommandContext, ticketId: string): Promise<KitchenTicket> {
+    return this.move(context, ticketId, (item) =>
+      item.status === 'cancelled' ? 'cancelled' : 'done',
+    );
+  }
+
+  /** KDS-21: one line moves (tapped on the ticket); the ticket follows its lines. */
+  async setItem(
+    context: CommandContext,
+    ticketId: string,
+    itemId: string,
+    input: SetTicketItemStatus,
+  ): Promise<KitchenTicket> {
+    return this.move(
+      context,
+      ticketId,
+      (item) => (item.id === itemId && item.status !== 'cancelled' ? input.status : item.status),
+      itemId,
+    );
+  }
+
+  /**
+   * Applies new line states to an open ticket of the branch, keeps the order lines in step, and
+   * tells the counter when the whole order is ready (KDS-24).
+   */
+  private async move(
+    context: CommandContext,
+    ticketId: string,
+    next: (item: TicketItemRow) => KitchenTicketStatus,
+    itemId?: string,
+  ): Promise<KitchenTicket> {
+    const ticket = await this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(kitchenTickets)
+        .where(eq(kitchenTickets.id, ticketId))
+        .for('update');
+      if (row?.branchId !== context.branchId) {
+        throw notFound('kitchen_ticket', ticketId);
+      }
+      if (row.kind !== 'order' || !OPEN.includes(row.status)) {
+        throw new AppError('TICKET_NOT_OPEN', `Ticket ${ticketId} is not open`);
+      }
+      const items = await tx
+        .select()
+        .from(kitchenTicketItems)
+        .where(eq(kitchenTicketItems.ticketId, ticketId));
+      if (itemId && !items.some((item) => item.id === itemId && item.status !== 'cancelled')) {
+        throw notFound('kitchen_ticket_item', itemId);
+      }
+      const changed = items.flatMap((item) => {
+        const status = next(item);
+        return status === item.status ? [] : [{ item, status }];
+      });
+      for (const { item, status } of changed) {
+        await tx
+          .update(kitchenTicketItems)
+          .set({ status })
+          .where(eq(kitchenTicketItems.id, item.id));
+        if (status !== 'cancelled') {
+          await this.serving.setKitchenProgress(tx, [item.orderItemId], LINE_STATUS[status]);
+        }
+      }
+      const statuses = items.map(
+        (item) => changed.find((entry) => entry.item.id === item.id)?.status ?? item.status,
+      );
+      const status = ticketStatusOf(statuses.map((value) => ({ status: value })));
+      const now = context.occurredAt;
+      const [updated] = await tx
+        .update(kitchenTickets)
+        .set({
+          status,
+          startedAt: row.startedAt ?? (status === 'waiting' ? null : now),
+          doneAt: status === 'done' ? now : null,
+          doneBy: status === 'done' ? context.actorUserId : null,
+          updatedAt: now,
+        })
+        .where(eq(kitchenTickets.id, ticketId))
+        .returning();
+      const saved = updated ?? row;
+      afterCommit(context, () => {
+        this.realtime.emitToBranch(saved.branchId, 'ticket.updated', {
+          ticketId,
+          stationId: saved.stationId,
+          orderId: saved.orderId,
+        });
+      });
+      if (status === 'done') {
+        await this.announceIfReady(tx, context, saved);
+      }
+      return saved;
+    });
+    flushAfterCommit(context);
+    const [view] = await this.withItems([ticket]);
+    if (!view) {
+      throw notFound('kitchen_ticket', ticketId);
+    }
+    return view;
+  }
+
+  /**
+   * KDS-24: once every ticket of the order at a station that uses the screen is done, the counter
+   * gets `order.ready` with the call number. Paper-only stations are not waited for: nobody marks
+   * them done.
+   */
+  private async announceIfReady(
+    tx: Executor,
+    context: CommandContext,
+    ticket: TicketRow,
+  ): Promise<void> {
+    const rows = await tx
+      .select({ status: kitchenTickets.status, mode: kitchenStations.receiveMode })
+      .from(kitchenTickets)
+      .innerJoin(kitchenStations, eq(kitchenStations.id, kitchenTickets.stationId))
+      .where(and(eq(kitchenTickets.orderId, ticket.orderId), eq(kitchenTickets.kind, 'order')));
+    const tracked = rows.filter((row) => row.mode !== 'printer' && row.status !== 'cancelled');
+    if (tracked.length === 0 || !tracked.every((row) => row.status === 'done')) {
+      return;
+    }
+    await this.serving.recordReady(tx, context, ticket.orderId);
+    afterCommit(context, () => {
+      this.realtime.emitToBranch(ticket.branchId, 'order.ready', {
+        orderId: ticket.orderId,
+        queueNumber: ticket.queueNumber,
+        queuePrefix: ticket.queuePrefix,
+      });
+    });
+  }
+
+  /** The order was handed out: tickets still open (paper-only stations) close as done. */
+  async closeForOrder(tx: Executor, context: CommandContext, orderId: string): Promise<void> {
+    const open = await tx
+      .update(kitchenTickets)
+      .set({ status: 'done', doneAt: context.occurredAt, doneBy: context.actorUserId })
+      .where(
+        and(
+          eq(kitchenTickets.orderId, orderId),
+          eq(kitchenTickets.kind, 'order'),
+          inArray(kitchenTickets.status, OPEN),
+        ),
+      )
+      .returning();
+    for (const ticket of open) {
+      await tx
+        .update(kitchenTicketItems)
+        .set({ status: 'done' })
+        .where(
+          and(eq(kitchenTicketItems.ticketId, ticket.id), inArray(kitchenTicketItems.status, OPEN)),
+        );
+      afterCommit(context, () => {
+        this.realtime.emitToBranch(ticket.branchId, 'ticket.updated', {
+          ticketId: ticket.id,
+          stationId: ticket.stationId,
+          orderId,
+        });
+      });
+    }
   }
 
   /** Recomputes a ticket's state from its lines (KDS-21). */

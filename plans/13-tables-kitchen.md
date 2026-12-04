@@ -116,6 +116,17 @@ Phiếu in đi từ **máy POS thu tiền**, qua hàng đợi in, có mạng hay
 
 Đường truyền LAN/Bluetooth thật chờ spike M3-00; tới lúc đó phiếu đi qua máy in "Xem trước trên màn hình".
 
+## Trạng thái phiếu và gọi số (M4-09)
+
+| Phần | Cách làm |
+|---|---|
+| Đổi trạng thái (KDS-21) | `POST /kitchen/tickets/:id/start` (món `waiting` → `preparing`), `POST /kitchen/tickets/:id/done` (mọi món còn làm → `done`), `POST /kitchen/tickets/:id/items/:itemId/status { status }` (một món), cần `kitchen.update` (QL, Bếp). Chỉ phiếu `order` đang mở (`409 TICKET_NOT_OPEN`). Trạng thái phiếu suy từ món (`ticketStatusOf`); ghi `started_at`, `done_at`, `done_by`. Món của đơn đi theo: `waiting`→`sent`, `preparing`→`preparing`, `done`→`ready` (`OrderServingService.setKitchenProgress`, module `orders`) |
+| Báo quầy (KDS-24) | Khi mọi phiếu của đơn ở trạm **có dùng màn hình** (`screen`/`both`) đã xong: sự kiện `order.ready { orderId, queueNumber, queuePrefix }` sau commit và dòng lịch sử `ready`. Trạm chỉ in giấy không được chờ (không ai bấm xong ở đó); đơn chỉ có trạm in giấy thì không tự "xong", quầy giao tay |
+| Giao cho khách | `POST /orders/:id/hand-over` (`order.create`): món còn ở bếp → `served`, đơn `sent` → `served` → `completed` (đã trả đủ), lịch sử `handed_over`; phiếu còn mở (trạm in giấy) đóng thành `done`. Đơn không ở bếp: `409 ORDER_NOT_IN_KITCHEN` |
+| Bảng quầy | `GET /kitchen/pickup` (`kitchen.view`): đơn `sent` thanh toán trong 18 giờ qua; mỗi đơn có trạng thái `waiting`/`preparing`/`ready`, số món xong/tổng (chỉ trạm có màn hình), `overdueAt` (giờ gửi + số phút "quá giờ" nhỏ nhất của các trạm), ưu tiên cao nhất, danh sách món; đơn `ready` trước (theo giờ xong), còn lại theo giờ gửi; `handedOverToday` |
+| POS "Gọi số" | Route `/pickup` (menu thiết bị, cần `kitchen.view`; mockup `pos-orders`): cột "Món xong · gọi số" (số lớn, "Đủ món", giờ xong, món, "Gọi lại" phát âm báo, "Đã giao cho khách") và cột "Đang ở bếp" (trạng thái chờ/đang làm/quá giờ, cờ gọi gấp/ra món sau, thanh tiến độ theo món, thời gian chờ, menu "Gọi gấp"/"Ra món sau"/"Bỏ đánh dấu"/"Đã giao"). `order.ready` phát âm báo và toast. Cần mạng; offline hiện lời nhắc |
+| Realtime trên POS | `_app` mở socket (`useRealtimeConnection`) khi phiên nhân viên online; hook `usePickupBoard`, `useKitchenTickets` (`api-client`) tải lại khi có `ticket.created`, `ticket.updated`, `order.ready`, `order.updated` và tự hỏi lại mỗi 10 giây khi socket mất (04 "Realtime"); màn hình hiện dòng "Mất kết nối" |
+
 ## Quy tắc nghiệp vụ
 
 - Một bàn chỉ có một phiên đang mở. Gộp bàn thì các bàn cùng trỏ về một đơn.
@@ -143,7 +154,7 @@ Phần bếp (module `kitchen`, migration `0023_kitchen`, M4-01):
 
 Quy tắc khi mất kết nối socket: 04 mục "Realtime".
 
-`table.updated`, `order.updated`, `ticket.created`, `ticket.updated`, `item.ready`, `product.availability_changed`.
+Đã dùng (M4): `ticket.created`, `ticket.updated`, `order.ready` (thay cho `item.ready`: quầy cần biết cả đơn xong), `order.updated`; tạm hết món dùng `catalog.changed` có sẵn (thay cho `product.availability_changed`, M2-07). Hoãn cùng phần bàn: `table.updated`.
 
 ## Mã quyền
 

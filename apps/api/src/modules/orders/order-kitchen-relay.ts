@@ -26,6 +26,8 @@ export interface OrderLinesTakenBack {
 export interface OrderKitchenHooks {
   sent(tx: Executor, context: CommandContext, order: OrderSentToKitchen): Promise<void>;
   takenBack(tx: Executor, context: CommandContext, change: OrderLinesTakenBack): Promise<void>;
+  /** The order was handed out: its open tickets close (M4-09). */
+  handedOver(tx: Executor, context: CommandContext, orderId: string): Promise<void>;
 }
 
 /**
@@ -44,6 +46,10 @@ export class OrderKitchenRelay {
 
   async sent(tx: Executor, context: CommandContext, order: OrderSentToKitchen): Promise<void> {
     await this.hooks?.sent(tx, context, order);
+  }
+
+  async handedOver(tx: Executor, context: CommandContext, orderId: string): Promise<void> {
+    await this.hooks?.handedOver(tx, context, orderId);
   }
 
   async takenBack(

@@ -60,6 +60,18 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
         void navigate({ to: '/orders' });
       },
     },
+    ...(session?.permissions.includes('kitchen.view')
+      ? [
+          {
+            key: 'pickup',
+            label: t('app.pickup'),
+            icon: 'bell' as const,
+            onSelect: () => {
+              void navigate({ to: '/pickup' });
+            },
+          },
+        ]
+      : []),
     {
       key: 'shift',
       label: t('app.shift'),

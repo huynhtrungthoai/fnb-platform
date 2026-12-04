@@ -269,6 +269,7 @@ Module `apps/api/src/modules/orders`. Mỗi thao tác chạy cùng một code ch
 | `PUT /orders/:id` | `order.create` | Thay toàn bộ giỏ của đơn `draft` + `unpaid` (`409 ORDER_NOT_EDITABLE`). Dòng giữ giảm giá theo `id`; dòng bị bỏ ra là huỷ món chưa gửi bếp (POS-20, không cần quyền) |
 | `GET /orders` | `order.view` | Lọc `businessDate`, `status`, `paymentStatus`, `orderType`, `cashSessionId`, `deviceId`, `search` (số hoá đơn, số thứ tự, SĐT khách); phân trang (POS-40). Mỗi dòng (`orderListItemSchema`) kèm `createdByName`, `deviceCode` (M3-27) |
 | `GET /orders/day-summary?businessDate=` | `order.view` | M3-27: số liệu một ngày kinh doanh của chi nhánh: `paidOrders` (đơn có thu tiền), `collected` (đã thu trừ hoàn, không gồm tip, làm tròn), `inKitchen` (`sent`), `voided` (huỷ có lý do, không tính bỏ nháp), `refunded` (đơn có hoàn) |
+| `POST /orders/:id/hand-over` | `order.create` | M4-09: quầy giao đơn cho khách: món còn ở bếp thành `served`, đơn `sent` → `served` → `completed` khi đã trả đủ, lịch sử `handed_over`; phiếu bếp còn mở đóng lại. Đơn không ở `sent`: `409 ORDER_NOT_IN_KITCHEN`. Bếp xong cả đơn ghi lịch sử `ready` (13 mục "Trạng thái phiếu và gọi số") |
 | `GET /orders/:id` | `order.view` | Đơn kèm dòng, tuỳ chọn, phụ thu |
 | `GET /orders/:id/events` | `order.view` | M3-27: lịch sử đơn (`order_events`) cũ trước, kèm tên người làm và người duyệt |
 | `PUT /orders/:id/items/:itemId/discount` | `order.discount_item` | POS-10. `{ discount \| null, reason, reasonId?, clientTotal? }`; giảm giá cần lý do, bỏ giảm giá thì không. Chỉ đơn nháp chưa trả |

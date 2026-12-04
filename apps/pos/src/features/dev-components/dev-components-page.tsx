@@ -10,6 +10,7 @@ import {
   CashCountInput,
   CategoryTabs,
   ChipGroup,
+  ItemTotals,
   DangerButton,
   Dialog,
   EmptyState,
@@ -25,6 +26,7 @@ import {
   Spinner,
   SyncStatus,
   toast,
+  TicketCard,
 } from '@fnb/ui-pos';
 
 import { SettingsBar } from '../../shared-components/settings-bar';
@@ -288,6 +290,52 @@ export function DevComponentsPage({ onLocaleChange }: DevComponentsPageProps) {
                   : [...current, value],
               );
             }}
+          />
+        </div>
+      </Card>
+      <Card title={t('kds.title')}>
+        <div className="flex flex-wrap items-start gap-4">
+          <div className="max-w-dialog-sm w-full">
+            <TicketCard
+              label={t('kds.ticketLabel')}
+              number={t('kds.ticketNumber')}
+              meta={t('kds.ticketMeta')}
+              elapsed="11:05"
+              tone="preparing"
+              stateLabel={t('kds.stateCooking')}
+              flag={{ kind: 'rush', label: t('kds.rush') }}
+              noteLabel={(note) => t('kds.note', { note })}
+              cancelledLabel={t('kds.cancelled')}
+              items={[
+                {
+                  id: 'a',
+                  quantity: 2,
+                  name: t('kds.item1'),
+                  options: t('kds.options'),
+                  note: t('kds.noteText'),
+                  state: 'preparing',
+                  label: t('kds.itemLabel', { name: t('kds.item1'), state: t('kds.stateCooking') }),
+                },
+                {
+                  id: 'b',
+                  quantity: 1,
+                  name: t('kds.item2'),
+                  state: 'cancelled',
+                  label: t('kds.itemLabel', { name: t('kds.item2'), state: t('kds.cancelled') }),
+                },
+              ]}
+              onItemToggle={() => undefined}
+              action={{ label: t('kds.bump'), kind: 'done', onClick: () => undefined }}
+            />
+          </div>
+          <ItemTotals
+            title={t('kds.totals')}
+            description={t('kds.totalsHint')}
+            emptyLabel={t('kds.totalsEmpty')}
+            items={[
+              { name: t('kds.item1'), quantity: 5 },
+              { name: t('kds.item2'), quantity: 3 },
+            ]}
           />
         </div>
       </Card>
