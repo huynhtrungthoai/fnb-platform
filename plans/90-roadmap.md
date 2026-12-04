@@ -371,6 +371,12 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | Thông tin máy in (hãng, K57/K80, LAN/Bluetooth), mẫu máy cầm tay; cho mượn một máy in thật để làm spike | M3-00 |
 | Mở tài khoản SePay và tài khoản ngân hàng nhận tiền (D-44) | M5-01 |
 | Thử thủ công trên máy POS thật: tắt mạng giữa ca, bán, thu tiền, đóng ca rồi bật mạng và xem đồng bộ; in thử bill, tạm tính, báo cáo ca trên máy in thật ở khổ K57 và K80 (cần máy in của spike M3-00) | M3-30 |
+| In thử phiếu chế biến và phiếu huỷ K57/K80 trên máy in bếp thật (LAN/Bluetooth), tự chuyển máy dự phòng khi rút dây máy chính; chạy màn hình bếp trên TV hoặc tablet thật của bếp | M3-00, M4-14 |
+| M4: phiếu chế biến in tiếng Việt, không in giá, bố cục cố định (một bản). Có cần tuỳ chọn theo trạm (ngôn ngữ, in giá, số bản, PRINT-22) không? | Mẫu in phiếu bếp |
+| M4: máy POS không biết bếp đã làm xong món chưa, nên khi hoàn món luôn in phiếu huỷ ra trạm (bếp bỏ qua phiếu huỷ của món đã ra). Giữ vậy, hay chỉ in khi có mạng và server báo món chưa xong? | Phiếu huỷ (KDS-13) |
+| M4: đơn chỉ có món ở trạm in giấy không tự chuyển "Món xong" ở quầy (không ai bấm xong trên màn hình); quầy giao tay bằng "Đã giao cho khách". Có cần nút "Xong" cho các đơn này ở màn Gọi số không? | Màn Gọi số (KDS-24) |
+| M4: gọi gấp/ra món sau do người bán đánh dấu ở màn Gọi số với quyền `order.create`; có cần quyền riêng hoặc cho bếp tự đổi không? | KDS-12 |
+| M4: máy in nào in phiếu của trạm nào vẫn lưu trên từng máy POS, chưa đồng bộ lên server, nên Admin chưa thấy máy in của trạm (`device_printers`, cùng phần còn lại của M3-31) | Sau spike M3-00 |
 
 ## Nhật ký
 
@@ -478,3 +484,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-04 | Xong M4-15: màn hình bếp `/kitchen` trong `apps/pos` với theme `kds` (thiết bị loại `kds` mở thẳng vào đây): tab các trạm dùng màn hình, phiếu tô màu theo trạng thái và mốc quá giờ của trạm, chạm món để đổi trạng thái, nút bắt đầu/xong báo quầy; chuông khi có phiếu mới, cảnh báo và chuông khi mất kết nối, tự hỏi lại mỗi 10 giây. `ui-pos` có `KdsShell`, `TicketCard`, `ItemTotals`. Test `kitchen-board-page.test.tsx`, `kds-components.test.tsx`. |
 | 2026-12-04 | Xong M4-16: cột "Tổng món cần làm" trên màn hình bếp; màn "Phiếu đã xong" `/kitchen/history` (15 phút/1 giờ/24 giờ) với hoàn tác `POST /kitchen/tickets/:id/undo` (ghi audit, quầy bỏ số khỏi cột món xong); bếp báo tạm hết/mở bán lại món của trạm mình bằng API sold-out có sẵn. Test `kitchen-history-page.test.tsx`, ca hoàn tác trong `kitchen-serving.int.test.ts`. |
 | 2026-12-04 | Xong M4-17 và mốc M4 (phần bếp): test tích hợp `kitchen-flows.int.test.ts` chạy máy POS và màn hình bếp cùng lúc trên socket thật, thanh toán offline giữ cách chia của máy khi định tuyến đổi trước lúc đồng bộ, hoàn tiền sinh phiếu huỷ. Chạy thật với `pnpm dev`: Admin cấu hình trạm, POS bán, màn hình bếp nhận phiếu tức thời, quầy nhận báo xong, hoàn tác, giao đơn. Sửa `ThemeProvider` của `ui-pos` để đọc lại chế độ sáng/tối khi theme đổi lúc chạy (máy vừa đăng ký thành `kds`). Còn chờ phần cứng: in LAN/Bluetooth thật (M3-00). |
+| 2026-12-04 | Ghi các câu hỏi phát sinh khi làm M4 vào "Việc đang chờ bạn": tuỳ chọn mẫu phiếu bếp theo trạm, khi nào in phiếu huỷ, đơn chỉ có trạm in giấy ở màn Gọi số, quyền đánh dấu gọi gấp, đồng bộ máy in của trạm; thêm việc in thử phiếu bếp trên máy in thật. |
