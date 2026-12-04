@@ -210,7 +210,7 @@ Khai báo trong code ở `packages/contract/src/permissions/payments.ts` (module
 | `inventory.manage_recipes` | Quản lý định lượng | | | | | | | DN |
 | `inventory.receive` | Lập phiếu nhập | ● | | | | ● | | |
 | `inventory.issue` | Xuất dùng, huỷ hàng | ● | | | ● | ● | | N |
-| `inventory.adjust` | Điều chỉnh tồn | ● | | | | | | N |
+| `inventory.adjust` | Điều chỉnh tồn; "Hoàn kho" một lần hoàn tiền ở chi tiết đơn Admin (D-59, M6-09) | ● | | | | | | N |
 | `inventory.count` | Kiểm kê | ● | | | | ● | | |
 | `inventory.view_cost` | Xem giá vốn | ● | | | | | ● | |
 | `supplier.manage` | Quản lý nhà cung cấp | | | | | | | DN |
