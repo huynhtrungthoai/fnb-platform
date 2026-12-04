@@ -6,6 +6,8 @@ import {
   apiErrorSchema,
   apiSuccessSchema,
   approvalSchema,
+  cashSessionListItemSchema,
+  cashSessionReportSchema,
   orderSchema,
   refundSchema,
   syncPushResultSchema,
@@ -23,9 +25,10 @@ import {
   signInOnDevice,
 } from '../../test/pos-helpers.js';
 import { createTestApp } from '../../test/test-app.js';
-import { cashEntries } from '../cash/schema.js';
+import { cashEntries, cashSessions } from '../cash/schema.js';
 import { RbacService } from '../rbac/rbac.service.js';
 import { roles } from '../rbac/schema.js';
+import { RealtimeGateway } from '../realtime/realtime.gateway.js';
 import { syncCommands } from '../sync/schema.js';
 import { refunds as refundRows } from './schema.js';
 
@@ -473,5 +476,126 @@ describe('refund above what is left (D-62)', () => {
       { kind: 'sale', amount: 90_000 },
       { kind: 'refund', amount: -45_000 },
     ]);
+  });
+});
+
+describe('alerts about flagged refunds (D-66)', () => {
+  const sent: { userIds: readonly string[]; name: string; payload: unknown }[] = [];
+
+  beforeAll(() => {
+    const gateway = test.app.get(RealtimeGateway);
+    const original = gateway.emitToUsers.bind(gateway);
+    gateway.emitToUsers = (userIds, name, payload) => {
+      sent.push({ userIds, name, payload });
+      original(userIds, name, payload);
+    };
+  });
+
+  beforeEach(() => {
+    sent.length = 0;
+  });
+
+  /** An order refunded in full, then refunded again offline on this device: a flagged refund. */
+  async function flaggedRefund(): Promise<{ order: Order; refundId: string }> {
+    const order = await paidOrder();
+    const full = await refund(order, {});
+    expect(full.status).toBe(201);
+    sent.length = 0;
+    const refundId = uuidv7();
+    const commandId = uuidv7();
+    const payload = {
+      method: 'cash',
+      reason: 'Khách đổi ý',
+      reasonId: null,
+      returnToStock: false,
+      actorUserId: managerId,
+      approval: null,
+      id: refundId,
+      items: [{ itemId: order.lines[0]?.id ?? '', quantity: 1 }],
+      amount: 45_000,
+      cashSessionId: drawer.sessionId,
+    };
+    const push = (body: Record<string, unknown>) =>
+      test.http
+        .post('/sync/push')
+        .set(manager.headers(branchId))
+        .send({
+          commands: [
+            {
+              id: commandId,
+              seq: 1,
+              type: 'order.refund',
+              aggregateId: order.id,
+              occurredAt: new Date().toISOString(),
+              catalogVersion: null,
+              calcVersion: null,
+              payload: body,
+            },
+          ],
+        })
+        .expect(200);
+    // Rejected online, then sent again once the cash was given (D-65).
+    await push({ ...payload, isOnline: true });
+    expect(sent).toEqual([]);
+    await push({ ...payload, isOnline: false, cashHandedOut: true });
+    return { order, refundId };
+  }
+
+  it('tells the holders of cash.approve_session of the branch, not the cashier', async () => {
+    const { order, refundId } = await flaggedRefund();
+    expect(sent).toHaveLength(1);
+    const [event] = sent;
+    expect(event?.name).toBe('refund.flagged');
+    expect(event?.userIds).toContain(managerId);
+    expect(event?.userIds).not.toContain(cashier.userId);
+    expect(event?.payload).toMatchObject({
+      id: refundId,
+      code: 'HT-Q1-0002',
+      orderId: order.id,
+      invoiceNumber: order.invoiceNumber,
+      amount: 45_000,
+      cashSessionId: drawer.sessionId,
+      branchId,
+      flags: expect.arrayContaining(['REFUND_AFTER_REJECT']),
+    });
+    const [stored] = await test.db.select().from(refundRows).where(eq(refundRows.id, refundId));
+    expect(stored?.flags).toEqual(expect.arrayContaining(['REFUND_AFTER_REJECT']));
+  });
+
+  it('lists the flagged refunds of the session and needs a note to approve it', async () => {
+    await flaggedRefund();
+    await test.db
+      .update(cashSessions)
+      .set({ status: 'pending_approval', closedAt: new Date(), closedBy: managerId })
+      .where(eq(cashSessions.id, drawer.sessionId));
+    const report = await test.http
+      .get(`/cash-sessions/${drawer.sessionId}`)
+      .set(manager.headers(branchId))
+      .expect(200);
+    expect(
+      apiSuccessSchema(cashSessionReportSchema).parse(report.body).data.flaggedRefunds,
+    ).toEqual([expect.objectContaining({ code: 'HT-Q1-0002', amount: 45_000 })]);
+    const list = await test.http
+      .get('/cash-sessions?status=pending_approval')
+      .set(manager.headers(branchId))
+      .expect(200);
+    expect(
+      apiSuccessSchema(cashSessionListItemSchema.array()).parse(list.body).data[0]
+        ?.flaggedRefundCount,
+    ).toBe(1);
+    const bare = await test.http
+      .post(`/cash-sessions/${drawer.sessionId}/approve`)
+      .set(manager.headers(branchId))
+      .send({});
+    expect(bare.status).toBe(400);
+    expect(errorOf(bare)).toMatchObject({
+      code: 'CASH_FLAGGED_REFUNDS_NOTE_REQUIRED',
+      params: { codes: ['HT-Q1-0002'] },
+    });
+    await test.http
+      .post(`/cash-sessions/${drawer.sessionId}/approve`)
+      .set(manager.headers(branchId))
+      .send({ note: 'Đã kiểm tra với thu ngân' })
+      .expect(200);
   });
 });

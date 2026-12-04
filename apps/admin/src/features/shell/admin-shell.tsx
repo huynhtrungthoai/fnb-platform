@@ -11,6 +11,7 @@ import { resolveWorkingAccess } from '../../lib/access';
 import { setSelectedBranchId, useSelectedBranchId } from '../../lib/branch-store';
 import { changeLocale } from '../../lib/i18n';
 import { SettingsBar } from '../../shared-components/settings-bar';
+import { useFlaggedRefundToasts } from '../cash-sessions/use-flagged-refund-toasts';
 import { activeNavKey, buildNavigation } from './navigation';
 
 import type { ReactNode } from 'react';
@@ -45,6 +46,8 @@ export function AdminShell({ children }: AdminShellProps) {
   const currentBranchId = access.current?.branch.id ?? null;
   // The socket follows the working branch; it reloads `me` when permissions change (CORE-28).
   useRealtimeConnection(currentBranchId);
+  // D-66: refunds to check reach the managers wherever they are in Admin.
+  useFlaggedRefundToasts(() => void navigate({ to: '/cash-sessions' }));
 
   useEffect(() => {
     // Keeps the stored choice valid when assignments change (a branch removed from the user).

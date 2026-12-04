@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { isoDateSchema } from './branches.js';
 import { cashSessionStatusSchema } from './cash.js';
 import { paginationQuerySchema } from './pagination.js';
-import { paymentMethodSchema } from './payments.js';
+import { flaggedRefundSchema, paymentMethodSchema } from './payments.js';
 
 const amountSchema = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 
@@ -129,6 +129,11 @@ export const cashSessionReportSchema = z.object({
   unpaidOrders: z.number().int(),
   expectedCash: z.number().int().nullable(),
   counts: z.array(denominationCountSchema),
+  /**
+   * D-66: refunds of the session recorded with a flag to check (above what was left, or after a
+   * rejection the device never got). Approving the session then needs a note.
+   */
+  flaggedRefunds: z.array(flaggedRefundSchema),
 });
 
 /** What a session took in. */
@@ -145,6 +150,8 @@ export const cashSessionListItemSchema = cashSessionSchema.extend({
   approvedByName: z.string().nullable(),
   /** Payments taken in the session, tips and rounding excluded. */
   revenue: z.number().int(),
+  /** D-66: refunds of the session with a flag to check. */
+  flaggedRefundCount: z.number().int(),
 });
 
 /** One row of `GET /cash-sessions`. */

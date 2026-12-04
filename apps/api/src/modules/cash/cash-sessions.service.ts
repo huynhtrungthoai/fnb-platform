@@ -319,6 +319,17 @@ export class CashSessionsService {
           params: { status: session.status },
         });
       }
+      // D-66: refunds to check need the manager's note; approving stays allowed.
+      const flagged = await this.reports.flaggedRefunds(session.id, tx);
+      if (flagged.length > 0 && !input.note) {
+        throw new AppError(
+          'CASH_FLAGGED_REFUNDS_NOTE_REQUIRED',
+          'Acknowledge the refunds to check',
+          {
+            params: { codes: flagged.map((refund) => refund.code) },
+          },
+        );
+      }
       await tx
         .update(cashSessions)
         .set({
@@ -330,7 +341,12 @@ export class CashSessionsService {
         .where(eq(cashSessions.id, session.id));
       await this.record(tx, context, 'cash_session.approve', session.id, {
         before: { difference: session.difference },
-        after: { note: input.note },
+        after: {
+          note: input.note,
+          ...(flagged.length > 0
+            ? { flaggedRefunds: flagged.map((refund) => ({ id: refund.id, code: refund.code })) }
+            : {}),
+        },
       });
     });
     return this.report(context, await this.requireSession(context, sessionId));
@@ -371,7 +387,11 @@ export class CashSessionsService {
       this.db.select({ total: count() }).from(cashSessions).where(where),
     ]);
     const canSee = this.canSeeExpected(context);
-    const revenue = await this.reports.revenueBySession(rows.map((row) => row.session.id));
+    const ids = rows.map((row) => row.session.id);
+    const [revenue, flagged] = await Promise.all([
+      this.reports.revenueBySession(ids),
+      this.reports.flaggedRefundCounts(ids),
+    ]);
     return new Paginated(
       rows.map((row) => ({
         ...toCashSession(row.session, canSee),
@@ -380,6 +400,7 @@ export class CashSessionsService {
         closedByName: row.closedByName,
         approvedByName: row.approvedByName,
         revenue: revenue.get(row.session.id) ?? 0,
+        flaggedRefundCount: flagged.get(row.session.id) ?? 0,
       })),
       totals[0]?.total ?? 0,
       query,
@@ -419,7 +440,10 @@ export class CashSessionsService {
     session: CashSessionRow,
   ): Promise<CashSessionReport> {
     const canSee = this.canSeeExpected(context);
-    const figures = await this.reports.figures(session.id);
+    const [figures, flaggedRefunds] = await Promise.all([
+      this.reports.figures(session.id),
+      this.reports.flaggedRefunds(session.id),
+    ]);
     return {
       session: toCashSession(session, canSee),
       orderCount: figures.orderCount,
@@ -434,6 +458,7 @@ export class CashSessionsService {
       unpaidOrders: figures.unpaidOrders,
       expectedCash: canSee ? session.openingFloat + figures.drawerMovement : null,
       counts: figures.counts,
+      flaggedRefunds,
     };
   }
 

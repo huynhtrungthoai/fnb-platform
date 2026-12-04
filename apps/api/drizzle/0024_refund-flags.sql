@@ -1,0 +1,1 @@
+ALTER TABLE "refunds" ADD COLUMN "flags" jsonb DEFAULT '[]'::jsonb NOT NULL;

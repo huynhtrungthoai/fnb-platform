@@ -5,6 +5,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -112,6 +113,8 @@ export const refunds = pgTable(
     returnToStock: boolean('return_to_stock').notNull().default(false),
     approvedBy: uuid('approved_by'),
     isOffline: boolean('is_offline').notNull().default(false),
+    /** D-66: flags to check (`REFUND_FLAG_CODES`), set when the refund is recorded. */
+    flags: jsonb('flags').$type<string[]>().notNull().default([]),
     businessDate: date('business_date', { mode: 'string' }).notNull(),
     occurredAt: timestamptz('occurred_at').notNull(),
   },

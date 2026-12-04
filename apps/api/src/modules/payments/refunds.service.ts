@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 
+import { isRefundFlagCode } from '@fnb/contract';
 import { getLineRefundAmount } from '@fnb/pos-core';
 
 import {
@@ -17,12 +18,13 @@ import { DocumentNumbersService } from '../branches/document-numbers.service.js'
 import { CashLedgerService } from '../cash/cash-ledger.service.js';
 import { OrderSettlementService } from '../orders/order-settlement.service.js';
 import { OrdersService } from '../orders/orders.service.js';
+import { RefundAlertsService } from './refund-alerts.service.js';
 import { refundItems, refunds } from './schema.js';
 
 import type { CommandContext } from '../../common/commands/command-context.js';
 import type { Database } from '../../db/database.js';
 import type { OrderAggregate } from '../orders/orders.repository.js';
-import type { CreateRefund, Order, Refund } from '@fnb/contract';
+import type { CreateRefund, FlaggedRefund, Order, Refund } from '@fnb/contract';
 
 /** One line of a refund with its money. */
 interface RefundLine {
@@ -116,6 +118,7 @@ export class RefundsService {
     private readonly numbers: DocumentNumbersService,
     private readonly gate: PermissionGate,
     private readonly audit: AuditService,
+    private readonly alerts: RefundAlertsService,
   ) {}
 
   async refund(
@@ -134,6 +137,8 @@ export class RefundsService {
       return this.orders.get(context.branchId, orderId);
     }
     const settings = await this.branches.getSettings(context.branchId);
+    // Set inside the transaction, sent once it is committed (D-66).
+    const alert: { refund: FlaggedRefund | null } = { refund: null };
     await this.db.transaction(async (tx) => {
       const aggregate = await this.orders.requireAggregate(context, orderId, tx);
       const { order } = aggregate;
@@ -191,6 +196,7 @@ export class RefundsService {
       const businessDate = this.orders.businessDate(settings, context.occurredAt);
       const { code } = await this.numbers.next(tx, context.branchId, 'refund');
       context.documentCode = code;
+      const flags = context.flags.filter(isRefundFlagCode);
       await tx.insert(refunds).values({
         id: input.id,
         code,
@@ -207,10 +213,22 @@ export class RefundsService {
         returnToStock: input.returnToStock,
         approvedBy: gate.approverUserId,
         isOffline: context.mode === 'offline',
+        flags,
         businessDate,
         occurredAt: context.occurredAt,
         createdBy: context.actorUserId,
       });
+      if (flags.length > 0) {
+        alert.refund = {
+          id: input.id,
+          code,
+          orderId,
+          invoiceNumber: order.invoiceNumber,
+          amount,
+          cashSessionId: session?.id ?? null,
+          flags,
+        };
+      }
       if (lines.length > 0) {
         await tx.insert(refundItems).values(
           lines.map((line) => ({
@@ -260,6 +278,7 @@ export class RefundsService {
             reason: input.reason,
             invoiceNumber: order.invoiceNumber,
             isOffline: context.mode === 'offline',
+            ...(flags.length > 0 ? { flags } : {}),
             ...(options.afterReject
               ? { recordedAfterReject: { rejectedCode: options.afterReject.rejectedCode } }
               : {}),
@@ -271,6 +290,10 @@ export class RefundsService {
         tx,
       );
     });
+    if (alert.refund) {
+      // D-66: once committed, the branch's managers hear about the refund to check.
+      await this.alerts.flagged({ ...alert.refund, branchId: context.branchId });
+    }
     return this.orders.publish(context.branchId, orderId, context);
   }
 

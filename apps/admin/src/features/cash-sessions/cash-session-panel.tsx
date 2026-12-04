@@ -9,6 +9,7 @@ import {
   Card,
   ConfirmDialog,
   ErrorState,
+  Icon,
   IconButton,
   Input,
   Money,
@@ -53,7 +54,7 @@ export interface CashSessionPanelProps {
  * cashier's note; a session waiting for approval is approved and locked here (CASH-09).
  */
 export function CashSessionPanel({ session, onClose }: CashSessionPanelProps) {
-  const { t, i18n } = useTranslation(['sales', 'common']);
+  const { t, i18n } = useTranslation(['sales', 'common', 'errors']);
   const locale = resolveLocale(i18n.language);
   const apiErrorMessage = useApiErrorMessage();
   const report = useCashSessionReport(session.id);
@@ -63,6 +64,9 @@ export function CashSessionPanel({ session, onClose }: CashSessionPanelProps) {
   const data = report.data;
   const cashSales = data?.byMethod.find((item) => item.method === 'cash')?.amount ?? 0;
   const difference = data?.session.difference ?? null;
+  const flaggedRefunds = data?.flaggedRefunds ?? [];
+  // D-66: refunds to check need an acknowledgment note before the session is approved.
+  const needsNote = flaggedRefunds.length > 0;
 
   const title = t('sessions.panelTitle', {
     date: formatDate(session.businessDate, locale),
@@ -186,19 +190,58 @@ export function CashSessionPanel({ session, onClose }: CashSessionPanelProps) {
                 })}
               </p>
             ) : null}
+            {needsNote ? (
+              <div
+                role="alert"
+                className="bg-danger-subtle text-danger-text flex flex-col gap-2 rounded-md p-3 text-sm"
+              >
+                <span className="flex items-center gap-2 font-semibold">
+                  <Icon name="triangle-alert" size={16} />
+                  {t('sessions.flaggedRefunds.title')}
+                </span>
+                <span>{t('sessions.flaggedRefunds.body')}</span>
+                <ul className="flex flex-col gap-1">
+                  {flaggedRefunds.map((refund) => (
+                    <li key={refund.id} className="flex flex-col">
+                      <span className="flex justify-between gap-3 font-semibold">
+                        <span>
+                          {t('sessions.flaggedRefunds.line', {
+                            code: refund.code,
+                            invoice: refund.invoiceNumber,
+                          })}
+                        </span>
+                        <Money amount={-refund.amount} />
+                      </span>
+                      <span>
+                        {refund.flags
+                          .map((flag) => t(`errors:${flag}`, { defaultValue: flag }))
+                          .join(' ')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {session.status === 'pending_approval' ? (
               <Can permission="cash.approve_session">
                 <div className="flex flex-col gap-3">
                   <Input
-                    label={t('sessions.approveNote')}
+                    label={
+                      needsNote ? t('sessions.flaggedRefunds.noteLabel') : t('sessions.approveNote')
+                    }
                     value={note}
                     maxLength={300}
-                    placeholder={t('sessions.approveNotePlaceholder')}
+                    placeholder={
+                      needsNote
+                        ? t('sessions.flaggedRefunds.notePlaceholder')
+                        : t('sessions.approveNotePlaceholder')
+                    }
                     onChange={setNote}
                   />
                   <Button
                     variant="primary"
                     icon="lock"
+                    disabled={needsNote && note.trim() === ''}
                     onClick={() => {
                       setConfirmOpen(true);
                     }}

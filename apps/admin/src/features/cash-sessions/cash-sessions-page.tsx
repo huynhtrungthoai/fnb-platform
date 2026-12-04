@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useCashSessions } from '@fnb/api-client';
 import { formatDate, formatDateTime, resolveLocale } from '@fnb/i18n';
 import {
+  Badge,
   DataTable,
   EmptyState,
   FilterBar,
@@ -116,7 +117,16 @@ export function CashSessionsPage({ filters, onFiltersChange }: CashSessionsPageP
     {
       key: 'status',
       header: t('sessions.columns.status'),
-      cell: (row) => <CashSessionBadge status={row.status} />,
+      cell: (row) => (
+        <span className="flex flex-wrap items-center gap-2">
+          <CashSessionBadge status={row.status} />
+          {row.flaggedRefundCount > 0 ? (
+            <Badge tone="danger" icon="triangle-alert">
+              {t('sessions.flaggedRefunds.badge', { count: row.flaggedRefundCount })}
+            </Badge>
+          ) : null}
+        </span>
+      ),
     },
   ];
 

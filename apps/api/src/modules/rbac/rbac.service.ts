@@ -99,6 +99,28 @@ export class RbacService {
     return this.repository.listAssignments(userIds, executor);
   }
 
+  /**
+   * Users who hold a permission at a branch: assigned there or at every branch (D-66: who hears
+   * the alerts of the branch's cash).
+   */
+  async userIdsWithPermission(code: PermissionCode, branchId: string): Promise<string[]> {
+    const rows = await this.repository.listAssignments();
+    const candidates = [
+      ...new Set(
+        rows
+          .filter((row) => row.branchId === null || row.branchId === branchId)
+          .map((row) => row.userId),
+      ),
+    ];
+    const holders: string[] = [];
+    for (const userId of candidates) {
+      if (await this.hasPermission(userId, code, branchId)) {
+        holders.push(userId);
+      }
+    }
+    return holders;
+  }
+
   /** Users holding the locked owner group on an all-branches assignment. */
   async ownerUserIds(executor?: Executor): Promise<string[]> {
     const rows = await this.repository.listAssignments(undefined, executor);

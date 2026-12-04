@@ -10,7 +10,7 @@ import {
 import { createI18n } from '@fnb/i18n';
 import { PermissionProvider, ThemeProvider, Toaster } from '@fnb/ui-web';
 
-import type { ApiClient } from '@fnb/api-client';
+import type { ApiClient, SocketFactory } from '@fnb/api-client';
 import type { Locale, PermissionCode } from '@fnb/contract';
 import type { QueryClient } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
@@ -70,6 +70,8 @@ export function renderWithApp(
     locale?: Locale;
     permissions?: readonly PermissionCode[];
     signedIn?: boolean;
+    /** A fake socket, for screens that hear realtime events. */
+    createSocket?: SocketFactory;
   },
 ) {
   const { fetchFn, requests } = createFakeFetch(options.handler);
@@ -88,6 +90,7 @@ export function renderWithApp(
     tokenStore,
     fetch: fetchFn,
     getBranchId: () => 'b0000000-0000-7000-8000-000000000001',
+    ...(options.createSocket ? { createSocket: options.createSocket } : {}),
   });
   const queryClient: QueryClient = createQueryClient();
   const i18n = createI18n({ locale: options.locale ?? 'vi', plugins: [initReactI18next] });

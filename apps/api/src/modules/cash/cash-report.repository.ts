@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray, sql, sum } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, sql, sum } from 'drizzle-orm';
 
 import { DB } from '../../db/database.js';
 import { orders } from '../orders/schema.js';
@@ -8,7 +8,7 @@ import { deviceSyncStates } from '../sync/schema.js';
 import { cashEntries, cashSessionCounts, cashVouchers } from './schema.js';
 
 import type { Database, Executor } from '../../db/database.js';
-import type { PaymentMethod } from '@fnb/contract';
+import type { FlaggedRefund, PaymentMethod } from '@fnb/contract';
 
 /** Figures of one session, read from the sales tables (read only: other modules own them). */
 export interface SessionFigures {
@@ -28,6 +28,9 @@ export interface SessionFigures {
 }
 
 const toNumber = (value: unknown): number => Number(value ?? 0);
+
+/** A refund recorded with at least one flag to check (D-66). */
+const FLAGGED = sql`jsonb_array_length(${refunds.flags}) > 0`;
 
 /** Statuses of an order still waiting for money (CASH-08). */
 export const UNPAID_STATUSES = ['unpaid', 'partially_paid'] as const;
@@ -169,6 +172,38 @@ export class CashReportRepository {
       .from(deviceSyncStates)
       .where(eq(deviceSyncStates.deviceId, deviceId));
     return row?.seq ?? 0;
+  }
+
+  /** D-66: refunds of a session recorded with a flag to check, oldest first. */
+  async flaggedRefunds(sessionId: string, executor: Executor = this.db): Promise<FlaggedRefund[]> {
+    const rows = await executor
+      .select({
+        id: refunds.id,
+        code: refunds.code,
+        orderId: refunds.orderId,
+        invoiceNumber: orders.invoiceNumber,
+        amount: refunds.amount,
+        cashSessionId: refunds.cashSessionId,
+        flags: refunds.flags,
+      })
+      .from(refunds)
+      .innerJoin(orders, eq(orders.id, refunds.orderId))
+      .where(and(eq(refunds.cashSessionId, sessionId), FLAGGED))
+      .orderBy(asc(refunds.occurredAt), asc(refunds.id));
+    return rows;
+  }
+
+  /** D-66: how many flagged refunds each session has (Admin BH3 list). */
+  async flaggedRefundCounts(sessionIds: readonly string[]): Promise<Map<string, number>> {
+    if (sessionIds.length === 0) {
+      return new Map();
+    }
+    const rows = await this.db
+      .select({ sessionId: refunds.cashSessionId, total: count() })
+      .from(refunds)
+      .where(and(inArray(refunds.cashSessionId, [...sessionIds]), FLAGGED))
+      .groupBy(refunds.cashSessionId);
+    return new Map(rows.map((row) => [row.sessionId ?? '', row.total]));
   }
 
   /** Payments taken in each session, tips and rounding excluded (Admin BH3 list). */

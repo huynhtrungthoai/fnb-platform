@@ -2,8 +2,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { useApi } from '../provider';
 import { queryKeys } from '../query-keys';
+import { useRealtimeEvent } from '../realtime/use-realtime';
 
-import type { ApproveCashSession, CashSessionListQuery } from '@fnb/contract';
+import type { ApproveCashSession, CashSessionListQuery, RealtimeEventPayload } from '@fnb/contract';
 
 /** The device's open cashier session as the server sees it (CASH-03). */
 export function useCurrentCashSession(options: { enabled?: boolean } = {}) {
@@ -47,5 +48,20 @@ export function useApproveCashSession() {
     mutationFn: ({ id, input }: { id: string; input: ApproveCashSession }) =>
       cashSessions.approve(id, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.cashSessions.all }),
+  });
+}
+
+/**
+ * D-66: a refund of the branch was recorded with a flag to check. The server sends it only to
+ * the holders of `cash.approve_session`; the session lists and reports reload, then `onFlagged`
+ * tells the user.
+ */
+export function useFlaggedRefundAlerts(
+  onFlagged: (refund: RealtimeEventPayload<'refund.flagged'>) => void,
+): void {
+  const queryClient = useQueryClient();
+  useRealtimeEvent('refund.flagged', (refund) => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.cashSessions.all });
+    onFlagged(refund);
   });
 }

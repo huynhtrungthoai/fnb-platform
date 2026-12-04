@@ -169,6 +169,13 @@
       "when": 1796372751512,
       "tag": "0023_kitchen",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796379808868,
+      "tag": "0024_refund-flags",
+      "breakpoints": true
     }
   ]
 }

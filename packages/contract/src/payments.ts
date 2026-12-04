@@ -149,6 +149,39 @@ export const refundSchema = z.object({
 /** A refund as stored. */
 export type Refund = z.infer<typeof refundSchema>;
 
+/**
+ * Flags of a refund that a manager must check (D-65, D-66): recorded above what was left, or
+ * after the server had rejected it while the device gave the cash.
+ */
+export const REFUND_FLAG_CODES = [
+  'REFUND_EXCEEDS_PAID',
+  'REFUND_QUANTITY_INVALID',
+  'NOTHING_TO_REFUND',
+  'REFUND_AFTER_REJECT',
+] as const;
+
+/** A flag of a refund to check. */
+export type RefundFlagCode = (typeof REFUND_FLAG_CODES)[number];
+
+/** True for a flag that marks a refund to check. */
+export function isRefundFlagCode(code: string): code is RefundFlagCode {
+  return (REFUND_FLAG_CODES as readonly string[]).includes(code);
+}
+
+/** A flagged refund as Admin lists it (D-66): code, order invoice number, money and flags. */
+export const flaggedRefundSchema = z.object({
+  id: z.uuid(),
+  code: z.string(),
+  orderId: z.uuid(),
+  invoiceNumber: z.string(),
+  amount: z.number().int(),
+  cashSessionId: z.uuid().nullable(),
+  flags: z.array(z.string()),
+});
+
+/** A flagged refund. */
+export type FlaggedRefund = z.infer<typeof flaggedRefundSchema>;
+
 /** A payment method as one branch takes it (PAY-01, 02; `branch_payment_methods`, M3-29). */
 export const branchPaymentMethodSchema = z.object({
   method: paymentMethodSchema,

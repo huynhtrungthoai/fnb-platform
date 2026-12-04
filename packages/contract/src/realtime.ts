@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { errorCodeSchema } from './errors.js';
+import { flaggedRefundSchema } from './payments.js';
 
 /** Path of the Socket.IO endpoint on the API origin (04, "Realtime"). */
 export const REALTIME_PATH = '/socket.io';
@@ -68,6 +69,12 @@ export const orderReadyEventSchema = z.object({
 });
 
 /**
+ * `refund.flagged` (D-66): a refund was recorded with a flag to check. Sent only to the users
+ * holding `cash.approve_session` at the branch; Admin shows an alert and reloads the sessions.
+ */
+export const refundFlaggedEventSchema = flaggedRefundSchema.extend({ branchId: z.uuid() });
+
+/**
  * Every event the server pushes, with its payload. Events only say "something changed": the
  * client reloads the data through the API (04, "Realtime"). Later milestones add their events here.
  */
@@ -78,6 +85,7 @@ export const REALTIME_EVENT_SCHEMAS = {
   'ticket.created': ticketCreatedEventSchema,
   'ticket.updated': ticketUpdatedEventSchema,
   'order.ready': orderReadyEventSchema,
+  'refund.flagged': refundFlaggedEventSchema,
 } as const;
 
 /** Name of a server event. */

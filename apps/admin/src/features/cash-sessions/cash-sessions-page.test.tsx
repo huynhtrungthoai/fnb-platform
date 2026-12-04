@@ -1,9 +1,11 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { createFakeSockets } from '../../test/fake-socket';
 import { renderWithApp } from '../../test/render-app';
 import { CashSessionsPage } from './cash-sessions-page';
+import { useFlaggedRefundToasts } from './use-flagged-refund-toasts';
 
 import type { FakeRequest } from '../../test/render-app';
 import type { CashSessionListItem } from '@fnb/contract';
@@ -36,14 +38,28 @@ const SESSION: CashSessionListItem = {
   closedByName: 'Nguyễn Lan',
   approvedByName: null,
   revenue: 104_000,
+  flaggedRefundCount: 0,
 };
 
-function api(request: FakeRequest) {
+const FLAGGED = {
+  id: '01930000-0000-7000-8000-0000000000e1',
+  code: 'HT-Q1-0002',
+  orderId: '01930000-0000-7000-8000-0000000000e2',
+  invoiceNumber: 'Q1-P01-000031',
+  amount: 45_000,
+  cashSessionId: SESSION.id,
+  flags: ['REFUND_AFTER_REJECT', 'REFUND_EXCEEDS_PAID'],
+};
+
+function api(request: FakeRequest, flagged: (typeof FLAGGED)[] = []) {
   const path = request.path.split('?')[0] ?? '';
   if (path === '/cash-sessions') {
     return {
       status: 200,
-      body: { data: [SESSION], meta: { page: 1, pageSize: 20, total: 1, totalPages: 1 } },
+      body: {
+        data: [{ ...SESSION, flaggedRefundCount: flagged.length }],
+        meta: { page: 1, pageSize: 20, total: 1, totalPages: 1 },
+      },
     };
   }
   const report = {
@@ -60,6 +76,7 @@ function api(request: FakeRequest) {
     unpaidOrders: 0,
     expectedCash: 604_000,
     counts: [{ denomination: 500_000, quantity: 1 }],
+    flaggedRefunds: flagged,
   };
   if (path === `/cash-sessions/${SESSION.id}`) {
     return { status: 200, body: { data: report } };
@@ -93,5 +110,82 @@ describe('CashSessionsPage (CASH-09)', () => {
     expect(await screen.findByText('Đã duyệt và khoá ca.')).toBeTruthy();
     const approve = requests.find((request) => request.path.endsWith('/approve'));
     expect(approve?.body).toEqual({ note: 'Đã nhắc thu ngân' });
+  });
+
+  it('lists the refunds to check and asks for a note before approving (D-66)', async () => {
+    const { requests } = renderWithApp(
+      <CashSessionsPage
+        filters={{ page: 1, status: 'pending_approval', date: '', selected: SESSION.id }}
+        onFiltersChange={vi.fn()}
+      />,
+      {
+        handler: (request) => api(request, [FLAGGED]),
+        permissions: ['cash.approve_session', 'cash.view_expected'],
+      },
+    );
+    // The list row carries the count; the panel lists each refund with its code and order.
+    expect(await screen.findByText('1 lần hoàn cần kiểm tra')).toBeTruthy();
+    const warning = await screen.findByRole('alert');
+    expect(within(warning).getByText('HT-Q1-0002 · đơn Q1-P01-000031')).toBeTruthy();
+    expect(within(warning).getByText(/Máy chủ đã từ chối lần hoàn này/)).toBeTruthy();
+    const approve = screen.getByRole('button', { name: 'Duyệt và khoá ca' });
+    expect(approve).toHaveProperty('disabled', true);
+    const user = userEvent.setup();
+    await user.type(
+      screen.getByLabelText('Ghi chú xác nhận (bắt buộc)'),
+      'Đã kiểm tra, khách đã nhận tiền',
+    );
+    expect(approve).toHaveProperty('disabled', false);
+    await user.click(approve);
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Duyệt và khoá ca' }));
+    // The toast store outlives a test: the previous test's toast may still be there.
+    expect((await screen.findAllByText('Đã duyệt và khoá ca.')).length).toBeGreaterThan(0);
+    const sent = requests.find((request) => request.path.endsWith('/approve'));
+    expect(sent?.body).toEqual({ note: 'Đã kiểm tra, khách đã nhận tiền' });
+  });
+
+  it('alerts a manager in realtime about a flagged refund and reloads the sessions', async () => {
+    const onView = vi.fn();
+    function Alerts() {
+      useFlaggedRefundToasts(onView);
+      return null;
+    }
+    const { sockets, createSocket } = createFakeSockets();
+    const { api: client, requests } = renderWithApp(
+      <>
+        <Alerts />
+        <CashSessionsPage
+          filters={{ page: 1, status: 'pending_approval', date: '', selected: null }}
+          onFiltersChange={vi.fn()}
+        />
+      </>,
+      {
+        handler: (request) => api(request, [FLAGGED]),
+        permissions: ['cash.approve_session'],
+        createSocket,
+      },
+    );
+    await screen.findByText('CA-Q1-0005');
+    const listLoads = () =>
+      requests.filter((request) => request.path.split('?')[0] === '/cash-sessions').length;
+    const before = listLoads();
+    act(() => {
+      client.realtime.connect(null);
+    });
+    act(() => {
+      sockets[0]?.serverEvent('refund.flagged', {
+        ...FLAGGED,
+        branchId: '01930000-0000-7000-8000-0000000000b1',
+      });
+    });
+    expect(
+      await screen.findByText('Lần hoàn HT-Q1-0002 của đơn Q1-P01-000031 cần kiểm tra (45.000 ₫).'),
+    ).toBeTruthy();
+    await waitFor(() => {
+      expect(listLoads()).toBeGreaterThan(before);
+    });
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Xem ca' }));
+    expect(onView).toHaveBeenCalled();
   });
 });
