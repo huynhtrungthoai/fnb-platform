@@ -85,6 +85,11 @@ export const AUDIT_ACTIONS = [
   'cash_category.update',
   'cash_voucher.create',
   'cash_voucher.void',
+  'ingredient_group.create',
+  'ingredient_group.update',
+  'ingredient_group.delete',
+  'ingredient.create',
+  'ingredient.update',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

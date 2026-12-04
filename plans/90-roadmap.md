@@ -22,7 +22,7 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 40/44 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Xong | 9/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
-| GĐ 1 | M6 | Kho cơ bản | Đang làm | 1/17 |
+| GĐ 1 | M6 | Kho cơ bản | Đang làm | 2/17 |
 | GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/15 |
 | GĐ 1.5 | M8 | POS Android | Chưa bắt đầu | 0/10 |
 | GĐ 2 | M9 | Nhân sự, chấm công, lương | Chưa bắt đầu | 0/9 |
@@ -244,7 +244,7 @@ Kết quả: khách quét QR, vài giây sau POS tự báo đã thanh toán.
 Kết quả: bán một món thì nguyên liệu tự giảm đúng định lượng; kiểm kê ra chênh lệch.
 
 - [x] **M6-01** Schema `inventory` — *migration `0025_inventory`, sổ kho chỉ ghi thêm; bảng và độ chính xác ở 16 mục "Dữ liệu chính"*
-- [ ] **M6-02** Nguyên liệu, đơn vị, quy đổi — INV-01, 02
+- [x] **M6-02** Nguyên liệu, đơn vị, quy đổi — INV-01, 02 — *API ở 16 mục "API nguyên liệu"*
 - [ ] **M6-03** Nhà cung cấp, kho theo chi nhánh — INV-03, 04
 - [ ] **M6-04** Lõi sổ kho: ghi biến động + cập nhật tồn + giá vốn bình quân trong một transaction; quy tắc khi tồn âm và khi đảo phiếu (16)
 - [ ] **M6-05** Định lượng món, biến thể, tuỳ chọn; giá vốn món — INV-10 → 14
@@ -492,3 +492,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-04 | Xong M3-43 (D-65): lệnh `order.refund` có trường `cashHandedOut`; POS gắn cờ (cùng `isOnline: false`) khi lần đẩy ngay không có trả lời, trước khi đưa tiền. `/sync/push` chạy lại đúng một lần ở chế độ offline lệnh đã lưu `rejected` khi lần gửi lại mang cờ: phiếu hoàn theo số máy đã đưa, sổ quỹ một dòng, cờ `REFUND_AFTER_REJECT` (và `REFUND_EXCEEDS_PAID` nếu vượt) trên đơn và `sync_commands`, audit ghi `recordedAfterReject`; gửi lại lần nữa trả kết quả đã lưu. Lần gửi lại không mang cờ vẫn giữ `rejected`. POS: bản gửi online bị từ chối trong khi lệnh đã chuyển offline thì lệnh được xếp lại và gửi ngay (`sendAgainHandedOut`); bản đã mang cờ mà vẫn bị từ chối thì nằm ở màn đồng bộ, không gửi lặp. Test: `refunds.int.test.ts` (từ chối rồi gửi lại có cờ → ghi một lần và gắn cờ; gửi lại không cờ → vẫn từ chối), `refund-settle.test.ts` (mất trả lời → gắn cờ, được ghi; lần đẩy đang chạy bị từ chối → gửi lại ngay; không lặp). |
 | 2026-12-04 | Xong M3-44 (D-66): cột `refunds.flags` (migration 0024) giữ cờ hoàn tiền của lần hoàn (`REFUND_FLAG_CODES`); có cờ thì sau khi commit server phát `refund.flagged` (mã, số hoá đơn, số tiền, ca, cờ) tới room người dùng của những người có `cash.approve_session` ở chi nhánh (`RefundAlertsService`; không gửi room chi nhánh nên máy POS và thu ngân không nhận). Báo cáo ca có `flaggedRefunds`, danh sách ca có `flaggedRefundCount`; duyệt ca có lần hoàn gắn cờ cần ghi chú (`400 CASH_FLAGGED_REFUNDS_NOTE_REQUIRED`), audit `cash_session.approve` ghi mã các lần hoàn. Admin: `Toast` khi có sự kiện (nút "Xem ca") và tải lại ca, `Badge` ở dòng ca, khối cảnh báo và ghi chú xác nhận bắt buộc ở panel. Mockup `admin-shifts` sửa trong repo. Discord và thông báo đẩy chờ M7-15. Test: `refunds.int.test.ts` (báo đúng người, danh sách, báo cáo, duyệt cần ghi chú), `cash-sessions-page.test.tsx` (cảnh báo khi duyệt, toast realtime). |
 | 2026-12-04 | Bắt đầu M6 (bỏ qua M5 tới khi có tài khoản SePay). Xong M6-01: schema module `inventory` (migration `0025_inventory`): nguyên liệu, nhóm, đơn vị quy đổi, nhà cung cấp, kho mặc định theo chi nhánh, tồn và giá vốn bình quân, sổ kho có trigger chỉ ghi thêm, định lượng theo phiên bản, phiếu nhập/xuất huỷ/điều chỉnh/kiểm kê, bảng trừ kho theo đơn và hoàn kho theo lần hoàn. Số lượng `numeric(18,3)` theo đơn vị cơ sở, đơn giá vốn `numeric(18,4)` (16 mục "Dữ liệu chính"). Test `inventory/schema.int.test.ts`. |
+| 2026-12-04 | Xong M6-02: API nguyên liệu, nhóm nguyên liệu và đơn vị quy đổi (`/inventory/ingredients`, `/inventory/ingredient-groups`), quyền `inventory.view` và `inventory.manage_items` (cấp doanh nghiệp); mã nguyên liệu duy nhất, đơn vị xoá mềm, nguyên liệu chỉ ngừng dùng. Test `ingredients.int.test.ts`. |

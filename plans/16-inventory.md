@@ -98,6 +98,21 @@ Biết tồn kho nguyên liệu theo từng chi nhánh, tự trừ khi bán theo
 - **Hoàn kho khi hoàn tiền (INV-31, D-59):** POS luôn gửi `returnToStock = false` (thu ngân không chọn). Quản lý chọn "Hoàn kho" trên một lần hoàn ở chi tiết đơn Admin. Module `inventory` ghi bảng riêng `refund_stock_returns` (`refund_id` duy nhất, người quyết định, thời điểm) và biến động sổ kho loại `refund_return` với nguồn = phiếu hoàn: số lượng = định lượng có hiệu lực tại `occurred_at` của đơn × số lượng món trong lần hoàn (`refund_items`; hoàn cả đơn = mọi món còn lại lúc hoàn), giá = giá vốn đã ghi trên món lúc bán (INV-34). Idempotent theo id phiếu hoàn: bấm hai lần không cộng hai lần. Không sửa bảng `refunds` của module `payments`; Admin đọc trạng thái hoàn kho từ `inventory`. Ghi audit log `inventory.refund_return`. Quyền: `inventory.adjust` có sẵn (D-59, xác nhận ngày 2026-12-04), không thêm mã riêng; API `@RequirePermission('inventory.adjust')`, nút bọc `<Can permission="inventory.adjust">`.
 - Kiểm kê: mỗi dòng lưu số đếm và **tồn sổ sách tại lúc nhập số đếm của dòng đó**. Khi chốt, điều chỉnh = số đếm − tồn sổ sách lúc đếm; biến động ghi sau thời điểm đếm (kể cả đơn offline về muộn) cộng trừ bình thường lên tồn sau điều chỉnh. Nên kiểm kê ngoài giờ bán và sau khi mọi POS đã đồng bộ; màn hình kiểm kê cảnh báo nếu còn thiết bị chưa đồng bộ.
 
+## API nguyên liệu (M6-02)
+
+Module `inventory`, `IngredientsService`. Dữ liệu dùng chung mọi chi nhánh: đọc cần `inventory.view` ở một chi nhánh bất kỳ, sửa cần `inventory.manage_items` (cấp doanh nghiệp).
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /inventory/ingredient-groups` | `inventory.view` | Nhóm kèm số nguyên liệu đang dùng |
+| `POST /inventory/ingredient-groups`, `PATCH /:id`, `DELETE /:id` | `inventory.manage_items` | Xoá mềm; nhóm còn nguyên liệu: `409 INGREDIENT_GROUP_IN_USE` |
+| `GET /inventory/ingredients?search&groupId&includeInactive` | `inventory.view` | Kèm đơn vị mua và nhà cung cấp thường mua; tìm theo tên không dấu hoặc mã |
+| `GET /inventory/ingredients/:id` | `inventory.view` | |
+| `POST /inventory/ingredients` | `inventory.manage_items` | `{ code, name, groupId, baseUnit, minStock, note, units: [{ name, factor }] }`; mã viết hoa, trùng: `409 INGREDIENT_CODE_TAKEN` |
+| `PATCH /inventory/ingredients/:id` | `inventory.manage_items` | Sửa từng trường, `isActive` để ngừng dùng; `units` gửi lên là danh sách đầy đủ (đơn vị có `id` giữ nguyên, thiếu thì xoá mềm) |
+
+Nguyên liệu không xoá, chỉ ngừng dùng (sổ kho và định lượng cũ còn trỏ tới). Phiếu và định lượng mới chọn nguyên liệu đã ngừng: `409 INGREDIENT_INACTIVE`. Audit: `ingredient.create`, `update`, `ingredient_group.create`, `update`, `delete`.
+
 ## Mã chứng từ kho (D-61)
 
 Phiếu kho dùng mã theo chi nhánh như chứng từ tiền (D-58, 12 mục "Mã chứng từ"): `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số, đếm riêng theo chi nhánh và loại trong `document_counters` (module `branches`, `DocumentNumbersService.next` trong transaction tạo phiếu). Không dùng dạng ngày + số (`PN-2611-03`).

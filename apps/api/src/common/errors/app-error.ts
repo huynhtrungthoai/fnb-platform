@@ -81,6 +81,9 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   SYNC_CLOCK_SKEW: 409,
   INVOICE_NUMBER_INVALID: 400,
   INTERNAL_ERROR: 500,
+  INGREDIENT_CODE_TAKEN: 409,
+  INGREDIENT_GROUP_IN_USE: 409,
+  INGREDIENT_INACTIVE: 409,
 };
 
 /** Extra facts of an error. `params` reaches the client; `cause` only reaches the log. */

@@ -82,6 +82,9 @@ export const ERROR_CODES = [
   'SYNC_CLOCK_SKEW',
   'INVOICE_NUMBER_INVALID',
   'INTERNAL_ERROR',
+  'INGREDIENT_CODE_TAKEN',
+  'INGREDIENT_GROUP_IN_USE',
+  'INGREDIENT_INACTIVE',
 ] as const;
 
 /** Schema of a business error code. */
