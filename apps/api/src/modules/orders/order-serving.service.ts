@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, inArray, notInArray } from 'drizzle-orm';
+import { and, eq, inArray, notInArray } from 'drizzle-orm';
 
 import { reconcileOrderStatus } from '@fnb/pos-core';
 
@@ -8,7 +8,7 @@ import { DB } from '../../db/database.js';
 import { OrderKitchenRelay } from './order-kitchen-relay.js';
 import { OrdersRepository } from './orders.repository.js';
 import { OrdersService } from './orders.service.js';
-import { orderItems } from './schema.js';
+import { orderItems, orders } from './schema.js';
 
 import type { CommandContext } from '../../common/commands/command-context.js';
 import type { Database, Executor } from '../../db/database.js';
@@ -49,6 +49,15 @@ export class OrderServingService {
           notInArray(orderItems.status, ['voided', 'served', 'pending']),
         ),
       );
+  }
+
+  /** True while the order waits in the kitchen (`sent`), not handed out or voided. */
+  async isInKitchen(tx: Executor, orderId: string): Promise<boolean> {
+    const [row] = await tx
+      .select({ status: orders.status })
+      .from(orders)
+      .where(eq(orders.id, orderId));
+    return row?.status === 'sent';
   }
 
   /** KDS-24: the kitchen finished every tracked ticket of the order; kept in its history. */

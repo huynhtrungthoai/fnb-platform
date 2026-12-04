@@ -7,6 +7,7 @@ import { uuidv7 } from '@fnb/utils';
 import { afterCommit, flushAfterCommit } from '../../common/commands/command-context.js';
 import { AppError, notFound } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
+import { AuditService } from '../audit/audit.service.js';
 import { categories, products } from '../catalog/schema.js';
 import { OrderServingService } from '../orders/order-serving.service.js';
 import { RealtimeGateway } from '../realtime/realtime.gateway.js';
@@ -104,6 +105,7 @@ export class KitchenTicketsService {
     private readonly stations: KitchenStationsService,
     private readonly realtime: RealtimeGateway,
     private readonly serving: OrderServingService,
+    private readonly audit: AuditService,
   ) {}
 
   /** KDS-10: one ticket per station for the lines that just went to the kitchen. */
@@ -466,6 +468,69 @@ export class KitchenTicketsService {
         queuePrefix: ticket.queuePrefix,
       });
     });
+  }
+
+  /**
+   * KDS-25: a ticket finished by mistake goes back to the board; its lines are "preparing" again
+   * and the counter stops calling the number. Only while the order is still in the kitchen.
+   */
+  async undo(context: CommandContext, ticketId: string): Promise<KitchenTicket> {
+    const ticket = await this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(kitchenTickets)
+        .where(eq(kitchenTickets.id, ticketId))
+        .for('update');
+      if (row?.branchId !== context.branchId) {
+        throw notFound('kitchen_ticket', ticketId);
+      }
+      if (row.kind !== 'order' || row.status !== 'done') {
+        throw new AppError('TICKET_NOT_DONE', `Ticket ${ticketId} is not done`);
+      }
+      if (!(await this.serving.isInKitchen(tx, row.orderId))) {
+        throw new AppError('ORDER_NOT_IN_KITCHEN', `Order ${row.orderId} was handed out`);
+      }
+      const lines = await tx
+        .update(kitchenTicketItems)
+        .set({ status: 'preparing' })
+        .where(
+          and(eq(kitchenTicketItems.ticketId, ticketId), eq(kitchenTicketItems.status, 'done')),
+        )
+        .returning({ orderItemId: kitchenTicketItems.orderItemId });
+      await this.serving.setKitchenProgress(
+        tx,
+        lines.map((line) => line.orderItemId),
+        'preparing',
+      );
+      const [updated] = await tx
+        .update(kitchenTickets)
+        .set({ status: 'preparing', doneAt: null, doneBy: null, updatedAt: context.occurredAt })
+        .where(eq(kitchenTickets.id, ticketId))
+        .returning();
+      const saved = updated ?? row;
+      afterCommit(context, () => {
+        this.realtime.emitToBranch(saved.branchId, 'ticket.updated', {
+          ticketId,
+          stationId: saved.stationId,
+          orderId: saved.orderId,
+        });
+        this.realtime.emitToBranch(saved.branchId, 'order.updated', { orderId: saved.orderId });
+      });
+      return saved;
+    });
+    flushAfterCommit(context);
+    const [view] = await this.withItems([ticket]);
+    if (!view) {
+      throw notFound('kitchen_ticket', ticketId);
+    }
+    this.audit.describe({
+      entityType: 'kitchen_ticket',
+      entityId: ticketId,
+      before: { status: 'done' },
+      after: { status: view.status, orderId: view.orderId, queueNumber: view.queueNumber },
+      branchId: view.branchId,
+    });
+    return view;
   }
 
   /** The order was handed out: tickets still open (paper-only stations) close as done. */

@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -21,6 +22,7 @@ import {
   signInOnDevice,
 } from '../../test/pos-helpers.js';
 import { createTestApp } from '../../test/test-app.js';
+import { auditLogs } from '../audit/schema.js';
 import { RealtimeGateway } from '../realtime/realtime.gateway.js';
 
 import type { TestSession } from '../../test/auth-helpers.js';
@@ -240,5 +242,38 @@ describe('kitchen states and the counter (KDS-21, 24)', () => {
       .set(otherCook.headers(other))
       .expect(404);
     await act(ticket, `items/${uuidv7()}/status`, { status: 'done' }).expect(404);
+  });
+
+  it('puts a ticket finished by mistake back, until the order is handed out (KDS-25)', async () => {
+    const order = await newOrder();
+    await pay(order);
+    const [hotTicket, barTicket] = await tickets(`orderId=${order.id}`);
+    await act(hotTicket, 'undo').expect(409);
+    await act(hotTicket, 'done').expect(200);
+    await act(barTicket, 'done').expect(200);
+    const since = new Date(Date.now() - 15 * 60_000).toISOString();
+    expect(await tickets(`state=done&since=${since}`)).toHaveLength(2);
+    expect((await board()).orders[0]?.state).toBe('ready');
+
+    const undone = ticketBody.parse((await act(hotTicket, 'undo').expect(200)).body).data;
+    expect(undone).toMatchObject({
+      status: 'preparing',
+      doneAt: null,
+      items: [{ status: 'preparing' }],
+    });
+    expect((await board()).orders[0]).toMatchObject({ state: 'preparing', itemsDone: 1 });
+    const [audit] = await test.db
+      .select()
+      .from(auditLogs)
+      .where(eq(auditLogs.action, 'kitchen_ticket.undo'));
+    expect(audit).toMatchObject({ entityType: 'kitchen_ticket', entityId: hotTicket?.id });
+
+    await act(hotTicket, 'done').expect(200);
+    await test.http
+      .post(`/orders/${order.id}/hand-over`)
+      .set(cashier.headers(branchId))
+      .expect(200);
+    const refused = await act(hotTicket, 'undo').expect(409);
+    expect(refused.body).toMatchObject({ error: { code: 'ORDER_NOT_IN_KITCHEN' } });
   });
 });

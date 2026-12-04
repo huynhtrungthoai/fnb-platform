@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -8,7 +9,17 @@ import {
   useSetTicketItem,
 } from '@fnb/api-client';
 import { formatTime, localize, resolveLocale } from '@fnb/i18n';
-import { EmptyState, ErrorState, Skeleton, TicketCard, toast, usePermission } from '@fnb/ui-pos';
+import {
+  Button,
+  Can,
+  EmptyState,
+  ErrorState,
+  ItemTotals,
+  Skeleton,
+  TicketCard,
+  toast,
+  usePermission,
+} from '@fnb/ui-pos';
 
 import { chime } from '../../lib/chime';
 import { useApiErrorMessage } from '../../lib/error-message';
@@ -17,8 +28,10 @@ import { formatElapsed, useNow } from '../../lib/use-now';
 import { deviceStore } from '../device/device-store';
 import { snapshotStore } from '../sync/snapshot-store';
 import { ALL_STATIONS, KitchenScreen } from './kitchen-screen';
+import { SoldOutDialog } from './sold-out-dialog';
 import {
   bumpOf,
+  itemTotals,
   nextItemStatus,
   NEW_TICKET_MS,
   optionsText,
@@ -32,25 +45,22 @@ import type { KitchenTicket } from '@fnb/contract';
 import type { TicketCardProps } from '@fnb/ui-pos';
 import type { ReactNode } from 'react';
 
-export interface KitchenBoardPageProps {
-  /** The totals column (KDS-23, M4-16) and its buttons. */
-  aside?: (tickets: readonly KitchenTicket[]) => ReactNode;
-}
-
 /**
- * KDS board (KDS-20, 21, 22, 27; M4-15, mockup `kds-board`): open tickets of the stations that use
+ * KDS board (KDS-20 → 23, 26, 27; M4-15, M4-16, mockup `kds-board`): open tickets of the stations that use
  * the screen, oldest first, filtered by station; head colour by state and by the station's two
  * timers; tap a line to move it, the big button starts or finishes the ticket; a chime for each
  * new ticket. Live through the socket, reloading every 10 seconds while it is down.
  */
-export function KitchenBoardPage({ aside }: KitchenBoardPageProps = {}) {
+export function KitchenBoardPage() {
   const { t, i18n } = useTranslation(['kitchen', 'pos']);
   const locale = resolveLocale(i18n.language);
   const snapshot = useStore(snapshotStore);
   const device = useStore(deviceStore);
   const canUpdate = usePermission('kitchen.update');
   const apiErrorMessage = useApiErrorMessage();
+  const navigate = useNavigate();
   const [station, setStation] = useState(ALL_STATIONS);
+  const [isSoldOutOpen, setSoldOutOpen] = useState(false);
   const query = useKitchenTickets({ state: 'open' });
   const move = useMoveTicket();
   const setItem = useSetTicketItem();
@@ -194,10 +204,49 @@ export function KitchenBoardPage({ aside }: KitchenBoardPageProps = {}) {
       onStation={setStation}
       stationCounts={stationCounts}
       counts={counts}
-      {...(aside ? { aside: aside(shown) } : {})}
+      actions={
+        <Button
+          icon="history"
+          onClick={() => {
+            void navigate({ to: '/kitchen/history' });
+          }}
+        >
+          {t('board.history')}
+        </Button>
+      }
+      aside={
+        // KDS-23: what is left to make on the shown tickets; KDS-26: sold out from here.
+        <ItemTotals
+          title={t('totals.title')}
+          description={t('totals.description')}
+          emptyLabel={t('totals.empty')}
+          items={itemTotals(shown, locale)}
+          footer={
+            <Can permission="menu.availability">
+              <Button
+                icon="ban"
+                fullWidth
+                onClick={() => {
+                  setSoldOutOpen(true);
+                }}
+              >
+                {t('soldOut.action')}
+              </Button>
+            </Can>
+          }
+        />
+      }
     >
       {canUpdate ? null : <p className="text-text-muted pb-3">{t('board.readOnly')}</p>}
       {body}
+      {isSoldOutOpen ? (
+        <SoldOutDialog
+          stationIds={station === ALL_STATIONS ? stations.map((item) => item.id) : [station]}
+          onClose={() => {
+            setSoldOutOpen(false);
+          }}
+        />
+      ) : null}
     </KitchenScreen>
   );
 }

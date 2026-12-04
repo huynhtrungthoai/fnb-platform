@@ -140,6 +140,14 @@ KDS là route `/kitchen` của `apps/pos` (04, D-63), bộ `@fnb/ui-pos`, theme 
 | Âm báo (KDS-27) | `ticket.created` loại `order` của trạm đang hiện phát chuông (Web Audio, `lib/chime.ts`; trình duyệt chỉ cho phát sau lần chạm đầu) |
 | Mất kết nối | Socket hoặc mạng mất: nhãn "Mất kết nối" đỏ và dải cảnh báo "màn hình không nhận phiếu mới"; danh sách tự hỏi lại mỗi 10 giây; mất quá 10 giây thì phát chuông cảnh báo một lần (04 "Realtime"); kết nối lại thì tải lại toàn bộ |
 
+## Xem gộp, lịch sử, báo tạm hết (M4-16)
+
+| Phần | Cách làm |
+|---|---|
+| Xem gộp (KDS-23) | Cột phải của bảng phiếu `ItemTotals` "Tổng món cần làm": cộng số lượng còn làm (món chờ/đang làm, trừ phần đã huỷ) của các phiếu đang hiện, gộp theo tên kèm biến thể/tuỳ chọn, nhiều trước (`itemTotals`) |
+| Lịch sử (KDS-25) | Route `/kitchen/history` (nút "Phiếu đã xong"; mockup `kds-history`): `GET /kitchen/tickets?state=done&since=` trong 15 phút, 1 giờ hoặc 24 giờ, mới trước, lọc theo trạm; thẻ ghi giờ xong và "Xong · quá giờ" khi làm lâu hơn mốc quá giờ của trạm. "Hoàn tác" `POST /kitchen/tickets/:id/undo` (`kitchen.update`, audit `kitchen_ticket.undo`): phiếu `done` → `preparing`, món xong → đang làm (món của đơn về `preparing`), phát `ticket.updated` và `order.updated` để quầy bỏ số khỏi cột "Món xong". Phiếu chưa xong: `409 TICKET_NOT_DONE`; đơn đã giao: `409 ORDER_NOT_IN_KITCHEN` |
+| Báo tạm hết (KDS-26) | Nút "Báo tạm hết món" dưới cột tổng (cần `menu.availability`, nhóm Bếp có sẵn) mở hộp liệt kê món về các trạm đang xem (định tuyến của snapshot, trạng thái thật từ `useMenuSnapshot`), có ô tìm; mỗi món "Báo hết"/"Mở bán lại" gọi `POST /branches/:id/menu/sold-out` (tới ngày kinh doanh sau) hoặc `back-in-stock` có sẵn từ M2-07; POS nhận qua `catalog.changed` |
+
 ## Quy tắc nghiệp vụ
 
 - Một bàn chỉ có một phiên đang mở. Gộp bàn thì các bàn cùng trỏ về một đơn.

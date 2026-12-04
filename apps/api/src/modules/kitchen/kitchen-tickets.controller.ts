@@ -15,6 +15,7 @@ import {
   requireBranchId,
 } from '../../common/decorators/access.decorators.js';
 import { UuidParam, ZBody, ZQuery, ZResponse } from '../../common/zod/zod.decorators.js';
+import { Audited } from '../audit/audited.interceptor.js';
 import { KitchenPickupService } from './kitchen-pickup.service.js';
 import { KitchenTicketsService } from './kitchen-tickets.service.js';
 
@@ -58,6 +59,15 @@ export class KitchenTicketsController {
   @Post('tickets/:id/done')
   finish(@Auth() auth: AuthContext, @UuidParam() id: string): Promise<KitchenTicket> {
     return this.tickets.finish(onlineContext(auth, requireBranchId(auth)), id);
+  }
+
+  @RequirePermission('kitchen.update')
+  @Audited('kitchen_ticket.undo')
+  @ZResponse(kitchenTicketSchema, { summary: 'Put a ticket finished by mistake back (KDS-25)' })
+  @HttpCode(200)
+  @Post('tickets/:id/undo')
+  undo(@Auth() auth: AuthContext, @UuidParam() id: string): Promise<KitchenTicket> {
+    return this.tickets.undo(onlineContext(auth, requireBranchId(auth)), id);
   }
 
   @RequirePermission('kitchen.update')

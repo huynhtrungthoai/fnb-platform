@@ -20,7 +20,7 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 0 | M1 | Nền tảng: auth, phân quyền, chi nhánh, realtime, hàng đợi | Xong | 26/26 |
 | GĐ 1 | M2 | Thực đơn | Xong | 15/16 (1 hoãn) |
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 38/42 |
-| GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Đang làm | 7/9 (6 hoãn) |
+| GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Đang làm | 8/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Chưa bắt đầu | 0/17 |
 | GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/14 |
@@ -219,7 +219,7 @@ Bếp dùng cả phiếu in và màn hình, mỗi trạm chọn một hoặc c�
 - [-] **M4-13** POS: Chi tiết bàn, chuyển/gộp/tách, tách thanh toán
 - [x] **M4-14** Mẫu phiếu chế biến và phiếu huỷ ở K57/K80, máy in theo trạm và máy dự phòng — KDS-11, 14; PRINT-13, 25 — *`buildKitchenTicketDocument` (snapshot `kitchen-*`, `void-*`); POS thu tiền chia phiếu bằng snapshot, gửi cách chia kèm thanh toán, in qua hàng đợi (trạm màn hình chỉ in ra máy dự phòng khi offline), phiếu huỷ khi hoàn món, in lại phiếu bếp; máy in có trạm chính/dự phòng, tự chuyển sang máy dự phòng khi hỏng, cảnh báo phiếu bếp lỗi. **Chỉ còn thiếu phần cứng**: in LAN/Bluetooth thật chờ spike M3-00 (`TODO(M3-00)`), hiện in qua máy in xem trước; thiết kế ở 13 mục "In phiếu chế biến", 18*
 - [x] **M4-15** KDS: bảng phiếu, cảnh báo quá giờ, âm báo — KDS-20, 22, 27 — *route `/kitchen` của `apps/pos`, theme `kds`, thiết bị `kds` mở thẳng vào bảng; tab trạm có màn hình, `TicketCard` tô theo trạng thái và hai mốc phút của trạm, chạm món đổi trạng thái, nút bắt đầu/xong; chuông khi có phiếu mới và khi mất kết nối quá 10 giây; socket + hỏi lại mỗi 10 giây; thiết kế ở 13 mục "Màn hình bếp"*
-- [ ] **M4-16** KDS: xem gộp, lịch sử, báo tạm hết — KDS-23, 25, 26
+- [x] **M4-16** KDS: xem gộp, lịch sử, báo tạm hết — KDS-23, 25, 26 — *cột `ItemTotals` gộp món còn làm; `/kitchen/history` với `POST /kitchen/tickets/:id/undo` (audit, quầy bỏ số); hộp "Báo tạm hết món" dùng sold-out của M2-07; thiết kế ở 13 mục "Xem gộp, lịch sử, báo tạm hết"*
 - [ ] **M4-17** Test tích hợp: định tuyến, gửi bếp sau thanh toán; thử POS và KDS cùng lúc
 
 ### M5. Thanh toán QR (đặc tả: [15](15-payments.md))
@@ -476,3 +476,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-04 | Xong M4-14 (phần không cần máy in thật): mẫu phiếu chế biến và phiếu huỷ trong `pos-core` có snapshot K57/K80; POS thu tiền chia đơn theo trạm bằng snapshot, gửi cách chia kèm `payment.create`, in phiếu qua hàng đợi kể cả offline (trạm chỉ dùng màn hình in ra máy dự phòng khi offline), in phiếu huỷ khi hoàn món, "In lại phiếu bếp" ở chi tiết đơn; máy in của thiết bị gán trạm chính/dự phòng, phiếu bếp lỗi hẳn tự chuyển sang máy dự phòng, dải cảnh báo khi phiếu bếp lỗi. In LAN/Bluetooth thật vẫn chờ M3-00. Khác mockup ghi ở `ui-mockup/README.md`. |
 | 2026-12-04 | Xong M4-09: bếp đổi trạng thái phiếu và từng món (`kitchen.update`), món của đơn đi theo; mọi phiếu ở trạm có màn hình xong thì phát `order.ready` kèm số thứ tự; bảng quầy `GET /kitchen/pickup` và giao đơn `POST /orders/:id/hand-over` (đơn trả đủ thành `completed`, phiếu còn mở đóng lại); POS có màn "Gọi số" `/pickup` với âm báo, gọi gấp/ra món sau, mở socket khi phiên online và hỏi lại mỗi 10 giây khi mất socket. Test `kitchen-serving.int.test.ts`, `pickup-page.test.tsx`. |
 | 2026-12-04 | Xong M4-15: màn hình bếp `/kitchen` trong `apps/pos` với theme `kds` (thiết bị loại `kds` mở thẳng vào đây): tab các trạm dùng màn hình, phiếu tô màu theo trạng thái và mốc quá giờ của trạm, chạm món để đổi trạng thái, nút bắt đầu/xong báo quầy; chuông khi có phiếu mới, cảnh báo và chuông khi mất kết nối, tự hỏi lại mỗi 10 giây. `ui-pos` có `KdsShell`, `TicketCard`, `ItemTotals`. Test `kitchen-board-page.test.tsx`, `kds-components.test.tsx`. |
+| 2026-12-04 | Xong M4-16: cột "Tổng món cần làm" trên màn hình bếp; màn "Phiếu đã xong" `/kitchen/history` (15 phút/1 giờ/24 giờ) với hoàn tác `POST /kitchen/tickets/:id/undo` (ghi audit, quầy bỏ số khỏi cột món xong); bếp báo tạm hết/mở bán lại món của trạm mình bằng API sold-out có sẵn. Test `kitchen-history-page.test.tsx`, ca hoàn tác trong `kitchen-serving.int.test.ts`. |

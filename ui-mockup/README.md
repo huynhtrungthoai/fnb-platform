@@ -91,6 +91,8 @@ Theo quyết định ngày 2026-12-02 (D-56), các khác biệt dưới đây ch
 | `admin-print-templates` | Phiếu chế biến, phiếu huỷ ghi "Bố cục cố định, in tiếng Việt, không in giá" thay cho "Có ở M4" (M4-14) |
 | `pos-orders` | Màn "Gọi số" là route `/pickup` mở từ menu thiết bị; mỗi dòng "Đang ở bếp" có thêm menu "Gọi gấp", "Ra món sau", "Bỏ đánh dấu", "Đã giao cho khách" (KDS-12); thanh tiến độ chia đoạn theo món; đơn chỉ có trạm in giấy ghi "Bếp in phiếu giấy" thay cho tiến độ; dòng cảnh báo khi mất kết nối socket (M4-09) |
 | `kds-board` | Lưới phiếu co theo bề rộng (1 → 5 cột); trạm chỉ in giấy không có tab; thêm cờ "Sắp quá giờ" (mốc `warn_minutes`); thiếu `kitchen.update` thì không có nút và có dòng "Chỉ xem"; mất kết nối có nhãn đỏ và dải cảnh báo; nút cuối thanh trên là menu thiết bị (khoá máy, ngôn ngữ, sáng/tối) (M4-15) |
+| `kds-board` (M4-16) | Hoàn tác nằm ở màn "Phiếu đã xong", không có toast "Hoàn tác" ngay trên bảng; cột "Tổng món cần làm" gộp theo tên kèm tuỳ chọn; "Báo tạm hết món" mở hộp danh sách món của các trạm đang xem, có ô tìm |
+| `kds-history` | Khoảng giờ là 15 phút, 1 giờ, 24 giờ (thay "Cả ngày"); thẻ ghi giờ xong ở góc đầu phiếu và cờ "Xong · quá giờ"; thiếu `kitchen.update` thì không có nút "Hoàn tác" |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)
 

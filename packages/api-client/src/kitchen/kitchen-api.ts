@@ -37,6 +37,8 @@ export interface KitchenApi {
   /** KDS-21: start or finish a whole ticket, or move one line. */
   startTicket(id: string): Promise<KitchenTicket>;
   finishTicket(id: string): Promise<KitchenTicket>;
+  /** KDS-25: put a ticket finished by mistake back. */
+  undoTicket(id: string): Promise<KitchenTicket>;
   setTicketItem(id: string, itemId: string, input: SetTicketItemStatus): Promise<KitchenTicket>;
   /** KDS-24: the counter's board. */
   pickup(signal?: AbortSignal): Promise<PickupBoard>;
@@ -70,6 +72,7 @@ export function createKitchenApi(http: HttpClient): KitchenApi {
       ),
     startTicket: (id) => http.post(`${ticket(id)}/start`, kitchenTicketSchema),
     finishTicket: (id) => http.post(`${ticket(id)}/done`, kitchenTicketSchema),
+    undoTicket: (id) => http.post(`${ticket(id)}/undo`, kitchenTicketSchema),
     setTicketItem: (id, itemId, input) =>
       http.post(`${ticket(id)}/items/${encodeURIComponent(itemId)}/status`, kitchenTicketSchema, {
         body: input,

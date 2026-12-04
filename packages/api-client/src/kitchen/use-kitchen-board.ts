@@ -64,6 +64,16 @@ export function useMoveTicket() {
   });
 }
 
+/** Puts a ticket finished by mistake back on the board (KDS-25). */
+export function useUndoTicket() {
+  const { kitchen } = useApi();
+  const invalidate = useInvalidateKitchen();
+  return useMutation({
+    mutationFn: (id: string) => kitchen.undoTicket(id),
+    onSuccess: invalidate,
+  });
+}
+
 /** Moves one line of a ticket (KDS-21). */
 export function useSetTicketItem() {
   const { kitchen } = useApi();
