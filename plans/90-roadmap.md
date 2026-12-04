@@ -22,7 +22,7 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 40/44 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Xong | 9/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
-| GĐ 1 | M6 | Kho cơ bản | Đang làm | 3/17 |
+| GĐ 1 | M6 | Kho cơ bản | Đang làm | 4/17 |
 | GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/15 |
 | GĐ 1.5 | M8 | POS Android | Chưa bắt đầu | 0/10 |
 | GĐ 2 | M9 | Nhân sự, chấm công, lương | Chưa bắt đầu | 0/9 |
@@ -246,7 +246,7 @@ Kết quả: bán một món thì nguyên liệu tự giảm đúng định lư�
 - [x] **M6-01** Schema `inventory` — *migration `0025_inventory`, sổ kho chỉ ghi thêm; bảng và độ chính xác ở 16 mục "Dữ liệu chính"*
 - [x] **M6-02** Nguyên liệu, đơn vị, quy đổi — INV-01, 02 — *API ở 16 mục "API nguyên liệu"*
 - [x] **M6-03** Nhà cung cấp, kho theo chi nhánh — INV-03, 04 — *API ở 16 mục "API nhà cung cấp và kho"*
-- [ ] **M6-04** Lõi sổ kho: ghi biến động + cập nhật tồn + giá vốn bình quân trong một transaction; quy tắc khi tồn âm và khi đảo phiếu (16)
+- [x] **M6-04** Lõi sổ kho: ghi biến động + cập nhật tồn + giá vốn bình quân trong một transaction; quy tắc khi tồn âm và khi đảo phiếu (16) — *16 mục "Lõi sổ kho và màn tồn kho"; API đọc tồn, giá trị tồn, thẻ kho cho M6-15*
 - [ ] **M6-05** Định lượng món, biến thể, tuỳ chọn; giá vốn món — INV-10 → 14
 - [ ] **M6-06** Phiếu nhập, thanh toán phiếu nhập — INV-20, 21, 22 — *mã `PN-<chi nhánh>-<số>` theo D-61*
 - [ ] **M6-07** Phiếu xuất huỷ, điều chỉnh, đảo phiếu — INV-23, 24, 25 — *mã `XH`, `DC` theo D-61*
@@ -494,3 +494,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-04 | Bắt đầu M6 (bỏ qua M5 tới khi có tài khoản SePay). Xong M6-01: schema module `inventory` (migration `0025_inventory`): nguyên liệu, nhóm, đơn vị quy đổi, nhà cung cấp, kho mặc định theo chi nhánh, tồn và giá vốn bình quân, sổ kho có trigger chỉ ghi thêm, định lượng theo phiên bản, phiếu nhập/xuất huỷ/điều chỉnh/kiểm kê, bảng trừ kho theo đơn và hoàn kho theo lần hoàn. Số lượng `numeric(18,3)` theo đơn vị cơ sở, đơn giá vốn `numeric(18,4)` (16 mục "Dữ liệu chính"). Test `inventory/schema.int.test.ts`. |
 | 2026-12-04 | Xong M6-02: API nguyên liệu, nhóm nguyên liệu và đơn vị quy đổi (`/inventory/ingredients`, `/inventory/ingredient-groups`), quyền `inventory.view` và `inventory.manage_items` (cấp doanh nghiệp); mã nguyên liệu duy nhất, đơn vị xoá mềm, nguyên liệu chỉ ngừng dùng. Test `ingredients.int.test.ts`. |
 | 2026-12-04 | Xong M6-03: API nhà cung cấp (`/inventory/suppliers`, nguyên liệu thường mua, giá gần nhất theo phiếu nhập hoàn tất), quyền `supplier.manage` (cấp doanh nghiệp); kho mặc định mỗi chi nhánh tự tạo lần đầu (`GET /inventory/warehouses`). Test `suppliers.int.test.ts`. |
+| 2026-12-04 | Xong M6-04: `StockLedgerService` ghi dòng sổ kho, tồn và giá vốn bình quân trong transaction của phiếu, khoá tồn theo thứ tự nguyên liệu; tồn âm được phép và đánh dấu; đảo chứng từ bằng dòng `reversal` đúng đơn giá đã ghi, phiếu nhập bị đảo tính lại giá bình quân từ phần còn lại. API đọc `GET /inventory/stock` (tồn theo các chi nhánh được xem), `GET /inventory/stock/value` (quyền mới `inventory.view_cost`), `GET /inventory/stock-card`. Test `stock-ledger.test.ts`, `stock-ledger.int.test.ts` (bình quân, tồn âm, đảo, chạy song song, thẻ kho, ẩn giá vốn). |

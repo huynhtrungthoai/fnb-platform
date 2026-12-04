@@ -188,10 +188,10 @@ describe('default groups', () => {
       defaultPermissionsOf(role).filter(
         (code) => code.startsWith('inventory.') || code.startsWith('supplier.'),
       );
-    expect(inventory('manager')).toEqual(['inventory.view']);
+    expect(inventory('manager')).toEqual(['inventory.view', 'inventory.view_cost']);
     expect(inventory('kitchen')).toEqual(['inventory.view']);
     expect(inventory('stock_keeper')).toEqual(['inventory.view']);
-    expect(inventory('accountant')).toEqual(['inventory.view']);
+    expect(inventory('accountant')).toEqual(['inventory.view', 'inventory.view_cost']);
     expect(inventory('cashier')).toEqual([]);
     expect(inventory('staff')).toEqual([]);
   });

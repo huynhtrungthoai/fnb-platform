@@ -125,6 +125,28 @@ Nguyên liệu không xoá, chỉ ngừng dùng (sổ kho và định lượng c
 
 Tên nhà cung cấp là tên riêng nên lưu một chuỗi, không tách vi/en. Audit: `supplier.create`, `update`.
 
+## Lõi sổ kho và màn tồn kho (M6-04)
+
+`StockLedgerService` là nơi duy nhất ghi `stock_movements` và `stock_levels`. Mỗi phiếu gọi `post(tx, posting)` trong transaction của chính phiếu: với từng dòng, khoá dòng tồn (`SELECT … FOR UPDATE`, theo thứ tự id nguyên liệu để hai phiếu cùng lúc không deadlock), tính bằng `applyStockChange`, thêm một dòng sổ và cập nhật tồn cùng giá bình quân. Phiếu lỗi thì cả sổ lẫn tồn quay lại. Ngày kinh doanh của dòng sổ do người gọi đọc trước khi mở transaction (`businessDate()`).
+
+| Biến động | Đơn giá ghi sổ | Giá bình quân sau |
+|---|---|---|
+| Vào có đơn giá (nhập, hoàn kho, đảo phiếu xuất) khi tồn ≤ 0 | Đơn giá của dòng | = đơn giá của dòng (không lấy bình quân với số âm) |
+| Vào có đơn giá khi tồn > 0 | Đơn giá của dòng | Bình quân gia quyền theo giá trị |
+| Ra theo giá bình quân (bán, xuất huỷ, điều chỉnh, kiểm kê) | Giá bình quân hiện tại | Không đổi |
+| Vào theo giá bình quân (điều chỉnh tăng) | Giá bình quân hiện tại | Không đổi |
+| Ra có đơn giá (đảo phiếu nhập) | Đơn giá của phiếu nhập | Tính lại từ giá trị còn lại nếu tồn sau > 0 và giá trị ≥ 0; ngược lại giữ nguyên |
+
+- Tồn âm được phép (INV-33): dòng sổ làm tồn xuống dưới 0 có `is_negative = true`; màn tồn kho hiện trạng thái `negative`.
+- Đảo phiếu (`reverse`): mỗi dòng sổ chưa đảo của chứng từ sinh một dòng `reversal` ngược dấu, đúng đơn giá đã ghi, `reverses_movement_id` trỏ về dòng gốc (chỉ mục duy nhất: mỗi dòng đảo một lần), giữ mã chứng từ gốc.
+- Số lượng tính bằng phần nghìn (số nguyên) khi cộng trừ để không lệch số thập phân.
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /inventory/stock?groupId&alertsOnly&branchId` | `inventory.view` (chi nhánh bất kỳ) | Mỗi nguyên liệu kèm tồn ở từng chi nhánh người gọi có `inventory.view` (D-40), hoặc chỉ `branchId`; trạng thái `ok`/`low`/`out`/`negative` so với `min_stock` (INV-44); `avgCost`, `value` là `null` ở chi nhánh không có `inventory.view_cost` |
+| `GET /inventory/stock/value` | `inventory.view_cost` | Giá trị tồn của chi nhánh (phần tồn dương × giá bình quân), số nguyên liệu tồn thấp/hết, tồn âm |
+| `GET /inventory/stock-card?ingredientId&from&to&groupSales` | `inventory.view` | INV-43 theo ngày kinh doanh: tồn đầu kỳ, các dòng theo thời điểm phát sinh (đơn offline về muộn nằm đúng ngày bán) kèm số dư chạy, tổng nhập/xuất, tồn cuối kỳ, tồn và giá bình quân hiện tại; `groupSales=true` gộp các dòng bán cùng ngày |
+
 ## Mã chứng từ kho (D-61)
 
 Phiếu kho dùng mã theo chi nhánh như chứng từ tiền (D-58, 12 mục "Mã chứng từ"): `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số, đếm riêng theo chi nhánh và loại trong `document_counters` (module `branches`, `DocumentNumbersService.next` trong transaction tạo phiếu). Không dùng dạng ngày + số (`PN-2611-03`).
