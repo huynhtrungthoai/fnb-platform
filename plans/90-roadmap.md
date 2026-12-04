@@ -370,6 +370,7 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | Mở tài khoản SePay và tài khoản ngân hàng nhận tiền (D-44) | M5-01 |
 | Thử thủ công trên máy POS thật: tắt mạng giữa ca, bán, thu tiền, đóng ca rồi bật mạng và xem đồng bộ; in thử bill, tạm tính, báo cáo ca trên máy in thật ở khổ K57 và K80 (cần máy in của spike M3-00) | M3-30 |
 | Hoàn kho trên Admin (D-59) cần quyền nào: dùng `inventory.adjust` (đề xuất) hay thêm mã riêng như `inventory.return_refund`? | M6-09 |
+| Đơn của máy A đã được máy B hoàn (M3-42): chi tiết đơn trên máy A đọc dữ liệu cục bộ nên không thấy lần hoàn của máy B và vẫn cho hoàn tiếp; lệnh hoàn một phần vượt số còn lại chỉ bị server gắn cờ `REFUND_EXCEEDS_PAID` rồi vẫn ghi. Có cần máy A đọc lại đơn từ server trước khi hoàn khi có mạng, và chặn hẳn lệnh vượt số còn lại không? | M3-42 / M7 |
 
 ## Nhật ký
 
