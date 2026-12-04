@@ -176,6 +176,13 @@
       "when": 1796379808868,
       "tag": "0024_refund-flags",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796391678034,
+      "tag": "0025_inventory",
+      "breakpoints": true
     }
   ]
 }

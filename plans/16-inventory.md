@@ -113,7 +113,26 @@ Phiếu nháp bị xoá vẫn giữ số đã cấp (số không dùng lại). �
 
 ## Dữ liệu chính
 
-`ingredients`, `ingredient_units`, `suppliers`, `warehouses`, `recipes` (có `effective_from`), `recipe_items`, `stock_movements` (sổ kho), `stock_levels`, `refund_stock_returns` (D-59), `goods_receipts`, `goods_receipt_items`, `stock_issues`, `stock_counts`, `stock_count_items`.
+Module `inventory` (`apps/api/src/modules/inventory/schema.ts`, migration `0025_inventory`, M6-01):
+
+| Bảng | Nội dung |
+|---|---|
+| `ingredient_groups` | Nhóm nguyên liệu dùng chung (tên hai ngôn ngữ), để lọc và kiểm kê theo nhóm |
+| `ingredients` | `code` duy nhất (`NL-001`), `name` và `base_unit` hai ngôn ngữ, `group_id`, `min_stock`, `is_active`; dùng chung mọi chi nhánh |
+| `ingredient_units` | Đơn vị mua của từng nguyên liệu: `name` hai ngôn ngữ, `factor` = số đơn vị cơ sở trong một đơn vị; xoá mềm để phiếu cũ vẫn đọc được |
+| `suppliers`, `supplier_ingredients` | Nhà cung cấp (tên riêng, một chuỗi) và nguyên liệu thường mua |
+| `warehouses` | Kho theo chi nhánh; GĐ 1 mỗi chi nhánh một kho mặc định (`is_default`, duy nhất theo chi nhánh), tự tạo khi dùng lần đầu |
+| `stock_levels` | Tồn và giá vốn bình quân theo (kho, nguyên liệu); chỉ đổi cùng transaction với một dòng sổ kho |
+| `stock_movements` | Sổ kho, **trigger chỉ ghi thêm**: `kind` (`receipt`, `sale`, `issue`, `adjustment`, `refund_return`, `reversal`), `quantity` có dấu, `unit_cost`, `value` (đồng, có dấu), `balance_after`, `avg_cost_after`, `is_negative` (INV-33), nguồn `source_type` + `source_id` (+ `source_line_id`, `source_code`), `reverses_movement_id` (mỗi dòng đảo tối đa một lần), `business_date`, `occurred_at` |
+| `recipes`, `recipe_items` | Định lượng theo phiên bản: `target_type` (`product`, `variant`, `modifier`) + `target_id`, `version`, `effective_from`; dòng có `quantity` (đơn vị cơ sở) và `waste_percent` (INV-12) |
+| `goods_receipts`, `goods_receipt_items` | Phiếu nhập `PN`: trạng thái `draft`/`completed`/`reversed`, cờ trả tiền `unpaid`/`paid` kèm quỹ và phiếu chi; dòng giữ đơn vị mua, hệ số quy đổi, số lượng mua, số lượng cơ sở, đơn giá, chiết khấu, thành tiền |
+| `stock_issues`, `stock_issue_items` | Phiếu xuất huỷ `XH` (`kind = issue`, lý do `damaged`/`expired`/`broken`/`other`) và phiếu điều chỉnh `DC` (`kind = adjustment`, có `stock_count_id` khi sinh từ kiểm kê); ghi sổ ngay khi tạo, trạng thái `completed`/`reversed` |
+| `stock_counts`, `stock_count_items` | Phiếu kiểm kê `KK`: phạm vi `group_ids` (null = tất cả), mỗi dòng giữ `book_quantity` lúc nhập số đếm và `counted_quantity` |
+| `sale_deductions` | Một dòng mỗi đơn đã trừ kho (khoá idempotent của INV-30), tổng giá vốn `total_cost`, các dòng đơn chưa có định lượng (INV-14) |
+| `sale_consumptions` | Nguyên liệu từng dòng đơn đã dùng, giá vốn lúc bán (INV-34) |
+| `refund_stock_returns` | Lần hoàn đã hoàn kho (D-59), khoá theo `refund_id` |
+
+Đơn vị và độ chính xác: số lượng luôn tính theo đơn vị cơ sở, `numeric(18,3)` (đọc ghi trong code là số, contract kiểm tra tối đa ba chữ số thập phân, `quantitySchema`); đơn giá vốn `numeric(18,4)`; giá trị một dòng sổ = số lượng × đơn giá làm tròn về đồng. Tiền trên phiếu nhập (đơn giá theo đơn vị mua, chiết khấu, thành tiền) là số nguyên VND.
 
 ## Mã quyền
 
