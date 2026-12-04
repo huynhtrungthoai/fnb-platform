@@ -2,7 +2,8 @@ import { formatProvisionalCode, isDocumentCode } from '@fnb/contract';
 
 import { db } from '../../lib/db';
 import { setRefundCode } from '../payment/order-history';
-import { setMovementCode, setShiftCode } from '../shift/shift-store';
+import { loadShift, setMovementCode, setShiftCode } from '../shift/shift-store';
+import { rememberCodes } from './received-codes';
 
 import type { PosDatabase } from '../../lib/db';
 import type { DocumentKind, SyncCommand, SyncCommandResult } from '@fnb/contract';
@@ -30,7 +31,8 @@ const idOf = (command: SyncCommand): string =>
 /**
  * Puts the codes the server gave in a push on what the device stored (M3-41): the session for
  * `cash_session.open`, the pay-in or pay-out for `cash_session.movement`, the refund kept on
- * its order for `order.refund`.
+ * its order for `order.refund`. The codes are also remembered by document id, in the same
+ * transaction: a document the device stores after this push ran takes its code from there.
  */
 export async function applyDocumentCodes(
   commands: readonly SyncCommand[],
@@ -38,24 +40,40 @@ export async function applyDocumentCodes(
   database: PosDatabase = db,
 ): Promise<void> {
   const byId = new Map(commands.map((command) => [command.id, command]));
-  for (const result of results) {
+  const answered = results.flatMap((result) => {
     const command = byId.get(result.id);
     const code = result.documentCode ?? null;
-    if (!command || code === null) {
-      continue;
+    return command && code !== null ? [{ command, code }] : [];
+  });
+  if (answered.length === 0) {
+    return;
+  }
+  await database.transaction('rw', database.kv, database.orders, async () => {
+    await rememberCodes(
+      answered.map(({ command, code }) => ({ id: idOf(command), code })),
+      database,
+    );
+    for (const { command, code } of answered) {
+      await applyCode(command, code, database);
     }
-    switch (command.type) {
-      case 'cash_session.open':
-        await setShiftCode(idOf(command), code, database);
-        break;
-      case 'cash_session.movement':
-        await setMovementCode(idOf(command), code, database);
-        break;
-      case 'order.refund':
-        await setRefundCode(command.aggregateId ?? '', idOf(command), code, database);
-        break;
-      default:
-        break;
-    }
+  });
+  if (answered.some(({ command }) => command.type.startsWith('cash_session.'))) {
+    await loadShift(database);
+  }
+}
+
+async function applyCode(command: SyncCommand, code: string, database: PosDatabase) {
+  switch (command.type) {
+    case 'cash_session.open':
+      await setShiftCode(idOf(command), code, database);
+      break;
+    case 'cash_session.movement':
+      await setMovementCode(idOf(command), code, database);
+      break;
+    case 'order.refund':
+      await setRefundCode(command.aggregateId ?? '', idOf(command), code, database);
+      break;
+    default:
+      break;
   }
 }

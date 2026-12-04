@@ -50,17 +50,30 @@ const KEY = 'cash-shift';
 /** The open (or last closed) session of the device; null before the first one. */
 export const shiftStore = createStore<LocalShift | null>(null);
 
+/** The session kept on the device, without touching `shiftStore`. */
+export async function readShift(database: PosDatabase = db): Promise<LocalShift | null> {
+  const parsed = localShiftSchema.safeParse((await database.kv.get(KEY))?.value);
+  return parsed.success ? parsed.data : null;
+}
+
 /** Reads the session kept on the device. */
 export async function loadShift(database: PosDatabase = db): Promise<LocalShift | null> {
-  const parsed = localShiftSchema.safeParse((await database.kv.get(KEY))?.value);
-  const shift = parsed.success ? parsed.data : null;
+  const shift = await readShift(database);
   shiftStore.set(shift);
   return shift;
 }
 
+/**
+ * Writes the session without touching `shiftStore`: for use inside a Dexie transaction, where a
+ * store listener would run its own queries in the transaction (M3-41).
+ */
+export async function writeShift(shift: LocalShift, database: PosDatabase = db): Promise<void> {
+  await database.kv.put({ key: KEY, value: shift });
+}
+
 /** Keeps the session on the device. */
 export async function saveShift(shift: LocalShift, database: PosDatabase = db): Promise<void> {
-  await database.kv.put({ key: KEY, value: shift });
+  await writeShift(shift, database);
   shiftStore.set(shift);
 }
 
@@ -108,29 +121,32 @@ export function openShift(shift: LocalShift | null): LocalShift | null {
   return shift?.status === 'open' ? shift : null;
 }
 
-/** Gives the session its code once the server answers it (M3-41). */
+/**
+ * Gives the session its code once the server answers it (M3-41). Writes only: the caller runs it
+ * in a transaction and reloads `shiftStore` after (`loadShift`).
+ */
 export async function setShiftCode(
   id: string,
   code: string,
   database: PosDatabase = db,
 ): Promise<void> {
-  const shift = await loadShift(database);
+  const shift = await readShift(database);
   if (shift?.id === id && shift.code !== code) {
-    await saveShift({ ...shift, code }, database);
+    await writeShift({ ...shift, code }, database);
   }
 }
 
-/** Gives a pay-in or pay-out its code once the server answers it (M3-41). */
+/** Gives a pay-in or pay-out its code once the server answers it (M3-41). Writes only. */
 export async function setMovementCode(
   movementId: string,
   code: string,
   database: PosDatabase = db,
 ): Promise<void> {
-  const shift = await loadShift(database);
+  const shift = await readShift(database);
   if (!shift?.movements.some((movement) => movement.id === movementId)) {
     return;
   }
-  await saveShift(
+  await writeShift(
     {
       ...shift,
       movements: shift.movements.map((movement) =>

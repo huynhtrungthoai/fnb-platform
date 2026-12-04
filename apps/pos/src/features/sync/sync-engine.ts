@@ -43,7 +43,8 @@ export interface CommandVersions {
   calcVersion?: number | null;
   /**
    * Do not push at once: the caller first stores what the command made (with its provisional
-   * code) and pushes after, so the code the server answers always finds it (M3-41).
+   * code) and pushes after. A push already running may still answer the code first; the caller
+   * then takes it from `receivedCode` when it stores the document (M3-41).
    */
   deferPush?: boolean;
 }

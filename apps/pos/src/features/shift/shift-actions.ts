@@ -3,9 +3,10 @@ import { uuidv7 } from '@fnb/utils';
 import { db } from '../../lib/db';
 import { listLocalOrders } from '../payment/order-history';
 import { provisionalCode } from '../sync/document-codes';
+import { receivedCode } from '../sync/received-codes';
 import { snapshotStore } from '../sync/snapshot-store';
 import { syncEngine } from '../sync/sync-engine';
-import { saveShift } from './shift-store';
+import { readShift, saveShift, shiftStore, writeShift } from './shift-store';
 
 import type { PosDatabase } from '../../lib/db';
 import type { LocalOrder } from '../payment/order-history';
@@ -51,20 +52,26 @@ export async function openShiftOnDevice(
     { id, openingFloat, actorUserId: session.userId, approval: null },
     { deferPush: true },
   );
-  const shift: LocalShift = {
-    id,
-    code: provisionalCode('cash_session', deviceCodeOf(context), entry.seq),
-    status: 'open',
-    openedAt: now.toISOString(),
-    openedBy: session.userId,
-    openedByName: session.fullName,
-    openingFloat,
-    movements: [],
-    closedAt: null,
-    countedAmount: null,
-    note: null,
-  };
-  await saveShift(shift, database);
+  const provisional = provisionalCode('cash_session', deviceCodeOf(context), entry.seq);
+  // In one transaction with the code a running push may already have answered (M3-41).
+  const shift = await database.transaction('rw', database.kv, async () => {
+    const opened: LocalShift = {
+      id,
+      code: (await receivedCode(id, database)) ?? provisional,
+      status: 'open',
+      openedAt: now.toISOString(),
+      openedBy: session.userId,
+      openedByName: session.fullName,
+      openingFloat,
+      movements: [],
+      closedAt: null,
+      countedAmount: null,
+      note: null,
+    };
+    await writeShift(opened, database);
+    return opened;
+  });
+  shiftStore.set(shift);
   void engine.push();
   return shift;
 }
@@ -97,20 +104,29 @@ export async function recordMovement(
     },
     { deferPush: true },
   );
-  const next: LocalShift = {
-    ...shift,
-    movements: [
-      ...shift.movements,
-      {
-        id,
-        ...movement,
-        at: now.toISOString(),
-        byName: session.fullName,
-        code: provisionalCode(movement.kind, deviceCodeOf(context), entry.seq),
-      },
-    ],
-  };
-  await saveShift(next, database);
+  const provisional = provisionalCode(movement.kind, deviceCodeOf(context), entry.seq);
+  // Read, add and save in one transaction with the codes a running push may already have
+  // answered: neither the voucher's code nor the session's is lost (M3-41).
+  const next = await database.transaction('rw', database.kv, async () => {
+    const stored = await readShift(database);
+    const base = stored?.id === shift.id ? stored : shift;
+    const updated: LocalShift = {
+      ...base,
+      movements: [
+        ...base.movements,
+        {
+          id,
+          ...movement,
+          at: now.toISOString(),
+          byName: session.fullName,
+          code: (await receivedCode(id, database)) ?? provisional,
+        },
+      ],
+    };
+    await writeShift(updated, database);
+    return updated;
+  });
+  shiftStore.set(next);
   void engine.push();
   return next;
 }

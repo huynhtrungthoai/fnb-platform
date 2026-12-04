@@ -5,6 +5,7 @@ import { db } from '../../lib/db';
 import { getLocalOrder, saveLocalOrder } from '../payment/order-history';
 import { draftTotals } from '../sale/draft-store';
 import { provisionalCode } from '../sync/document-codes';
+import { receivedCode } from '../sync/received-codes';
 import { syncEngine } from '../sync/sync-engine';
 
 import type { PosDatabase } from '../../lib/db';
@@ -111,22 +112,26 @@ export async function giveRefund(
     },
     { deferPush: true },
   );
-  const refund: LocalRefund = {
-    id,
-    code: provisionalCode('refund', context.deviceCode, entry.seq),
-    amount: input.plan.amount,
-    isFull: input.plan.isFull,
-    items: input.plan.lines,
-    reason: input.reason,
-    at: now.toISOString(),
-    byName: session.fullName,
-    approverName: input.approverName,
-    cashSessionId: context.cashSessionId,
-  };
-  const stored = (await getLocalOrder(order.id, database)) ?? order;
-  const next = { ...stored, refunds: [...stored.refunds, refund] };
-  await saveLocalOrder(next, database);
-  return next;
+  const provisional = provisionalCode('refund', context.deviceCode, entry.seq);
+  // One transaction with the code a running push may already have answered (M3-41).
+  return database.transaction('rw', database.kv, database.orders, async () => {
+    const refund: LocalRefund = {
+      id,
+      code: (await receivedCode(id, database)) ?? provisional,
+      amount: input.plan.amount,
+      isFull: input.plan.isFull,
+      items: input.plan.lines,
+      reason: input.reason,
+      at: now.toISOString(),
+      byName: session.fullName,
+      approverName: input.approverName,
+      cashSessionId: context.cashSessionId,
+    };
+    const stored = (await getLocalOrder(order.id, database)) ?? order;
+    const next = { ...stored, refunds: [...stored.refunds, refund] };
+    await saveLocalOrder(next, database);
+    return next;
+  });
 }
 
 /**
