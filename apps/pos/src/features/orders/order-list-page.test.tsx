@@ -21,7 +21,7 @@ import { OrderListPage } from './order-list-page';
 import type { FakeRequest } from '../../test/fake-api';
 import type { LocalOrder } from '../payment/order-history';
 import type { LocalShift } from '../shift/shift-store';
-import type { Order } from '@fnb/contract';
+import type { Order, Refund } from '@fnb/contract';
 
 const staff = makeStaff();
 
@@ -264,7 +264,8 @@ describe('OrderListPage (POS-40, 41)', () => {
     await user.click(within(detail).getByRole('button', { name: 'Hoàn tiền' }));
     const refund = await screen.findByRole('dialog', { name: 'Hoàn tiền đơn Q1-P01-000001' });
     // The amount comes from pos-core: the whole order gives back all that was paid.
-    expect(within(refund).getByText(/29\.000/)).toBeTruthy();
+    // Left to refund and the amount: both all that was paid.
+    expect(within(refund).getAllByText(/29\.000/)).toHaveLength(2);
     await user.click(within(refund).getByRole('button', { name: 'Tiếp tục' }));
     const confirm = await screen.findByRole('dialog', { name: 'Hoàn tiền cho khách?' });
     await user.type(within(confirm).getByRole('textbox'), 'Khách đổi ý');
@@ -324,7 +325,7 @@ describe('OrderListPage (POS-40, 41)', () => {
     await user.click(within(detail).getByRole('button', { name: 'Hoàn tiền' }));
     const refund = await screen.findByRole('dialog', { name: 'Hoàn tiền đơn Q1-P02-000041' });
     // pos-core gives back what is left: 90,000 paid, 45,000 already refunded.
-    expect(within(refund).getByText(/45\.000/)).toBeTruthy();
+    expect(within(refund).getAllByText(/45\.000/)).toHaveLength(2);
     await user.click(within(refund).getByRole('button', { name: 'Tiếp tục' }));
     const confirm = await screen.findByRole('dialog', { name: 'Hoàn tiền cho khách?' });
     await user.type(within(confirm).getByRole('textbox'), 'Món nguội');
@@ -380,5 +381,102 @@ describe('OrderListPage (POS-40, 41)', () => {
       'disabled',
       true,
     );
+  });
+
+  it('reads its own order again from the server and offers only what another device left (D-62)', async () => {
+    sessionStore.set({
+      userId: staff.userId,
+      fullName: staff.fullName,
+      roleName: staff.roleName,
+      permissions: [...staff.permissions, 'order.refund'],
+      limits: staff.limits,
+      isOffline: false,
+      unlockedAt: '2026-12-02T03:00:00.000Z',
+    });
+    shiftStore.set(OPEN_SHIFT);
+    // Two teas paid on this device (58,000); another device has refunded one of them.
+    const local = paidOrder('Q1-P01-000003', 3);
+    const line = local.cart.lines[0];
+    const mine: LocalOrder = {
+      ...local,
+      cart: { ...local.cart, lines: line ? [{ ...line, quantity: 2 }] : [] },
+      payments: local.payments.map((payment) => ({ ...payment, amount: 58_000 })),
+      total: 58_000,
+    };
+    await saveLocalOrder(mine);
+    const [otherLine] = OTHER.lines;
+    const onServer: Order = {
+      ...OTHER,
+      id: mine.id,
+      deviceId: DEVICE.deviceId,
+      invoiceNumber: 'Q1-P01-000003',
+      total: 58_000,
+      paidAmount: 58_000,
+      refundedAmount: 29_000,
+      lines: otherLine
+        ? [
+            {
+              ...otherLine,
+              id: line?.id ?? '',
+              name: line?.name ?? otherLine.name,
+              quantity: 2,
+              lineTotal: 58_000,
+              refundedQuantity: 1,
+              refundedAmount: 29_000,
+            },
+          ]
+        : [],
+    };
+    const elsewhere: Refund = {
+      id: '01930000-0000-7000-8000-0000000000a9',
+      code: 'HT-Q1-0009',
+      provisionalCode: null,
+      orderId: mine.id,
+      cashSessionId: OTHER.cashSessionId,
+      method: 'cash',
+      amount: 29_000,
+      isFull: false,
+      reason: 'Món nguội',
+      returnToStock: false,
+      approvedBy: null,
+      isOffline: false,
+      items: [{ itemId: line?.id ?? '', quantity: 1, amount: 29_000 }],
+      businessDate: '2026-12-02',
+      occurredAt: '2026-12-02T05:00:00.000Z',
+      createdBy: null,
+    };
+    let reads = 0;
+    await renderPage(OrderListPage, {
+      path: '/orders',
+      permissions: ['order.view'],
+      api: (request) => {
+        const path = request.path.split('?')[0] ?? '';
+        if (path === `/orders/${mine.id}`) {
+          reads += 1;
+          return { status: 200, body: { data: onServer } };
+        }
+        if (path === `/orders/${mine.id}/refunds`) {
+          return { status: 200, body: { data: [elsewhere] } };
+        }
+        return null;
+      },
+    });
+    const user = userEvent.setup();
+    await screen.findByText(/Q1-P01-000003/);
+    await user.type(screen.getByLabelText('Tìm số hoá đơn, số thứ tự, SĐT'), '000003');
+    await user.click(screen.getByRole('button', { name: 'Xem' }));
+    const detail = await screen.findByRole('dialog', { name: 'Đơn Q1-P01-000003' });
+    // The refund given on the other device shows on this device's order.
+    expect(await within(detail).findByText(/hoàn trên máy khác/)).toBeTruthy();
+    expect(within(detail).getByText('HT-Q1-0009')).toBeTruthy();
+    const before = reads;
+    await user.click(within(detail).getByRole('button', { name: 'Hoàn tiền' }));
+    const refund = await screen.findByRole('dialog', { name: 'Hoàn tiền đơn Q1-P01-000003' });
+    // Read again before it opened; pos-core leaves 29,000 of the 58,000 paid, not 58,000.
+    expect(reads).toBeGreaterThan(before);
+    expect(within(refund).getAllByText(/29\.000/)).toHaveLength(2);
+    expect(within(refund).queryByText(/58\.000/)).toBeNull();
+    await user.click(within(refund).getByRole('radio', { name: 'Chọn món' }));
+    expect(within(refund).getByText('Còn hoàn được 1/2')).toBeTruthy();
   });
 });

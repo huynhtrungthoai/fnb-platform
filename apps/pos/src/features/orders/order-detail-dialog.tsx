@@ -5,6 +5,7 @@ import { localize, resolveLocale } from '@fnb/i18n';
 import { printDocumentToText } from '@fnb/pos-core';
 import { Button, Can, DangerButton, DateTime, Dialog, Money, ReceiptPreview } from '@fnb/ui-pos';
 
+import { networkStore } from '../../lib/network';
 import { useStore } from '../../lib/store';
 import { DocumentCode } from '../../shared-components/document-code';
 import { formatQueueNumber } from '../payment/queue-number';
@@ -13,9 +14,10 @@ import { lineDetails } from '../sale/cart-panel';
 import { draftTotals } from '../sale/draft-store';
 import { isFinalCode } from '../sync/document-codes';
 import { snapshotStore } from '../sync/snapshot-store';
-import { canRefund, giveRefund, refundTargetOfLocal, settleRefundCode } from './refund';
+import { canRefund, giveRefund, refundsElsewhere, refundTargetOfOwn, settleRefund } from './refund';
 import { RefundDialog } from './refund-dialog';
 import { useReprint } from './use-reprint';
+import { useServerOrder } from './use-server-order';
 
 import type { LocalOrder } from '../payment/order-history';
 
@@ -25,20 +27,32 @@ export interface OrderDetailDialogProps {
   onChanged: (order: LocalOrder) => void;
 }
 
-/** An order of this device: lines, money, payments and reprint (POS-41, mockup `pos-order-detail`). */
+/**
+ * An order of this device: lines, money, payments and reprint (POS-41, mockup `pos-order-detail`).
+ * Online, the server's copy is read too (D-62): refunds another device gave are shown and the
+ * refund offers only what is left; it is read again before the refund opens and is confirmed.
+ */
 export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDialogProps) {
   const { t, i18n } = useTranslation('pos');
   const locale = resolveLocale(i18n.language);
   const snapshot = useStore(snapshotStore);
   const [preview, setPreview] = useState<LocalOrder | null>(null);
   const [isRefunding, setRefunding] = useState(false);
+  const [isOpening, setOpening] = useState(false);
+  const isOnline = useStore(networkStore) === 'online';
+  const server = useServerOrder(order.id, isOnline);
   const reprinter = useReprint((next) => {
     onChanged(next);
     setPreview(next);
   });
   const totals = draftTotals(order, snapshot);
   const queue = formatQueueNumber(order.queueNumber, order.queuePrefix);
-  const target = refundTargetOfLocal(order, snapshot);
+  const target = refundTargetOfOwn(order, snapshot, server.state);
+  const elsewhere = refundsElsewhere(order, server.state?.refunds ?? null);
+
+  /** The target from the server's copy read now; offline, the device's own figures. */
+  const refreshTarget = async () =>
+    refundTargetOfOwn(order, snapshot, isOnline ? await server.reload() : null);
 
   return (
     <Dialog
@@ -54,8 +68,15 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
             <Can permission="order.view">
               <DangerButton
                 icon="retry"
+                loading={isOpening}
                 onClick={() => {
-                  setRefunding(true);
+                  setOpening(true);
+                  void (async () => {
+                    // D-62: read the order again first, another device may have refunded it.
+                    await refreshTarget();
+                    setOpening(false);
+                    setRefunding(true);
+                  })();
                 }}
               >
                 {t('refund.action')}
@@ -117,7 +138,7 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
             </li>
           ))}
         </ul>
-        {order.refunds.length > 0 ? (
+        {order.refunds.length + elsewhere.length > 0 ? (
           <section aria-label={t('refund.listTitle')} className="flex flex-col gap-2">
             <h3 className="font-semibold">{t('refund.listTitle')}</h3>
             <ul className="flex flex-col gap-2">
@@ -138,6 +159,19 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
                   </span>
                 </li>
               ))}
+              {elsewhere.map((refund) => (
+                <li key={refund.id} className="flex flex-col gap-1">
+                  <span className="flex justify-between gap-3">
+                    <span>{refund.isFull ? t('refund.full') : t('refund.lines')}</span>
+                    <Money amount={-refund.amount} />
+                  </span>
+                  <DocumentCode code={refund.code} isProvisional={false} />
+                  <span className="text-text-muted text-sm">
+                    <DateTime value={refund.occurredAt} /> · {refund.reason} ·{' '}
+                    {t('refund.otherDevice')}
+                  </span>
+                </li>
+              ))}
             </ul>
           </section>
         ) : null}
@@ -145,12 +179,15 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
       {isRefunding ? (
         <RefundDialog
           target={target}
+          refresh={refreshTarget}
           give={async (request, context) => {
-            const saved = await giveRefund(order, request, context);
-            const id = saved.refunds.at(-1)?.id;
-            const next = await settleRefundCode(saved);
-            onChanged(next);
-            return next.refunds.find((refund) => refund.id === id) ?? null;
+            // D-62: online, the server answers before the cash is given and may refuse it.
+            const online = { ...context, isOnline: networkStore.get() === 'online' };
+            const saved = await giveRefund(order, request, online);
+            const id = saved.refunds.at(-1)?.id ?? '';
+            const settled = await settleRefund(saved, id, online);
+            onChanged(settled.order);
+            return settled.outcome;
           }}
           onClose={() => {
             setRefunding(false);

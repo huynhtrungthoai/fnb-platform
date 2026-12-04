@@ -276,3 +276,140 @@ describe('refund from another device of the branch (M3-42, D-60)', () => {
     });
   });
 });
+
+describe('refund above what is left (D-62)', () => {
+  /** Pushes one `order.refund` command from a device session. */
+  async function pushRefund(
+    session: TestSession,
+    order: Order,
+    payload: Record<string, unknown>,
+    seq = 1,
+  ) {
+    const response = await test.http
+      .post('/sync/push')
+      .set(session.headers(branchId))
+      .send({
+        commands: [
+          {
+            id: uuidv7(),
+            seq,
+            type: 'order.refund',
+            aggregateId: order.id,
+            occurredAt: new Date().toISOString(),
+            catalogVersion: null,
+            calcVersion: null,
+            payload: {
+              method: 'cash',
+              reason: 'Khách đổi ý',
+              reasonId: null,
+              returnToStock: false,
+              actorUserId: managerId,
+              approval: null,
+              ...payload,
+            },
+          },
+        ],
+      });
+    expect(response.status, JSON.stringify(response.body)).toBe(200);
+    const [result] = apiSuccessSchema(syncPushResultSchema).parse(response.body).data.results;
+    return result;
+  }
+
+  /** The order, refunded in full from a second device of the branch first. */
+  async function refundedElsewhere(): Promise<Order> {
+    const order = await paidOrder();
+    const other = await createDevice(test, branchId, 'Q1-P02');
+    const otherManager = await openSession(test, managerId, { deviceId: other.id });
+    const otherDrawer = await openCashSession(test, {
+      branchId,
+      deviceId: other.id,
+      userId: managerId,
+    });
+    const result = await pushRefund(otherManager, order, {
+      id: uuidv7(),
+      items: null,
+      amount: 90_000,
+      cashSessionId: otherDrawer.sessionId,
+      isOnline: true,
+    });
+    expect(result?.outcome).toBe('accepted');
+    return order;
+  }
+
+  const drawerLines = () =>
+    test.db
+      .select({ kind: cashEntries.kind, amount: cashEntries.amount })
+      .from(cashEntries)
+      .where(eq(cashEntries.cashAccountId, drawer.accountId));
+
+  it('refuses an online command above what is left and writes nothing', async () => {
+    const order = await refundedElsewhere();
+    const refundId = uuidv7();
+    const result = await pushRefund(manager, order, {
+      id: refundId,
+      items: [{ itemId: order.lines[0]?.id ?? '', quantity: 1 }],
+      amount: 45_000,
+      cashSessionId: drawer.sessionId,
+      isOnline: true,
+    });
+    expect(result).toMatchObject({
+      outcome: 'rejected',
+      errorCode: 'REFUND_QUANTITY_INVALID',
+      documentCode: null,
+    });
+    expect(await test.db.select().from(refundRows).where(eq(refundRows.id, refundId))).toEqual([]);
+    expect(await drawerLines()).toEqual([{ kind: 'sale', amount: 90_000 }]);
+    // A direct request is online too.
+    const direct = await refund(order, {});
+    expect(direct.status).toBe(409);
+    expect(errorOf(direct).code).toBe('NOTHING_TO_REFUND');
+  });
+
+  it('records an offline command above what is left at the cash given, and flags it', async () => {
+    const order = await refundedElsewhere();
+    const refundId = uuidv7();
+    const result = await pushRefund(manager, order, {
+      id: refundId,
+      items: [{ itemId: order.lines[0]?.id ?? '', quantity: 1 }],
+      amount: 45_000,
+      cashSessionId: drawer.sessionId,
+    });
+    expect(result?.outcome).toBe('flagged');
+    expect(result?.documentCode).toBe('HT-Q1-0002');
+    const [stored] = await test.db.select().from(refundRows).where(eq(refundRows.id, refundId));
+    expect(stored).toMatchObject({ amount: 45_000, isOffline: true, deviceId: device.id });
+    // The cash left this drawer: the drawer's book matches it.
+    expect(await drawerLines()).toEqual([
+      { kind: 'sale', amount: 90_000 },
+      { kind: 'refund', amount: -45_000 },
+    ]);
+    const after = await test.http
+      .get(`/orders/${order.id}`)
+      .set(cashier.headers(branchId))
+      .expect(200);
+    const data = orderBody.parse(after.body).data;
+    // Never more refunded than paid; the flag shows on the Admin order detail.
+    expect(data.refundedAmount).toBe(90_000);
+    expect(data.flags).toContain('REFUND_EXCEEDS_PAID');
+  });
+
+  it('still accepts an online command within what is left', async () => {
+    const order = await paidOrder();
+    const result = await pushRefund(manager, order, {
+      id: uuidv7(),
+      items: [{ itemId: order.lines[0]?.id ?? '', quantity: 1 }],
+      amount: 45_000,
+      cashSessionId: drawer.sessionId,
+      isOnline: true,
+    });
+    expect(result).toMatchObject({
+      outcome: 'accepted',
+      errorCode: null,
+      documentCode: 'HT-Q1-0001',
+    });
+    expect(await drawerLines()).toEqual([
+      { kind: 'sale', amount: 90_000 },
+      { kind: 'refund', amount: -45_000 },
+    ]);
+  });
+});

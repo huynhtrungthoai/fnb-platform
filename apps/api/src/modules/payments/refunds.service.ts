@@ -31,13 +31,30 @@ interface RefundLine {
   amount: number;
 }
 
+/** How a refund is checked against what is left of the order (D-62). */
+export interface RefundOptions {
+  /** Session of the device the cash leaves (the command's `cashSessionId`). */
+  sessionId?: string | null;
+  /**
+   * D-62: a command the device sent online and waits on before the cash moves. A refund above
+   * what is left then refuses it, as an online request, instead of being recorded and flagged.
+   */
+  isOnline?: boolean;
+  /**
+   * Cash the device gave back, from `planRefund`. Offline, when it is above what the server
+   * finds left (another device refunded first), the cash already left the drawer: the refund is
+   * booked at this amount and flagged so the drawer matches (D-62).
+   */
+  deviceAmount?: number | null;
+}
+
 /**
  * The lines a refund gives back and their money (12, "Hoàn một phần"): each line at its share
  * of the order, `getLineRefundAmount`, so successive refunds add up to the line exactly.
- * `items: null` takes what is left of every line.
+ * `items: null` takes what is left of every line. `excess` gets a line above what is left.
  */
 export function refundLines(
-  context: CommandContext,
+  excess: (error: AppError) => void,
   aggregate: OrderAggregate,
   items: CreateRefund['items'],
 ): RefundLine[] {
@@ -54,8 +71,7 @@ export function refundLines(
     const left = item.quantity - item.refundedQuantity;
     const quantity = Math.min(line.quantity, left);
     if (line.quantity > left || item.status === 'voided') {
-      violation(
-        context,
+      excess(
         new AppError('REFUND_QUANTITY_INVALID', 'More than is left on the line', {
           params: { itemId: item.id, left },
         }),
@@ -101,7 +117,7 @@ export class RefundsService {
     context: CommandContext,
     orderId: string,
     input: CreateRefund,
-    options: { sessionId?: string | null } = {},
+    options: RefundOptions = {},
   ): Promise<Order> {
     const deviceId = requireDevice(context);
     const [existing] = await this.db.select().from(refunds).where(eq(refunds.id, input.id));
@@ -117,14 +133,34 @@ export class RefundsService {
       const aggregate = await this.orders.requireAggregate(context, orderId, tx);
       const { order } = aggregate;
       const left = order.paidAmount - order.refundedAmount;
-      const lines = refundLines(context, aggregate, input.items);
+      // D-62: online (a request, or a command the device waits on) a refund above what is left
+      // is refused, nothing is written; offline the cash already left the drawer, so it is
+      // recorded and flagged.
+      const isStrict = context.mode === 'online' || options.isOnline === true;
+      let isExcess = false;
+      const excess = (error: AppError) => {
+        if (isStrict) {
+          throw error;
+        }
+        isExcess = true;
+        violation(context, error);
+      };
+      const lines = refundLines(excess, aggregate, input.items);
       const isFull = input.items === null;
       // A full refund gives back all the money left, surcharges included; a partial one its lines.
-      const amount = isFull ? left : lines.reduce((sum, line) => sum + line.amount, 0);
+      let amount = isFull ? left : lines.reduce((sum, line) => sum + line.amount, 0);
       if (left <= 0 || amount <= 0) {
-        violation(context, new AppError('NOTHING_TO_REFUND', `Nothing to refund on ${orderId}`));
+        excess(new AppError('NOTHING_TO_REFUND', `Nothing to refund on ${orderId}`));
       }
       if (amount > left) {
+        excess(
+          new AppError('REFUND_EXCEEDS_PAID', 'Refund above the money left', { params: { left } }),
+        );
+      }
+      const given = options.deviceAmount ?? null;
+      if (isExcess && given !== null && given > amount) {
+        // The device gave this much from its drawer; never more than the order ever took.
+        amount = Math.min(given, order.paidAmount);
         violation(
           context,
           new AppError('REFUND_EXCEEDS_PAID', 'Refund above the money left', { params: { left } }),

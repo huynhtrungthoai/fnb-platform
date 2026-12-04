@@ -12,6 +12,7 @@ import {
   toast,
 } from '@fnb/ui-pos';
 
+import { useErrorCodeText } from '../../lib/error-message';
 import { networkStore } from '../../lib/network';
 import { useStore } from '../../lib/store';
 import { useApproval } from '../approval/use-approval';
@@ -22,11 +23,10 @@ import { printOnReceiptPrinter } from '../printing/printing';
 import { sessionStore } from '../session/session-store';
 import { openShift, shiftStore } from '../shift/shift-store';
 import { snapshotStore } from '../sync/snapshot-store';
-import { refundPlanOf } from './refund';
+import { isSamePlan, refundPlanOf } from './refund';
 
-import type { LocalRefund } from '../payment/order-history';
 import type { StaffSession } from '../session/session-store';
-import type { RefundRequest, RefundTarget } from './refund';
+import type { RefundOutcome, RefundRequest, RefundTarget } from './refund';
 
 type Scope = 'full' | 'lines';
 
@@ -45,8 +45,13 @@ export interface RefundDialogProps {
    * network; offline the dialog explains it and cannot go on.
    */
   needsNetwork?: boolean;
-  /** Records the refund; resolves with it, or null when the server refused it. */
-  give: (request: RefundRequest, context: RefundGiveContext) => Promise<LocalRefund | null>;
+  /** Records the refund and says how it ended; `refused` prints nothing (D-62). */
+  give: (request: RefundRequest, context: RefundGiveContext) => Promise<RefundOutcome>;
+  /**
+   * Reads the order again from the server right before the refund is given (D-62); resolves
+   * with the target to check against, or null when it must be read and cannot be.
+   */
+  refresh?: () => Promise<RefundTarget | null>;
   onClose: () => void;
 }
 
@@ -56,8 +61,15 @@ export interface RefundDialogProps {
  * open shift (the cash leaves its drawer), a reason, `order.refund` within `maxRefundAmount` or
  * a manager's PIN, and a danger confirmation. Works offline for orders of this device.
  */
-export function RefundDialog({ target, needsNetwork = false, give, onClose }: RefundDialogProps) {
+export function RefundDialog({
+  target,
+  needsNetwork = false,
+  give,
+  refresh,
+  onClose,
+}: RefundDialogProps) {
   const { t, i18n } = useTranslation('pos');
+  const codeText = useErrorCodeText();
   const locale = resolveLocale(i18n.language);
   const session = useStore(sessionStore);
   const snapshot = useStore(snapshotStore);
@@ -99,10 +111,22 @@ export function RefundDialog({ target, needsNetwork = false, give, onClose }: Re
         setBusy(true);
         void (async () => {
           try {
+            // D-62: another device may have refunded the order meanwhile; check what is left.
+            const fresh = refresh ? await refresh() : target;
+            if (!fresh) {
+              toast({ tone: 'danger', message: t('refund.reloadFailed') });
+              return;
+            }
+            const freshPlan = refundPlanOf(fresh, selection);
+            if (!isSamePlan(freshPlan, plan)) {
+              setPicked({});
+              toast({ tone: 'danger', message: t('refund.changed') });
+              return;
+            }
             const approver = snapshot?.staff.find((person) => person.userId === approverUserId);
-            const refund = await give(
+            const outcome = await give(
               {
-                plan,
+                plan: freshPlan,
                 reason,
                 reasonId,
                 approverUserId,
@@ -114,8 +138,18 @@ export function RefundDialog({ target, needsNetwork = false, give, onClose }: Re
                 deviceCode: snapshot?.device.code ?? null,
               },
             );
-            if (refund) {
+            if (outcome.status === 'refused') {
+              // Nothing left the drawer: no slip; the order is read again.
+              toast({
+                tone: 'danger',
+                message: outcome.errorCode
+                  ? t('refund.refused', { reason: codeText(outcome.errorCode) })
+                  : t('refund.notRecorded'),
+              });
+              void refresh?.();
+            } else {
               toast({ tone: 'success', message: t('refund.done') });
+              const { refund } = outcome;
               announcePrint(
                 await printOnReceiptPrinter('refund', (paper) =>
                   refundSlipDocument(target, refund, {
@@ -126,8 +160,6 @@ export function RefundDialog({ target, needsNetwork = false, give, onClose }: Re
                 ),
                 t,
               );
-            } else {
-              toast({ tone: 'danger', message: t('refund.notRecorded') });
             }
             onClose();
           } catch {
@@ -218,6 +250,10 @@ export function RefundDialog({ target, needsNetwork = false, give, onClose }: Re
           ) : (
             <p className="text-text-muted">{t('refund.fullHint')}</p>
           )}
+          <div className="text-text-muted flex justify-between">
+            <span>{t('refund.remaining')}</span>
+            <Money amount={plan.left} />
+          </div>
           <div className="flex justify-between text-xl font-bold">
             <span>{t('refund.amount')}</span>
             <Money amount={plan.amount} />

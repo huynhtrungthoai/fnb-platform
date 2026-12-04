@@ -255,9 +255,15 @@ export class SyncPushService {
     if (base) {
       await this.gate.authorize(context, base);
     }
+    // D-62: a refund the device sent online and waits on is refused like an online request.
+    const isOnline = 'isOnline' in parsed.data && parsed.data.isOnline;
     try {
       await this.run(context, command, command.type);
     } catch (error) {
+      if (isOnline && error instanceof AppError && error.status < 500) {
+        // Nothing was written and the device has not given the cash: it rolls the refund back.
+        return { outcome: 'rejected', errorCode: error.code, flags: [] };
+      }
       if (error instanceof AppError && error.status < 500) {
         // The service could not apply it at all (unknown order…): kept in the log for review.
         return { outcome: 'flagged', errorCode: error.code, flags: [...context.flags, error.code] };
@@ -332,7 +338,11 @@ export class SyncPushService {
       }
       case 'order.refund': {
         const input = SYNC_PAYLOAD_SCHEMAS[type].parse(data);
-        await this.refunds.refund(context, aggregateId, input, { sessionId: input.cashSessionId });
+        await this.refunds.refund(context, aggregateId, input, {
+          sessionId: input.cashSessionId,
+          isOnline: input.isOnline,
+          deviceAmount: input.amount,
+        });
         return;
       }
       case 'cash_session.open':

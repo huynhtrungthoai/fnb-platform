@@ -178,4 +178,16 @@ describe('Admin orders (M3-27)', () => {
     expect(await screen.findByText(/HT-Q1-0003/)).toBeTruthy();
     expect(screen.getByText(/số tạm trên máy HT-Q1-P01-0042/)).toBeTruthy();
   });
+
+  it('flags an offline refund above what was left for review (D-62)', async () => {
+    renderWithApp(<OrderDetailPage orderId={ORDER.id} onBack={vi.fn()} />, {
+      handler: (request) =>
+        request.path.split('?')[0] === `/orders/${ORDER.id}`
+          ? { status: 200, body: { data: { ...ORDER, flags: ['REFUND_EXCEEDS_PAID'] } } }
+          : api(request),
+      permissions: ['order.view'],
+    });
+    expect(await screen.findByText('Cần kiểm tra')).toBeTruthy();
+    expect(screen.getByText('Số hoàn lớn hơn số tiền còn lại đã thu của đơn.')).toBeTruthy();
+  });
 });

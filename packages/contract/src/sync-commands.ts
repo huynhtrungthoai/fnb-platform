@@ -73,6 +73,25 @@ export const SYNC_PAYLOAD_SCHEMAS = {
       .uuid()
       .nullish()
       .transform((value) => value ?? null),
+    /**
+     * Cash the device gives back (`planRefund`). Offline, above what the server finds left, the
+     * refund is booked at this amount and flagged, since the cash left the drawer (D-62).
+     */
+    amount: z
+      .number()
+      .int()
+      .min(0)
+      .nullish()
+      .transform((value) => value ?? null),
+    /**
+     * D-62: sent while online, and the device waits for the answer before giving the cash. A
+     * refund above what is left is then `rejected` and the device rolls it back. The device
+     * clears it before giving the cash when the push does not answer (the command turns offline).
+     */
+    isOnline: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
   }),
   'cash_session.open': openCashSessionSchema.extend(actorFields),
   'cash_session.movement': cashMovementSchema.extend(actorFields),

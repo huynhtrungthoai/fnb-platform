@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useOrder, useOrderRefunds } from '@fnb/api-client';
 import { localize, resolveLocale } from '@fnb/i18n';
 import {
   Button,
@@ -21,6 +20,7 @@ import { formatQueueNumber } from '../payment/queue-number';
 import { lineDetails } from '../sale/cart-panel';
 import { canRefund, giveBranchRefund, refundTargetOfServer } from './refund';
 import { RefundDialog } from './refund-dialog';
+import { useServerOrder } from './use-server-order';
 
 export interface BranchOrderDetailDialogProps {
   orderId: string;
@@ -31,15 +31,17 @@ export interface BranchOrderDetailDialogProps {
  * An order paid on another device of the branch, read from the server (M3-42, D-60; mockup
  * `pos-order-detail`). Online only: the refund uses the dialog of M3-39 and the cash leaves the
  * drawer of this device's open shift. Offline the refund button is disabled with the reason.
+ * The order is read again before the refund opens and before it is confirmed (D-62).
  */
 export function BranchOrderDetailDialog({ orderId, onClose }: BranchOrderDetailDialogProps) {
   const { t, i18n } = useTranslation('pos');
   const locale = resolveLocale(i18n.language);
   const network = useStore(networkStore);
   const isOffline = network === 'offline';
-  const order = useOrder(orderId);
-  const refunds = useOrderRefunds(orderId);
+  const server = useServerOrder(orderId, true);
+  const { order, refunds } = server;
   const [isRefunding, setRefunding] = useState(false);
+  const [isOpening, setOpening] = useState(false);
   const data = order.data ?? null;
   const target = data ? refundTargetOfServer(data) : null;
   const queue = data ? formatQueueNumber(data.queueNumber, data.queuePrefix) : null;
@@ -59,8 +61,15 @@ export function BranchOrderDetailDialog({ orderId, onClose }: BranchOrderDetailD
               <DangerButton
                 icon="retry"
                 disabled={isOffline}
+                loading={isOpening}
                 onClick={() => {
-                  setRefunding(true);
+                  setOpening(true);
+                  void (async () => {
+                    // D-62: read the order again first, another device may have refunded it.
+                    await server.reload();
+                    setOpening(false);
+                    setRefunding(true);
+                  })();
                 }}
               >
                 {t('refund.action')}
@@ -156,11 +165,14 @@ export function BranchOrderDetailDialog({ orderId, onClose }: BranchOrderDetailD
         <RefundDialog
           target={target}
           needsNetwork
+          refresh={async () => {
+            const fresh = (await server.reload()).order;
+            return fresh ? refundTargetOfServer(fresh) : null;
+          }}
           give={async (request, context) => {
             const outcome = await giveBranchRefund(target, request, context);
-            void order.refetch();
-            void refunds.refetch();
-            return outcome.status === 'refused' ? null : outcome.refund;
+            void server.reload();
+            return outcome;
           }}
           onClose={() => {
             setRefunding(false);

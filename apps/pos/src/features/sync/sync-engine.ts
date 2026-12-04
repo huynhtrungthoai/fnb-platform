@@ -220,6 +220,31 @@ export function createSyncEngine({
     await push();
   }
 
+  /**
+   * D-62: a refund sent online got no answer (the network dropped), so the cash is given anyway:
+   * the command turns offline and the server records it, flagged, whatever is left.
+   */
+  async function markOffline(id: string): Promise<void> {
+    const entry = await storage.get(id);
+    if (!entry || entry.status === 'done' || entry.payload.isOnline !== true) {
+      return;
+    }
+    await storage.put({ ...entry, payload: { ...entry.payload, isOnline: false } });
+  }
+
+  /**
+   * D-62: the device rolled back what a rejected command made (a refund above what is left) and
+   * told the cashier: the command is settled and leaves the sync screen.
+   */
+  async function dismissRejected(id: string): Promise<void> {
+    const entry = await storage.get(id);
+    if (entry?.status !== 'failed') {
+      return;
+    }
+    await storage.put({ ...entry, status: 'done' });
+    await refreshStats();
+  }
+
   /** Commands not accepted yet, newest first, for the sync screen (SYNC-05). */
   async function listOpen(): Promise<OutboxEntry[]> {
     return (await storage.listOpen()).reverse();
@@ -298,6 +323,8 @@ export function createSyncEngine({
     push,
     retryFailed,
     pushNow,
+    markOffline,
+    dismissRejected,
     listOpen,
     refreshStats,
     restoreCounters,

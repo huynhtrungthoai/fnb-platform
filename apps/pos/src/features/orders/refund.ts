@@ -13,7 +13,7 @@ import type { PosDatabase } from '../../lib/db';
 import type { LocalOrder, LocalRefund } from '../payment/order-history';
 import type { StaffSession } from '../session/session-store';
 import type { SyncEngine } from '../sync/sync-engine';
-import type { LocalizedText, Order, SyncSnapshot } from '@fnb/contract';
+import type { LocalizedText, Order, Refund, SyncSnapshot } from '@fnb/contract';
 import type { RefundPlan, RefundableLine } from '@fnb/pos-core';
 
 /** Money the order took: what counts towards it, cash rounding and tips left out (15). */
@@ -89,6 +89,71 @@ export function refundTargetOfServer(order: Order): RefundTarget {
 }
 
 /**
+ * An order of this device seen with the server's state (D-62): another device may have refunded
+ * it. Lines, money and refunded quantities take the larger of the device's and the server's
+ * figures, the server's counting this device's refunds it has not recorded yet, so the dialog
+ * never offers more than either knows is left. Without the server's copy (offline, not synced
+ * yet) the device's own figures stand.
+ */
+export function refundTargetOfOwn(
+  order: LocalOrder,
+  snapshot: SyncSnapshot | null,
+  server: { order: Order | null; refunds: readonly Refund[] | null } | null,
+): RefundTarget {
+  const local = refundTargetOfLocal(order, snapshot);
+  if (!server?.order || !server.refunds) {
+    return local;
+  }
+  const fromServer = refundTargetOfServer(server.order);
+  const recorded = new Set(server.refunds.map((refund) => refund.id));
+  const unrecorded = order.refunds.filter((refund) => !recorded.has(refund.id));
+  const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
+  return {
+    ...local,
+    lines: local.lines.map((line) => {
+      const onServer = fromServer.lines.find((row) => row.lineId === line.lineId);
+      const pending = sum(
+        unrecorded
+          .flatMap((refund) => refund.items)
+          .filter((item) => item.lineId === line.lineId)
+          .map((item) => item.quantity),
+      );
+      return {
+        ...line,
+        refundedQuantity: Math.min(
+          line.quantity,
+          Math.max(line.refundedQuantity, (onServer?.refundedQuantity ?? 0) + pending),
+        ),
+      };
+    }),
+    paidAmount: Math.max(local.paidAmount, fromServer.paidAmount),
+    refundedAmount: Math.max(
+      local.refundedAmount,
+      fromServer.refundedAmount + sum(unrecorded.map((refund) => refund.amount)),
+    ),
+  };
+}
+
+/** Refunds of the order the server knows and this device does not (given on another device). */
+export function refundsElsewhere(order: LocalOrder, refunds: readonly Refund[] | null): Refund[] {
+  const own = new Set(order.refunds.map((refund) => refund.id));
+  return (refunds ?? []).filter((refund) => !own.has(refund.id));
+}
+
+/** True when two refund plans give back the same lines and money. */
+export function isSamePlan(a: RefundPlan, b: RefundPlan): boolean {
+  return (
+    a.amount === b.amount &&
+    a.isFull === b.isFull &&
+    a.lines.length === b.lines.length &&
+    a.lines.every((line, index) => {
+      const other = b.lines[index];
+      return other?.lineId === line.lineId && other.quantity === line.quantity;
+    })
+  );
+}
+
+/**
  * What a refund would give back, computed by `pos-core` exactly as the server will (the POS
  * never computes money itself). `selection: null` refunds the whole order.
  */
@@ -123,6 +188,11 @@ interface RefundContext {
   /** Open shift of the device: refunded cash comes out of its drawer (PAY-20). */
   cashSessionId: string;
   deviceCode: string | null;
+  /**
+   * D-62: the device is online and waits for the server's answer before the cash moves; the
+   * server rejects a refund above what is left and the device rolls it back.
+   */
+  isOnline?: boolean;
   engine?: SyncEngine;
   database?: PosDatabase;
   now?: Date;
@@ -146,6 +216,8 @@ async function enqueueRefund(orderId: string, input: RefundRequest, context: Ref
       // D-59: the cashier never returns stock; a manager decides it on Admin (M6).
       returnToStock: false,
       cashSessionId: context.cashSessionId,
+      amount: input.plan.amount,
+      isOnline: context.isOnline ?? false,
       actorUserId: session.userId,
       approval: input.approverUserId
         ? { approverUserId: input.approverUserId, reason: input.reason }
@@ -205,39 +277,103 @@ export async function giveRefund(
 }
 
 /**
- * Online, pushes the refund at once so the slip prints the server's code (M3-41); offline the
- * push fails quietly and the slip keeps the provisional code. Returns the order as stored.
+ * How a refund ended after its push (D-62): `recorded` (the server answered its code),
+ * `pending` (still in the outbox: offline, or the network dropped; the cash is given and the
+ * server records it later) or `refused` (an online refund the server did not record, above what
+ * is left: the device rolled it back, no slip, the drawer keeps the cash).
  */
-export async function settleRefundCode(
-  order: LocalOrder,
-  { engine = syncEngine, database = db }: { engine?: SyncEngine; database?: PosDatabase } = {},
-): Promise<LocalOrder> {
+export type RefundOutcome =
+  | { status: 'recorded' | 'pending'; refund: LocalRefund }
+  | { status: 'refused'; errorCode: string | null };
+
+type PushAnswer =
+  { status: 'recorded' | 'pending' } | { status: 'refused'; errorCode: string | null };
+
+/**
+ * Pushes the `order.refund` command at once and reads what the server answered. Offline the
+ * push fails quietly and the refund waits in the outbox. An online command that gets no answer
+ * turns offline before the cash is given (D-62).
+ */
+async function pushRefund(
+  refundId: string,
+  context: Pick<RefundContext, 'engine' | 'database' | 'isOnline'>,
+): Promise<PushAnswer> {
+  const { engine = syncEngine, database = db, isOnline = false } = context;
+  const entryOf = async () =>
+    (await engine.listOpen()).find(
+      (entry) => entry.type === 'order.refund' && entry.payload.id === refundId,
+    );
   await engine.push();
-  return (await getLocalOrder(order.id, database)) ?? order;
+  let open = await entryOf();
+  if (open?.status === 'pending') {
+    // A push already running took its batch before this command: push once more.
+    await engine.push();
+    open = await entryOf();
+  }
+  if (!isOnline) {
+    return { status: open ? 'pending' : 'recorded' };
+  }
+  if (open?.status === 'failed') {
+    await engine.dismissRejected(open.id);
+    return { status: 'refused', errorCode: open.lastErrorCode };
+  }
+  if (open) {
+    await engine.markOffline(open.id);
+    return { status: 'pending' };
+  }
+  // The server answers a code only when it records the refund.
+  return (await receivedCode(refundId, database)) === null
+    ? { status: 'refused', errorCode: null }
+    : { status: 'recorded' };
 }
 
 /**
- * How a refund of another device's order ended: `recorded` (the server answered its code),
- * `pending` (still in the outbox, the network dropped meanwhile) or `refused` (the server did
- * not record it; the device forgets it).
+ * Pushes a refund of an order of this device just stored by `giveRefund` (D-62). Online, the
+ * server rejects it when it is above what is left: the refund is taken off the order (the shift
+ * no longer counts it) and no slip is printed. Returns the order as stored and the outcome.
  */
-export type BranchRefundOutcome =
-  { status: 'recorded' | 'pending'; refund: LocalRefund } | { status: 'refused' };
+export async function settleRefund(
+  order: LocalOrder,
+  refundId: string,
+  context: Pick<RefundContext, 'engine' | 'database' | 'isOnline'> = {},
+): Promise<{ order: LocalOrder; outcome: RefundOutcome }> {
+  const { database = db } = context;
+  const answer = await pushRefund(refundId, context);
+  if (answer.status === 'refused') {
+    const next = await database.transaction('rw', database.orders, async () => {
+      const stored = (await getLocalOrder(order.id, database)) ?? order;
+      const rolledBack = {
+        ...stored,
+        refunds: stored.refunds.filter((refund) => refund.id !== refundId),
+      };
+      await saveLocalOrder(rolledBack, database);
+      return rolledBack;
+    });
+    return { order: next, outcome: answer };
+  }
+  const stored = (await getLocalOrder(order.id, database)) ?? order;
+  const refund = stored.refunds.find((row) => row.id === refundId);
+  return {
+    order: stored,
+    outcome: refund ? { status: answer.status, refund } : { status: 'refused', errorCode: null },
+  };
+}
 
 /**
  * Gives money back on an order paid on another device of the branch (M3-42, D-60). Online
  * only: the order comes from the server. The command is the same `order.refund` through the
  * outbox, with this device's open shift (the cash leaves its drawer); the refund is kept in
- * `branch-refunds` for the shift summary, then pushed at once. The server answers a code only
- * when it records the refund, so no code after the push means it was refused.
+ * `branch-refunds` for the shift summary, then pushed at once and waited on (D-62): refused,
+ * it is dropped from `branch-refunds`.
  */
 export async function giveBranchRefund(
   target: RefundTarget,
   input: RefundRequest,
   context: RefundContext,
-): Promise<BranchRefundOutcome> {
-  const { engine = syncEngine, database = db } = context;
-  const { id, entry } = await enqueueRefund(target.orderId, input, context);
+): Promise<RefundOutcome> {
+  const { database = db } = context;
+  const online = { ...context, isOnline: true };
+  const { id, entry } = await enqueueRefund(target.orderId, input, online);
   const provisional = provisionalCode('refund', context.deviceCode, entry.seq);
   await database.transaction('rw', database.kv, async () => {
     await addBranchRefund(
@@ -249,15 +385,11 @@ export async function giveBranchRefund(
       database,
     );
   });
-  await engine.push();
-  const stored = (await listBranchRefunds(database)).find((row) => row.refund.id === id)?.refund;
-  const open = (await engine.listOpen()).find((item) => item.id === entry.id);
-  if ((await receivedCode(id, database)) === null && (!open || open.status === 'failed')) {
+  const answer = await pushRefund(id, online);
+  if (answer.status === 'refused') {
     await removeBranchRefund(id, database);
-    return { status: 'refused' };
+    return answer;
   }
-  return {
-    status: open ? 'pending' : 'recorded',
-    refund: stored ?? refundRecord(id, provisional, input, context),
-  };
+  const stored = (await listBranchRefunds(database)).find((row) => row.refund.id === id)?.refund;
+  return { status: answer.status, refund: stored ?? refundRecord(id, provisional, input, context) };
 }
