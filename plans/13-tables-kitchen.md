@@ -148,6 +148,15 @@ KDS là route `/kitchen` của `apps/pos` (04, D-63), bộ `@fnb/ui-pos`, theme 
 | Lịch sử (KDS-25) | Route `/kitchen/history` (nút "Phiếu đã xong"; mockup `kds-history`): `GET /kitchen/tickets?state=done&since=` trong 15 phút, 1 giờ hoặc 24 giờ, mới trước, lọc theo trạm; thẻ ghi giờ xong và "Xong · quá giờ" khi làm lâu hơn mốc quá giờ của trạm. "Hoàn tác" `POST /kitchen/tickets/:id/undo` (`kitchen.update`, audit `kitchen_ticket.undo`): phiếu `done` → `preparing`, món xong → đang làm (món của đơn về `preparing`), phát `ticket.updated` và `order.updated` để quầy bỏ số khỏi cột "Món xong". Phiếu chưa xong: `409 TICKET_NOT_DONE`; đơn đã giao: `409 ORDER_NOT_IN_KITCHEN` |
 | Báo tạm hết (KDS-26) | Nút "Báo tạm hết món" dưới cột tổng (cần `menu.availability`, nhóm Bếp có sẵn) mở hộp liệt kê món về các trạm đang xem (định tuyến của snapshot, trạng thái thật từ `useMenuSnapshot`), có ô tìm; mỗi món "Báo hết"/"Mở bán lại" gọi `POST /branches/:id/menu/sold-out` (tới ngày kinh doanh sau) hoặc `back-in-stock` có sẵn từ M2-07; POS nhận qua `catalog.changed` |
 
+## Kiểm thử (M4-17)
+
+| Loại | Nội dung |
+|---|---|
+| Tích hợp API | `apps/api/src/kitchen-flows.int.test.ts`: máy POS và màn hình bếp chạy cùng lúc trên socket thật (bếp nhận `ticket.created`, bấm xong thì quầy nhận `order.ready` có số thứ tự, trạm chỉ in giấy không bị chờ, giao đơn thì đơn `completed` và hết phiếu mở); thanh toán offline giữ cách chia của máy dù định tuyến đã đổi trước khi đồng bộ; hoàn tiền sinh phiếu huỷ. Thêm `kitchen-stations`, `kitchen-tickets`, `kitchen-serving` `.int.test.ts` theo từng phần |
+| Màn hình | Admin `kitchen-stations-page.test.tsx`; POS `pickup-page`, `kitchen-board-page`, `kitchen-history-page`, `kitchen-tickets` (in phiếu, máy dự phòng), `take-payment` (cách chia gửi kèm thanh toán); `ui-pos` `kds-components.test.tsx`; `pos-core` `routing.test.ts`, snapshot `kitchen-*`, `void-*` |
+| Chạy thật (2026-12-04) | `pnpm dev`, Admin tạo hai trạm (Bếp nóng cả hai, Bar chỉ in giấy) và định tuyến; một trình duyệt đăng ký máy POS, một trình duyệt đăng ký máy `kds`: bán và thu tiền trên POS → bảng bếp hiện phiếu ngay (Bar không hiện, in ra máy in xem trước), bếp bắt đầu/xong → màn "Gọi số" trên POS chuyển đơn sang "Món xong" kèm toast; hoàn tác ở "Phiếu đã xong" đưa đơn về "Đang ở bếp"; "Đã giao cho khách" tăng "Đã giao hôm nay". Theme `kds` tối trên máy bếp |
+| Chờ phần cứng | In phiếu ra máy in LAN/Bluetooth thật, thử màn hình bếp trên TV/tablet thật (M3-00) |
+
 ## Quy tắc nghiệp vụ
 
 - Một bàn chỉ có một phiên đang mở. Gộp bàn thì các bàn cùng trỏ về một đơn.
