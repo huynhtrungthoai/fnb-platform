@@ -38,7 +38,16 @@
     "print_template": "Mẫu in",
     "kitchen_station": "Trạm chế biến",
     "kitchen_routing": "Định tuyến bếp",
-    "kitchen_ticket": "Phiếu chế biến"
+    "kitchen_ticket": "Phiếu chế biến",
+    "ingredient": "Nguyên liệu",
+    "ingredient_group": "Nhóm nguyên liệu",
+    "supplier": "Nhà cung cấp",
+    "recipe": "Định lượng",
+    "goods_receipt": "Phiếu nhập",
+    "stock_issue": "Phiếu xuất huỷ",
+    "stock_adjustment": "Phiếu điều chỉnh",
+    "stock_count": "Kiểm kê",
+    "inventory": "Kho"
   },
   "columns": {
     "time": "Thời gian",
@@ -195,6 +204,46 @@
     },
     "kitchen_ticket": {
       "undo": "Hoàn tác phiếu đã xong"
+    },
+    "ingredient": {
+      "create": "Thêm nguyên liệu",
+      "update": "Sửa nguyên liệu"
+    },
+    "ingredient_group": {
+      "create": "Thêm nhóm nguyên liệu",
+      "update": "Sửa nhóm nguyên liệu",
+      "delete": "Xoá nhóm nguyên liệu"
+    },
+    "supplier": {
+      "create": "Thêm nhà cung cấp",
+      "update": "Sửa nhà cung cấp"
+    },
+    "recipe": {
+      "update": "Lưu định lượng"
+    },
+    "goods_receipt": {
+      "create": "Lập phiếu nhập",
+      "update": "Sửa phiếu nhập nháp",
+      "delete": "Xoá phiếu nhập nháp",
+      "complete": "Hoàn tất phiếu nhập",
+      "pay": "Trả tiền phiếu nhập",
+      "reverse": "Đảo phiếu nhập"
+    },
+    "stock_issue": {
+      "create": "Lập phiếu xuất huỷ",
+      "reverse": "Đảo phiếu xuất huỷ"
+    },
+    "stock_adjustment": {
+      "create": "Lập phiếu điều chỉnh",
+      "reverse": "Đảo phiếu điều chỉnh"
+    },
+    "stock_count": {
+      "create": "Tạo phiếu kiểm kê",
+      "close": "Chốt kiểm kê",
+      "cancel": "Huỷ phiếu kiểm kê"
+    },
+    "inventory": {
+      "refund_return": "Hoàn kho một lần hoàn tiền"
     }
   },
   "staffTab": "Nhật ký",

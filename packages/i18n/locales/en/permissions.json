@@ -5,7 +5,8 @@
     "sales": "Sales",
     "payments": "Payments",
     "cash": "Cashier sessions",
-    "kitchen": "Kitchen"
+    "kitchen": "Kitchen",
+    "inventory": "Inventory"
   },
   "labels": {
     "sensitive": "Sensitive",
@@ -204,6 +205,46 @@
       "manage_stations": {
         "name": "Set up kitchen stations",
         "description": "Add, edit and remove stations and route products to them at the branch."
+      }
+    },
+    "inventory": {
+      "view": {
+        "name": "View stock",
+        "description": "See ingredients, stock on hand, stock cards and stock documents of the branch."
+      },
+      "manage_items": {
+        "name": "Manage ingredients",
+        "description": "Create and edit ingredients, ingredient groups, units and conversions shared by every branch."
+      },
+      "manage_recipes": {
+        "name": "Manage recipes",
+        "description": "Edit the recipes of products, variants and options; each save is a new version."
+      },
+      "receive": {
+        "name": "Receive goods",
+        "description": "Create and complete goods receipts and record supplier payments."
+      },
+      "issue": {
+        "name": "Write off stock",
+        "description": "Create write-offs (damaged, expired, broken) and reverse them."
+      },
+      "adjust": {
+        "name": "Adjust stock",
+        "description": "Create stock adjustments, reverse goods receipts and adjustments, return a refund to stock."
+      },
+      "count": {
+        "name": "Count stock",
+        "description": "Create stock counts, enter counted quantities and close counts."
+      },
+      "view_cost": {
+        "name": "View cost",
+        "description": "See average cost, stock value, product cost and gross margin."
+      }
+    },
+    "supplier": {
+      "manage": {
+        "name": "Manage suppliers",
+        "description": "Create, edit and stop suppliers and the ingredients they usually supply."
       }
     }
   }

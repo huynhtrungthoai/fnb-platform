@@ -5,7 +5,8 @@
     "sales": "Bán hàng",
     "payments": "Thanh toán",
     "cash": "Ca thu ngân",
-    "kitchen": "Bếp"
+    "kitchen": "Bếp",
+    "inventory": "Kho"
   },
   "labels": {
     "sensitive": "Nhạy cảm",
@@ -204,6 +205,46 @@
       "manage_stations": {
         "name": "Cấu hình trạm chế biến",
         "description": "Thêm, sửa, xoá trạm và định tuyến món về trạm của chi nhánh."
+      }
+    },
+    "inventory": {
+      "view": {
+        "name": "Xem tồn kho",
+        "description": "Xem nguyên liệu, tồn kho, thẻ kho và phiếu kho của chi nhánh."
+      },
+      "manage_items": {
+        "name": "Quản lý nguyên liệu",
+        "description": "Tạo, sửa nguyên liệu, nhóm nguyên liệu, đơn vị và quy đổi dùng chung mọi chi nhánh."
+      },
+      "manage_recipes": {
+        "name": "Quản lý định lượng",
+        "description": "Sửa định lượng của món, biến thể và tuỳ chọn; mỗi lần lưu là một phiên bản mới."
+      },
+      "receive": {
+        "name": "Lập phiếu nhập",
+        "description": "Lập, hoàn tất phiếu nhập hàng và ghi nhận trả tiền nhà cung cấp."
+      },
+      "issue": {
+        "name": "Xuất huỷ hàng",
+        "description": "Lập phiếu xuất huỷ (hỏng, hết hạn, đổ vỡ) và đảo phiếu xuất huỷ."
+      },
+      "adjust": {
+        "name": "Điều chỉnh tồn",
+        "description": "Lập phiếu điều chỉnh tồn, đảo phiếu nhập và phiếu điều chỉnh, hoàn kho một lần hoàn tiền."
+      },
+      "count": {
+        "name": "Kiểm kê",
+        "description": "Tạo phiếu kiểm kê, nhập số đếm và chốt kiểm kê."
+      },
+      "view_cost": {
+        "name": "Xem giá vốn",
+        "description": "Xem giá vốn bình quân, giá trị tồn, giá vốn món và lãi gộp."
+      }
+    },
+    "supplier": {
+      "manage": {
+        "name": "Quản lý nhà cung cấp",
+        "description": "Tạo, sửa, ngừng dùng nhà cung cấp và nguyên liệu thường mua."
       }
     }
   }

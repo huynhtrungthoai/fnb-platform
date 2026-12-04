@@ -76,5 +76,20 @@
   "SYNC_UNKNOWN_COMMAND": "Máy chủ không hiểu loại lệnh này. Cập nhật ứng dụng POS.",
   "SYNC_SEQ_CONFLICT": "Hai lệnh của máy trùng số thứ tự. Báo quản lý kiểm tra.",
   "SYNC_CLOCK_SKEW": "Giờ của máy lệch với máy chủ; lệnh đã được đánh dấu để kiểm tra.",
-  "INVOICE_NUMBER_INVALID": "Số hoá đơn không đúng dạng mã máy và số thứ tự của máy này. Đồng bộ lại máy."
+  "INVOICE_NUMBER_INVALID": "Số hoá đơn không đúng dạng mã máy và số thứ tự của máy này. Đồng bộ lại máy.",
+  "INGREDIENT_CODE_TAKEN": "Mã nguyên liệu đã được dùng.",
+  "INGREDIENT_INACTIVE": "Nguyên liệu đã ngừng dùng.",
+  "INGREDIENT_UNIT_INVALID": "Đơn vị không thuộc nguyên liệu này.",
+  "INGREDIENT_GROUP_IN_USE": "Nhóm còn nguyên liệu. Chuyển nguyên liệu sang nhóm khác trước khi xoá.",
+  "SUPPLIER_INACTIVE": "Nhà cung cấp đã ngừng dùng.",
+  "STOCK_DOCUMENT_NOT_DRAFT": "Phiếu đã hoàn tất hoặc đã đảo nên không sửa được.",
+  "STOCK_DOCUMENT_NOT_COMPLETED": "Phiếu chưa hoàn tất.",
+  "STOCK_DOCUMENT_ALREADY_REVERSED": "Phiếu đã được đảo.",
+  "STOCK_DOCUMENT_EMPTY": "Phiếu chưa có dòng nguyên liệu nào.",
+  "GOODS_RECEIPT_ALREADY_PAID": "Phiếu nhập đã trả nhà cung cấp.",
+  "STOCK_COUNT_CLOSED": "Phiếu kiểm kê đã chốt hoặc đã huỷ.",
+  "STOCK_COUNT_EMPTY": "Chưa đếm dòng nào nên chưa chốt được.",
+  "STOCK_COUNT_ITEM_INVALID": "Nguyên liệu này không nằm trong phiếu kiểm kê.",
+  "RECIPE_TARGET_INVALID": "Món, biến thể hoặc tuỳ chọn không tồn tại hoặc không thuộc món này.",
+  "REFUND_NOT_RETURNABLE": "Lần hoàn này không có món nào để hoàn kho."
 }

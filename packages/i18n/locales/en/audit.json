@@ -38,7 +38,16 @@
     "print_template": "Print templates",
     "kitchen_station": "Kitchen station",
     "kitchen_routing": "Kitchen routing",
-    "kitchen_ticket": "Kitchen ticket"
+    "kitchen_ticket": "Kitchen ticket",
+    "ingredient": "Ingredients",
+    "ingredient_group": "Ingredient groups",
+    "supplier": "Suppliers",
+    "recipe": "Recipes",
+    "goods_receipt": "Goods receipts",
+    "stock_issue": "Write-offs",
+    "stock_adjustment": "Stock adjustments",
+    "stock_count": "Stock counts",
+    "inventory": "Inventory"
   },
   "columns": {
     "time": "Time",
@@ -195,6 +204,46 @@
     },
     "kitchen_ticket": {
       "undo": "Undo a finished ticket"
+    },
+    "ingredient": {
+      "create": "Add ingredient",
+      "update": "Edit ingredient"
+    },
+    "ingredient_group": {
+      "create": "Add ingredient group",
+      "update": "Edit ingredient group",
+      "delete": "Delete ingredient group"
+    },
+    "supplier": {
+      "create": "Add supplier",
+      "update": "Edit supplier"
+    },
+    "recipe": {
+      "update": "Save recipe"
+    },
+    "goods_receipt": {
+      "create": "Create goods receipt",
+      "update": "Edit draft goods receipt",
+      "delete": "Delete draft goods receipt",
+      "complete": "Complete goods receipt",
+      "pay": "Pay goods receipt",
+      "reverse": "Reverse goods receipt"
+    },
+    "stock_issue": {
+      "create": "Create write-off",
+      "reverse": "Reverse write-off"
+    },
+    "stock_adjustment": {
+      "create": "Create stock adjustment",
+      "reverse": "Reverse stock adjustment"
+    },
+    "stock_count": {
+      "create": "Create stock count",
+      "close": "Close stock count",
+      "cancel": "Cancel stock count"
+    },
+    "inventory": {
+      "refund_return": "Return a refund to stock"
     }
   },
   "staffTab": "Activity",

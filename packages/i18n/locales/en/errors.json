@@ -76,5 +76,20 @@
   "SYNC_UNKNOWN_COMMAND": "The server does not know this command. Update the POS app.",
   "SYNC_SEQ_CONFLICT": "Two commands of this device have the same number. Ask a manager to check.",
   "SYNC_CLOCK_SKEW": "The device clock differs from the server; the command was marked for review.",
-  "INVOICE_NUMBER_INVALID": "The invoice number is not this device's code and running number. Sync the device again."
+  "INVOICE_NUMBER_INVALID": "The invoice number is not this device's code and running number. Sync the device again.",
+  "INGREDIENT_CODE_TAKEN": "This ingredient code is already used.",
+  "INGREDIENT_INACTIVE": "This ingredient is no longer in use.",
+  "INGREDIENT_UNIT_INVALID": "This unit does not belong to the ingredient.",
+  "INGREDIENT_GROUP_IN_USE": "The group still has ingredients. Move them to another group before deleting it.",
+  "SUPPLIER_INACTIVE": "This supplier is no longer in use.",
+  "STOCK_DOCUMENT_NOT_DRAFT": "The document is completed or reversed and cannot be changed.",
+  "STOCK_DOCUMENT_NOT_COMPLETED": "The document is not completed yet.",
+  "STOCK_DOCUMENT_ALREADY_REVERSED": "The document was already reversed.",
+  "STOCK_DOCUMENT_EMPTY": "The document has no ingredient lines.",
+  "GOODS_RECEIPT_ALREADY_PAID": "The goods receipt is already paid to the supplier.",
+  "STOCK_COUNT_CLOSED": "The stock count is already closed or cancelled.",
+  "STOCK_COUNT_EMPTY": "No line was counted yet, so the count cannot be closed.",
+  "STOCK_COUNT_ITEM_INVALID": "This ingredient is not part of the stock count.",
+  "RECIPE_TARGET_INVALID": "The product, variant or option does not exist or does not belong to this product.",
+  "REFUND_NOT_RETURNABLE": "This refund has no item to return to stock."
 }
