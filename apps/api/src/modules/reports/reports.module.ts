@@ -2,7 +2,10 @@ import { Module } from '@nestjs/common';
 
 import { BranchesModule } from '../branches/branches.module.js';
 import { ControlQueries } from './control-queries.js';
+import { DashboardController } from './dashboard.controller.js';
+import { DashboardService } from './dashboard.service.js';
 import { ProductQueries } from './product-queries.js';
+import { ReportScopeService } from './report-scope.service.js';
 import { SalesQueries } from './sales-queries.js';
 
 /**
@@ -11,6 +14,7 @@ import { SalesQueries } from './sales-queries.js';
  */
 @Module({
   imports: [BranchesModule],
-  providers: [SalesQueries, ProductQueries, ControlQueries],
+  controllers: [DashboardController],
+  providers: [ReportScopeService, SalesQueries, ProductQueries, ControlQueries, DashboardService],
 })
 export class ReportsModule {}

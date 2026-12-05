@@ -1,7 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { HomePage } from '../../features/home/home-page';
+import { DashboardPage } from '../../features/dashboard/dashboard-page';
+
+function DashboardRoute() {
+  const navigate = useNavigate();
+  return <DashboardPage onOpenBranches={() => void navigate({ to: '/reports/branches' })} />;
+}
 
 export const Route = createFileRoute('/_app/')({
-  component: HomePage,
+  component: DashboardRoute,
 });

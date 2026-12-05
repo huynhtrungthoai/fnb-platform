@@ -5,9 +5,20 @@ import { definePermissions } from './define.js';
  * declared with the first endpoint that uses it (M7-01 → M7-06).
  */
 export const reportPermissions = definePermissions('reports', {
+  'report.sales': {
+    scope: 'branch',
+    surfaces: ['admin'],
+    defaultRoles: ['manager', 'accountant'],
+  },
   'report.inventory': {
     scope: 'branch',
     surfaces: ['admin'],
     defaultRoles: ['manager', 'stock_keeper', 'accountant'],
+  },
+  'report.all_branches': {
+    // Combining and comparing branches is a business-wide view (06 section 4.8).
+    scope: 'business',
+    surfaces: ['admin'],
+    defaultRoles: ['accountant'],
   },
 });

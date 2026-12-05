@@ -111,6 +111,13 @@ Theo quyết định của chủ quán (phần B của M6), các khác biệt d�
 | `admin-stock-card` | Chưa có "Xuất Excel"; tồn đầu và tồn cuối kỳ nằm ở hàng thẻ số liệu (cùng nhập, bán, huỷ-đảo-điều chỉnh) thay cho dòng đầu/cuối bảng; có ô chọn nguyên liệu; kỳ là hai ô ngày kinh doanh, mặc định 7 ngày; thêm loại dòng "Hoàn kho" |
 | Báo cáo kho (`/stock-reports`, M6-16) | Chưa có artboard; màn theo mẫu danh sách chuẩn: hai tab Nhập–xuất–tồn và Chênh lệch tiêu hao, lọc kỳ theo ngày kinh doanh và nhóm, thẻ tổng giá trị khi có quyền xem giá vốn, dòng ghi các phiếu kiểm kê chốt trong kỳ |
 
+### Báo cáo M7 (M7-02 →): chỗ code khác mockup, chờ sửa trên canvas
+
+| Màn | Khác biệt |
+|---|---|
+| `admin-dashboard` | Phạm vi chọn bằng công tắc "Chi nhánh đang làm việc / Tất cả chi nhánh" ở đầu trang (chỉ với `report.all_branches`) thay cho ô chi nhánh của thanh trên; thêm nút "So sánh chi nhánh"; chế độ tất cả chi nhánh có thêm bảng hôm nay theo chi nhánh; cột "Đồng bộ POS" ghi lần đẩy lệnh gần nhất và số lệnh bị từ chối (máy chủ không biết số lệnh còn nằm trên máy); dòng số đơn chưa thanh toán và đang ở bếp ở đầu bảng ca; không có bàn đang có khách (D-26) |
+| `admin-report-branches` | Chọn ngày bằng ô ngày kinh doanh; chưa có khung "Cần xem lại trong ngày" (xem ở tab Kiểm soát, nút "Xem chi tiết" của dòng cảnh báo) và "Báo cáo cuối ngày tự động" (M7-07) |
+
 ## Web · `@fnb/ui-web` (Admin + web khách)
 
 | File | Nội dung | Kích thước |

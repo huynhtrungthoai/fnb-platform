@@ -36,6 +36,7 @@ import { Route as AppOrdersIdRouteImport } from './routes/_app/orders/$id'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products/index'
 import { Route as AppProductsIdRouteImport } from './routes/_app/products/$id'
 import { Route as AppProductsNewRouteImport } from './routes/_app/products/new'
+import { Route as AppReportsBranchesRouteImport } from './routes/_app/reports/branches'
 import { Route as AppRolesIndexRouteImport } from './routes/_app/roles/index'
 import { Route as AppRolesIdRouteImport } from './routes/_app/roles/$id'
 import { Route as AppRolesCompareRouteImport } from './routes/_app/roles/compare'
@@ -184,6 +185,11 @@ const AppProductsNewRoute = AppProductsNewRouteImport.update({
   path: '/products/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppReportsBranchesRoute = AppReportsBranchesRouteImport.update({
+  id: '/reports/branches',
+  path: '/reports/branches',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRolesIndexRoute = AppRolesIndexRouteImport.update({
   id: '/roles/',
   path: '/roles/',
@@ -277,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/orders/$id': typeof AppOrdersIdRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/new': typeof AppProductsNewRoute
+  '/reports/branches': typeof AppReportsBranchesRoute
   '/roles/$id': typeof AppRolesIdRoute
   '/roles/compare': typeof AppRolesCompareRoute
   '/roles/new': typeof AppRolesNewRoute
@@ -318,6 +325,7 @@ export interface FileRoutesByTo {
   '/orders/$id': typeof AppOrdersIdRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/new': typeof AppProductsNewRoute
+  '/reports/branches': typeof AppReportsBranchesRoute
   '/roles/$id': typeof AppRolesIdRoute
   '/roles/compare': typeof AppRolesCompareRoute
   '/roles/new': typeof AppRolesNewRoute
@@ -361,6 +369,7 @@ export interface FileRoutesById {
   '/_app/orders/$id': typeof AppOrdersIdRoute
   '/_app/products/$id': typeof AppProductsIdRoute
   '/_app/products/new': typeof AppProductsNewRoute
+  '/_app/reports/branches': typeof AppReportsBranchesRoute
   '/_app/roles/$id': typeof AppRolesIdRoute
   '/_app/roles/compare': typeof AppRolesCompareRoute
   '/_app/roles/new': typeof AppRolesNewRoute
@@ -404,6 +413,7 @@ export interface FileRouteTypes {
     | '/orders/$id'
     | '/products/$id'
     | '/products/new'
+    | '/reports/branches'
     | '/roles/$id'
     | '/roles/compare'
     | '/roles/new'
@@ -445,6 +455,7 @@ export interface FileRouteTypes {
     | '/orders/$id'
     | '/products/$id'
     | '/products/new'
+    | '/reports/branches'
     | '/roles/$id'
     | '/roles/compare'
     | '/roles/new'
@@ -487,6 +498,7 @@ export interface FileRouteTypes {
     | '/_app/orders/$id'
     | '/_app/products/$id'
     | '/_app/products/new'
+    | '/_app/reports/branches'
     | '/_app/roles/$id'
     | '/_app/roles/compare'
     | '/_app/roles/new'
@@ -702,6 +714,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProductsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/reports/branches': {
+      id: '/_app/reports/branches'
+      path: '/reports/branches'
+      fullPath: '/reports/branches'
+      preLoaderRoute: typeof AppReportsBranchesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/roles/': {
       id: '/_app/roles/'
       path: '/roles'
@@ -818,6 +837,7 @@ interface AppRouteChildren {
   AppOrdersIdRoute: typeof AppOrdersIdRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
   AppProductsNewRoute: typeof AppProductsNewRoute
+  AppReportsBranchesRoute: typeof AppReportsBranchesRoute
   AppRolesIdRoute: typeof AppRolesIdRoute
   AppRolesCompareRoute: typeof AppRolesCompareRoute
   AppRolesNewRoute: typeof AppRolesNewRoute
@@ -857,6 +877,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOrdersIdRoute: AppOrdersIdRoute,
   AppProductsIdRoute: AppProductsIdRoute,
   AppProductsNewRoute: AppProductsNewRoute,
+  AppReportsBranchesRoute: AppReportsBranchesRoute,
   AppRolesIdRoute: AppRolesIdRoute,
   AppRolesCompareRoute: AppRolesCompareRoute,
   AppRolesNewRoute: AppRolesNewRoute,

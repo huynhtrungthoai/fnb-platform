@@ -51,6 +51,8 @@ export * from './payments/use-payment-methods';
 export * from './provider';
 export * from './query-client';
 export * from './query-keys';
+export * from './reports/dashboard-api';
+export * from './reports/use-dashboard';
 export * from './realtime/realtime-client';
 export * from './realtime/use-realtime';
 export * from './roles/roles-api';

@@ -9,6 +9,7 @@ import type {
   OrderListQuery,
   ProductListQuery,
   RecipeHistoryQuery,
+  ReportScope,
   StockCardQuery,
   StockCountListQuery,
   StockDocumentListQuery,
@@ -124,6 +125,11 @@ export const queryKeys = {
       ['inventory', 'movement-report', query] as const,
     varianceReport: (query: InventoryReportQuery | null) =>
       ['inventory', 'variance-report', query] as const,
+  },
+  reports: {
+    all: ['reports'] as const,
+    dashboard: (scope: ReportScope | null) => ['reports', 'dashboard', scope] as const,
+    branches: (date: string | null) => ['reports', 'branches', date] as const,
   },
   audit: {
     all: ['audit'] as const,

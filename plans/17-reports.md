@@ -113,6 +113,16 @@ Nguồn: `orders`, `order_items`, `payments`, `cash_sessions`, `stock_movements`
 
 Chậm nhất là báo cáo món cả năm mọi chi nhánh (327 ms), xa dưới ngưỡng 2 giây: **chưa làm bảng tổng hợp**. Báo cáo kỳ dài vẫn quét cả bảng đơn (một năm là gần hết bảng), nên khi dữ liệu thật lớn hơn nhiều thì chạy lại lệnh này trước khi quyết định.
 
+### Tổng quan và so sánh chi nhánh (M7-02)
+
+| Endpoint | Quyền | Nội dung |
+|---|---|---|
+| `GET /reports/dashboard` | `report.sales` ở chi nhánh đang làm việc | "Hôm nay" là ngày kinh doanh hiện tại của chi nhánh (múi giờ, giờ chốt). Số liệu hôm nay, hôm qua và cùng thứ tuần trước (doanh thu thuần, số đơn, TB/đơn, số khách khi có, số món huỷ sau gửi bếp), doanh thu theo giờ thanh toán, 5 món bán chạy, đơn chưa thanh toán và đơn đang ở bếp, ca đang mở (thu ngân, giờ mở, tiền đã thu, tiền mặt dự kiến chỉ với `cash.view_expected`, lần đẩy lệnh gần nhất và số lệnh bị từ chối hôm nay của máy) |
+| `GET /reports/dashboard/all-branches` | `report.all_branches` (DN) | CORE-04: cùng nội dung, cộng mọi chi nhánh người gọi có `report.sales`, kèm một dòng mỗi chi nhánh |
+| `GET /reports/branches?date` | `report.sales` | RPT-03: một ngày kinh doanh, mỗi chi nhánh một dòng (thuần, đơn, TB/đơn, tiền mặt, chuyển khoản và thẻ, giảm giá, huỷ món sau gửi bếp, hoàn, chênh lệch quỹ của các ca đóng trong ngày, thuần cùng thứ tuần trước, trạng thái ngày: còn ca mở / chờ đồng bộ / lệch quỹ / đã chốt, số đơn bị gắn cờ) và dòng tổng. Không có `report.all_branches` thì chỉ chi nhánh đang làm việc |
+
+Màn hình: Tổng quan `/` (mockup `admin-dashboard`; người không có `report.sales` vẫn thấy lời chào cũ) có công tắc "Chi nhánh đang làm việc / Tất cả chi nhánh" cho người có `report.all_branches`, tự tải lại mỗi phút. So sánh chi nhánh `/reports/branches?date` (mockup `admin-report-branches`) có thẻ từng chi nhánh, bảng chỉ số kèm dòng tổng, dòng cảnh báo đơn bị gắn cờ. RPT-04 "bàn đang có khách" chưa làm vì phần bàn hoãn (D-26). Khung "Cần xem lại trong ngày" và "Báo cáo cuối ngày tự động" của mockup: phần đầu nằm ở tab Kiểm soát (M7-05), phần sau ở M7-07.
+
 ## Câu hỏi mở
 
 - Báo cáo cuối ngày gửi một kênh Discord chung hay mỗi chi nhánh một kênh? (mặc định: mỗi chi nhánh một kênh, cấu hình được)

@@ -23,6 +23,7 @@ import { createMediaApi } from './media/media-api';
 import { createOrdersApi } from './orders/orders-api';
 import { createPaymentMethodsApi } from './payments/payment-methods-api';
 import { createRealtimeClient } from './realtime/realtime-client';
+import { createDashboardApi } from './reports/dashboard-api';
 import { createRolesApi } from './roles/roles-api';
 import { createSyncApi } from './sync/sync-api';
 import { createUsersApi } from './users/users-api';
@@ -52,6 +53,7 @@ import type { MediaApi } from './media/media-api';
 import type { OrdersApi } from './orders/orders-api';
 import type { PaymentMethodsApi } from './payments/payment-methods-api';
 import type { RealtimeClient, SocketFactory } from './realtime/realtime-client';
+import type { DashboardApi } from './reports/dashboard-api';
 import type { RolesApi } from './roles/roles-api';
 import type { SyncApi } from './sync/sync-api';
 import type { UsersApi } from './users/users-api';
@@ -88,6 +90,8 @@ export interface ApiClient {
   stockDocuments: StockDocumentsApi;
   /** Stock movement and consumption variance reports (INV-45, 46). */
   inventoryReports: InventoryReportsApi;
+  /** Dashboard, revenue, product and control reports (M7). */
+  reports: DashboardApi;
   /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
   realtime: RealtimeClient;
 }
@@ -129,6 +133,9 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     stock: createStockApi(http),
     stockDocuments: createStockDocumentsApi(http),
     inventoryReports: createInventoryReportsApi(http),
+    reports: {
+      ...createDashboardApi(http),
+    },
     realtime: createRealtimeClient({
       baseUrl: options.baseUrl,
       http,
