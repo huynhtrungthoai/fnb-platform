@@ -44,6 +44,10 @@ function IngredientsRoute() {
             replace: true,
           })
         }
+        onOpenStock={() => void navigate({ to: '/stock' })}
+        onOpenStockCard={(ingredient) =>
+          void navigate({ to: '/stock/card', search: { ingredient } })
+        }
       />
     </PermissionGate>
   );

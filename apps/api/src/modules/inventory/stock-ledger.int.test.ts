@@ -1,7 +1,13 @@
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { apiSuccessSchema, stockCardSchema, stockRowSchema, stockValueSchema } from '@fnb/contract';
+import {
+  apiSuccessSchema,
+  branchMinStockSchema,
+  stockCardSchema,
+  stockRowSchema,
+  stockValueSchema,
+} from '@fnb/contract';
 import { uuidv7 } from '@fnb/utils';
 
 import { createBranch, signInAs } from '../../test/auth-helpers.js';
@@ -237,6 +243,48 @@ describe('stock screens (INV-42 → 44)', () => {
       .get(`/inventory/stock?branchId=${other}`)
       .set(manager.headers(branchId))
       .expect(403);
+  });
+
+  it('keeps a minimum per branch over the ingredient default (M6-15)', async () => {
+    const other = await createBranch(test, 'Q3');
+    const owner = await signInAs(test, 'owner', null);
+    const set = (session: TestSession, minStock: number | null, branch = branchId) =>
+      test.http
+        .put('/inventory/stock/min-stock')
+        .set(session.headers(branch))
+        .send({ ingredientId: breadId, minStock });
+    const saved = apiSuccessSchema(branchMinStockSchema).parse(
+      (await set(manager, 300).expect(200)).body,
+    ).data;
+    expect(saved).toEqual({
+      ingredientId: breadId,
+      branchId,
+      minStock: 300,
+      isBranchMinStock: true,
+    });
+    const levels = async () =>
+      rowsBody
+        .parse((await test.http.get('/inventory/stock').set(owner.headers(branchId))).body)
+        .data.find((row) => row.ingredientId === breadId)?.levels;
+    expect(await levels()).toEqual([
+      expect.objectContaining({ branchId, minStock: 300, isBranchMinStock: true, status: 'low' }),
+      expect.objectContaining({ branchId: other, minStock: 50, isBranchMinStock: false }),
+    ]);
+    const value = apiSuccessSchema(stockValueSchema).parse(
+      (await test.http.get('/inventory/stock/value').set(manager.headers(branchId))).body,
+    ).data;
+    expect(value.lowCount).toBe(2);
+    const audit = await test.http.get('/audit-logs').set(owner.headers(branchId)).expect(200);
+    expect(JSON.stringify(audit.body)).toContain('ingredient.branch_min_stock');
+    await set(manager, null).expect(200);
+    expect((await levels())?.[0]).toMatchObject({ minStock: 50, isBranchMinStock: false });
+    const kitchen = await signInAs(test, 'kitchen', branchId);
+    await set(kitchen, 10).expect(403);
+    await test.http
+      .put('/inventory/stock/min-stock')
+      .set(manager.headers(branchId))
+      .send({ ingredientId: uuidv7(), minStock: 1 })
+      .expect(404);
   });
 
   it('gives the stock card with its opening balance, running balance and grouped sales', async () => {

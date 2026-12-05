@@ -1,4 +1,5 @@
 import {
+  branchMinStockSchema,
   refundStockStateSchema,
   saleCostSchema,
   stockCardSchema,
@@ -8,9 +9,11 @@ import {
 
 import type { HttpClient } from '../http-client';
 import type {
+  BranchMinStock,
   CreateRefundStockReturnInput,
   RefundStockState,
   SaleCost,
+  SetBranchMinStock,
   StockCard,
   StockCardQuery,
   StockQuery,
@@ -32,6 +35,8 @@ export interface StockApi {
   returnRefund(input: CreateRefundStockReturnInput): Promise<RefundStockState>;
   /** Cost of goods of a paid order (`inventory.view_cost`). */
   saleCost(orderId: string, signal?: AbortSignal): Promise<SaleCost>;
+  /** Sets the working branch's own minimum of an ingredient; null goes back to the default. */
+  setMinStock(input: SetBranchMinStock): Promise<BranchMinStock>;
 }
 
 const withSignal = (signal?: AbortSignal) => (signal ? { signal } : {});
@@ -68,5 +73,7 @@ export function createStockApi(http: HttpClient): StockApi {
         saleCostSchema,
         withSignal(signal),
       ),
+    setMinStock: (input) =>
+      http.put('/inventory/stock/min-stock', branchMinStockSchema, { body: input }),
   };
 }

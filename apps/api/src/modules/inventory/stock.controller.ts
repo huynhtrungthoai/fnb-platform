@@ -1,6 +1,8 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Put } from '@nestjs/common';
 
 import {
+  branchMinStockSchema,
+  setBranchMinStockSchema,
   stockCardQuerySchema,
   stockCardSchema,
   stockQuerySchema,
@@ -13,11 +15,20 @@ import {
   RequirePermission,
   requireBranchId,
 } from '../../common/decorators/access.decorators.js';
-import { ZQuery, ZResponse } from '../../common/zod/zod.decorators.js';
+import { ZBody, ZQuery, ZResponse } from '../../common/zod/zod.decorators.js';
+import { Audited } from '../audit/audited.interceptor.js';
 import { canSeeCost, StockService } from './stock.service.js';
 
 import type { AuthContext } from '../../common/decorators/access.decorators.js';
-import type { StockCard, StockCardQuery, StockQuery, StockRow, StockValue } from '@fnb/contract';
+import type {
+  BranchMinStock,
+  SetBranchMinStock,
+  StockCard,
+  StockCardQuery,
+  StockQuery,
+  StockRow,
+  StockValue,
+} from '@fnb/contract';
 
 /** Stock on hand, stock value and stock cards (INV-42 → 44, M6-04). */
 @Controller('inventory')
@@ -52,5 +63,18 @@ export class StockController {
   ): Promise<StockCard> {
     const branchId = requireBranchId(auth);
     return this.stock.card(branchId, query, canSeeCost(auth, branchId));
+  }
+
+  @RequirePermission('inventory.receive')
+  @Audited('ingredient.branch_min_stock')
+  @ZResponse(branchMinStockSchema, {
+    summary: 'Set the minimum stock of an ingredient at the branch (INV-44, M6-15)',
+  })
+  @Put('stock/min-stock')
+  setMinStock(
+    @Auth() auth: AuthContext,
+    @ZBody(setBranchMinStockSchema) input: SetBranchMinStock,
+  ): Promise<BranchMinStock> {
+    return this.stock.setBranchMinStock(auth, requireBranchId(auth), input);
   }
 }

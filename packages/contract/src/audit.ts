@@ -90,6 +90,7 @@ export const AUDIT_ACTIONS = [
   'ingredient_group.delete',
   'ingredient.create',
   'ingredient.update',
+  'ingredient.branch_min_stock',
   'supplier.create',
   'supplier.update',
   'recipe.update',

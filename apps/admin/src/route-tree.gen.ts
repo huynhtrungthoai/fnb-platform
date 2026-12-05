@@ -42,6 +42,8 @@ import { Route as AppRolesNewRouteImport } from './routes/_app/roles/new'
 import { Route as AppStaffIndexRouteImport } from './routes/_app/staff/index'
 import { Route as AppStaffIdRouteImport } from './routes/_app/staff/$id'
 import { Route as AppStockDocumentsIndexRouteImport } from './routes/_app/stock-documents/index'
+import { Route as AppStockIndexRouteImport } from './routes/_app/stock/index'
+import { Route as AppStockCardRouteImport } from './routes/_app/stock/card'
 import { Route as AppStocktakesIndexRouteImport } from './routes/_app/stocktakes/index'
 import { Route as AppStocktakesIdRouteImport } from './routes/_app/stocktakes/$id'
 import { Route as AppStockDocumentsReceiptsIdRouteImport } from './routes/_app/stock-documents/receipts/$id'
@@ -211,6 +213,16 @@ const AppStockDocumentsIndexRoute = AppStockDocumentsIndexRouteImport.update({
   path: '/stock-documents/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppStockIndexRoute = AppStockIndexRouteImport.update({
+  id: '/stock/',
+  path: '/stock/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStockCardRoute = AppStockCardRouteImport.update({
+  id: '/stock/card',
+  path: '/stock/card',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppStocktakesIndexRoute = AppStocktakesIndexRouteImport.update({
   id: '/stocktakes/',
   path: '/stocktakes/',
@@ -262,12 +274,14 @@ export interface FileRoutesByFullPath {
   '/roles/compare': typeof AppRolesCompareRoute
   '/roles/new': typeof AppRolesNewRoute
   '/staff/$id': typeof AppStaffIdRoute
+  '/stock/card': typeof AppStockCardRoute
   '/stocktakes/$id': typeof AppStocktakesIdRoute
   '/orders/': typeof AppOrdersIndexRoute
   '/products/': typeof AppProductsIndexRoute
   '/roles/': typeof AppRolesIndexRoute
   '/staff/': typeof AppStaffIndexRoute
   '/stock-documents/': typeof AppStockDocumentsIndexRoute
+  '/stock/': typeof AppStockIndexRoute
   '/stocktakes/': typeof AppStocktakesIndexRoute
   '/stock-documents/receipts/$id': typeof AppStockDocumentsReceiptsIdRoute
   '/stock-documents/receipts/new': typeof AppStockDocumentsReceiptsNewRoute
@@ -300,12 +314,14 @@ export interface FileRoutesByTo {
   '/roles/compare': typeof AppRolesCompareRoute
   '/roles/new': typeof AppRolesNewRoute
   '/staff/$id': typeof AppStaffIdRoute
+  '/stock/card': typeof AppStockCardRoute
   '/stocktakes/$id': typeof AppStocktakesIdRoute
   '/orders': typeof AppOrdersIndexRoute
   '/products': typeof AppProductsIndexRoute
   '/roles': typeof AppRolesIndexRoute
   '/staff': typeof AppStaffIndexRoute
   '/stock-documents': typeof AppStockDocumentsIndexRoute
+  '/stock': typeof AppStockIndexRoute
   '/stocktakes': typeof AppStocktakesIndexRoute
   '/stock-documents/receipts/$id': typeof AppStockDocumentsReceiptsIdRoute
   '/stock-documents/receipts/new': typeof AppStockDocumentsReceiptsNewRoute
@@ -340,12 +356,14 @@ export interface FileRoutesById {
   '/_app/roles/compare': typeof AppRolesCompareRoute
   '/_app/roles/new': typeof AppRolesNewRoute
   '/_app/staff/$id': typeof AppStaffIdRoute
+  '/_app/stock/card': typeof AppStockCardRoute
   '/_app/stocktakes/$id': typeof AppStocktakesIdRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
   '/_app/products/': typeof AppProductsIndexRoute
   '/_app/roles/': typeof AppRolesIndexRoute
   '/_app/staff/': typeof AppStaffIndexRoute
   '/_app/stock-documents/': typeof AppStockDocumentsIndexRoute
+  '/_app/stock/': typeof AppStockIndexRoute
   '/_app/stocktakes/': typeof AppStocktakesIndexRoute
   '/_app/stock-documents/receipts/$id': typeof AppStockDocumentsReceiptsIdRoute
   '/_app/stock-documents/receipts/new': typeof AppStockDocumentsReceiptsNewRoute
@@ -380,12 +398,14 @@ export interface FileRouteTypes {
     | '/roles/compare'
     | '/roles/new'
     | '/staff/$id'
+    | '/stock/card'
     | '/stocktakes/$id'
     | '/orders/'
     | '/products/'
     | '/roles/'
     | '/staff/'
     | '/stock-documents/'
+    | '/stock/'
     | '/stocktakes/'
     | '/stock-documents/receipts/$id'
     | '/stock-documents/receipts/new'
@@ -418,12 +438,14 @@ export interface FileRouteTypes {
     | '/roles/compare'
     | '/roles/new'
     | '/staff/$id'
+    | '/stock/card'
     | '/stocktakes/$id'
     | '/orders'
     | '/products'
     | '/roles'
     | '/staff'
     | '/stock-documents'
+    | '/stock'
     | '/stocktakes'
     | '/stock-documents/receipts/$id'
     | '/stock-documents/receipts/new'
@@ -457,12 +479,14 @@ export interface FileRouteTypes {
     | '/_app/roles/compare'
     | '/_app/roles/new'
     | '/_app/staff/$id'
+    | '/_app/stock/card'
     | '/_app/stocktakes/$id'
     | '/_app/orders/'
     | '/_app/products/'
     | '/_app/roles/'
     | '/_app/staff/'
     | '/_app/stock-documents/'
+    | '/_app/stock/'
     | '/_app/stocktakes/'
     | '/_app/stock-documents/receipts/$id'
     | '/_app/stock-documents/receipts/new'
@@ -708,6 +732,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStockDocumentsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/stock/': {
+      id: '/_app/stock/'
+      path: '/stock'
+      fullPath: '/stock/'
+      preLoaderRoute: typeof AppStockIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/stock/card': {
+      id: '/_app/stock/card'
+      path: '/stock/card'
+      fullPath: '/stock/card'
+      preLoaderRoute: typeof AppStockCardRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/stocktakes/': {
       id: '/_app/stocktakes/'
       path: '/stocktakes'
@@ -764,12 +802,14 @@ interface AppRouteChildren {
   AppRolesCompareRoute: typeof AppRolesCompareRoute
   AppRolesNewRoute: typeof AppRolesNewRoute
   AppStaffIdRoute: typeof AppStaffIdRoute
+  AppStockCardRoute: typeof AppStockCardRoute
   AppStocktakesIdRoute: typeof AppStocktakesIdRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
   AppProductsIndexRoute: typeof AppProductsIndexRoute
   AppRolesIndexRoute: typeof AppRolesIndexRoute
   AppStaffIndexRoute: typeof AppStaffIndexRoute
   AppStockDocumentsIndexRoute: typeof AppStockDocumentsIndexRoute
+  AppStockIndexRoute: typeof AppStockIndexRoute
   AppStocktakesIndexRoute: typeof AppStocktakesIndexRoute
   AppStockDocumentsReceiptsIdRoute: typeof AppStockDocumentsReceiptsIdRoute
   AppStockDocumentsReceiptsNewRoute: typeof AppStockDocumentsReceiptsNewRoute
@@ -800,12 +840,14 @@ const AppRouteChildren: AppRouteChildren = {
   AppRolesCompareRoute: AppRolesCompareRoute,
   AppRolesNewRoute: AppRolesNewRoute,
   AppStaffIdRoute: AppStaffIdRoute,
+  AppStockCardRoute: AppStockCardRoute,
   AppStocktakesIdRoute: AppStocktakesIdRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,
   AppProductsIndexRoute: AppProductsIndexRoute,
   AppRolesIndexRoute: AppRolesIndexRoute,
   AppStaffIndexRoute: AppStaffIndexRoute,
   AppStockDocumentsIndexRoute: AppStockDocumentsIndexRoute,
+  AppStockIndexRoute: AppStockIndexRoute,
   AppStocktakesIndexRoute: AppStocktakesIndexRoute,
   AppStockDocumentsReceiptsIdRoute: AppStockDocumentsReceiptsIdRoute,
   AppStockDocumentsReceiptsNewRoute: AppStockDocumentsReceiptsNewRoute,

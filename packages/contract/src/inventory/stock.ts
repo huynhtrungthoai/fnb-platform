@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { localizedTextSchema } from '../localized-text.js';
-import { stockMovementKindSchema, stockSourceTypeSchema } from './kinds.js';
+import { quantitySchema, stockMovementKindSchema, stockSourceTypeSchema } from './kinds.js';
 
 /** INV-42, 44: how the stock of an ingredient stands against its minimum. */
 export const stockStatusSchema = z.enum(['ok', 'low', 'out', 'negative']);
@@ -27,6 +27,10 @@ export function stockStatusOf(quantity: number, minStock: number): StockStatus {
 export const stockLevelSchema = z.object({
   branchId: z.uuid(),
   quantity: z.number(),
+  /** Minimum in force at the branch: its own (M6-15), else the ingredient's `minStock`. */
+  minStock: z.number(),
+  /** True when the branch has its own minimum. */
+  isBranchMinStock: z.boolean(),
   status: stockStatusSchema,
   avgCost: z.number().nullable(),
   /** quantity × average cost, whole VND. */
@@ -51,6 +55,26 @@ export const stockRowSchema = z.object({
 
 /** One ingredient of the stock screen. */
 export type StockRow = z.infer<typeof stockRowSchema>;
+
+/** Body of `PUT /inventory/stock/min-stock`: the branch's minimum; null goes back to the default. */
+export const setBranchMinStockSchema = z.object({
+  ingredientId: z.uuid(),
+  minStock: quantitySchema.min(0).nullable(),
+});
+
+/** Body of `PUT /inventory/stock/min-stock`. */
+export type SetBranchMinStock = z.infer<typeof setBranchMinStockSchema>;
+
+/** Minimum stock of an ingredient in force at a branch (INV-44, M6-15). */
+export const branchMinStockSchema = z.object({
+  ingredientId: z.uuid(),
+  branchId: z.uuid(),
+  minStock: z.number(),
+  isBranchMinStock: z.boolean(),
+});
+
+/** Minimum stock of an ingredient at a branch. */
+export type BranchMinStock = z.infer<typeof branchMinStockSchema>;
 
 /** Query of `GET /inventory/stock`. */
 export const stockQuerySchema = z.object({

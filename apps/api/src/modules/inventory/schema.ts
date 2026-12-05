@@ -112,6 +112,27 @@ export const ingredientUnits = pgTable(
   ],
 );
 
+/**
+ * Minimum stock of an ingredient at one branch (INV-44, M6-15): overrides the ingredient's
+ * `min_stock`, which stays the default of branches without a row.
+ */
+export const ingredientBranchMinStocks = pgTable(
+  'ingredient_branch_min_stocks',
+  {
+    ingredientId: uuid('ingredient_id')
+      .notNull()
+      .references(() => ingredients.id),
+    branchId: branchId().references(() => branches.id),
+    minStock: quantity('min_stock').notNull(),
+    updatedAt: timestamptz('updated_at').notNull().defaultNow(),
+    updatedBy: uuid('updated_by'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.ingredientId, table.branchId] }),
+    check('ingredient_branch_min_stocks_min_stock', sql`${table.minStock} >= 0`),
+  ],
+);
+
 /** Suppliers (INV-03), shared by every branch. A supplier's name is a proper name: one text. */
 export const suppliers = pgTable('suppliers', {
   ...standardColumns(),

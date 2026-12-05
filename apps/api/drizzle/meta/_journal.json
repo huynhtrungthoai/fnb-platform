@@ -183,6 +183,13 @@
       "when": 1796391678034,
       "tag": "0025_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796444722564,
+      "tag": "0026_branch-min-stock",
+      "breakpoints": true
     }
   ]
 }

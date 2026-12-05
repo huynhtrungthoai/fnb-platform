@@ -5,14 +5,23 @@ import { stockStatusOf } from '@fnb/contract';
 
 import { AppError, notFound } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
+import { AuditService } from '../audit/audit.service.js';
 import { branches } from '../branches/schema.js';
 import { branchReach, reachesBranch } from '../rbac/access.js';
-import { ingredients, stockLevels, stockMovements, warehouses } from './schema.js';
+import {
+  ingredientBranchMinStocks,
+  ingredients,
+  stockLevels,
+  stockMovements,
+  warehouses,
+} from './schema.js';
 import { WarehousesService } from './warehouses.service.js';
 
 import type { AuthContext } from '../../common/decorators/access.decorators.js';
 import type { Database } from '../../db/database.js';
 import type {
+  BranchMinStock,
+  SetBranchMinStock,
   StockCard,
   StockCardLine,
   StockCardQuery,
@@ -40,7 +49,73 @@ export class StockService {
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly warehouses: WarehousesService,
+    private readonly audit: AuditService,
   ) {}
+
+  /** Own minimums of the branches, keyed `branchId:ingredientId` (M6-15). */
+  private async branchMinimums(branchIds: readonly string[]): Promise<Map<string, number>> {
+    const rows =
+      branchIds.length > 0
+        ? await this.db
+            .select()
+            .from(ingredientBranchMinStocks)
+            .where(inArray(ingredientBranchMinStocks.branchId, [...branchIds]))
+        : [];
+    return new Map(rows.map((row) => [`${row.branchId}:${row.ingredientId}`, row.minStock]));
+  }
+
+  /**
+   * M6-15: sets the minimum stock of an ingredient at the branch, or with `null` goes back to the
+   * ingredient's default.
+   */
+  async setBranchMinStock(
+    auth: AuthContext,
+    branchId: string,
+    input: SetBranchMinStock,
+  ): Promise<BranchMinStock> {
+    const [ingredient] = await this.db
+      .select({ id: ingredients.id, minStock: ingredients.minStock })
+      .from(ingredients)
+      .where(eq(ingredients.id, input.ingredientId));
+    if (!ingredient) {
+      throw notFound('ingredient', input.ingredientId);
+    }
+    const key = and(
+      eq(ingredientBranchMinStocks.ingredientId, input.ingredientId),
+      eq(ingredientBranchMinStocks.branchId, branchId),
+    );
+    const [previous] = await this.db.select().from(ingredientBranchMinStocks).where(key);
+    if (input.minStock === null) {
+      await this.db.delete(ingredientBranchMinStocks).where(key);
+    } else {
+      await this.db
+        .insert(ingredientBranchMinStocks)
+        .values({
+          ingredientId: input.ingredientId,
+          branchId,
+          minStock: input.minStock,
+          updatedBy: auth.userId,
+        })
+        .onConflictDoUpdate({
+          target: [ingredientBranchMinStocks.ingredientId, ingredientBranchMinStocks.branchId],
+          set: { minStock: input.minStock, updatedAt: new Date(), updatedBy: auth.userId },
+        });
+    }
+    const before: BranchMinStock = {
+      ingredientId: input.ingredientId,
+      branchId,
+      minStock: previous?.minStock ?? ingredient.minStock,
+      isBranchMinStock: previous !== undefined,
+    };
+    const after: BranchMinStock = {
+      ingredientId: input.ingredientId,
+      branchId,
+      minStock: input.minStock ?? ingredient.minStock,
+      isBranchMinStock: input.minStock !== null,
+    };
+    this.audit.describe({ entityType: 'ingredient', entityId: input.ingredientId, before, after });
+    return after;
+  }
 
   /**
    * INV-42, 44: every ingredient with its stock at each branch the caller sees the stock of
@@ -69,6 +144,7 @@ export class StockService {
       .where(query.groupId ? eq(ingredients.groupId, query.groupId) : undefined)
       .orderBy(asc(ingredients.code));
     const costBranches = new Set(branchIds.filter((id) => canSeeCost(auth, id)));
+    const ownMinimums = await this.branchMinimums(branchIds);
     const rows: StockRow[] = [];
     for (const item of items) {
       const levels: StockLevel[] = branchIds.map((branchId) => {
@@ -78,10 +154,14 @@ export class StockService {
         const quantity = level?.quantity ?? 0;
         const avgCost = level?.avgCost ?? 0;
         const isCostVisible = costBranches.has(branchId);
+        const ownMinimum = ownMinimums.get(`${branchId}:${item.id}`);
+        const minStock = ownMinimum ?? item.minStock;
         return {
           branchId,
           quantity,
-          status: stockStatusOf(quantity, item.minStock),
+          minStock,
+          isBranchMinStock: ownMinimum !== undefined,
+          status: stockStatusOf(quantity, minStock),
           avgCost: isCostVisible ? avgCost : null,
           value: isCostVisible ? Math.round(quantity * avgCost) : null,
           lastMovementAt: level?.lastMovementAt?.toISOString() ?? null,
@@ -123,7 +203,13 @@ export class StockService {
       .from(ingredients)
       .where(eq(ingredients.isActive, true));
     const levelOf = new Map(rows.map((row) => [row.ingredientId, row.quantity]));
-    const statuses = active.map((item) => stockStatusOf(levelOf.get(item.id) ?? 0, item.minStock));
+    const ownMinimums = await this.branchMinimums([branchId]);
+    const statuses = active.map((item) =>
+      stockStatusOf(
+        levelOf.get(item.id) ?? 0,
+        ownMinimums.get(`${branchId}:${item.id}`) ?? item.minStock,
+      ),
+    );
     return {
       branchId,
       totalValue: rows.reduce(

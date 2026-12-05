@@ -4,7 +4,12 @@ import { useApi } from '../provider';
 import { queryKeys } from '../query-keys';
 import { useInvalidateInventory } from './use-ingredients';
 
-import type { CreateRefundStockReturnInput, StockCardQuery, StockQuery } from '@fnb/contract';
+import type {
+  CreateRefundStockReturnInput,
+  SetBranchMinStock,
+  StockCardQuery,
+  StockQuery,
+} from '@fnb/contract';
 
 /** Stock of every ingredient at the branches the caller sees (INV-42, 44). */
 export function useStockLevels(
@@ -71,5 +76,15 @@ export function useSaleCost(orderId: string | null, options: { enabled?: boolean
       orderId && (options.enabled ?? true)
         ? ({ signal }) => stock.saleCost(orderId, signal)
         : skipToken,
+  });
+}
+
+/** Sets the minimum stock of an ingredient at the working branch (INV-44, M6-15). */
+export function useSetBranchMinStock() {
+  const { stock } = useApi();
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: (input: SetBranchMinStock) => stock.setMinStock(input),
+    onSuccess: invalidate,
   });
 }
