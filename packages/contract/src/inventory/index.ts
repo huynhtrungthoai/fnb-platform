@@ -5,3 +5,4 @@ export * from './stock.js';
 export * from './recipes.js';
 export * from './goods-receipts.js';
 export * from './stock-issues.js';
+export * from './sales.js';

@@ -74,6 +74,19 @@ export class QueueService implements OnApplicationShutdown {
     return job.id ?? '';
   }
 
+  /**
+   * Adds a job every `everyMs` (BullMQ job scheduler; upserting the same id keeps one schedule
+   * across restarts and API instances). Used for safety sweeps.
+   */
+  async schedule(
+    queueName: string,
+    schedulerId: string,
+    everyMs: number,
+    job: { name: string; data: unknown },
+  ): Promise<void> {
+    await this.queue(queueName).upsertJobScheduler(schedulerId, { every: everyMs }, job);
+  }
+
   /** Starts processing a queue in this process. Call once per queue, at module start. */
   register<T>(
     queueName: string,

@@ -196,6 +196,23 @@ Trả tiền nhà cung cấp (trả ngay hoặc trả sau) ghi sổ quỹ qua `C
 
 Audit: `stock_issue.create`, `reverse`, `stock_adjustment.create`, `reverse`.
 
+## Trừ kho khi bán (M6-08)
+
+| Bước | Cách làm |
+|---|---|
+| Kích hoạt | `OrderSettlementService.applyPayment` gọi `OrderStockRelay.paid` khi đơn **lần đầu trả đủ** (`payment_status = paid`, `paid_at` chưa có, đơn chưa huỷ), trong transaction thanh toán; cùng một đường cho request online và lệnh `payment.create` của `/sync/push` (thanh toán offline trừ kho khi đồng bộ). `orders`/`payments` không phụ thuộc `inventory`: module `inventory` đăng ký hook như `OrderKitchenRelay` (M4-08) |
+| Hàng đợi | Hook chỉ xếp việc `afterCommit` (sau khi transaction thanh toán commit): job `deduct-sale` trên queue `inventory` của BullMQ, `jobId = deduct-<orderId>`. Lưới an toàn: job lặp `sweep-sales` mỗi 10 phút (`upsertJobScheduler`) xếp lại đơn đã trả trong 7 ngày gần nhất mà chưa có `sale_deductions` (mất job giữa commit và xếp hàng) |
+| Idempotent | Job chèn `sale_deductions(order_id)` (khoá chính) `ON CONFLICT DO NOTHING` đầu transaction; không chèn được là đã trừ, không làm gì. Chạy lại, thử lại, sweep hay nhiều job cùng lúc đều chỉ trừ một lần |
+| Định lượng | Phiên bản có hiệu lực tại `orders.occurred_at` (lúc tạo đơn trên máy); biến thể dùng định lượng của mình nếu có, không thì của món; tuỳ chọn cộng định lượng × số lượng tuỳ chọn × số lượng món; dòng huỷ trước khi trả (`voided_at`) không trừ. Dòng hoàn tiền sau khi trả vẫn trừ đủ (hoàn kho là quyết định riêng, M6-09) |
+| Ghi sổ | Một dòng sổ `sale` mỗi nguyên liệu của đơn, nguồn = đơn, mã = số hoá đơn, thời điểm = `paid_at`, giá bình quân **lúc job chạy** (16); tồn âm được phép và đánh dấu |
+| INV-34 | `sale_consumptions`: nguyên liệu và giá vốn từng dòng đơn; `sale_deductions.total_cost`; dòng không có định lượng ghi vào `missing_recipe_item_ids` (INV-14) |
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /inventory/sale-costs/:orderId` | `inventory.view_cost` | Giá vốn của đơn và từng dòng, đã trừ kho chưa, dòng thiếu định lượng (cho chi tiết đơn và báo cáo lãi gộp) |
+
+Job thất bại hết số lần thử nằm trong danh sách lỗi của queue `inventory` (`pnpm --filter @fnb/api cli jobs-failed`); khi còn đó, cùng `jobId` không được xếp lại nên sweep không chạy lại đơn ấy cho tới khi thử lại bằng tay.
+
 ## Mã chứng từ kho (D-61)
 
 Phiếu kho dùng mã theo chi nhánh như chứng từ tiền (D-58, 12 mục "Mã chứng từ"): `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số, đếm riêng theo chi nhánh và loại trong `document_counters` (module `branches`, `DocumentNumbersService.next` trong transaction tạo phiếu). Không dùng dạng ngày + số (`PN-2611-03`).

@@ -15,6 +15,7 @@ import { OrderPrintsService } from './order-prints.service.js';
 import { OrderReasonsService } from './order-reasons.service.js';
 import { OrderServingService } from './order-serving.service.js';
 import { OrderSettlementService } from './order-settlement.service.js';
+import { OrderStockRelay } from './order-stock-relay.js';
 import { OrdersController } from './orders.controller.js';
 import { OrdersRepository } from './orders.repository.js';
 import { OrdersService } from './orders.service.js';
@@ -36,6 +37,7 @@ import { OrdersService } from './orders.service.js';
     OrderPrintsService,
     OrderReasonsService,
     OrderKitchenRelay,
+    OrderStockRelay,
     OrderServingService,
   ],
   exports: [
@@ -45,6 +47,7 @@ import { OrdersService } from './orders.service.js';
     OrderSettlementService,
     OrderPrintsService,
     OrderKitchenRelay,
+    OrderStockRelay,
     OrderServingService,
   ],
 })

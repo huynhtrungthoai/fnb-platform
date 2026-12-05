@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { derivePaymentStatus, transitionOrder } from '@fnb/pos-core';
 
 import { OrderKitchenRelay } from './order-kitchen-relay.js';
+import { OrderStockRelay } from './order-stock-relay.js';
 import { OrdersRepository } from './orders.repository.js';
 import { OrdersService } from './orders.service.js';
 
@@ -47,6 +48,7 @@ export class OrderSettlementService {
     private readonly orders: OrdersService,
     private readonly repository: OrdersRepository,
     private readonly kitchen: OrderKitchenRelay,
+    private readonly stock: OrderStockRelay,
   ) {}
 
   /**
@@ -102,6 +104,10 @@ export class OrderSettlementService {
         roundingAmount: payment.roundingAmount,
       },
     });
+    if (!isVoided && paymentStatus === 'paid' && order.paidAt === null) {
+      // INV-30: stock is deducted once the order is paid in full, by a job queued after commit.
+      await this.stock.paid(tx, context, order.id);
+    }
     if (sent?.ok) {
       const itemIds: string[] = [];
       for (const item of aggregate.items) {
