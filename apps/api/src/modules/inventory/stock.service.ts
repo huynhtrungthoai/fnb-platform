@@ -22,6 +22,7 @@ import type { AuthContext } from '../../common/decorators/access.decorators.js';
 import type { Database } from '../../db/database.js';
 import type {
   BranchMinStock,
+  LocalizedText,
   SetBranchMinStock,
   StockCard,
   StockCardLine,
@@ -228,6 +229,41 @@ export class StockService {
       lowCount: statuses.filter((status) => status === 'low' || status === 'out').length,
       negativeCount: statuses.filter((status) => status === 'negative').length,
     };
+  }
+
+  /**
+   * Active ingredients of a branch below their minimum, out or negative, worst first; for the
+   * end-of-day report (RPT-52, M7-07).
+   */
+  async lowStock(
+    branchId: string,
+  ): Promise<{ name: LocalizedText; status: 'low' | 'out' | 'negative' }[]> {
+    const warehouse = await this.warehouses.defaultFor(branchId);
+    const rows = await this.db
+      .select({ ingredientId: stockLevels.ingredientId, quantity: stockLevels.quantity })
+      .from(stockLevels)
+      .where(eq(stockLevels.warehouseId, warehouse.id));
+    const active = await this.db
+      .select({ id: ingredients.id, name: ingredients.name, minStock: ingredients.minStock })
+      .from(ingredients)
+      .where(eq(ingredients.isActive, true))
+      .orderBy(asc(ingredients.code));
+    const levelOf = new Map(rows.map((row) => [row.ingredientId, row.quantity]));
+    const ownMinimums = await this.branchMinimums([branchId]);
+    const rank = { negative: 0, out: 1, low: 2 } as const;
+    const result: { name: LocalizedText; status: 'low' | 'out' | 'negative' }[] = [];
+    for (const item of active) {
+      const status = stockStatusOf(
+        levelOf.get(item.id) ?? 0,
+        ownMinimums.get(`${branchId}:${item.id}`) ?? item.minStock,
+      );
+      // Ingredients without a minimum and never stocked are not worth an alert.
+      if (status === 'ok' || (status === 'out' && !levelOf.has(item.id) && item.minStock === 0)) {
+        continue;
+      }
+      result.push({ name: item.name, status });
+    }
+    return result.sort((a, b) => rank[a.status] - rank[b.status]);
   }
 
   /**

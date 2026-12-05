@@ -6,6 +6,7 @@ import { CashModule } from '../cash/cash.module.js';
 import { CatalogModule } from '../catalog/catalog.module.js';
 import { DevicesModule } from '../devices/devices.module.js';
 import { KitchenModule } from '../kitchen/kitchen.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 import { OrdersModule } from '../orders/orders.module.js';
 import { PaymentsModule } from '../payments/payments.module.js';
 import { RbacModule } from '../rbac/rbac.module.js';
@@ -23,6 +24,7 @@ import { SyncController } from './sync.controller.js';
     CatalogModule,
     DevicesModule,
     KitchenModule,
+    NotificationsModule,
     OrdersModule,
     PaymentsModule,
     RbacModule,

@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
 import { MAX_FAILED_ATTEMPTS, SUPER_ADMIN_LOCK_MINUTES } from '@fnb/contract';
+import { DEFAULT_TIME_ZONE } from '@fnb/utils';
 
 import { AppError, notFound } from '../../common/errors/app-error.js';
 import { AuditService } from '../audit/audit.service.js';
 import { SessionService } from '../auth/session/session.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { CredentialHasher } from './credential-hasher.js';
 import { UsersRepository } from './users.repository.js';
 import { auditBranchOf, isLockedNow, toUser, UsersService } from './users.service.js';
@@ -40,6 +42,7 @@ export class UserCredentialsService {
     private readonly hasher: CredentialHasher,
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Throws `ACCOUNT_LOCKED` while the account is locked. */
@@ -124,7 +127,19 @@ export class UserCredentialsService {
       branchId: null,
       metadata: { attempts, lockedUntil: lockedUntil?.toISOString() ?? null },
     });
-    // TODO(M7-07): post the super admin lock to the Discord channel (D-33).
+    // Operational alert (10, 04 "Thông báo"): who was locked, never the PIN typed.
+    await this.notifications.notify({
+      kind: 'account_locked',
+      branchId: null,
+      dedupeKey: `account-locked:${row.id}:${now.toISOString()}`,
+      params: {
+        username: row.username,
+        fullName: row.fullName,
+        attempts,
+        lockedUntil: lockedUntil?.toISOString() ?? null,
+        timeZone: DEFAULT_TIME_ZONE,
+      },
+    });
   }
 
   /** The caller changes their own PIN; the old one must be right. Ends every other session. */

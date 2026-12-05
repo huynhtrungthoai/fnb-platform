@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 
+import { createI18n } from '@fnb/i18n';
 import { getBusinessDate } from '@fnb/utils';
 
 import { loadEnv } from './config/env.js';
@@ -12,6 +13,9 @@ import {
 import { createDatabase, createPool } from './db/database.js';
 import { runMigrations } from './db/migrate.js';
 import { runSeed, seedSteps } from './db/seed.js';
+import { FetchDiscordTransport } from './modules/notifications/discord-transport.js';
+import { toDiscordContent } from './modules/notifications/notification-channels.js';
+import { renderNotification } from './modules/notifications/notification-messages.js';
 import { generatePassword, resetOwnerPassword } from './modules/users/reset-owner-password.js';
 import { QueueService } from './queue/queue.service.js';
 
@@ -104,6 +108,29 @@ const COMMANDS: Record<string, Command> = {
     } finally {
       await queues.onApplicationShutdown();
     }
+  },
+  /**
+   * `notify-test [branchCode]`: posts a test message to the Discord channel of the branch (or the
+   * main channel), to check a webhook once it is set in the environment (M7-07).
+   */
+  'notify-test': async (env, [rawCode = '']) => {
+    const code = rawCode.trim().toUpperCase();
+    const webhook =
+      (code ? env.DISCORD_BRANCH_WEBHOOKS.get(code) : undefined) ?? env.DISCORD_WEBHOOK_URL;
+    if (!webhook) {
+      print('No Discord webhook is set (DISCORD_WEBHOOK_URL, DISCORD_BRANCH_WEBHOOKS).');
+      process.exitCode = 1;
+      return;
+    }
+    const locale = env.NOTIFICATIONS_LOCALE;
+    const message = renderNotification(
+      'test',
+      { branch: code ? { code, name: code } : null },
+      createI18n({ locale }),
+      locale,
+    );
+    await new FetchDiscordTransport().send(webhook, { content: toDiscordContent(message) });
+    print('Test message posted.');
   },
 };
 

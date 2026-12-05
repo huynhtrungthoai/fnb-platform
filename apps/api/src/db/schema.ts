@@ -11,6 +11,7 @@ export * from '../modules/devices/schema.js';
 export * from '../modules/inventory/schema.js';
 export * from '../modules/kitchen/schema.js';
 export * from '../modules/media/schema.js';
+export * from '../modules/notifications/schema.js';
 export * from '../modules/orders/schema.js';
 export * from '../modules/payments/schema.js';
 export * from '../modules/rbac/schema.js';

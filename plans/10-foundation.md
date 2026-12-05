@@ -102,7 +102,7 @@ Các nhóm Bếp, Thủ kho, Kế toán vẫn có sẵn để dùng khi cần (0
 | POS | Super admin có thêm một PIN 6 số, chỉ dùng trên thiết bị POS đã đăng ký (chọn tên, nhập PIN) và để duyệt tại chỗ |
 | Phân biệt lúc đăng nhập | Màn hình đăng nhập Admin có hai ô: "Tên đăng nhập" và "PIN hoặc mật khẩu". Ô thứ hai nhận chuỗi bất kỳ, không ép 6 số. **Server** tra tài khoản rồi so với đúng loại thông tin của tài khoản đó (`credential_type`: `pin` hoặc `password`). Người dùng không phải chọn loại, và màn hình không tiết lộ tài khoản nào là super admin |
 | Thông báo lỗi | Luôn là "Sai tên đăng nhập hoặc PIN/mật khẩu", giống nhau cho mọi trường hợp |
-| Sai 5 lần | Khoá, **tự mở sau 30 phút** (không ai khác mở được cho tài khoản này); có tin báo vào Discord (D-33) |
+| Sai 5 lần | Khoá, **tự mở sau 30 phút** (không ai khác mở được cho tài khoản này); có tin báo vào Discord (D-33, `account_locked`, M7-07) |
 | Quên mật khẩu | Đặt lại bằng lệnh chạy trên server (`pnpm --filter @fnb/api cli reset-owner-password`; mật khẩu mới lấy từ biến `NEW_OWNER_PASSWORD`, không có thì sinh ngẫu nhiên và in ra một lần), cần quyền truy cập máy chủ |
 | Lưu trữ | `users.credential_type`, `password_hash` (chỉ super admin), `pin_hash`; đều băm Argon2id |
 - Chi nhánh ngừng hoạt động thì không tạo được đơn mới, dữ liệu cũ vẫn xem được.
@@ -157,7 +157,7 @@ Các nhóm Bếp, Thủ kho, Kế toán vẫn có sẵn để dùng khi cần (0
 | Mục | Quy định |
 |---|---|
 | Bộ đếm | `UserCredentialsService.checkSecret()` là nơi duy nhất so PIN/mật khẩu (Admin, đổi PIN, sau này POS và duyệt tại chỗ). Sai thì `failed_attempts + 1` (tăng nguyên tử); đúng thì về 0. Lần sai thứ 5 (`MAX_FAILED_ATTEMPTS`) đặt `locked_at`, ghi `auth.account_locked`. Đang khoá thì trả `423 ACCOUNT_LOCKED`, kể cả khi PIN đúng |
-| Super admin | Khoá có `locked_until = locked_at + 30 phút` (`SUPER_ADMIN_LOCK_MINUTES`), tự mở khi hết hạn; `423` kèm `params.lockedUntil`. Không ai mở khoá hay đặt lại PIN cho tài khoản này qua API (`403 ACCOUNT_PROTECTED`). Báo Discord khi khoá làm ở M7-07 |
+| Super admin | Khoá có `locked_until = locked_at + 30 phút` (`SUPER_ADMIN_LOCK_MINUTES`), tự mở khi hết hạn; `423` kèm `params.lockedUntil`. Không ai mở khoá hay đặt lại PIN cho tài khoản này qua API (`403 ACCOUNT_PROTECTED`). Khoá thì báo Discord (`account_locked`, M7-07; mọi tài khoản bị khoá đều báo, không chỉ super admin) |
 | PIN tạm | Access token mang cờ `mcp`. Guard trả `403 PIN_CHANGE_REQUIRED` cho mọi endpoint trừ endpoint gắn `@AllowTemporaryPin()`: `GET /auth/me`, `POST /auth/logout`, `POST /auth/change-pin` |
 | Tự đổi | `POST /auth/change-pin` (`currentPin`, `newPin` khác PIN cũ), `POST /auth/change-password` (chỉ super admin). PIN cũ sai tính vào bộ đếm. Đổi xong: kết thúc mọi phiên, trả bộ token mới |
 | Quản lý | `POST /users/:id/reset-pin` (`{ pin }`: PIN tạm, mở khoá, kết thúc mọi phiên) và `POST /users/:id/unlock` (giữ PIN), quyền `user.reset_credentials` tại mọi chi nhánh của người đó, không làm cho chính mình; log `user.reset_pin`, `user.unlock` theo chi nhánh |

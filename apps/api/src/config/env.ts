@@ -59,6 +59,40 @@ const envSchema = z.object({
   S3_BUCKET: z.string().min(1),
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),
+  /**
+   * D-33, M7-07: Discord webhook of the shop's main channel; gets system alerts and the messages
+   * of branches without their own channel. Unset: nothing is posted. A secret: never in the repo.
+   */
+  DISCORD_WEBHOOK_URL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value === '' ? undefined : value))
+    .pipe(z.url({ protocol: /^https?$/ }).optional()),
+  /** Channels of single branches: `Q1=https://…,Q3=https://…` (branch code = webhook URL). */
+  DISCORD_BRANCH_WEBHOOKS: z
+    .string()
+    .default('')
+    .transform((value, context) => {
+      const map = new Map<string, string>();
+      for (const entry of value.split(',').map((part) => part.trim())) {
+        if (entry.length === 0) {
+          continue;
+        }
+        const at = entry.indexOf('=');
+        const code = entry.slice(0, at).trim().toUpperCase();
+        const url = entry.slice(at + 1).trim();
+        if (at <= 0 || !z.url({ protocol: /^https?$/ }).safeParse(url).success) {
+          // Never echo the entry: it holds the webhook secret.
+          context.addIssue({ code: 'custom', message: 'expected CODE=https://… pairs' });
+          return map;
+        }
+        map.set(code, url);
+      }
+      return map;
+    }),
+  /** Language of the messages posted to Discord (40 section 5). */
+  NOTIFICATIONS_LOCALE: z.enum(['vi', 'en']).default('vi'),
 });
 
 /** Validated environment of the API. */

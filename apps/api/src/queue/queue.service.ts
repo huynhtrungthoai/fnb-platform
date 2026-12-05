@@ -44,6 +44,15 @@ export interface FailedJob {
   failedAt: string | null;
 }
 
+/** A job that ran out of attempts in this process, for the system alert (M7-07). */
+export interface FailedJobEvent {
+  queue: string;
+  jobName: string;
+  jobId: string;
+  attemptsMade: number;
+  reason: string;
+}
+
 /** How a queue's processor runs. */
 export interface WorkerOptions {
   concurrency?: number;
@@ -60,6 +69,7 @@ export class QueueService implements OnApplicationShutdown {
   private readonly logger = new Logger('Queue');
   private readonly queues = new Map<string, Queue>();
   private readonly workers = new Map<string, Worker>();
+  private readonly failedListeners: ((event: FailedJobEvent) => void)[] = [];
 
   constructor(@Inject(ENV) private readonly env: Env) {}
 
@@ -123,8 +133,17 @@ export class QueueService implements OnApplicationShutdown {
       const made = job?.attemptsMade ?? 0;
       const message = `${queueName}/${job?.name ?? '?'} #${job?.id ?? '?'} attempt ${made}/${attempts}: ${error.message}`;
       if (made >= attempts || error instanceof UnrecoverableError) {
-        // TODO(M7-07): post failed jobs to the Discord alert channel (D-33).
         this.logger.error(`Job failed for good: ${message}`);
+        const event: FailedJobEvent = {
+          queue: queueName,
+          jobName: job?.name ?? '?',
+          jobId: job?.id ?? '?',
+          attemptsMade: made,
+          reason: error.message,
+        };
+        for (const listener of this.failedListeners) {
+          listener(event);
+        }
       } else {
         this.logger.warn(`Job will retry: ${message}`);
       }
@@ -133,6 +152,14 @@ export class QueueService implements OnApplicationShutdown {
       this.logger.error(`Worker ${queueName} error: ${error.message}`);
     });
     this.workers.set(queueName, worker);
+  }
+
+  /**
+   * Calls the listener for every job that runs out of attempts in this process. The
+   * `notifications` module posts them to Discord (D-33) without the queue depending on it.
+   */
+  onFailedForGood(listener: (event: FailedJobEvent) => void): void {
+    this.failedListeners.push(listener);
   }
 
   /** Stops taking jobs in this process once the running ones end (tests reset data between). */

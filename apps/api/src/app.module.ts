@@ -14,6 +14,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { KitchenModule } from './modules/kitchen/kitchen.module.js';
 import { MediaModule } from './modules/media/media.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { RbacModule } from './modules/rbac/rbac.module.js';
@@ -42,6 +43,7 @@ import { RedisModule } from './redis/redis.module.js';
     InventoryModule,
     KitchenModule,
     MediaModule,
+    NotificationsModule,
     OrdersModule,
     PaymentsModule,
     RbacModule,

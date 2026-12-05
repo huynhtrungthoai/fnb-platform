@@ -15,6 +15,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { BranchesService } from '../branches/branches.service.js';
 import { DocumentNumbersService } from '../branches/document-numbers.service.js';
 import { devices } from '../devices/schema.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { hasPermissionAt } from '../rbac/access.js';
 import { RbacService } from '../rbac/rbac.service.js';
@@ -92,6 +93,7 @@ export class CashSessionsService {
     private readonly rbac: RbacService,
     private readonly gate: PermissionGate,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** CASH-01, 02: opens the session of this device; unpaid orders carried over join it. */
@@ -303,7 +305,43 @@ export class CashSessionsService {
         after: { counted, expected, difference, note: input.note, lastSeq: input.lastSeq },
       });
     });
-    return this.report(context, await this.requireSession(context, sessionId));
+    const closed = await this.requireSession(context, sessionId);
+    await this.alertDifference(closed);
+    return this.report(context, closed);
+  }
+
+  /**
+   * Operational alert (04 "Thông báo", M7-07): a session closed with counted cash different from
+   * the expected cash, beyond the threshold that needs a note, goes to the branch's Discord.
+   */
+  private async alertDifference(session: CashSessionRow): Promise<void> {
+    const difference = session.difference ?? 0;
+    if (session.closedAt === null || Math.abs(difference) <= CASH_DIFFERENCE_NOTE_THRESHOLD) {
+      return;
+    }
+    try {
+      const [branch, [opener]] = await Promise.all([
+        this.branches.getById(session.branchId),
+        this.db.select({ name: users.fullName }).from(users).where(eq(users.id, session.openedBy)),
+      ]);
+      await this.notifications.notify({
+        kind: 'cash_difference',
+        branchId: session.branchId,
+        dedupeKey: `cash-difference:${session.id}`,
+        params: {
+          branch: { code: branch.code, name: branch.name },
+          sessionCode: session.code,
+          cashier: opener?.name ?? '',
+          businessDate: session.businessDate,
+          expected: session.expectedAmount ?? 0,
+          counted: session.countedAmount ?? 0,
+          difference,
+          note: session.closeNote,
+        },
+      });
+    } catch {
+      // The alert is a convenience: the session list and the report show the difference anyway.
+    }
   }
 
   /** CASH-09: a manager approves a closed session; it is locked from then on. */

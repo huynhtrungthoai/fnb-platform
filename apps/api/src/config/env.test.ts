@@ -36,6 +36,35 @@ describe('parseEnv', () => {
     expect(env.CORS_ORIGINS).toEqual([]);
   });
 
+  it('reads the Discord webhooks of the shop and of single branches (M7-07)', () => {
+    const env = parseEnv({
+      ...validSource,
+      DISCORD_WEBHOOK_URL: 'https://discord.example/api/webhooks/1/main',
+      DISCORD_BRANCH_WEBHOOKS:
+        ' q1=https://discord.example/api/webhooks/2/q1 , Q3=https://discord.example/api/webhooks/3/q3',
+    });
+    expect(env.DISCORD_WEBHOOK_URL).toBe('https://discord.example/api/webhooks/1/main');
+    expect([...env.DISCORD_BRANCH_WEBHOOKS.entries()]).toEqual([
+      ['Q1', 'https://discord.example/api/webhooks/2/q1'],
+      ['Q3', 'https://discord.example/api/webhooks/3/q3'],
+    ]);
+    expect(env.NOTIFICATIONS_LOCALE).toBe('vi');
+    const empty = parseEnv({ ...validSource, DISCORD_WEBHOOK_URL: '' });
+    expect(empty.DISCORD_WEBHOOK_URL).toBeUndefined();
+    expect(empty.DISCORD_BRANCH_WEBHOOKS.size).toBe(0);
+  });
+
+  it('refuses a malformed branch webhook list without echoing it', () => {
+    let caught: unknown;
+    try {
+      parseEnv({ ...validSource, DISCORD_BRANCH_WEBHOOKS: 'Q1 secret-token' });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(EnvValidationError);
+    expect(String(caught)).not.toContain('secret-token');
+  });
+
   it('lists every missing or malformed variable', () => {
     let caught: unknown;
     try {

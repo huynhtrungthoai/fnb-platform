@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { and, eq, gt } from 'drizzle-orm';
 
-import { isSyncCommandType, SYNC_PAYLOAD_SCHEMAS } from '@fnb/contract';
+import { isRefundFlagCode, isSyncCommandType, SYNC_PAYLOAD_SCHEMAS } from '@fnb/contract';
 import { CALC_VERSION } from '@fnb/pos-core';
 
 import { AppError } from '../../common/errors/app-error.js';
@@ -9,9 +9,11 @@ import { DB } from '../../db/database.js';
 import { isUniqueViolation } from '../../db/errors.js';
 import { REDIS } from '../../redis/redis.module.js';
 import { PermissionGate } from '../approvals/permission-gate.js';
+import { BranchesService } from '../branches/branches.service.js';
 import { CashDrawerService } from '../cash/cash-drawer.service.js';
 import { CashSessionsService } from '../cash/cash-sessions.service.js';
 import { devices } from '../devices/schema.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { OrderAdjustmentsService } from '../orders/order-adjustments.service.js';
 import { OrderPrintsService } from '../orders/order-prints.service.js';
 import { OrdersService } from '../orders/orders.service.js';
@@ -39,6 +41,13 @@ export interface PushingDevice {
   /** Its code, for the provisional codes it showed (M3-41); read from the database when absent. */
   deviceCode?: string;
 }
+
+/** Refusals that mean a broken command, not a normal answer (an online refund refused is normal). */
+const ALERTED_REJECTIONS = new Set([
+  'SYNC_UNKNOWN_COMMAND',
+  'VALIDATION_FAILED',
+  'SYNC_SEQ_CONFLICT',
+]);
 
 /** A device clock this far ahead of the server marks its commands (04 "Giờ của thiết bị"). */
 const CLOCK_SKEW_MS = 5 * 60_000;
@@ -106,6 +115,8 @@ export class SyncPushService {
     private readonly credentials: UserCredentialsService,
     private readonly prints: OrderPrintsService,
     private readonly drawer: CashDrawerService,
+    private readonly branches: BranchesService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async push(device: PushingDevice, commands: readonly SyncCommand[]): Promise<SyncPushResult> {
@@ -154,6 +165,8 @@ export class SyncPushService {
     advance();
 
     const byId = new Map<string, SyncCommandResult>();
+    const problems = new Map<string, number>();
+    let firstProblemId: string | null = null;
     const waiting = new Set<string>();
     const sorted = [...commands].sort((a, b) => a.seq - b.seq);
     for (const command of sorted) {
@@ -205,6 +218,16 @@ export class SyncPushService {
         errorCode: applied.errorCode,
         documentCode: applied.documentCode ?? null,
       });
+      const codes =
+        applied.outcome === 'flagged'
+          ? applied.flags.filter((code) => !isRefundFlagCode(code))
+          : applied.outcome === 'rejected' && ALERTED_REJECTIONS.has(applied.errorCode ?? '')
+            ? [applied.errorCode ?? '']
+            : [];
+      for (const code of codes) {
+        problems.set(code, (problems.get(code) ?? 0) + 1);
+        firstProblemId ??= command.id;
+      }
       if (applied.outcome !== 'retry') {
         answered.add(command.seq);
         advance();
@@ -226,6 +249,9 @@ export class SyncPushService {
         });
       await this.sessions.promoteSynced(tx, device.deviceId, contiguous);
     });
+    if (firstProblemId !== null) {
+      await this.alertProblems(device, firstProblemId, problems);
+    }
     return {
       results: commands.map(
         (command) =>
@@ -233,6 +259,32 @@ export class SyncPushService {
       ),
       contiguousSeq: contiguous,
     };
+  }
+
+  /**
+   * "Lệnh đồng bộ lỗi" alert (04 "Thông báo", M7-07): one message per push that brought commands
+   * flagged or refused for a broken format. Refund flags have their own alert (D-66, M7-15).
+   */
+  private async alertProblems(
+    device: PushingDevice,
+    firstProblemId: string,
+    problems: ReadonlyMap<string, number>,
+  ): Promise<void> {
+    try {
+      const branch = await this.branches.getById(device.branchId);
+      await this.notifications.notify({
+        kind: 'sync_flagged',
+        branchId: device.branchId,
+        dedupeKey: `sync-flagged:${firstProblemId}`,
+        params: {
+          branch: { code: branch.code, name: branch.name },
+          deviceCode: device.deviceCode ?? '',
+          codes: [...problems.entries()].map(([code, count]) => ({ code, count })),
+        },
+      });
+    } catch (error) {
+      this.logger.warn(`Could not alert about synced commands: ${String(error)}`);
+    }
   }
 
   /**

@@ -28,6 +28,8 @@ const env: Env = {
   TRUST_PROXY: 0,
   LOGIN_RATE_LIMIT_MAX: 10,
   LOGIN_RATE_LIMIT_WINDOW_SECONDS: 60,
+  DISCORD_BRANCH_WEBHOOKS: new Map(),
+  NOTIFICATIONS_LOCALE: 'vi',
   DATABASE_URL: 'postgres://fnb:secret@db.test:5432/fnb',
   REDIS_URL: 'redis://redis.test:6379',
   QUEUE_WORKERS: false,

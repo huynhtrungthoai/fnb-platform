@@ -168,6 +168,18 @@ Bộ lọc chung RPT-50 (`ReportFilterBar` của Admin: kỳ ngày kinh doanh c�
 
 Nút "Xuất Excel" (`report.export`) ở tab Doanh thu, Món, Kiểm soát, màn So sánh chi nhánh và Báo cáo kho; file mang ngôn ngữ đang dùng của Admin. Chưa có: xuất CSV (Excel đọc được file `.xlsx`; thêm khi có nơi cần CSV), xuất Excel ở màn Đơn hàng, Tồn kho, Thẻ kho và Nhật ký.
 
+### Báo cáo cuối ngày gửi Discord (M7-07)
+
+| Phần | Cách làm |
+|---|---|
+| Khi nào gửi | `DailyReportService` (module `reports`) chạy job lặp `daily-report-sweep` trên hàng đợi `reports` mỗi 5 phút. Với mỗi chi nhánh đang hoạt động: ngày kinh doanh vừa đóng là ngày trước ngày hiện tại theo giờ chốt (`day_cutoff_time`) và múi giờ của chi nhánh. Ngày đóng quá 12 giờ thì bỏ (khởi động lần đầu, mất điện lâu), không gửi bù |
+| Một lần | Tin lưu ở bảng `notifications` với khoá `daily-report:<branchId>:<ngày>`; job lặp lại, nhiều instance API hay chạy lại đều không gửi hai lần |
+| Nội dung | Số đơn, trung bình mỗi đơn, doanh thu gộp, giảm giá, hoàn, doanh thu thuần, theo phương thức (kèm hoàn), huỷ món/huỷ đơn (phần sau khi gửi bếp), chênh lệch quỹ từng ca khác 0 và tổng, số ca chưa đóng hoặc chưa duyệt, số mục cần xem lại (RPT-34), nguyên liệu dưới mức tối thiểu (tối đa 10 tên, còn lại ghi số). Số liệu lấy từ `SalesQueries`, `ControlQueries` và `StockService.lowStock`, giống màn Báo cáo. Ngày không có đơn ghi "Không có đơn nào trong ngày" |
+| Kênh | Kênh riêng của chi nhánh nếu có trong `DISCORD_BRANCH_WEBHOOKS`, không thì kênh chung `DISCORD_WEBHOOK_URL`; không có kênh nào thì không tạo tin. Trả lời câu hỏi mở bên dưới theo mặc định: mỗi chi nhánh một kênh, cấu hình được |
+| Ngôn ngữ | `NOTIFICATIONS_LOCALE` (mặc định `vi`); chữ ở namespace `notifications` của `packages/i18n` |
+
+Cảnh báo tồn dưới mức tối thiểu đi cùng báo cáo cuối ngày, không gửi từng lần trừ kho (tránh một tin mỗi đơn hàng). Cách gửi, thử lại và các cảnh báo khác: 04 mục "Thông báo".
+
 ## Câu hỏi mở
 
-- Báo cáo cuối ngày gửi một kênh Discord chung hay mỗi chi nhánh một kênh? (mặc định: mỗi chi nhánh một kênh, cấu hình được)
+- Báo cáo cuối ngày gửi một kênh Discord chung hay mỗi chi nhánh một kênh? (mặc định: mỗi chi nhánh một kênh, cấu hình được; M7-07 làm theo mặc định: kênh riêng qua `DISCORD_BRANCH_WEBHOOKS`, chi nhánh không có kênh riêng gửi kênh chung)

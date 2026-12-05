@@ -251,7 +251,7 @@ Loại lệnh và payload: `SYNC_PAYLOAD_SCHEMAS` trong `packages/contract/src/s
 | Đơn thay đổi | `order.updated` | Tải lại đơn đang mở |
 | Lần hoàn bị gắn cờ (D-66) | `refund.flagged { refundId, orderId, code, invoiceNumber, amount, cashSessionId, flags }`, gửi sau khi commit tới room `user:<id>` của người có `cash.approve_session` ở chi nhánh (không gửi room chi nhánh: máy POS và thu ngân không nhận) | Admin hiện `Toast` cảnh báo, tải lại danh sách và báo cáo ca |
 
-Hàng đợi (M1-25): `QueueService` (`apps/api/src/queue`, BullMQ 6, prefix `fnb`). Module gọi `register(queue, zodSchema, processor)` một lần và `enqueue(queue, jobName, data, { jobId? })`. Mặc định 5 lần thử, giãn cách luỹ thừa từ 2 giây; dữ liệu job parse bằng Zod, sai thì hỏng ngay; processor ném `UnrecoverableError` để không thử lại. Job hỏng hẳn giữ 30 ngày, ghi log lỗi (báo Discord ở M7-07); xem và chạy lại bằng `pnpm --filter @fnb/api cli jobs-failed <queue>` / `jobs-retry <queue> <jobId>`. Worker chạy trong tiến trình API trừ khi `QUEUE_WORKERS=false`.
+Hàng đợi (M1-25): `QueueService` (`apps/api/src/queue`, BullMQ 6, prefix `fnb`). Module gọi `register(queue, zodSchema, processor)` một lần và `enqueue(queue, jobName, data, { jobId? })`. Mặc định 5 lần thử, giãn cách luỹ thừa từ 2 giây; dữ liệu job parse bằng Zod, sai thì hỏng ngay; processor ném `UnrecoverableError` để không thử lại. Job hỏng hẳn giữ 30 ngày, ghi log lỗi và báo Discord (`QueueService.onFailedForGood`, M7-07); xem và chạy lại bằng `pnpm --filter @fnb/api cli jobs-failed <queue>` / `jobs-retry <queue> <jobId>`. Worker chạy trong tiến trình API trừ khi `QUEUE_WORKERS=false`.
 
 Gateway (M1-26): `apps/api/src/modules/realtime`, Socket.IO 4 gắn trên cùng HTTP server của API, đường dẫn `/socket.io`, chỉ WebSocket, Redis adapter (`@socket.io/redis-adapter`, khoá `fnb:socket.io`). Handshake `auth: { token, branchId? }` kiểm cùng quy tắc với guard HTTP: token, phiên còn hiệu lực, thiết bị chưa thu hồi, không còn PIN tạm, được gán ở chi nhánh; từ chối thì `connect_error` mang `data.code` là mã lỗi của API. Mỗi socket vào room `user:<id>`, `session:<id>` và `branch:<id>`. Module phát sự kiện qua `RealtimeGateway.emitToBranch` / `emitToUsers`; tên và payload khai báo ở `REALTIME_EVENT_SCHEMAS` (`packages/contract/src/realtime.ts`). Tín hiệu từ module khác đi qua kênh Redis, mỗi instance xử lý socket của mình: `events:permissions.changed` (gửi `permissions.changed`, đóng socket ở chi nhánh người dùng không còn được gán), `events:sessions.revoked` (`SessionStore` phát khi đăng xuất, khoá, đặt lại PIN; đóng socket của phiên đó).
 
@@ -274,6 +274,29 @@ Khi mất kết nối socket:
 - Module `notifications` là nơi duy nhất gọi các dịch vụ này; gửi qua hàng đợi, lỗi thì thử lại, không làm hỏng thao tác chính.
 - Tin Discord không chứa PIN, khoá, số điện thoại đầy đủ của khách. URL webhook là bí mật, nằm trong biến môi trường; mỗi chi nhánh có thể có kênh riêng.
 - Nội dung theo ngôn ngữ của người nhận, lấy từ `packages/i18n` (40 mục 5).
+
+Cách làm (M7-07):
+
+| Phần | Cách làm |
+|---|---|
+| Module | `apps/api/src/modules/notifications`, chỉ phụ thuộc `branches`. Module khác gọi `NotificationsService.notify({ kind, branchId, dedupeKey, params })`; hàm không bao giờ ném lỗi ra thao tác chính |
+| Bảng `notifications` | Một dòng mỗi tin (migration `0029_notifications`): `kind`, `branch_id` (null: toàn hệ thống), `dedupe_key` duy nhất, `params` (dữ liệu để viết tin, parse bằng Zod theo `kind`), `status` (`pending`, `sent`, `skipped`, `failed`), `channels`, `attempts`, `last_error`, `sent_at`. Không lưu chữ đã dịch: tin viết lúc gửi theo ngôn ngữ của kênh |
+| Gửi | Ghi dòng rồi xếp job `deliver` (hàng đợi `notifications`, `jobId` = id tin) với 5 lần thử, giãn cách luỹ thừa. Discord trả 429 hoặc 5xx thì thử lại; 4xx khác (webhook sai, bị xoá) thì `failed` ngay. Job lặp `sweep-notifications` 10 phút xếp lại tin `pending` quá 5 phút (máy chết giữa lúc ghi và xếp job) |
+| Kênh | Giao diện `NotificationChannel` (`discord`, sau này `push`). `DiscordChannel` gọi webhook với `?wait=true`, `allowed_mentions: { parse: [] }`, nội dung tối đa 2.000 ký tự. Lỗi không bao giờ chứa URL webhook |
+| Cấu hình | Biến môi trường, không lưu CSDL, không có màn hình Admin (URL là bí mật): `DISCORD_WEBHOOK_URL` (kênh chung, nhận cả cảnh báo hệ thống), `DISCORD_BRANCH_WEBHOOKS` (`Q1=https://…,Q3=https://…`), `NOTIFICATIONS_LOCALE` (`vi`/`en`). Thử kênh: `pnpm --filter @fnb/api cli notify-test [mã chi nhánh]` |
+| Test | `NODE_ENV=test` luôn dùng `RecordingDiscordTransport` (giữ tin trong bộ nhớ), dù môi trường có webhook |
+
+| Tin (`kind`) | Khi nào | Kênh |
+|---|---|---|
+| `daily_report` | Ngày kinh doanh của chi nhánh đóng (RPT-52, 17 mục "Báo cáo cuối ngày gửi Discord") | Chi nhánh |
+| `cash_difference` | Đóng ca có tiền đếm khác tiền dự kiến (vượt ngưỡng cần ghi chú `CASH_DIFFERENCE_NOTE_THRESHOLD`, hiện 0) | Chi nhánh |
+| `account_locked` | Tài khoản bị khoá do sai PIN/mật khẩu 5 lần, cả trực tuyến lẫn lần sai gửi từ máy offline; ghi tên, tên đăng nhập, giờ tự mở (super admin) | Chung |
+| `sync_flagged` | Một lần `/sync/push` có lệnh `flagged` (trừ cờ hoàn tiền, đã có `refund_flagged`) hoặc bị từ chối vì sai định dạng (`SYNC_UNKNOWN_COMMAND`, `VALIDATION_FAILED`, `SYNC_SEQ_CONFLICT`); một tin mỗi lần đẩy, đếm theo mã | Chi nhánh |
+| `job_failed` | Job hết lần thử ("lỗi hệ thống"); trừ job của chính hàng đợi `notifications` | Chung |
+| `refund_flagged` | Lần hoàn bị gắn cờ (D-66, M7-15) | Chi nhánh |
+| `test` | Lệnh `notify-test` | Chi nhánh hoặc chung |
+
+Tồn dưới mức tối thiểu không gửi tin riêng: nằm trong báo cáo cuối ngày.
 
 ## Kiểm thử
 
