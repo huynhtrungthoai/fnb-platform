@@ -255,9 +255,38 @@ Nút "Hoàn kho" trên Admin (chi tiết đơn, khối "Hoàn tiền") làm ở 
 
 Phiếu đã chốt hoặc huỷ: `409 STOCK_COUNT_CLOSED`. Muốn sửa kết quả đã chốt thì đảo phiếu `DC` (M6-07). Cảnh báo thiết bị chưa đồng bộ: server không biết outbox của máy, nên màn kiểm kê dùng `pendingDeductionCount` và hướng dẫn kiểm kê ngoài giờ bán sau khi mọi POS đồng bộ. Audit: `stock_count.create`, `close`, `cancel`.
 
+## Báo cáo kho (M6-16)
+
+`InventoryReportsService`, đọc sổ kho của kho mặc định chi nhánh trong `X-Branch-Id` theo `business_date`; kỳ là các ngày kinh doanh `from`…`to` (tính cả hai đầu, tối đa 366 ngày; `from > to` hoặc dài hơn: `400 VALIDATION_FAILED`). Lọc `groupId` tuỳ chọn. Mỗi báo cáo liệt kê mọi nguyên liệu đang dùng (kể cả số 0) và nguyên liệu đã ngừng nhưng có số liệu, theo mã. Giá trị lấy từ cột `value` có dấu của sổ kho, chỉ hiện với `inventory.view_cost` (không có thì `null`, cả dòng tổng). Quyền xem tạm dùng `inventory.view`; M7 có thể chuyển màn báo cáo sang `report.inventory` (quyết định cùng M7).
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /inventory/reports/stock-movements?from&to&groupId` | `inventory.view` | INV-45 nhập–xuất–tồn |
+| `GET /inventory/reports/consumption-variance?from&to&groupId` | `inventory.view` | INV-46 chênh lệch tiêu hao |
+
+| Cột INV-45 | Cách tính |
+|---|---|
+| Tồn đầu | Tổng số lượng (và giá trị) các dòng sổ trước `from` |
+| Nhập, Hoàn kho | Dòng `receipt`, `refund_return` trong kỳ |
+| Bán, Xuất huỷ | Dòng `sale`, `issue` trong kỳ, ghi số dương |
+| Điều chỉnh, Đảo | Dòng `adjustment` (tay và kiểm kê), `reversal`, có dấu |
+| Vào / Ra | Tổng các dòng dương / âm trong kỳ (ra ghi số dương) |
+| Tồn cuối | Tồn đầu + vào − ra (giá trị tương tự) |
+
+| Cột INV-46 | Cách tính |
+|---|---|
+| Lý thuyết | Tiêu hao theo định lượng của dòng `sale` trong kỳ, trừ phần các lần hoàn tiền **có ngày kinh doanh trong kỳ** đã dùng (`sale_consumptions` × số lượng hoàn ÷ số lượng bán, như hoàn kho M6-09), dù có hoàn kho hay không. Hoàn tiền tính theo ngày hoàn như doanh thu (17), không theo ngày của dòng `refund_return` |
+| Hao hụt do hoàn | INV-32: phần đã dùng của các lần hoàn trong kỳ chưa hoàn kho |
+| Xuất huỷ | Dòng sổ của phiếu `XH` (cả dòng đảo của chúng), ghi số dương |
+| Chênh lệch kiểm kê | Dòng sổ của phiếu `DC` sinh từ kiểm kê (`stock_count_id`), cả dòng đảo, có dấu; âm là thiếu |
+| Thực tế | Lý thuyết + hao hụt do hoàn + xuất huỷ − chênh lệch kiểm kê |
+| Chênh lệch, % | Thực tế − lý thuyết; % = chênh lệch ÷ lý thuyết, một chữ số thập phân, `null` khi lý thuyết bằng 0 |
+
+Báo cáo INV-46 kèm `countCodes`: mã `KK` của các phiếu kiểm kê chốt trong kỳ (theo ngày kinh doanh của lúc chốt). Test `inventory-reports.int.test.ts`; luồng đầu–cuối M6-17 (nhập hai giá, bán có biến thể và tuỳ chọn trừ một lần, kiểm kê, thẻ kho khớp báo cáo) ở `inventory-flow.int.test.ts`.
+
 ## Việc cho phần B (Admin)
 
-API phía server cho M6-11 → M6-16 đã có ở các mục trên; client `@fnb/api-client` (hàm gọi và hook Query) của các endpoint kho chưa làm, làm cùng màn hình ở phần B. Báo cáo nhập–xuất–tồn và chênh lệch tiêu hao (INV-45, 46, M6-16) chưa có endpoint: đọc `stock_movements` theo `business_date` (tồn đầu, nhập `receipt`/`refund_return`, xuất `sale`/`issue`, điều chỉnh, đảo) và `sale_consumptions` (tiêu hao lý thuyết) so với phiếu `DC` của kiểm kê.
+API phía server cho M6-11 → M6-16 đã có ở các mục trên, kể cả mức tồn tối thiểu theo chi nhánh (M6-15) và hai báo cáo kho (M6-16, mục "Báo cáo kho"); client `@fnb/api-client` (hàm gọi và hook Query) của các endpoint kho làm cùng màn hình ở phần B.
 
 ## Mã chứng từ kho (D-61)
 
@@ -311,6 +340,7 @@ Nguyên liệu · Nhà cung cấp · Định lượng (theo món) · Phiếu nh�
 | Phiếu kho (M6-13) | `/stock-documents?type&status&unpaid&from&to&page`; phiếu nhập `/stock-documents/receipts/new`, `/stock-documents/receipts/$id` | `admin-stock-docs`, `admin-stock-in` | Danh sách phiếu của chi nhánh đang làm việc, mặc định 30 ngày kinh doanh gần nhất, tab theo loại, lọc trạng thái và "Chưa trả nhà cung cấp"; bấm mã phiếu nhập mở trang phiếu, mã `XH`/`DC` mở hộp chi tiết có "Đảo phiếu" (`ConfirmDialog` nguy hiểm, bắt buộc lý do). Phiếu nhập nháp: nhà cung cấp, ngày nhập (giờ của quán), số và ảnh hoá đơn, dòng theo đơn vị mua (quy đổi, đơn giá, chiết khấu, thành tiền xem trước), trả ngay từ quỹ két/ngân hàng (cần thêm `cashbook.create`) hoặc chưa trả, lưu nháp, xoá nháp, "Hoàn tất và ghi sổ" qua xác nhận. Phiếu đã ghi sổ chỉ xem, có "Trả nhà cung cấp" và "Đảo phiếu" (`inventory.adjust`). Phiếu xuất huỷ (`inventory.issue`) và điều chỉnh (`inventory.adjust`) tạo trong hộp thoại, ghi sổ ngay |
 | Kiểm kê (M6-14) | `/stocktakes?status&page`, `/stocktakes/$id` | `admin-stocktake` (màn đếm; danh sách chưa có mockup, theo mẫu danh sách chuẩn) | Tạo phiếu `KK` theo toàn bộ hoặc nhóm (`inventory.count`), có nhắc kiểm kê sau khi mọi POS đồng bộ; màn đếm: tồn sổ sách lúc đếm, ô số đếm theo đơn vị cơ sở (lưu theo lô bằng "Lưu số đếm"), chênh lệch, giá trị (chỉ `inventory.view_cost`), kết quả Khớp/Thiếu/Dư/Chưa đếm, giờ đếm; số liệu đã đếm, dòng chênh lệch, giá trị chênh lệch; cảnh báo `pendingDeductionCount` > 0. "Chốt kiểm kê" (khoá khi còn số đếm chưa lưu) qua `ConfirmDialog` nguy hiểm có ô ghi chú điều chỉnh, tạo một phiếu `DC`; "Huỷ phiếu" qua `ConfirmDialog` nguy hiểm |
 | Tồn kho, thẻ kho (M6-15) | `/stock?group&alerts`, `/stock/card?ingredient&from&to&group` | `admin-stock`, `admin-stock-card` | Một cột mỗi chi nhánh người dùng được xem (D-40): tồn, trạng thái, "tối thiểu N" theo mức của chi nhánh; mức của chi nhánh đang làm việc bấm để sửa (`inventory.receive`, `PUT /inventory/stock/min-stock`, "Dùng mức mặc định" trả về mức của nguyên liệu). Giá vốn BQ, giá trị tồn là của chi nhánh đang làm việc (chỉ `inventory.view_cost`); thẻ số liệu: giá trị tồn các chi nhánh được xem, số nguyên liệu dưới mức tối thiểu, tồn âm, món chưa có định lượng; lọc nhóm và "Có cảnh báo" (INV-44). Thẻ kho: chọn nguyên liệu, kỳ theo ngày kinh doanh (mặc định 7 ngày), "Gộp dòng bán theo ngày", tồn đầu/nhập/bán/huỷ-đảo-điều chỉnh/tồn cuối, các dòng có số dư chạy, đơn giá và giá trị (chỉ `inventory.view_cost`). Màn Nguyên liệu mở thẻ kho và tồn kho từ đây |
+| Báo cáo kho (M6-16) | `/stock-reports?tab=movements\|variance&from&to&group` | Chưa có artboard; dựng theo mẫu danh sách chuẩn | Hai tab: Nhập–xuất–tồn (tồn đầu, nhập, hoàn kho, bán, xuất huỷ, điều chỉnh và đảo, tổng vào/ra, tồn cuối; giá trị cuối và thẻ tổng giá trị chỉ với `inventory.view_cost`) và Chênh lệch tiêu hao (lý thuyết, hao hụt do hoàn, xuất huỷ, chênh lệch kiểm kê, thực tế, chênh lệch và %, giá trị chênh lệch; dòng ghi mã các phiếu kiểm kê chốt trong kỳ hoặc cảnh báo khi chưa có). Kỳ mặc định 30 ngày kinh doanh, lọc nhóm. Màn Tồn kho có nút "Báo cáo nhập–xuất–tồn" mở màn này. Chưa có "Xuất Excel" (M7, `report.export`) |
 
 ## Câu hỏi mở
 

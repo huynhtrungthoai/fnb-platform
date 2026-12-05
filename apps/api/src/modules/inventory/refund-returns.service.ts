@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 
 import { AppError, notFound } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
@@ -156,6 +156,36 @@ export class RefundStockReturnsService {
       );
     });
     return this.state(refund, isCostVisible);
+  }
+
+  /**
+   * Refunds of the branch on these business days with what their lines used at the sale
+   * (ingredient → thousandths and sale cost), and whether each was given back to stock. Read by
+   * the consumption variance report (M6-16).
+   */
+  async consumptionOfRefunds(
+    branchId: string,
+    from: string,
+    to: string,
+  ): Promise<{ isReturned: boolean; entries: Map<string, { milli: number; unitCost: number }> }[]> {
+    const rows = await this.db
+      .select({ refund: refunds, returnedId: refundStockReturns.refundId })
+      .from(refunds)
+      .leftJoin(refundStockReturns, eq(refundStockReturns.refundId, refunds.id))
+      .where(
+        and(
+          eq(refunds.branchId, branchId),
+          gte(refunds.businessDate, from),
+          lte(refunds.businessDate, to),
+        ),
+      )
+      .orderBy(asc(refunds.occurredAt));
+    const result = [];
+    for (const row of rows) {
+      const plan = await this.plan(row.refund);
+      result.push({ isReturned: row.returnedId !== null, entries: plan.entries });
+    }
+    return result;
   }
 
   private async findRefund(branchId: string, id: string): Promise<RefundRow> {

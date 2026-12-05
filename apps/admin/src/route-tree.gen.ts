@@ -29,6 +29,7 @@ import { Route as AppOrderReasonsRouteImport } from './routes/_app/order-reasons
 import { Route as AppPaymentsRouteImport } from './routes/_app/payments'
 import { Route as AppPrintTemplatesRouteImport } from './routes/_app/print-templates'
 import { Route as AppRecipesRouteImport } from './routes/_app/recipes'
+import { Route as AppStockReportsRouteImport } from './routes/_app/stock-reports'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index'
 import { Route as AppOrdersIdRouteImport } from './routes/_app/orders/$id'
@@ -146,6 +147,11 @@ const AppPrintTemplatesRoute = AppPrintTemplatesRouteImport.update({
 const AppRecipesRoute = AppRecipesRouteImport.update({
   id: '/recipes',
   path: '/recipes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStockReportsRoute = AppStockReportsRouteImport.update({
+  id: '/stock-reports',
+  path: '/stock-reports',
   getParentRoute: () => AppRoute,
 } as any)
 const DevComponentsRoute = DevComponentsRouteImport.update({
@@ -266,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/payments': typeof AppPaymentsRoute
   '/print-templates': typeof AppPrintTemplatesRoute
   '/recipes': typeof AppRecipesRoute
+  '/stock-reports': typeof AppStockReportsRoute
   '/dev/components': typeof DevComponentsRoute
   '/orders/$id': typeof AppOrdersIdRoute
   '/products/$id': typeof AppProductsIdRoute
@@ -305,6 +312,7 @@ export interface FileRoutesByTo {
   '/payments': typeof AppPaymentsRoute
   '/print-templates': typeof AppPrintTemplatesRoute
   '/recipes': typeof AppRecipesRoute
+  '/stock-reports': typeof AppStockReportsRoute
   '/dev/components': typeof DevComponentsRoute
   '/': typeof AppIndexRoute
   '/orders/$id': typeof AppOrdersIdRoute
@@ -347,6 +355,7 @@ export interface FileRoutesById {
   '/_app/payments': typeof AppPaymentsRoute
   '/_app/print-templates': typeof AppPrintTemplatesRoute
   '/_app/recipes': typeof AppRecipesRoute
+  '/_app/stock-reports': typeof AppStockReportsRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/orders/$id': typeof AppOrdersIdRoute
@@ -390,6 +399,7 @@ export interface FileRouteTypes {
     | '/payments'
     | '/print-templates'
     | '/recipes'
+    | '/stock-reports'
     | '/dev/components'
     | '/orders/$id'
     | '/products/$id'
@@ -429,6 +439,7 @@ export interface FileRouteTypes {
     | '/payments'
     | '/print-templates'
     | '/recipes'
+    | '/stock-reports'
     | '/dev/components'
     | '/'
     | '/orders/$id'
@@ -470,6 +481,7 @@ export interface FileRouteTypes {
     | '/_app/payments'
     | '/_app/print-templates'
     | '/_app/recipes'
+    | '/_app/stock-reports'
     | '/dev/components'
     | '/_app/'
     | '/_app/orders/$id'
@@ -641,6 +653,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRecipesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/stock-reports': {
+      id: '/_app/stock-reports'
+      path: '/stock-reports'
+      fullPath: '/stock-reports'
+      preLoaderRoute: typeof AppStockReportsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/dev/components': {
       id: '/dev/components'
       path: '/dev/components'
@@ -794,6 +813,7 @@ interface AppRouteChildren {
   AppPaymentsRoute: typeof AppPaymentsRoute
   AppPrintTemplatesRoute: typeof AppPrintTemplatesRoute
   AppRecipesRoute: typeof AppRecipesRoute
+  AppStockReportsRoute: typeof AppStockReportsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppOrdersIdRoute: typeof AppOrdersIdRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
@@ -832,6 +852,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPaymentsRoute: AppPaymentsRoute,
   AppPrintTemplatesRoute: AppPrintTemplatesRoute,
   AppRecipesRoute: AppRecipesRoute,
+  AppStockReportsRoute: AppStockReportsRoute,
   AppIndexRoute: AppIndexRoute,
   AppOrdersIdRoute: AppOrdersIdRoute,
   AppProductsIdRoute: AppProductsIdRoute,

@@ -5,6 +5,7 @@ import type {
   CashSessionListQuery,
   DeviceListQuery,
   IngredientListQuery,
+  InventoryReportQuery,
   OrderListQuery,
   ProductListQuery,
   RecipeHistoryQuery,
@@ -118,6 +119,10 @@ export const queryKeys = {
     count: (id: string) => ['inventory', 'count', id] as const,
     refundReturns: (orderId: string) => ['inventory', 'refund-returns', orderId] as const,
     saleCost: (orderId: string) => ['inventory', 'sale-cost', orderId] as const,
+    movementReport: (query: InventoryReportQuery | null) =>
+      ['inventory', 'movement-report', query] as const,
+    varianceReport: (query: InventoryReportQuery | null) =>
+      ['inventory', 'variance-report', query] as const,
   },
   audit: {
     all: ['audit'] as const,

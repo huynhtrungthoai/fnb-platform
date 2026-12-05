@@ -28,6 +28,7 @@ function StockRoute() {
         }
         onOpenCard={(ingredient) => void navigate({ to: '/stock/card', search: { ingredient } })}
         onOpenStocktakes={() => void navigate({ to: '/stocktakes' })}
+        onOpenReport={() => void navigate({ to: '/stock-reports' })}
       />
     </PermissionGate>
   );

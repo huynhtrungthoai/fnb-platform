@@ -8,3 +8,4 @@ export * from './stock-issues.js';
 export * from './sales.js';
 export * from './refund-returns.js';
 export * from './stock-counts.js';
+export * from './reports.js';

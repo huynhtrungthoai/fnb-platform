@@ -9,6 +9,8 @@ import { GoodsReceiptsController } from './goods-receipts.controller.js';
 import { GoodsReceiptsService } from './goods-receipts.service.js';
 import { IngredientsController } from './ingredients.controller.js';
 import { IngredientsService } from './ingredients.service.js';
+import { InventoryReportsController } from './inventory-reports.controller.js';
+import { InventoryReportsService } from './inventory-reports.service.js';
 import { RecipesController } from './recipes.controller.js';
 import { RecipesService } from './recipes.service.js';
 import { RefundReturnsController } from './refund-returns.controller.js';
@@ -41,6 +43,7 @@ import type { OnModuleInit } from '@nestjs/common';
     SalesController,
     RefundReturnsController,
     StockCountsController,
+    InventoryReportsController,
   ],
   providers: [
     IngredientsService,
@@ -54,6 +57,7 @@ import type { OnModuleInit } from '@nestjs/common';
     SaleDeductionsService,
     RefundStockReturnsService,
     StockCountsService,
+    InventoryReportsService,
   ],
   exports: [
     IngredientsService,

@@ -14,6 +14,7 @@ import { createPrintTemplatesApi } from './devices/print-templates-api';
 import { createPrintersApi } from './devices/printers-api';
 import { createHttpClient } from './http-client';
 import { createIngredientsApi } from './inventory/ingredients-api';
+import { createInventoryReportsApi } from './inventory/inventory-reports-api';
 import { createRecipesApi } from './inventory/recipes-api';
 import { createStockApi } from './inventory/stock-api';
 import { createStockDocumentsApi } from './inventory/stock-documents-api';
@@ -42,6 +43,7 @@ import type { PrintTemplatesApi } from './devices/print-templates-api';
 import type { PrintersApi } from './devices/printers-api';
 import type { HttpClient, HttpClientOptions } from './http-client';
 import type { IngredientsApi } from './inventory/ingredients-api';
+import type { InventoryReportsApi } from './inventory/inventory-reports-api';
 import type { RecipesApi } from './inventory/recipes-api';
 import type { StockApi } from './inventory/stock-api';
 import type { StockDocumentsApi } from './inventory/stock-documents-api';
@@ -84,6 +86,8 @@ export interface ApiClient {
   recipes: RecipesApi;
   stock: StockApi;
   stockDocuments: StockDocumentsApi;
+  /** Stock movement and consumption variance reports (INV-45, 46). */
+  inventoryReports: InventoryReportsApi;
   /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
   realtime: RealtimeClient;
 }
@@ -124,6 +128,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     recipes: createRecipesApi(http),
     stock: createStockApi(http),
     stockDocuments: createStockDocumentsApi(http),
+    inventoryReports: createInventoryReportsApi(http),
     realtime: createRealtimeClient({
       baseUrl: options.baseUrl,
       http,

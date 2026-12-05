@@ -146,6 +146,13 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
           href: '/stock',
           permission: 'inventory.view',
         },
+        {
+          key: 'stock-reports',
+          label: t('admin:nav.stockReports'),
+          icon: 'chart',
+          href: '/stock-reports',
+          permission: 'inventory.view',
+        },
       ],
     },
     {

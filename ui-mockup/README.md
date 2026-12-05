@@ -109,6 +109,7 @@ Theo quyết định của chủ quán (phần B của M6), các khác biệt d�
 | `admin-stocktake` | Chưa có "In phiếu đếm" và danh sách người đếm ở đầu trang; số đếm lưu theo lô bằng nút "Lưu số đếm" ở chân bảng ("Chốt kiểm kê" khoá khi còn số chưa lưu); thêm nút "Huỷ phiếu"; thêm dải cảnh báo khi còn đơn đã trả chưa trừ kho; hộp chốt không biết trước mã `DC` (ghi "một phiếu điều chỉnh"), có ô ghi chú điều chỉnh và giá trị chênh lệch. Danh sách phiếu kiểm kê `/stocktakes` chưa có artboard, dựng theo mẫu danh sách chuẩn |
 | `admin-stock` | Chưa có "Xuất Excel"; thẻ "Giá trị tồn" không có so sánh với tuần trước; "Giá vốn BQ" và "Giá trị tồn" là của chi nhánh đang làm việc; dòng "tối thiểu N" của chi nhánh đang làm việc là nút mở hộp sửa mức riêng (M6-15, cần `inventory.receive`), chi nhánh khác chỉ xem; trạng thái hiện bằng `StockStatusBadge` dưới số tồn; "Tạo phiếu kiểm kê" mở danh sách kiểm kê; nút thẻ kho là icon |
 | `admin-stock-card` | Chưa có "Xuất Excel"; tồn đầu và tồn cuối kỳ nằm ở hàng thẻ số liệu (cùng nhập, bán, huỷ-đảo-điều chỉnh) thay cho dòng đầu/cuối bảng; có ô chọn nguyên liệu; kỳ là hai ô ngày kinh doanh, mặc định 7 ngày; thêm loại dòng "Hoàn kho" |
+| Báo cáo kho (`/stock-reports`, M6-16) | Chưa có artboard; màn theo mẫu danh sách chuẩn: hai tab Nhập–xuất–tồn và Chênh lệch tiêu hao, lọc kỳ theo ngày kinh doanh và nhóm, thẻ tổng giá trị khi có quyền xem giá vốn, dòng ghi các phiếu kiểm kê chốt trong kỳ |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)
 
