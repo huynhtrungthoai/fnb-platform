@@ -314,14 +314,15 @@ Vượt hạn mức thì xử lý như thiếu quyền: xin duyệt tại chỗ 
 
 - `GET /auth/me` trả: các chi nhánh được gán, với mỗi chi nhánh là danh sách mã quyền thực tế, hạn mức và `permissionsVersion`.
 - `usePermission(code)` và `<Can permission="…">` (component trong `ui-web` / `ui-pos`, đọc quyền từ context của app) quyết định ẩn/hiện nút, mục menu, cột.
-- Route có khai báo quyền; vào thẳng URL không có quyền thì hiện `NoPermission`.
+- Route có khai báo quyền; vào thẳng URL không có quyền thì hiện `NoPermission`. Admin bọc màn bằng `PermissionGate`, POS bằng `<Can permission=… fallback={<NoPermission/>}>`; màn cần dữ liệu của quyền khác thì bọc thêm lớp thứ hai (Công thức món, Trạm bếp cần `menu.view`) hoặc chỉ tải phần đó khi có quyền (bộ lọc nhóm nguyên liệu ở Báo cáo kho cần `inventory.view`, tiêu đề xem trước mẫu in cần `branch.view`). Màn POS không có quyền: chỉ các màn liệt kê trong `POS_UNGATED_SCREENS` của `scripts/check-permissions.mjs`, kèm lý do.
+- Mục menu Admin (`navigation.ts`) mang đúng quyền của lớp ngoài cùng của màn nó mở; menu thiết bị POS ẩn màn khi thiếu quyền của màn (M7-09).
 - Hành động `approvable` trên POS không ẩn mà mở `ApprovalDialog`.
 - Khi quyền đổi, server phát tín hiệu `permissions.changed`; client tải lại `/auth/me`. Client cũng tải lại `/auth/me` mỗi lần socket kết nối lại. Nếu người dùng mất quyền của màn hình đang mở thì chuyển sang `NoPermission`.
 
 ### 7.3 POS offline
 
 - Snapshot của chi nhánh kèm: danh sách nhân viên được gán ở chi nhánh, nhóm quyền, quyền thực tế, hạn mức, mã băm PIN. Đủ để đổi nhân viên và duyệt tại chỗ khi mất mạng.
-- POS kiểm tra quyền bằng dữ liệu đã tải; server kiểm tra lại khi nhận lệnh qua `/sync/push`.
+- POS kiểm tra quyền bằng dữ liệu đã tải; server kiểm tra lại khi nhận lệnh qua `/sync/push`. Vì lệnh qua `/sync/push` thiếu quyền chỉ bị đánh dấu chứ không bị từ chối (dòng dưới), **giao diện POS là chốt chặn chính** cho bán hàng: màn Bán hàng cần `order.create`, màn Thanh toán và nút "Thanh toán" cần `payment.take`, nút giao món và đổi ưu tiên ở màn Gọi số cần `order.create` (M7-09). Người chỉ có quyền bếp mở máy thì vào thẳng Màn hình bếp.
 - Lệnh tạo lúc offline mà quyền đã bị thu hồi trong thời gian đó: **vẫn được nhận** (đơn đã bán thật) nhưng bị đánh dấu và hiện trong báo cáo kiểm soát (RPT-3x).
 - Khoá tài khoản hay thu hồi thiết bị có hiệu lực ở lần đồng bộ kế tiếp; snapshot hết hạn sau 72 giờ không đồng bộ (04 mục "Quy tắc khi đồng bộ"), nên một thiết bị không thể chạy offline vô hạn với quyền cũ.
 
@@ -382,7 +383,7 @@ Bảng `user_role_assignments` thay cho `user_branches` ghi ở plan 10 trước
 5. Thao tác nhạy cảm: ghi audit log.
 6. Thêm một dòng vào bảng mục 4 của file này và mục "Mã quyền" trong plan của tính năng.
 
-`scripts/check-permissions.mjs` (chạy trong `pnpm lint`) chặn: mã quyền thiếu tên vi/en, mã khai báo mà không endpoint nào dùng, mã trong bảng mục 4 lệch với code.
+`scripts/check-permissions.mjs` (chạy trong `pnpm lint`) chặn: mã quyền thiếu tên vi/en, mã khai báo mà không endpoint nào dùng, mã trong bảng mục 4 lệch với code, màn Admin/POS không có lớp quyền (trừ danh sách có lý do), mục menu Admin mang quyền khác với màn nó mở, mục menu POS không kiểm tra quyền của màn (M7-09). Kiểu `PermissionCode` của `Can`, `usePermission`, `PermissionGate` bắt mã gõ sai khi typecheck.
 
 ## 12. Ngoài phạm vi
 
@@ -403,7 +404,7 @@ Tick ở `90-roadmap.md`.
 - [x] M1-26: gateway Socket.IO dùng cùng bộ kiểm tra của guard khi handshake (mục 7.1): socket chỉ vào room chi nhánh người dùng được gán. Nhận `events:permissions.changed` thì gửi `permissions.changed` tới socket của người đó (Admin tải lại `/auth/me`) và đóng socket ở chi nhánh không còn được gán; phiên kết thúc thì socket của phiên đóng ngay. Client tải lại `/auth/me` mỗi lần socket kết nối lại (`ApiProvider` tải lại mọi query).
 - [ ] M2 → M6, M9, M10: mỗi mốc khai báo quyền của module mình theo mục 11.
 - [x] M3: quyền và PIN trong snapshot offline; đánh dấu lệnh offline trái quyền (M3-14: `GET /sync/snapshot`, cờ `OFFLINE_PERMISSION_VIOLATION`; 04 mục "Đồng bộ trên server").
-- [ ] M7-09: rà soát toàn bộ quyền trước khi chạy thử.
+- [x] M7-09: rà soát toàn bộ quyền trước khi chạy thử. API: mọi endpoint khai báo quyền (test M1-24); 10 endpoint `@Authenticated` đều đúng (đăng xuất, `me`, đổi mật khẩu, ca hiện tại, snapshot, `/sync/push` kiểm tra từng lệnh, người duyệt, tải ảnh). Bảng mục 4 khớp contract và nhóm mặc định (`check-permissions`). Admin: 115 thao tác ghi đều có `<Can>`/`usePermission`/kiểm tra ở service; sửa 4 màn đọc dữ liệu của quyền khác. POS: thêm lớp quyền cho Bán hàng (`order.create`), Thanh toán và nút "Thanh toán" (`payment.take`), giao món và ưu tiên ở Gọi số (`order.create`), danh sách đơn cả chi nhánh (`order.view`), mục "Bán hàng" của menu thiết bị; `check-permissions` thêm kiểm tra màn và menu.
 
 ## 14. Câu hỏi mở
 

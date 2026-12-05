@@ -44,14 +44,18 @@ export function PosScreen({ actionBar, children }: PosScreenProps) {
           : 'ready';
 
   const items: MenuItem[] = [
-    {
-      key: 'sale',
-      label: t('app.sale'),
-      icon: 'grid',
-      onSelect: () => {
-        void navigate({ to: '/sale' });
-      },
-    },
+    ...(session?.permissions.includes('order.create')
+      ? [
+          {
+            key: 'sale',
+            label: t('app.sale'),
+            icon: 'grid' as const,
+            onSelect: () => {
+              void navigate({ to: '/sale' });
+            },
+          },
+        ]
+      : []),
     {
       key: 'orders',
       label: t('app.orders'),

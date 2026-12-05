@@ -20,6 +20,7 @@ import {
   Skeleton,
   Switch,
   toast,
+  usePermission,
 } from '@fnb/ui-web';
 
 import { resolveWorkingAccess } from '../../lib/access';
@@ -63,7 +64,9 @@ export function PrintTemplatesPage() {
   const working = resolveWorkingAccess(useMe().data, useSelectedBranchId()).current;
   const branchId = working?.branch.id ?? null;
   const stored = useReceiptTemplate();
-  const settings = useBranchSettings(branchId);
+  // M7-09: the preview's header reads the branch settings, which need `branch.view`.
+  const canViewBranch = usePermission('branch.view');
+  const settings = useBranchSettings(canViewBranch ? branchId : null);
   const save = useSaveReceiptTemplate();
   const [draft, setDraft] = useState<ReceiptTemplateSettings | null>(null);
 

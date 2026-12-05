@@ -6,7 +6,10 @@ import { PermissionGate } from '../../shared-components/permission-gate';
 function KitchenStationsRoute() {
   return (
     <PermissionGate permission="kitchen.view">
-      <KitchenStationsPage />
+      {/* M7-09: the routing table lists the menu, read with `menu.view`. */}
+      <PermissionGate permission="menu.view">
+        <KitchenStationsPage />
+      </PermissionGate>
     </PermissionGate>
   );
 }

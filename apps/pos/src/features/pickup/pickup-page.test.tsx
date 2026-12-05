@@ -86,6 +86,13 @@ describe('PickupPage (KDS-24, M4-09)', () => {
     expect(await screen.findByText('Đã giao đơn #035')).toBeTruthy();
   });
 
+  it('lets a kitchen account watch the board without serving (M7-09)', async () => {
+    await renderPage(PickupPage, { path: '/pickup', permissions: ['kitchen.view'], api });
+    const ready = await screen.findByRole('article', { name: '#035' });
+    expect(within(ready).queryByRole('button', { name: 'Đã giao cho khách' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Thao tác/ })).toBeNull();
+  });
+
   it('asks for the network when offline', async () => {
     networkStore.set('offline');
     await renderPage(PickupPage, { path: '/pickup', permissions: ['kitchen.view'] });

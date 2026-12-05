@@ -6,6 +6,8 @@
  *   - at least one API endpoint requires it with `@RequirePermission`
  *   - the table of plans/06 section 4 has a row for it with the same default groups,
  *     the same scope (DN), the same sensitivity (N) and the same approvability (D)
+ * and that screens match their permissions (M7-09): every Admin and POS screen is gated, and the
+ * Admin menu and the POS device menu show a screen only with the permission it needs.
  *
  * Reads the TypeScript sources as text, like `check-i18n.mjs`, so it needs no build.
  * Rows of the table for permissions not declared yet are allowed: features declare them later.
@@ -233,6 +235,125 @@ function readPath(value, path) {
 }
 
 /**
+ * POS screens that open without a permission, and why (M7-09). Anything else under
+ * `apps/pos/src/routes/_app` must be wrapped in `<Can permission="…">`.
+ */
+export const POS_UNGATED_SCREENS = {
+  'orders.tsx': "this device's orders; the whole branch needs order.view inside the screen",
+  'paid/$id.tsx': 'the receipt of a payment just taken; reprint goes through approval',
+  'shift.tsx': 'each action is gated inside (cash.open_session, cash.close_session, …)',
+  'printers.tsx': 'printers stored on the device; changes are gated inside (printer.manage)',
+  'sync.tsx': "the device's own outbox",
+};
+
+/** Admin screens without a `PermissionGate`, and why. */
+export const ADMIN_UNGATED_SCREENS = {
+  'index.tsx': 'the overview checks report.sales itself and greets everyone else',
+};
+
+/**
+ * Permissions a screen's gate names, outermost first: `<PermissionGate permission="…">` (Admin)
+ * or `<Can permission="…">` (POS).
+ * @param {string} source
+ * @returns {string[]}
+ */
+export function extractScreenGates(source) {
+  return [...source.matchAll(/<(?:PermissionGate|Can)\s+permission="([^"]+)"/g)].map(
+    (match) => match[1] ?? '',
+  );
+}
+
+/**
+ * Links of the Admin menu with the permission that shows them.
+ * @param {string} source Text of `apps/admin/src/features/shell/navigation.ts`.
+ * @returns {{ href: string, permission: string | null }[]}
+ */
+export function extractAdminNavigation(source) {
+  return [...source.matchAll(/href:\s*'([^']+)'(?:,\s*permission:\s*'([^']+)')?/g)].map(
+    (match) => ({ href: match[1] ?? '', permission: match[2] ?? null }),
+  );
+}
+
+/**
+ * Screens and menus against their permissions (M7-09): every screen is gated (or listed above
+ * with a reason), every Admin menu link names the permission of the screen it opens, and every
+ * gated POS screen reachable from the device menu is hidden there by the same permission.
+ * @param {object} input
+ * @param {Map<string, string>} input.adminRoutes Route file (relative to `routes/_app`) → text.
+ * @param {string} input.adminNavigation
+ * @param {Map<string, string>} input.posRoutes
+ * @param {string} input.posMenu Text of `apps/pos/src/features/shell/pos-screen.tsx`.
+ * @returns {string[]}
+ */
+export function checkScreenGates({ adminRoutes, adminNavigation, posRoutes, posMenu }) {
+  const problems = [];
+  for (const [file, source] of adminRoutes) {
+    if (extractScreenGates(source).length === 0 && !Object.hasOwn(ADMIN_UNGATED_SCREENS, file)) {
+      problems.push(`admin route ${file}: no <PermissionGate permission="…">`);
+    }
+  }
+  for (const { href, permission } of extractAdminNavigation(adminNavigation)) {
+    const path = href.replace(/^\//, '');
+    const source =
+      path === ''
+        ? adminRoutes.get('index.tsx')
+        : (adminRoutes.get(`${path}.tsx`) ?? adminRoutes.get(`${path}/index.tsx`));
+    if (source === undefined) {
+      problems.push(`admin menu ${href}: no route file`);
+      continue;
+    }
+    const gate = extractScreenGates(source)[0] ?? null;
+    if (gate !== permission) {
+      problems.push(
+        `admin menu ${href}: shown with ${permission ?? 'no permission'} but the screen needs ${gate ?? 'none'}`,
+      );
+    }
+  }
+  for (const [file, source] of posRoutes) {
+    const gates = extractScreenGates(source);
+    if (gates.length === 0) {
+      if (!Object.hasOwn(POS_UNGATED_SCREENS, file)) {
+        problems.push(`pos route ${file}: no <Can permission="…">`);
+      }
+      continue;
+    }
+    const path = `/${file.replace(/(\/index)?\.tsx$/, '')}`;
+    if (
+      posMenu.includes(`to: '${path}'`) &&
+      !posMenu.includes(`permissions.includes('${gates[0] ?? ''}')`)
+    ) {
+      problems.push(`pos menu ${path}: shown without checking ${gates[0] ?? ''}`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * Route files below a folder, keyed by their path relative to it.
+ * @param {string} directory
+ * @returns {Map<string, string>}
+ */
+function readRoutes(directory) {
+  const routes = new Map();
+  if (!existsSync(directory)) {
+    return routes;
+  }
+  for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
+    if (entry.isFile() && entry.name.endsWith('.tsx') && !entry.name.endsWith('.test.tsx')) {
+      const path = join(entry.parentPath, entry.name);
+      routes.set(
+        path
+          .slice(directory.length + 1)
+          .split('\\')
+          .join('/'),
+        readFileSync(path, 'utf8'),
+      );
+    }
+  }
+  return routes;
+}
+
+/**
  * Every `.ts` file below a folder, tests excluded.
  * @param {string} directory
  * @returns {string[]}
@@ -282,6 +403,22 @@ export function checkRepo(repoRoot) {
   problems.push(
     ...checkPermissions({ declared, requiredCodes, translations, tableRows: table.rows }),
   );
+
+  const read = (/** @type {string[]} */ ...parts) => {
+    const path = join(repoRoot, ...parts);
+    return existsSync(path) ? readFileSync(path, 'utf8') : '';
+  };
+  const adminRoutes = readRoutes(join(repoRoot, 'apps', 'admin', 'src', 'routes', '_app'));
+  if (adminRoutes.size > 0) {
+    problems.push(
+      ...checkScreenGates({
+        adminRoutes,
+        adminNavigation: read('apps', 'admin', 'src', 'features', 'shell', 'navigation.ts'),
+        posRoutes: readRoutes(join(repoRoot, 'apps', 'pos', 'src', 'routes', '_app')),
+        posMenu: read('apps', 'pos', 'src', 'features', 'shell', 'pos-screen.tsx'),
+      }),
+    );
+  }
   return problems;
 }
 

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   checkPermissions,
   checkRepo,
+  checkScreenGates,
   extractDeclaredPermissions,
   extractRequiredCodes,
   parsePermissionTable,
@@ -181,6 +182,43 @@ describe('checkPermissions', () => {
       tableRows: tableRows.filter((row) => row.code !== 'menu.manage'),
     });
     assert.deepEqual(problems, ['menu.manage: no row in plans/06 section 4']);
+  });
+});
+
+describe('checkScreenGates (M7-09)', () => {
+  const gate = (permission) =>
+    `export const Route = () => <PermissionGate permission="${permission}"><Page /></PermissionGate>;`;
+  const valid = {
+    adminRoutes: new Map([
+      ['index.tsx', 'export const Route = () => <Overview />;'],
+      ['orders/index.tsx', gate('order.view')],
+      ['products/new.tsx', gate('menu.manage')],
+    ]),
+    adminNavigation: `[{ href: '/' }, { href: '/orders', permission: 'order.view' }]`,
+    posRoutes: new Map([
+      ['sale.tsx', '<Can permission="order.create"><SalePage /></Can>'],
+      ['orders.tsx', '<OrderListPage />'],
+    ]),
+    posMenu: `...(session?.permissions.includes('order.create') ? [{ onSelect: () => navigate({ to: '/sale' }) }] : [])`,
+  };
+
+  it('passes when screens and menus agree', () => {
+    assert.deepEqual(checkScreenGates(valid), []);
+  });
+
+  it('reports an ungated screen, a menu link with another permission and an unchecked POS menu', () => {
+    const problems = checkScreenGates({
+      adminRoutes: new Map([...valid.adminRoutes, ['audit-log.tsx', '<AuditPage />']]),
+      adminNavigation: `[{ href: '/orders', permission: 'order.create' }]`,
+      posRoutes: new Map([...valid.posRoutes, ['pickup.tsx', '<PickupPage />']]),
+      posMenu: `[{ onSelect: () => navigate({ to: '/sale' }) }]`,
+    });
+    assert.deepEqual(problems, [
+      'admin route audit-log.tsx: no <PermissionGate permission="…">',
+      'admin menu /orders: shown with order.create but the screen needs order.view',
+      'pos menu /sale: shown without checking order.create',
+      'pos route pickup.tsx: no <Can permission="…">',
+    ]);
   });
 });
 

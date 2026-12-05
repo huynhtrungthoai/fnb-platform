@@ -12,6 +12,7 @@ import {
 import {
   ActionBar,
   Button,
+  Can,
   CategoryTabs,
   ConfirmDialog,
   DangerButton,
@@ -295,16 +296,19 @@ export function SalePage() {
         </>
       }
       end={
-        <Button
-          variant="primary"
-          disabled={draft.cart.lines.length === 0 || isBusy}
-          trailing={<Money amount={totals.total} />}
-          onClick={() => {
-            void navigate({ to: '/payment' });
-          }}
-        >
-          {t('sale.pay')}
-        </Button>
+        // M7-09: staff without `payment.take` take orders and park them; the cashier collects.
+        <Can permission="payment.take">
+          <Button
+            variant="primary"
+            disabled={draft.cart.lines.length === 0 || isBusy}
+            trailing={<Money amount={totals.total} />}
+            onClick={() => {
+              void navigate({ to: '/payment' });
+            }}
+          >
+            {t('sale.pay')}
+          </Button>
+        </Can>
       }
     />
   );

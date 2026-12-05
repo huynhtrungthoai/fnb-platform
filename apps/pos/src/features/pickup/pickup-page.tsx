@@ -21,6 +21,7 @@ import {
   Menu,
   Skeleton,
   toast,
+  usePermission,
 } from '@fnb/ui-pos';
 
 import { chime } from '../../lib/chime';
@@ -54,6 +55,9 @@ export function PickupPage() {
   const snapshot = useStore(snapshotStore);
   const board = usePickupBoard();
   const socket = useRealtimeStatus();
+  // M7-09: handing over and changing priority call endpoints that need `order.create`; a kitchen
+  // account (only `kitchen.view`) watches the board.
+  const canServe = usePermission('order.create');
   const handOver = useHandOver();
   const priority = useSetKitchenPriority();
   const codeText = useApiErrorMessage();
@@ -191,23 +195,28 @@ export function PickupPage() {
                     >
                       {t('pickup.callAgain')}
                     </Button>
-                    <Button
-                      variant="primary"
-                      icon="check"
-                      disabled={handOver.isPending}
-                      onClick={() => {
-                        handOver.mutate(order.orderId, {
-                          onSuccess: () => {
-                            toast({ tone: 'success', message: t('pickup.handedOver', { number }) });
-                          },
-                          onError: (error) => {
-                            toast({ tone: 'danger', message: codeText(error) });
-                          },
-                        });
-                      }}
-                    >
-                      {t('pickup.handOver')}
-                    </Button>
+                    {canServe ? (
+                      <Button
+                        variant="primary"
+                        icon="check"
+                        disabled={handOver.isPending}
+                        onClick={() => {
+                          handOver.mutate(order.orderId, {
+                            onSuccess: () => {
+                              toast({
+                                tone: 'success',
+                                message: t('pickup.handedOver', { number }),
+                              });
+                            },
+                            onError: (error) => {
+                              toast({ tone: 'danger', message: codeText(error) });
+                            },
+                          });
+                        }}
+                      >
+                        {t('pickup.handOver')}
+                      </Button>
+                    ) : null}
                   </div>
                 </article>
               </Card>
@@ -289,49 +298,51 @@ export function PickupPage() {
                   >
                     {formatElapsed(order.sentAt, now)}
                   </span>
-                  <Menu
-                    trigger={
-                      <IconButton icon="more" label={t('pickup.actions.menu', { number })} />
-                    }
-                    items={[
-                      {
-                        key: 'rush',
-                        label: t('pickup.actions.rush'),
-                        icon: 'zap',
-                        onSelect: () => {
-                          setPriority(order, 'rush');
+                  {canServe ? (
+                    <Menu
+                      trigger={
+                        <IconButton icon="more" label={t('pickup.actions.menu', { number })} />
+                      }
+                      items={[
+                        {
+                          key: 'rush',
+                          label: t('pickup.actions.rush'),
+                          icon: 'zap',
+                          onSelect: () => {
+                            setPriority(order, 'rush');
+                          },
                         },
-                      },
-                      {
-                        key: 'later',
-                        label: t('pickup.actions.later'),
-                        icon: 'clock',
-                        onSelect: () => {
-                          setPriority(order, 'later');
+                        {
+                          key: 'later',
+                          label: t('pickup.actions.later'),
+                          icon: 'clock',
+                          onSelect: () => {
+                            setPriority(order, 'later');
+                          },
                         },
-                      },
-                      {
-                        key: 'normal',
-                        label: t('pickup.actions.normal'),
-                        icon: 'x',
-                        onSelect: () => {
-                          setPriority(order, 'normal');
+                        {
+                          key: 'normal',
+                          label: t('pickup.actions.normal'),
+                          icon: 'x',
+                          onSelect: () => {
+                            setPriority(order, 'normal');
+                          },
                         },
-                      },
-                      {
-                        key: 'hand-over',
-                        label: t('pickup.handOver'),
-                        icon: 'check',
-                        onSelect: () => {
-                          handOver.mutate(order.orderId, {
-                            onError: (error) => {
-                              toast({ tone: 'danger', message: codeText(error) });
-                            },
-                          });
+                        {
+                          key: 'hand-over',
+                          label: t('pickup.handOver'),
+                          icon: 'check',
+                          onSelect: () => {
+                            handOver.mutate(order.orderId, {
+                              onError: (error) => {
+                                toast({ tone: 'danger', message: codeText(error) });
+                              },
+                            });
+                          },
                         },
-                      },
-                    ]}
-                  />
+                      ]}
+                    />
+                  ) : null}
                 </li>
               );
             })}

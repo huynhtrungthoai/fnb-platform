@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -64,6 +64,14 @@ describe('SalePage', () => {
     });
     expect(draftStore.get().cart.lines).toHaveLength(0);
     expect(draftStore.get().id).not.toBe(draftId);
+  });
+
+  it('shows the payment button only with payment.take (M7-09)', async () => {
+    await renderPage(SalePage, { permissions: ['order.create'] });
+    expect(screen.queryByRole('button', { name: /^Thanh toán/ })).toBeNull();
+    cleanup();
+    await renderPage(SalePage, { permissions: ['order.create', 'payment.take'] });
+    expect(screen.getByRole('button', { name: /^Thanh toán/ })).toBeTruthy();
   });
 
   it('parks an order with its customer and opens it again (POS-05 → 07)', async () => {

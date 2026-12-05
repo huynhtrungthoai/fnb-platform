@@ -14,25 +14,28 @@ function RecipesRoute() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   return (
+    // M7-09: recipes are written against the menu, read with `menu.view`.
     <PermissionGate permission="inventory.view">
-      <RecipesPage
-        filters={{
-          productId: search.product ?? '',
-          search: search.search ?? '',
-          missingOnly: search.missing ?? false,
-        }}
-        onFiltersChange={(next) =>
-          void navigate({
-            to: '/recipes',
-            search: {
-              ...(next.productId ? { product: next.productId } : {}),
-              ...(next.search ? { search: next.search } : {}),
-              ...(next.missingOnly ? { missing: true } : {}),
-            },
-            replace: true,
-          })
-        }
-      />
+      <PermissionGate permission="menu.view">
+        <RecipesPage
+          filters={{
+            productId: search.product ?? '',
+            search: search.search ?? '',
+            missingOnly: search.missing ?? false,
+          }}
+          onFiltersChange={(next) =>
+            void navigate({
+              to: '/recipes',
+              search: {
+                ...(next.productId ? { product: next.productId } : {}),
+                ...(next.search ? { search: next.search } : {}),
+                ...(next.missingOnly ? { missing: true } : {}),
+              },
+              replace: true,
+            })
+          }
+        />
+      </PermissionGate>
     </PermissionGate>
   );
 }

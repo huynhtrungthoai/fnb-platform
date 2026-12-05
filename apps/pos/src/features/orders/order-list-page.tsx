@@ -12,6 +12,7 @@ import {
   Money,
   SegmentedControl,
   Skeleton,
+  usePermission,
 } from '@fnb/ui-pos';
 
 import { networkStore } from '../../lib/network';
@@ -58,6 +59,8 @@ function matches(order: LocalOrder, search: string, type: TypeFilter): boolean {
 export function OrderListPage() {
   const { t } = useTranslation('pos');
   const network = useStore(networkStore);
+  // M7-09: the whole branch's list is read with `order.view`; without it only this device's orders.
+  const canViewBranch = usePermission('order.view');
   const [source, setSource] = useState<Source>('device');
   const [type, setType] = useState<TypeFilter>('all');
   const [search, setSearch] = useState('');
@@ -71,7 +74,7 @@ export function OrderListPage() {
       ...(search.trim() === '' ? {} : { search: search.trim() }),
       pageSize: 50,
     },
-    { enabled: source === 'branch' && network === 'online' },
+    { enabled: canViewBranch && source === 'branch' && network === 'online' },
   );
 
   useEffect(() => {
@@ -90,15 +93,17 @@ export function OrderListPage() {
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
         <h1 className="text-2xl font-bold">{t('orders.title')}</h1>
         <div className="flex flex-wrap items-end gap-3">
-          <SegmentedControl
-            label={t('orders.source')}
-            value={source}
-            options={[
-              { value: 'device', label: t('orders.thisDevice') },
-              { value: 'branch', label: t('orders.wholeBranch') },
-            ]}
-            onChange={setSource}
-          />
+          {canViewBranch ? (
+            <SegmentedControl
+              label={t('orders.source')}
+              value={source}
+              options={[
+                { value: 'device', label: t('orders.thisDevice') },
+                { value: 'branch', label: t('orders.wholeBranch') },
+              ]}
+              onChange={setSource}
+            />
+          ) : null}
           <SegmentedControl
             label={t('sale.orderType')}
             value={type}

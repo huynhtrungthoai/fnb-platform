@@ -16,6 +16,7 @@ import {
   Select,
   StatCard,
   Tabs,
+  usePermission,
 } from '@fnb/ui-web';
 
 import { Notice } from '../../shared-components/notice';
@@ -46,7 +47,9 @@ export interface StockReportsPageProps {
 export function StockReportsPage({ filters, onFiltersChange }: StockReportsPageProps) {
   const { t, i18n } = useTranslation(['inventory', 'common']);
   const locale = resolveLocale(i18n.language);
-  const groups = useIngredientGroups();
+  // M7-09: the group filter reads ingredient groups (`inventory.view`), not part of `report.inventory`.
+  const canViewGroups = usePermission('inventory.view');
+  const groups = useIngredientGroups({ enabled: canViewGroups });
   const query = {
     from: filters.from,
     to: filters.to,
