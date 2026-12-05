@@ -106,6 +106,7 @@ Theo quyết định của chủ quán (phần B của M6), các khác biệt d�
 | `admin-menu-edit` | Thêm khối "Định lượng" cuối form món (M6-12, đã thêm vào file của repo): cùng trình sửa như `admin-recipes`, lưu riêng bằng "Lưu định lượng"; chỉ hiện với món đã lưu và người có `inventory.view` |
 | `admin-stock-docs` | Danh sách chỉ có phiếu của chi nhánh đang làm việc nên không có cột "Chi nhánh"; tab không ghi số phiếu và chân bảng không có tổng nhập/chưa trả trong kỳ; cột "Thanh toán" ghi Đã trả/Chưa trả (không ghi tiền mặt hay chuyển khoản); kỳ là hai ô ngày kinh doanh, mặc định 30 ngày; phiếu xuất huỷ và điều chỉnh mở hộp chi tiết có nút "Đảo phiếu", tạo mới trong hộp thoại |
 | `admin-stock-in` | Chọn cách trả là một ô chọn: "Chưa trả" và từng quỹ két/ngân hàng đang dùng (trả ngay cần thêm `cashbook.create`, thiếu thì chỉ "Chưa trả"); ảnh hoá đơn tối đa 10 MB (`MAX_UPLOAD_BYTES`); thêm nút "Xoá nháp"; "Hoàn tất và ghi sổ" hỏi lại qua `ConfirmDialog`; phiếu đã ghi sổ mở ở chế độ chỉ xem với "Trả nhà cung cấp" (khi chưa trả) và "Đảo phiếu" |
+| `admin-stocktake` | Chưa có "In phiếu đếm" và danh sách người đếm ở đầu trang; số đếm lưu theo lô bằng nút "Lưu số đếm" ở chân bảng ("Chốt kiểm kê" khoá khi còn số chưa lưu); thêm nút "Huỷ phiếu"; thêm dải cảnh báo khi còn đơn đã trả chưa trừ kho; hộp chốt không biết trước mã `DC` (ghi "một phiếu điều chỉnh"), có ô ghi chú điều chỉnh và giá trị chênh lệch. Danh sách phiếu kiểm kê `/stocktakes` chưa có artboard, dựng theo mẫu danh sách chuẩn |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)
 
