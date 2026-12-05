@@ -47,7 +47,7 @@ Quy tắc cho agent nằm ở [`/AGENTS.md`](../AGENTS.md) (`CLAUDE.md` import n
 | `0x` | Nền tảng: nguồn, quy ước, repo, design system, kiến trúc, quyết định, phân quyền, thương hiệu |
 | `1x`, `2x` | Tính năng nghiệp vụ |
 | `3x` | Ứng dụng theo nền tảng |
-| `4x` | Chất lượng: i18n (40); kiểm thử (41) và phát hành, vận hành (42) chưa viết, làm ở M7-10, M7-11 |
+| `4x` | Chất lượng: i18n (40); kiểm thử (41, viết ở M7-08; phần giám sát làm ở M7-11); phát hành, vận hành (42) chưa viết, làm ở M7-10 |
 | `90` | Roadmap |
 
 Mỗi plan tính năng có cùng bố cục: mục tiêu, chức năng (có mã như `MENU-20`), quy tắc nghiệp vụ, dữ liệu chính, mã quyền, màn hình, câu hỏi mở. Mã quyền của mọi plan được gom ở [06-permissions.md](06-permissions.md) mục 4 kèm nhóm mặc định; hai nơi phải khớp nhau.

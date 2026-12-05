@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "test": "node scripts/run-tests.mjs",
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build",
+    "e2e": "turbo run build --filter=@fnb/api... --filter=@fnb/admin^... --filter=@fnb/pos^... && pnpm --filter @fnb/e2e e2e",
     "infra:up": "docker compose up -d --wait",
     "infra:down": "docker compose down",
     "infra:ps": "docker compose ps",

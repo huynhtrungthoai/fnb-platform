@@ -120,6 +120,7 @@ git config core.hooksPath .githooks   # bật pre-commit, một lần sau khi cl
 pnpm infra:up                   # postgres (5433), redis (6379), minio (9000); infra:down / infra:ps / infra:logs
 pnpm dev                        # api :4000 + admin :5173 + pos :5174
 pnpm verify                     # typecheck + lint + format:check + test + build; phải xanh trước khi xong task
+pnpm e2e                        # Playwright toàn luồng (apps/e2e), cần infra:up; không nằm trong verify (plans/41-testing.md)
 pnpm typecheck | pnpm lint | pnpm lint:fix | pnpm format | pnpm format:check | pnpm build
 pnpm test                       # mọi test
 pnpm test -- <path>             # một file test, ví dụ: pnpm test -- packages/utils/src/money.test.ts
@@ -136,6 +137,7 @@ pnpm --filter @fnb/admin dev    # chỉ một app hay package (tên: @fnb/api, @
 | Thêm chuỗi hiển thị | Thêm key vào cả `packages/i18n/locales/vi` và `en`; namespace mới khai báo trong `packages/i18n/src/resources.ts` |
 | Thêm màu hay kích thước | Sửa `packages/design-tokens/tokens.json`; class Tailwind màu trùng tên token (`bg-primary`, `text-text-muted`) |
 | Thêm app giao diện | Khai báo nền tảng của app trong `packages/config/eslint/boundaries.mjs` (`APP_PLATFORMS`) |
+| E2E | `pnpm e2e` tự dựng API :4100, Admin :5183, POS :5184 trên CSDL riêng `<tên>_e2e` và Redis db 14, xoá tạo lại mỗi lần; dùng Chrome đã cài (`E2E_BROWSER_CHANNEL=chromium` sau `playwright install chromium`). Chi tiết: `plans/41-testing.md` |
 | Trang mẫu component | `http://localhost:5173/dev/components` (admin), `http://localhost:5174/dev/components` (pos); chỉ có khi chạy dev |
 
 ## Cách viết tài liệu và plan

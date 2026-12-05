@@ -19,6 +19,8 @@ catalog:
   '@nestjs/platform-express': ^12.6.2
   '@nestjs/testing': ^12.6.2
   '@node-rs/argon2': ^2.2.2
+  # End-to-end tests of the whole flow in a browser (M7-08, apps/e2e).
+  '@playwright/test': ^1.65.2
   '@socket.io/redis-adapter': ^8.3.0
   '@swc/core': ^1.16.22
   '@tailwindcss/vite': ^4.3.5

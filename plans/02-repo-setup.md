@@ -85,7 +85,7 @@ ESLint (`no-restricted-imports`, `import-x/no-restricted-paths`, `import-x/no-cy
 | Đa ngôn ngữ | i18next + react-i18next | 27.2 · 18.0 (xác nhận ở M0-11) |
 | Lint | ESLint flat config + typescript-eslint + `eslint-plugin-import-x` (bản `eslint-plugin-import` 2.32 chưa hỗ trợ ESLint 10) | 10.15 · 8.74 · 4.18 |
 | Format | Prettier + plugin Tailwind | 3.10 |
-| Test | Vitest (jsdom + Testing Library cho giao diện); test tích hợp API chạy trên Postgres và Redis thật của `pnpm infra:up` với CSDL riêng `<tên>_test` (M1-05, mục 3.4); Playwright (M7) | 5.1 |
+| Test | Vitest (jsdom + Testing Library cho giao diện); test tích hợp API chạy trên Postgres và Redis thật của `pnpm infra:up` với CSDL riêng `<tên>_test` (M1-05, mục 3.4); Playwright (M7-08, `apps/e2e`, lệnh `pnpm e2e`, 41) | 5.1 |
 | Hạ tầng local | Docker Compose: Postgres, Redis, MinIO | |
 | Cổng local | API 4000 · Admin 5173 · POS 5174 (`strictPort`) · Postgres 5433 · Redis 6379 · MinIO 9000 (console 9001) | |
 | CI | GitHub Actions | |
