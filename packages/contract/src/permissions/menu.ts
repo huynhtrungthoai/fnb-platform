@@ -31,4 +31,11 @@ export const menuPermissions = definePermissions('menu', {
     requires: ['menu.view'],
     defaultRoles: ['manager', 'cashier', 'kitchen'],
   },
+  'menu.import_export': {
+    // Writes the shared menu like menu.manage (D-41).
+    scope: 'business',
+    surfaces: ['admin'],
+    requires: ['menu.manage'],
+    defaultRoles: [],
+  },
 });

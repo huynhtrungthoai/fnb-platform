@@ -37,7 +37,7 @@ Quản lý thực đơn một lần ở cấp doanh nghiệp, bán được ở 
 | MENU-14 | Thuế suất riêng cho món nếu khác mặc định chi nhánh |
 | MENU-15 | Ngừng bán vĩnh viễn (ẩn), khác với tạm hết |
 | MENU-16 | Nhân bản món |
-| MENU-17 | Nhập/xuất thực đơn bằng Excel (ưu tiên thấp; **đã hoãn sang sau M3** ở M2-14, chờ chọn thư viện Excel; lần nhập đầu dùng script ở 00 mục 2.1) |
+| MENU-17 | Nhập/xuất thực đơn bằng Excel (M2-14, làm sau M7-06 với `exceljs`, D-70); lần nhập đầu từ hệ thống cũ vẫn dùng script ở 00 mục 2.1 |
 | MENU-18 | Tìm kiếm, lọc theo nhóm, trạng thái, chi nhánh |
 
 ### Tuỳ chọn
@@ -132,13 +132,23 @@ Tìm kiếm: cột sinh sẵn `name_search = fnb_search_text(name)` (ghép `vi` 
 | `PUT /note-presets/order` | `menu.manage` | `{ presetIds }` phải đủ đúng các ghi chú còn sống, sai thì `presetIds: mismatch` |
 | `POST /branches/:branchId/menu/copy` | `menu.price` tại chi nhánh đích **và** `menu.view` tại chi nhánh nguồn | MENU-33: `{ sourceBranchId, prices, isEnabled }` (mặc định chép cả hai). Thay toàn bộ giá riêng và/hoặc trạng thái bật/tắt của chi nhánh đích bằng của chi nhánh nguồn; dấu tạm hết không chép |
 
+## Nhập, xuất Excel (MENU-17, M2-14)
+
+| Việc | Cách làm |
+|---|---|
+| Endpoint | `GET /menu/export?lang` trả `menu.xlsx`; `POST /menu/import?mode=preview\|apply`, thân là file `.xlsx` thô (`Content-Type` của workbook, tối đa 5 MB: `413 IMPORT_FILE_TOO_LARGE`; không đọc được: `400 IMPORT_FILE_INVALID`; tối đa 2.000 dòng). Cả hai cần `menu.import_export` (DN, cần `menu.manage`); audit `menu.export`, `menu.import` |
+| Bố cục file | Một sheet, dòng 1 là tiêu đề (theo ngôn ngữ, chỉ để đọc), từ dòng 2 mỗi dòng một món không biến thể hoặc một biến thể (cột của món lặp lại). Cột theo thứ tự cố định `MENU_EXCEL_COLUMNS`: mã món, tên vi, tên en, nhóm món (tên tiếng Việt), loại (`standard`, `open_price`, `addon`), đơn vị tính, giá, thuế suất riêng (%), đang bán (1/0), tên biến thể vi, tên biến thể en, mã biến thể, giá biến thể, biến thể mặc định (1/0). Nhập đọc theo vị trí cột nên file xuất bằng tiếng Anh nhập lại vẫn đúng |
+| Khớp món | Theo mã món; món không có mã thì theo tên tiếng Việt (không phân biệt hoa thường). Khớp thì cập nhật (biến thể giữ id khi trùng mã hoặc tên tiếng Việt; biến thể không còn trong file bị xoá mềm như form món), không khớp thì thêm. Nhóm món theo tên tiếng Việt; tên chưa có thì tạo nhóm gốc mới. Ảnh, mô tả, nhóm tuỳ chọn, giá theo chi nhánh không nằm trong file và không bị đổi |
+| Kiểm tra | Mỗi món kiểm bằng `createProductSchema` và `checkProductPricing` như form món; lỗi trả theo cột và quy tắc (`required`, `invalid`, `open_price`, `one_default`). `preview` không ghi gì; `apply` chỉ ghi khi không món nào lỗi, qua `ProductsService`/`CategoriesService` nên giữ phiên bản thực đơn và `catalog.changed` |
+| Màn hình | Danh sách món `/products`: nút "Xuất Excel" và "Nhập từ Excel" (chỉ với `menu.import_export`); hộp nhập: chọn file → xem trước (số món thêm, cập nhật, lỗi, nhóm mới, bảng từng món kèm lỗi) → "Nhập vào thực đơn" (khoá khi còn lỗi). Mockup `admin-menu` thêm nút "Nhập từ Excel" trong file của repo |
+
 ## Mã quyền
 
 `menu.view`, `menu.manage`, `menu.price`, `menu.availability` (tạm hết, dành cho thu ngân/bếp), `menu.import_export`.
 
 ## Màn hình
 
-- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải, ảnh nhóm từ M2-10) · Danh sách món (`/products`, M2-09; trạng thái và giá theo chi nhánh đang làm việc ở thanh trên, thay cho bộ lọc chi nhánh riêng của mockup) · Form món (`/products/new`, `/products/$id`, M2-10: thông tin, loại món, đơn vị tính, thuế suất riêng, ảnh, biến thể, nhóm tuỳ chọn; giá chi nhánh sửa ở màn Giá theo chi nhánh, trạm ở M4; định lượng ở M6-12: khối "Định lượng" cuối form món, lưu riêng, xem 16 mục "Màn hình Admin") · Nhóm tuỳ chọn (`/modifier-groups`, M2-11; bảng và panel sửa bên phải, tạm hết tuỳ chọn theo chi nhánh ở màn Giá theo chi nhánh) · Ghi chú mẫu (`/note-presets`, M3-38: danh sách kéo thả, hộp thêm/sửa tên vi/en và "Hiện trên POS", xoá qua `ConfirmDialog` nguy hiểm; mockup `admin-note-presets`) · Giá theo chi nhánh (`/branch-prices`, M2-12: sửa ở chi nhánh đang làm việc, lưu theo lô; tạm hết món và tuỳ chọn; chi nhánh khác chỉ xem; sao chép từ chi nhánh khác) · Xem trước thực đơn POS (`/menu-preview`, M2-13, MENU-41: snapshot của chi nhánh đang làm việc; chưa có mockup) · Nhập/xuất Excel.
+- Admin: Nhóm món (`/categories`, M2-08; kéo thả trong từng cấp, panel sửa bên phải, ảnh nhóm từ M2-10) · Danh sách món (`/products`, M2-09; trạng thái và giá theo chi nhánh đang làm việc ở thanh trên, thay cho bộ lọc chi nhánh riêng của mockup) · Form món (`/products/new`, `/products/$id`, M2-10: thông tin, loại món, đơn vị tính, thuế suất riêng, ảnh, biến thể, nhóm tuỳ chọn; giá chi nhánh sửa ở màn Giá theo chi nhánh, trạm ở M4; định lượng ở M6-12: khối "Định lượng" cuối form món, lưu riêng, xem 16 mục "Màn hình Admin") · Nhóm tuỳ chọn (`/modifier-groups`, M2-11; bảng và panel sửa bên phải, tạm hết tuỳ chọn theo chi nhánh ở màn Giá theo chi nhánh) · Ghi chú mẫu (`/note-presets`, M3-38: danh sách kéo thả, hộp thêm/sửa tên vi/en và "Hiện trên POS", xoá qua `ConfirmDialog` nguy hiểm; mockup `admin-note-presets`) · Giá theo chi nhánh (`/branch-prices`, M2-12: sửa ở chi nhánh đang làm việc, lưu theo lô; tạm hết món và tuỳ chọn; chi nhánh khác chỉ xem; sao chép từ chi nhánh khác) · Xem trước thực đơn POS (`/menu-preview`, M2-13, MENU-41: snapshot của chi nhánh đang làm việc; chưa có mockup) · Nhập/xuất Excel (nút ở danh sách món, M2-14, mục "Nhập, xuất Excel").
 - Ảnh món và ảnh nhóm tải lên qua `POST /media?purpose=menu_image` (cần `menu.manage`); `imageMediaId` của món và nhóm chỉ nhận ảnh có mục đích này, sai thì `VALIDATION_FAILED` (`imageMediaId: not_found`). Ảnh hoá đơn của phiếu nhập dùng mục đích riêng `stock_invoice` (16, M6-13).
 - POS: Lưới món theo nhóm · Hộp chọn biến thể và tuỳ chọn (có chip ghi chú mẫu) · Danh sách tạm hết.
 

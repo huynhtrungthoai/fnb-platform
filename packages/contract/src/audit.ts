@@ -110,6 +110,8 @@ export const AUDIT_ACTIONS = [
   'stock_count.close',
   'stock_count.cancel',
   'report.export',
+  'menu.export',
+  'menu.import',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

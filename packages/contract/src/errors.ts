@@ -97,6 +97,8 @@ export const ERROR_CODES = [
   'STOCK_COUNT_CLOSED',
   'STOCK_COUNT_EMPTY',
   'STOCK_COUNT_ITEM_INVALID',
+  'IMPORT_FILE_INVALID',
+  'IMPORT_FILE_TOO_LARGE',
 ] as const;
 
 /** Schema of a business error code. */

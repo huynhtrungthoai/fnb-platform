@@ -5,6 +5,7 @@ import { createCashSessionsApi } from './cash/cash-sessions-api';
 import { createCashbookApi } from './cash/cashbook-api';
 import { createBranchMenuApi } from './catalog/branch-menu-api';
 import { createCategoriesApi } from './catalog/categories-api';
+import { createMenuExcelApi } from './catalog/menu-excel-api';
 import { createModifierGroupsApi } from './catalog/modifier-groups-api';
 import { createNotePresetsApi } from './catalog/note-presets-api';
 import { createProductsApi } from './catalog/products-api';
@@ -39,6 +40,7 @@ import type { CashSessionsApi } from './cash/cash-sessions-api';
 import type { CashbookApi } from './cash/cashbook-api';
 import type { BranchMenuApi } from './catalog/branch-menu-api';
 import type { CategoriesApi } from './catalog/categories-api';
+import type { MenuExcelApi } from './catalog/menu-excel-api';
 import type { ModifierGroupsApi } from './catalog/modifier-groups-api';
 import type { NotePresetsApi } from './catalog/note-presets-api';
 import type { ProductsApi } from './catalog/products-api';
@@ -79,6 +81,8 @@ export interface ApiClient {
   products: ProductsApi;
   modifierGroups: ModifierGroupsApi;
   notePresets: NotePresetsApi;
+  /** Menu workbook import and export (MENU-17). */
+  menuExcel: MenuExcelApi;
   branchMenu: BranchMenuApi;
   media: MediaApi;
   /** Calls the POS makes about itself: registration and the lock screen (CORE-30, 33). */
@@ -125,6 +129,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     products: createProductsApi(http),
     modifierGroups: createModifierGroupsApi(http),
     notePresets: createNotePresetsApi(http),
+    menuExcel: createMenuExcelApi(http),
     branchMenu: createBranchMenuApi(http),
     media: createMediaApi(http, options.baseUrl),
     posDevice: createPosDeviceApi(http),

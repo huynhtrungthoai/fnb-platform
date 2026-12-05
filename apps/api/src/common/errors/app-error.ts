@@ -96,6 +96,8 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   STOCK_COUNT_CLOSED: 409,
   STOCK_COUNT_EMPTY: 400,
   STOCK_COUNT_ITEM_INVALID: 400,
+  IMPORT_FILE_INVALID: 400,
+  IMPORT_FILE_TOO_LARGE: 413,
 };
 
 /** Extra facts of an error. `params` reaches the client; `cause` only reaches the log. */

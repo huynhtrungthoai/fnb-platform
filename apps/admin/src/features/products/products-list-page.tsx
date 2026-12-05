@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
+  useApi,
   useCategories,
   useDeleteProduct,
   useDuplicateProduct,
@@ -30,8 +31,10 @@ import {
 
 import { resolveWorkingAccess } from '../../lib/access';
 import { useSelectedBranchId } from '../../lib/branch-store';
+import { saveBlob } from '../../lib/download';
 import { useApiErrorMessage } from '../../lib/form-errors';
 import { useDebouncedValue } from '../../lib/use-debounced-value';
+import { MenuImportDialog } from './menu-import-dialog';
 import { productPriceRange, productStatus } from './product-display';
 
 import type { ProductStatus } from './product-display';
@@ -121,6 +124,25 @@ export function ProductsListPage({
   const working = resolveWorkingAccess(me.data, useSelectedBranchId()).current;
   const branchId = working?.branch.id ?? null;
   const canManage = usePermission('menu.manage');
+  // MENU-17: workbook import and export of the shared menu.
+  const canImportExport = usePermission('menu.import_export');
+  const api = useApi();
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const exportMenu = () => {
+    setIsExporting(true);
+    api.menuExcel
+      .exportMenu(locale)
+      .then((blob) => {
+        saveBlob(blob, 'menu.xlsx');
+      })
+      .catch((error: unknown) => {
+        toast({ tone: 'danger', message: apiErrorMessage(error) });
+      })
+      .finally(() => {
+        setIsExporting(false);
+      });
+  };
   const [searchText, setSearchText] = useState(filters.search);
   const debouncedSearch = useDebouncedValue(searchText);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
@@ -353,12 +375,35 @@ export function ProductsListPage({
         title={t('products.title')}
         description={description}
         actions={
-          canManage ? (
-            <Button variant="primary" icon="plus" onClick={onCreate}>
-              {t('products.add')}
-            </Button>
-          ) : undefined
+          <>
+            {canImportExport ? (
+              <>
+                <Button icon="download" loading={isExporting} onClick={exportMenu}>
+                  {t('excel.export')}
+                </Button>
+                <Button
+                  icon="upload"
+                  onClick={() => {
+                    setIsImporting(true);
+                  }}
+                >
+                  {t('excel.import.open')}
+                </Button>
+              </>
+            ) : null}
+            {canManage ? (
+              <Button variant="primary" icon="plus" onClick={onCreate}>
+                {t('products.add')}
+              </Button>
+            ) : null}
+          </>
         }
+      />
+      <MenuImportDialog
+        open={isImporting}
+        onClose={() => {
+          setIsImporting(false);
+        }}
       />
       <FilterBar
         search={{
