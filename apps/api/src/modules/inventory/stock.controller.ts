@@ -65,7 +65,8 @@ export class StockController {
     return this.stock.card(branchId, query, canSeeCost(auth, branchId));
   }
 
-  @RequirePermission('inventory.receive')
+  // D-69: `inventory.receive` at the branch or `inventory.manage_items`; the service checks both.
+  @RequirePermission('inventory.view')
   @Audited('ingredient.branch_min_stock')
   @ZResponse(branchMinStockSchema, {
     summary: 'Set the minimum stock of an ingredient at the branch (INV-44, M6-15)',

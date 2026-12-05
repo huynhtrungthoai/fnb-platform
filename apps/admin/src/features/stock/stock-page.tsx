@@ -57,7 +57,10 @@ export function StockPage({
   const { t, i18n } = useTranslation(['inventory', 'common']);
   const locale = resolveLocale(i18n.language);
   const canSeeCost = usePermission('inventory.view_cost');
-  const canSetMin = usePermission('inventory.receive');
+  // D-69: the branch's stock keeper or whoever manages the shared ingredients.
+  const canReceive = usePermission('inventory.receive');
+  const canManageItems = usePermission('inventory.manage_items');
+  const canSetMin = canReceive || canManageItems;
   const access = useWorkingAccess();
   const workingId = access.current?.branch.id ?? null;
   const stock = useStockLevels({

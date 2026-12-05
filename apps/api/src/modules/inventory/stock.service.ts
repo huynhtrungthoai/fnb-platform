@@ -7,7 +7,8 @@ import { AppError, notFound } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
 import { AuditService } from '../audit/audit.service.js';
 import { branches } from '../branches/schema.js';
-import { branchReach, reachesBranch } from '../rbac/access.js';
+import { branchReach, hasPermissionAt, reachesBranch } from '../rbac/access.js';
+import { permissionDenied } from '../rbac/rbac.service.js';
 import {
   ingredientBranchMinStocks,
   ingredients,
@@ -73,6 +74,13 @@ export class StockService {
     branchId: string,
     input: SetBranchMinStock,
   ): Promise<BranchMinStock> {
+    // D-69: the branch's stock keeper or manager, or whoever manages the shared ingredients.
+    if (
+      !hasPermissionAt(auth.access, 'inventory.receive', branchId) &&
+      !hasPermissionAt(auth.access, 'inventory.manage_items', branchId)
+    ) {
+      throw permissionDenied('inventory.receive');
+    }
     const [ingredient] = await this.db
       .select({ id: ingredients.id, minStock: ingredients.minStock })
       .from(ingredients)

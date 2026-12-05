@@ -1,6 +1,6 @@
 # 90. Roadmap
 
-Cập nhật lần cuối: **2026-12-04**
+Cập nhật lần cuối: **2026-12-05**
 
 ## Cách dùng
 
@@ -374,7 +374,6 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | Bật Docker Desktop trên máy dev | M0-03 |
 | Thông tin máy in (hãng, K57/K80, LAN/Bluetooth), mẫu máy cầm tay; cho mượn một máy in thật để làm spike | M3-00 |
 | Mở tài khoản SePay và tài khoản ngân hàng nhận tiền (D-44) | M5-01 |
-| M6-15: mức tồn tối thiểu riêng của chi nhánh (mockup `admin-stock`) đang cho người có `inventory.receive` ở chi nhánh đặt (thủ kho, quản lý chi nhánh). Giữ vậy, hay chỉ người có `inventory.manage_items` (cấp doanh nghiệp)? | M6-15 |
 | Thử thủ công trên máy POS thật: tắt mạng giữa ca, bán, thu tiền, đóng ca rồi bật mạng và xem đồng bộ; in thử bill, tạm tính, báo cáo ca trên máy in thật ở khổ K57 và K80 (cần máy in của spike M3-00) | M3-30 |
 | In thử phiếu chế biến và phiếu huỷ K57/K80 trên máy in bếp thật (LAN/Bluetooth), tự chuyển máy dự phòng khi rút dây máy chính; chạy màn hình bếp trên TV hoặc tablet thật của bếp | M3-00, M4-14 |
 | M4: phiếu chế biến in tiếng Việt, không in giá, bố cục cố định (một bản). Có cần tuỳ chọn theo trạm (ngôn ngữ, in giá, số bản, PRINT-22) không? | Mẫu in phiếu bếp |
@@ -513,3 +512,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-05 | Chủ quán trả lời câu hỏi INV-32 (D-68, sửa D-59). Xong M6-18 (task mới, không gộp vào M6-09 vì đụng schema của `orders`, migration và màn "Lý do"): lý do loại hoàn tiền có cờ `returnsToStock` (migration `0027_refund-auto-return`, mặc định `false`, lý do mẫu "Khách huỷ sau khi trả tiền" bật sẵn; contract `orderReasonSchema`, `POST`/`PATCH /order-reasons`; màn Admin "Lý do" có công tắc và cột "Hoàn kho" ở tab Hoàn tiền). Lần hoàn có lý do bật cờ: `OrderSettlementService.applyRefund` báo `OrderStockRelay.refunded`, `inventory` xếp job `return-refund` sau commit (sweep 10 phút làm lưới an toàn), job trừ kho trước nếu chưa trừ rồi trả lại kho các món bếp chưa làm (dòng `voided`), một lần (`refund_stock_returns` khoá (`refund_id`, `is_automatic`)), audit `inventory.refund_return_auto`. Nút "Hoàn kho" chỉ trả các dòng chưa tự hoàn; trạng thái thêm `isAutoReturned`, `autoReturnedAt`, `autoValue`, `autoReturnedItemIds`, `canReturn`. Báo cáo chênh lệch chỉ tính hao hụt cho phần chưa hoàn kho. Sửa 05, 06, 12, 15, 16; bỏ câu hỏi khỏi "Việc đang chờ bạn". Test `refund-returns.int.test.ts` (tự hoàn với lý do có cờ, không hoàn với lý do không cờ, không hoàn hai lần khi quản lý bấm sau), `order-reasons-page.test.tsx`. Đã chạy `pnpm db:migrate` trên CSDL dev. |
 | 2026-12-05 | Xong M6-09 (phần B): chi tiết đơn Admin, khối "Hoàn tiền", mỗi lần hoàn có trạng thái kho từ `GET /inventory/refund-returns`: "Đã tự hoàn kho (món bếp chưa làm)" (D-68), "Đã hoàn kho <giờ>", giá trị khi có `inventory.view_cost`; còn dòng để trả thì gợi ý hao hụt (`hasUnservedItems`) và nút "Hoàn kho" (`inventory.adjust`, `ConfirmDialog` nguy hiểm có ghi chú). Test `orders-pages.test.tsx`. |
 | 2026-12-05 | Xong M6-17, **xong M6**: `inventory-flow.int.test.ts` chạy một vòng qua endpoint thật: hai phiếu nhập hai giá (giá bình quân 110 ₫/ml), bán cà phê size L kèm thêm shot qua đơn và thanh toán thật, job trừ kho chạy đồng thời và lặp lại nhưng chỉ trừ một lần, kiểm kê chốt thành một phiếu `DC-Q1-0001`, thẻ kho khớp báo cáo nhập–xuất–tồn. Cùng với test int của từng phần (`sale-deductions`, `stock-ledger`, `stock-counts`, `refund-returns` gồm tự hoàn theo lý do, `inventory-reports`) và test màn Admin của M6-09, M6-11 → M6-16, M6-18. |
+| 2026-12-05 | Chủ quán trả lời câu hỏi quyền đặt mức tồn tối thiểu riêng của M6-15 (D-69): cả `inventory.receive` ở chi nhánh lẫn `inventory.manage_items` đều đặt được. `PUT /inventory/stock/min-stock` khai báo `inventory.view`, service kiểm tra một trong hai (thiếu cả hai: `403`); Admin `/stock` hiện nút sửa mức khi có một trong hai. Sửa 05, 06, 16; bỏ câu hỏi khỏi "Việc đang chờ bạn". Test `stock-ledger.int.test.ts` (nhóm chỉ có `inventory.manage_items` đặt được), `stock.test.tsx`. |

@@ -10,7 +10,13 @@ import {
 } from '@fnb/contract';
 import { uuidv7 } from '@fnb/utils';
 
-import { createBranch, signInAs } from '../../test/auth-helpers.js';
+import {
+  assignRole,
+  createBranch,
+  createCustomRole,
+  openSession,
+  signInAs,
+} from '../../test/auth-helpers.js';
 import { createTestApp } from '../../test/test-app.js';
 import { ingredients, stockLevels, stockMovements } from './schema.js';
 import { StockLedgerService } from './stock-ledger.service.js';
@@ -280,6 +286,15 @@ describe('stock screens (INV-42 → 44)', () => {
     expect((await levels())?.[0]).toMatchObject({ minStock: 50, isBranchMinStock: false });
     const kitchen = await signInAs(test, 'kitchen', branchId);
     await set(kitchen, 10).expect(403);
+    // D-69: whoever manages the shared ingredients may set it too, without inventory.receive.
+    const itemsManager = uuidv7();
+    await assignRole(test, {
+      userId: itemsManager,
+      branchId: null,
+      roleId: await createCustomRole(test, 'Items', ['inventory.view', 'inventory.manage_items']),
+    });
+    await set(await openSession(test, itemsManager), 120).expect(200);
+    expect((await levels())?.[0]).toMatchObject({ minStock: 120, isBranchMinStock: true });
     await test.http
       .put('/inventory/stock/min-stock')
       .set(manager.headers(branchId))

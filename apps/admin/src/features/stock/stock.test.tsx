@@ -8,6 +8,7 @@ import { StockCardPage } from './stock-card-page';
 import { StockPage } from './stock-page';
 
 import type { FakeRequest } from '../../test/render-app';
+import type { PermissionCode } from '@fnb/contract';
 
 const BUN_ID = '01930000-0000-7000-8000-000000000201';
 const level = (branchId: string, quantity: number, minStock: number, status: string) => ({
@@ -166,6 +167,32 @@ describe('StockPage (M6-15)', () => {
     const saved = requests.find((request) => request.path === '/inventory/stock/min-stock');
     expect(saved?.method).toBe('PUT');
     expect(saved?.body).toEqual({ ingredientId: BUN_ID, minStock: 150 });
+  });
+});
+
+describe('StockPage minimum stock permission (D-69)', () => {
+  const renderWith = (permissions: PermissionCode[]) =>
+    renderWithApp(
+      <StockPage
+        filters={{ groupId: '', alertsOnly: false }}
+        onFiltersChange={vi.fn()}
+        onOpenCard={vi.fn()}
+        onOpenStocktakes={vi.fn()}
+      />,
+      { handler: api, permissions },
+    );
+
+  it('lets whoever manages the shared ingredients set it without inventory.receive', async () => {
+    renderWith(['inventory.view', 'inventory.manage_items']);
+    const table = await screen.findByRole('table', { name: 'Tồn kho theo nguyên liệu' });
+    expect(await within(table).findByRole('button', { name: 'tối thiểu 120 cái' })).toBeTruthy();
+  });
+
+  it('only shows it to someone with neither permission', async () => {
+    renderWith(['inventory.view']);
+    const table = await screen.findByRole('table', { name: 'Tồn kho theo nguyên liệu' });
+    expect(await within(table).findByText('tối thiểu 120 cái')).toBeTruthy();
+    expect(within(table).queryByRole('button', { name: 'tối thiểu 120 cái' })).toBeNull();
   });
 });
 
