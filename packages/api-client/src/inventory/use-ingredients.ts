@@ -71,6 +71,16 @@ export function useWarehouses() {
   });
 }
 
+/** Funds a supplier can be paid from; pass `enabled: false` without `inventory.receive`. */
+export function useSupplierPaymentAccounts(options: { enabled?: boolean } = {}) {
+  const { ingredients } = useApi();
+  return useQuery({
+    queryKey: queryKeys.inventory.paymentAccounts,
+    queryFn: ({ signal }) => ingredients.paymentAccounts(signal),
+    enabled: options.enabled ?? true,
+  });
+}
+
 /** Creates an ingredient group. */
 export function useCreateIngredientGroup() {
   const { ingredients } = useApi();

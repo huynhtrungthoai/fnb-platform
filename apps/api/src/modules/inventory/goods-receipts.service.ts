@@ -158,9 +158,6 @@ export class GoodsReceiptsService {
     id: string,
     input: CompleteGoodsReceipt,
   ): Promise<GoodsReceipt> {
-    if (input.payment) {
-      this.requireCashbook(auth, branchId);
-    }
     const draft = await this.findRow(branchId, id);
     const now = new Date();
     const businessDate = await this.ledger.businessDate(branchId, draft.receivedAt);
@@ -220,7 +217,6 @@ export class GoodsReceiptsService {
     id: string,
     input: SupplierPaymentInput,
   ): Promise<GoodsReceipt> {
-    this.requireCashbook(auth, branchId);
     const now = new Date();
     const businessDate = await this.ledger.businessDate(branchId, now);
     await this.db.transaction(async (tx) => {
@@ -339,15 +335,6 @@ export class GoodsReceiptsService {
         paidBy: auth.userId,
       })
       .where(eq(goodsReceipts.id, row.id));
-  }
-
-  /** Paying writes the cash book, so it also needs `cashbook.create` at the branch (CASH-20). */
-  private requireCashbook(auth: AuthContext, branchId: string): void {
-    if (!holdsAt(auth, branchId, 'cashbook.create')) {
-      throw new AppError('PERMISSION_DENIED', 'Paying a supplier needs cashbook.create', {
-        params: { permission: 'cashbook.create' },
-      });
-    }
   }
 
   /** Prices of receipts are for those who buy (`inventory.receive`) or see costs (16). */

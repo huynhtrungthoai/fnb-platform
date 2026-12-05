@@ -133,7 +133,7 @@ Module `apps/api/src/modules/cash`: `CashSessionsService` (ca), `CashLedgerServi
 | `POST /cash-vouchers/:id/void` | `cashbook.void` | CASH-26. `{ reason }`: mỗi dòng của phiếu thêm một dòng `reversal` số đối, `reverses_entry_id` trỏ về dòng gốc (mỗi dòng đảo tối đa một lần). Chỉ phiếu thu, chi, chuyển quỹ chưa huỷ (`409 CASH_ENTRY_NOT_VOIDABLE`); bán hàng, hoàn tiền sửa bằng chứng từ của chúng |
 | `GET /cash-book?accountId&from&to&categoryId` | `cashbook.view` | CASH-25 theo ngày kinh doanh: tồn đầu (trước `from`), các dòng (lọc loại nếu có; mỗi dòng kèm `createdByName`, M3-28), tổng thu, tổng chi của các dòng hiện, tồn cuối (mọi dòng) |
 
-Tự ghi sổ (CASH-24) ở M3: bán hàng và tip (M3-10), hoàn tiền (M3-11), nộp/rút trong ca (M3-12). Thanh toán nhà cung cấp ghi từ M6-06 (`CashLedgerService.paySupplier`: phiếu chi `PC`, loại hệ thống `supplier_payment`, quỹ `safe`/`bank`; 16 mục "API phiếu nhập"); trả lương (M9) ghi khi có mốc đó. Audit: `cash_account.create`, `update`, `cash_category.create`, `update`, `cash_voucher.create`, `void`.
+Tự ghi sổ (CASH-24) ở M3: bán hàng và tip (M3-10), hoàn tiền (M3-11), nộp/rút trong ca (M3-12). Thanh toán nhà cung cấp ghi từ M6-06 (`CashLedgerService.paySupplier`: phiếu chi `PC`, loại hệ thống `supplier_payment`, quỹ `safe`/`bank`; 16 mục "API phiếu nhập"). Người trả chỉ cần `inventory.receive`, không cần `cashbook.create` (D-67): đây là bút toán tự ghi như bán hàng, không phải phiếu lập tay ở sổ quỹ; trả lương (M9) ghi khi có mốc đó. Audit: `cash_account.create`, `update`, `cash_category.create`, `update`, `cash_voucher.create`, `void`.
 
 ## Mã quyền
 

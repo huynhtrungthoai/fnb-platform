@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 
 import { uuidv7 } from '@fnb/utils';
 
@@ -204,6 +204,21 @@ export class CashLedgerService {
   async findAccount(id: string, executor: Executor = this.db): Promise<CashAccountRow | undefined> {
     const [row] = await executor.select().from(cashAccounts).where(eq(cashAccounts.id, id));
     return row;
+  }
+
+  /** Active safe and bank funds of a branch: where a supplier can be paid from (16, D-67). */
+  async supplierPaymentAccounts(branchId: string): Promise<CashAccountRow[]> {
+    return this.db
+      .select()
+      .from(cashAccounts)
+      .where(
+        and(
+          eq(cashAccounts.branchId, branchId),
+          inArray(cashAccounts.kind, ['safe', 'bank']),
+          eq(cashAccounts.isActive, true),
+        ),
+      )
+      .orderBy(asc(cashAccounts.kind), asc(cashAccounts.createdAt));
   }
 
   /** The first active bank account of a branch: where non-cash money goes by default (14). */

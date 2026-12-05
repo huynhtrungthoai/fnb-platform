@@ -170,27 +170,26 @@ describe('goods receipts (INV-20 → 22, 25)', () => {
     expect(twice.body.error.code).toBe('GOODS_RECEIPT_ALREADY_PAID');
   });
 
-  it('lets a stock keeper receive goods, but paying needs cashbook.create', async () => {
+  it('lets a stock keeper receive goods and pay the supplier without cashbook.create (D-67)', async () => {
     const keeper = await signInAs(test, 'stock_keeper', branchId);
+    const funds = await test.http
+      .get('/inventory/payment-accounts')
+      .set(keeper.headers(branchId))
+      .expect(200);
+    expect(funds.body.data).toEqual([{ id: safeId, kind: 'safe', name: 'Két chính' }]);
     const receipt = await draft([{ ingredientId: breadId, quantity: 5, unitPrice: 3000 }], keeper);
-    const denied = await test.http
+    const paid = await test.http
       .post(`/inventory/goods-receipts/${receipt.id}/complete`)
       .set(keeper.headers(branchId))
       .send({ payment: { accountId: safeId } });
-    expect(denied.status).toBe(403);
-    expect(await level()).toEqual({ quantity: 0, avgCost: 0 });
-    await test.http
-      .post(`/inventory/goods-receipts/${receipt.id}/complete`)
-      .set(keeper.headers(branchId))
-      .send({})
-      .expect(200);
-    await test.http
-      .post(`/inventory/goods-receipts/${receipt.id}/pay`)
-      .set(manager.headers(branchId))
-      .send({ accountId: safeId })
-      .expect(200);
-    // A kitchen member sees the receipt but not its prices.
+    expect(paid.status, JSON.stringify(paid.body)).toBe(200);
+    const done = receiptBody.parse(paid.body).data;
+    expect(done.paymentStatus).toBe('paid');
+    expect(done.cashVoucherCode).toMatch(/^PC-Q1-/);
+    expect(await level()).toEqual({ quantity: 5, avgCost: 3000 });
     const cook = await signInAs(test, 'kitchen', branchId);
+    await test.http.get('/inventory/payment-accounts').set(cook.headers(branchId)).expect(403);
+    // A kitchen member sees the receipt but not its prices.
     const seen = receiptBody.parse(
       (
         await test.http

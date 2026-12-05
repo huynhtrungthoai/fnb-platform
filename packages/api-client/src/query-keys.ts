@@ -102,6 +102,7 @@ export const queryKeys = {
     suppliers: (query: object) => ['inventory', 'suppliers', query] as const,
     supplierPrices: (id: string) => ['inventory', 'supplier-prices', id] as const,
     warehouses: ['inventory', 'warehouses'] as const,
+    paymentAccounts: ['inventory', 'payment-accounts'] as const,
     recipes: ['inventory', 'recipes'] as const,
     productRecipes: (productId: string) => ['inventory', 'product-recipes', productId] as const,
     recipeHistory: (query: RecipeHistoryQuery | null) =>

@@ -1,6 +1,7 @@
 import {
   ingredientGroupSchema,
   ingredientSchema,
+  supplierPaymentAccountSchema,
   supplierPriceSchema,
   supplierSchema,
   warehouseSchema,
@@ -17,6 +18,7 @@ import type {
   IngredientGroup,
   IngredientListQuery,
   Supplier,
+  SupplierPaymentAccount,
   SupplierPrice,
   UpdateIngredient,
   UpdateIngredientGroup,
@@ -49,6 +51,8 @@ export interface IngredientsApi {
   updateSupplier(id: string, input: UpdateSupplier): Promise<Supplier>;
   /** Warehouses of the working branch; phase 1 has one default warehouse. */
   warehouses(signal?: AbortSignal): Promise<Warehouse[]>;
+  /** Safe and bank funds of the working branch a supplier can be paid from (D-67). */
+  paymentAccounts(signal?: AbortSignal): Promise<SupplierPaymentAccount[]>;
 }
 
 const withSignal = (signal?: AbortSignal) => (signal ? { signal } : {});
@@ -91,5 +95,11 @@ export function createIngredientsApi(http: HttpClient): IngredientsApi {
     updateSupplier: (id, input) => http.patch(supplier(id), supplierSchema, { body: input }),
     warehouses: (signal) =>
       http.get('/inventory/warehouses', warehouseSchema.array(), withSignal(signal)),
+    paymentAccounts: (signal) =>
+      http.get(
+        '/inventory/payment-accounts',
+        supplierPaymentAccountSchema.array(),
+        withSignal(signal),
+      ),
   };
 }

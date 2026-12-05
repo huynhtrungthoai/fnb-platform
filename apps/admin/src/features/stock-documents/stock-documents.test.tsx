@@ -24,6 +24,7 @@ const BUN = {
   supplierIds: [],
   updatedAt: '2026-12-01T00:00:00.000Z',
 };
+const SAFE_ID = '01930000-0000-7000-8000-0000000009a1';
 const ISSUE_ROW = {
   id: '01930000-0000-7000-8000-000000000301',
   type: 'issue',
@@ -128,6 +129,9 @@ function api(request: FakeRequest) {
   if (path === '/inventory/suppliers') {
     return { status: 200, body: { data: [] } };
   }
+  if (path === '/inventory/payment-accounts') {
+    return { status: 200, body: { data: [{ id: SAFE_ID, kind: 'safe', name: 'Két chính' }] } };
+  }
   if (path === '/inventory/warehouses') {
     return { status: 200, body: { data: [] } };
   }
@@ -135,7 +139,28 @@ function api(request: FakeRequest) {
     return { status: 201, body: { data: RECEIPT } };
   }
   if (path === `/inventory/goods-receipts/${RECEIPT.id}`) {
-    return { status: 200, body: { data: RECEIPT } };
+    return {
+      status: 200,
+      body: {
+        data: {
+          ...RECEIPT,
+          lines: [
+            {
+              id: '01930000-0000-7000-8000-000000000511',
+              ingredientId: BUN.id,
+              unitId: null,
+              unitName: BUN.baseUnit,
+              unitFactor: 1,
+              quantity: 100,
+              baseQuantity: 100,
+              unitPrice: 2800,
+              discount: 0,
+              lineTotal: 280_000,
+            },
+          ],
+        },
+      },
+    };
   }
   if (path.startsWith('/inventory/goods-receipts/') && path.endsWith('/complete')) {
     return { status: 200, body: { data: { ...RECEIPT, status: 'completed' } } };
@@ -250,5 +275,28 @@ describe('GoodsReceiptPage (M6-13)', () => {
     });
     const completed = requests.find((request) => request.path.endsWith('/complete'));
     expect(completed?.body).toEqual({ payment: null });
+  });
+
+  it('lets a stock keeper pay the supplier from a fund without cashbook.create (D-67)', async () => {
+    const { requests } = renderWithApp(
+      <GoodsReceiptPage receiptId={RECEIPT.id} onCreated={vi.fn()} onDone={vi.fn()} />,
+      { handler: api, permissions: ['inventory.view', 'inventory.receive'] },
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('combobox', { name: 'Thanh toán' }));
+    await user.click(
+      await screen.findByRole('option', {
+        name: 'Trả ngay bằng tiền mặt từ Két chính (ghi sổ quỹ)',
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Hoàn tất và ghi sổ' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Hoàn tất phiếu nhập PN-Q1-0013?' });
+    await user.click(within(confirm).getByRole('button', { name: 'Hoàn tất và ghi sổ' }));
+    expect(
+      (await screen.findAllByText('Đã hoàn tất và ghi sổ PN-Q1-0013.')).length,
+    ).toBeGreaterThan(0);
+    const completed = requests.find((request) => request.path.endsWith('/complete'));
+    expect(completed?.body).toEqual({ payment: { accountId: SAFE_ID, note: null } });
+    expect(requests.filter((request) => request.path.endsWith('/complete'))).toHaveLength(1);
   });
 });

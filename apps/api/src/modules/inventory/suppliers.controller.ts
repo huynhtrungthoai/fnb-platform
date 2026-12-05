@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import {
   createSupplierSchema,
+  supplierPaymentAccountSchema,
   supplierPriceSchema,
   supplierSchema,
   updateSupplierSchema,
@@ -16,6 +17,7 @@ import {
 } from '../../common/decorators/access.decorators.js';
 import { UuidParam, ZBody, ZQuery, ZResponse } from '../../common/zod/zod.decorators.js';
 import { Audited } from '../audit/audited.interceptor.js';
+import { CashLedgerService } from '../cash/cash-ledger.service.js';
 import { SuppliersService } from './suppliers.service.js';
 import { WarehousesService } from './warehouses.service.js';
 
@@ -23,6 +25,7 @@ import type { AuthContext } from '../../common/decorators/access.decorators.js';
 import type {
   CreateSupplier,
   Supplier,
+  SupplierPaymentAccount,
   SupplierPrice,
   UpdateSupplier,
   Warehouse,
@@ -44,6 +47,7 @@ export class SuppliersController {
   constructor(
     private readonly suppliers: SuppliersService,
     private readonly warehouses: WarehousesService,
+    private readonly cash: CashLedgerService,
   ) {}
 
   @RequirePermission('inventory.view', ANY_BRANCH)
@@ -89,6 +93,20 @@ export class SuppliersController {
     @ZBody(updateSupplierSchema) body: UpdateSupplier,
   ): Promise<Supplier> {
     return this.suppliers.update(id, body);
+  }
+
+  @RequirePermission('inventory.receive')
+  @ZResponse(supplierPaymentAccountSchema.array(), {
+    summary: 'Safe and bank funds a supplier can be paid from (INV-22, D-67)',
+  })
+  @Get('payment-accounts')
+  async paymentAccounts(@Auth() auth: AuthContext): Promise<SupplierPaymentAccount[]> {
+    const rows = await this.cash.supplierPaymentAccounts(requireBranchId(auth));
+    return rows.flatMap((row) =>
+      row.kind === 'safe' || row.kind === 'bank'
+        ? [{ id: row.id, kind: row.kind, name: row.name }]
+        : [],
+    );
   }
 
   @RequirePermission('inventory.view')

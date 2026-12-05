@@ -393,7 +393,6 @@
       "bank": "Pay now by transfer from {{fund}} (cash book)"
     },
     "payHint": "Paying now writes a payment voucher in the branch cash book.",
-    "payNeedsCashbook": "Paying a supplier also needs the cash voucher permission (cashbook.create); the receipt will be marked Not paid.",
     "completeHint": "Only completing books the stock. After that it cannot be edited, only reversed with opposite lines.",
     "delete": "Delete draft",
     "saveDraft": "Save draft",

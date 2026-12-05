@@ -393,7 +393,6 @@
       "bank": "Trả ngay bằng chuyển khoản từ {{fund}} (ghi sổ quỹ)"
     },
     "payHint": "Trả ngay tạo phiếu chi trong sổ quỹ của chi nhánh.",
-    "payNeedsCashbook": "Trả tiền nhà cung cấp cần thêm quyền lập phiếu thu chi (cashbook.create); phiếu sẽ ghi Chưa trả.",
     "completeHint": "Hoàn tất mới ghi sổ kho. Sau đó không sửa được, chỉ đảo bằng bút toán ngược.",
     "delete": "Xoá nháp",
     "saveDraft": "Lưu nháp",

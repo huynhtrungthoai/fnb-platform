@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
-  useCashAccounts,
   useMediaUrl,
   usePayGoodsReceipt,
   useReverseStockDocument,
+  useSupplierPaymentAccounts,
 } from '@fnb/api-client';
 import { formatDateTime, formatQuantity, localize, resolveLocale } from '@fnb/i18n';
 import {
@@ -43,11 +43,10 @@ export function GoodsReceiptView({ receipt, ingredients, onDone }: GoodsReceiptV
   const { t, i18n } = useTranslation(['inventory', 'common']);
   const locale = resolveLocale(i18n.language);
   const apiErrorMessage = useApiErrorMessage();
-  const canReceive = usePermission('inventory.receive');
-  const canUseCashbook = usePermission('cashbook.create');
-  const canPay = canReceive && canUseCashbook;
+  // D-67: whoever receives goods may pay the supplier; the payment still goes to the cash book.
+  const canPay = usePermission('inventory.receive');
   const canReverse = usePermission('inventory.adjust');
-  const funds = useCashAccounts({ enabled: canPay });
+  const funds = useSupplierPaymentAccounts({ enabled: canPay });
   const pay = usePayGoodsReceipt();
   const reverse = useReverseStockDocument();
   const [dialog, setDialog] = useState<'pay' | 'reverse' | null>(null);
@@ -59,9 +58,7 @@ export function GoodsReceiptView({ receipt, ingredients, onDone }: GoodsReceiptV
     setDialog(null);
     toast({ tone: 'danger', message: apiErrorMessage(error) });
   };
-  const fundOptions = (funds.data ?? [])
-    .filter((fund) => fund.isActive && (fund.kind === 'safe' || fund.kind === 'bank'))
-    .map((fund) => ({ value: fund.id, label: fund.name }));
+  const fundOptions = (funds.data ?? []).map((fund) => ({ value: fund.id, label: fund.name }));
 
   const columns: Column<GoodsReceiptLine>[] = [
     {

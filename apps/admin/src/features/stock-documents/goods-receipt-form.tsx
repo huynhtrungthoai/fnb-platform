@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
-  useCashAccounts,
   useCompleteGoodsReceipt,
   useCreateGoodsReceipt,
   useDeleteGoodsReceipt,
+  useSupplierPaymentAccounts,
   useMediaUrl,
   useUpdateGoodsReceipt,
   useUploadMedia,
@@ -74,8 +74,9 @@ export function GoodsReceiptForm({
   const { t, i18n } = useTranslation(['inventory', 'common']);
   const locale = resolveLocale(i18n.language);
   const apiErrorMessage = useApiErrorMessage();
-  const canPay = usePermission('cashbook.create');
-  const funds = useCashAccounts({ enabled: canPay });
+  // D-67: whoever receives goods may pay the supplier; the payment still goes to the cash book.
+  const canPay = usePermission('inventory.receive');
+  const funds = useSupplierPaymentAccounts({ enabled: canPay });
   const create = useCreateGoodsReceipt();
   const update = useUpdateGoodsReceipt();
   const complete = useCompleteGoodsReceipt();
@@ -111,9 +112,7 @@ export function GoodsReceiptForm({
     ? totals.reduce<number>((sum, value) => sum + (value ?? 0), 0)
     : null;
   const busy = create.isPending || update.isPending || complete.isPending;
-  const fundOptions = (funds.data ?? []).filter(
-    (fund) => fund.isActive && (fund.kind === 'safe' || fund.kind === 'bank'),
-  );
+  const fundOptions = funds.data ?? [];
   const failed = (error: unknown) => {
     toast({ tone: 'danger', message: apiErrorMessage(error) });
   };
@@ -256,7 +255,7 @@ export function GoodsReceiptForm({
             ]}
             value={payWith}
             onChange={setPayWith}
-            hint={canPay ? t('receipts.payHint') : t('receipts.payNeedsCashbook')}
+            hint={t('receipts.payHint')}
           />
           <Textarea
             label={t('receipts.fields.note')}

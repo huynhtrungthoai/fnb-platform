@@ -210,7 +210,7 @@ Khai báo trong code ở `packages/contract/src/permissions/payments.ts` (module
 | `inventory.view` | Xem tồn kho | ● | | | ● | ● | ● | |
 | `inventory.manage_items` | Quản lý nguyên liệu, đơn vị | | | | | | | DN |
 | `inventory.manage_recipes` | Quản lý định lượng | | | | | | | DN |
-| `inventory.receive` | Lập phiếu nhập | ● | | | | ● | | |
+| `inventory.receive` | Lập phiếu nhập; trả tiền nhà cung cấp của phiếu nhập (ghi phiếu chi `PC` vào sổ quỹ, không cần `cashbook.create`, D-67) | ● | | | | ● | | |
 | `inventory.issue` | Xuất dùng, huỷ hàng | ● | | | ● | ● | | N |
 | `inventory.adjust` | Điều chỉnh tồn; "Hoàn kho" một lần hoàn tiền ở chi tiết đơn Admin (D-59, M6-09) | ● | | | | | | N |
 | `inventory.count` | Kiểm kê | ● | | | | ● | | |

@@ -66,6 +66,19 @@ export const supplierPaymentInputSchema = z.object({
 /** Paying a supplier from a fund. */
 export type SupplierPaymentInput = z.infer<typeof supplierPaymentInputSchema>;
 
+/**
+ * A fund a supplier can be paid from (D-67): an active safe or bank account of the branch, for
+ * `inventory.receive` without `cashbook.view` (no balance).
+ */
+export const supplierPaymentAccountSchema = z.object({
+  id: z.uuid(),
+  kind: z.enum(['safe', 'bank']),
+  name: z.string(),
+});
+
+/** A fund a supplier can be paid from. */
+export type SupplierPaymentAccount = z.infer<typeof supplierPaymentAccountSchema>;
+
 /** Body of `POST /inventory/goods-receipts/:id/complete`: pay now, or leave unpaid (null). */
 export const completeGoodsReceiptSchema = z.object({
   payment: supplierPaymentInputSchema.nullable().default(null),
