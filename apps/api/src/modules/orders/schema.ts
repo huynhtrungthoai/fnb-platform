@@ -260,6 +260,8 @@ export const orderReasons = pgTable(
     kind: text('kind').$type<ReasonKind>().notNull(),
     name: localizedText('name').notNull(),
     sortOrder: integer('sort_order').notNull().default(0),
+    /** D-68: a refund with this reason gives back to stock what the kitchen had not made. */
+    returnsToStock: boolean('returns_to_stock').notNull().default(false),
   },
   (table) => [
     index('order_reasons_kind_idx').on(table.kind, table.sortOrder),

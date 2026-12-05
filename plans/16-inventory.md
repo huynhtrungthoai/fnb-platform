@@ -54,7 +54,7 @@ Biết tồn kho nguyên liệu theo từng chi nhánh, tự trừ khi bán theo
 |---|---|
 | INV-30 | Khi đơn thanh toán xong: tính tiêu hao theo định lượng của món, biến thể, tuỳ chọn và ghi sổ kho (chạy qua hàng đợi) |
 | INV-31 | Hoàn kho khi hoàn tiền: **quản lý quyết định trên Admin** (D-59), không phải thu ngân trên POS. Chi tiết đơn Admin có nút "Hoàn kho" trên từng lần hoàn chưa hoàn kho; xác nhận thì ghi sổ kho trả lại nguyên liệu của các món trong lần hoàn |
-| INV-32 | Món đã gửi bếp rồi huỷ: ghi nhận hao hụt hay không tuỳ lý do huỷ |
+| INV-32 | Món đã gửi bếp rồi huỷ: ghi nhận hao hụt hay không tuỳ lý do huỷ. Lý do hoàn tiền có cờ `returnsToStock` thì máy chủ tự hoàn kho các món bếp chưa làm (D-68, M6-18) |
 | INV-33 | Cho phép tồn âm, đánh dấu để kiểm tra |
 | INV-34 | Ghi giá vốn vào từng món trong đơn tại thời điểm bán |
 
@@ -95,7 +95,7 @@ Biết tồn kho nguyên liệu theo từng chi nhánh, tự trừ khi bán theo
 - Mỗi biến động có nguồn gốc: loại chứng từ + id chứng từ.
 - Trừ kho idempotent theo id đơn: xử lý lại không trừ hai lần.
 - Thay đổi định lượng chỉ áp dụng cho đơn sau thời điểm thay đổi.
-- **Hoàn kho khi hoàn tiền (INV-31, D-59):** POS luôn gửi `returnToStock = false` (thu ngân không chọn). Quản lý chọn "Hoàn kho" trên một lần hoàn ở chi tiết đơn Admin. Module `inventory` ghi bảng riêng `refund_stock_returns` (`refund_id` duy nhất, người quyết định, thời điểm) và biến động sổ kho loại `refund_return` với nguồn = phiếu hoàn: số lượng = định lượng có hiệu lực tại `occurred_at` của đơn × số lượng món trong lần hoàn (`refund_items`; hoàn cả đơn = mọi món còn lại lúc hoàn), giá = giá vốn đã ghi trên món lúc bán (INV-34). Idempotent theo id phiếu hoàn: bấm hai lần không cộng hai lần. Không sửa bảng `refunds` của module `payments`; Admin đọc trạng thái hoàn kho từ `inventory`. Ghi audit log `inventory.refund_return`. Quyền: `inventory.adjust` có sẵn (D-59, xác nhận ngày 2026-12-04), không thêm mã riêng; API `@RequirePermission('inventory.adjust')`, nút bọc `<Can permission="inventory.adjust">`.
+- **Hoàn kho khi hoàn tiền (INV-31, D-59, D-68):** POS luôn gửi `returnToStock = false` (thu ngân không chọn); lý do hoàn có cờ `returnsToStock` thì máy chủ tự hoàn kho các món bếp chưa làm (D-68, mục "Hoàn kho và hao hụt khi huỷ món"). Quản lý chọn "Hoàn kho" trên một lần hoàn ở chi tiết đơn Admin. Module `inventory` ghi bảng riêng `refund_stock_returns` (`refund_id` duy nhất, người quyết định, thời điểm) và biến động sổ kho loại `refund_return` với nguồn = phiếu hoàn: số lượng = định lượng có hiệu lực tại `occurred_at` của đơn × số lượng món trong lần hoàn (`refund_items`; hoàn cả đơn = mọi món còn lại lúc hoàn), giá = giá vốn đã ghi trên món lúc bán (INV-34). Idempotent theo id phiếu hoàn: bấm hai lần không cộng hai lần. Không sửa bảng `refunds` của module `payments`; Admin đọc trạng thái hoàn kho từ `inventory`. Ghi audit log `inventory.refund_return`. Quyền: `inventory.adjust` có sẵn (D-59, xác nhận ngày 2026-12-04), không thêm mã riêng; API `@RequirePermission('inventory.adjust')`, nút bọc `<Can permission="inventory.adjust">`.
 - Kiểm kê: mỗi dòng lưu số đếm và **tồn sổ sách tại lúc nhập số đếm của dòng đó**. Khi chốt, điều chỉnh = số đếm − tồn sổ sách lúc đếm; biến động ghi sau thời điểm đếm (kể cả đơn offline về muộn) cộng trừ bình thường lên tồn sau điều chỉnh. Nên kiểm kê ngoài giờ bán và sau khi mọi POS đã đồng bộ; màn hình kiểm kê cảnh báo nếu còn thiết bị chưa đồng bộ.
 
 ## API nguyên liệu (M6-02)
@@ -230,12 +230,12 @@ Job thất bại hết số lần thử nằm trong danh sách lỗi của queue
 | Đơn giá | Giá vốn đã ghi lúc bán (INV-34); dòng sổ `refund_return` vào kho có đơn giá nên giá bình quân tính theo giá trị như phiếu nhập |
 | Chưa trừ kho | Nếu job trừ kho của đơn chưa chạy, hoàn kho gọi trừ kho trước (idempotent) rồi mới trả lại |
 | Một lần | `refund_stock_returns.refund_id` khoá chính; bấm lần hai trả kết quả cũ, không cộng thêm |
-| INV-32 (mặc định đang dùng) | Món hoàn tiền khi bếp chưa làm xong (dòng `voided`, đã có phiếu huỷ ở bếp) hay đã ra món đều **giữ nguyên lượng đã trừ lúc bán**, tức tính là hao hụt, trừ khi quản lý bấm "Hoàn kho". Không tự hoàn theo lý do huỷ và không ghi thêm dòng sổ nào lúc hoàn tiền. Trạng thái `hasUnservedItems` báo cho quản lý lần hoàn có món chưa làm xong để quyết định. Báo cáo chênh lệch (M6-16) tính phần đã trừ của các lần hoàn không hoàn kho là hao hụt khi huỷ món |
+| INV-32 (D-68, M6-18) | Lý do hoàn có cờ `returnsToStock`: job `return-refund` (xếp sau khi commit lần hoàn qua `OrderStockRelay.refunded`, lưới an toàn `sweep-sales`) tự trả lại kho phần các món bếp chưa làm xong (dòng `voided` do lần hoàn; hoàn một phần số lượng của dòng chưa ra món không tính), một lần (`refund_stock_returns` khoá (`refund_id`, `is_automatic`)), audit `inventory.refund_return_auto`, `returned_by` để trống. Lý do không có cờ, hoặc món đã ra: **giữ nguyên lượng đã trừ lúc bán** (hao hụt) trừ khi quản lý bấm "Hoàn kho"; nút chỉ trả các dòng chưa tự hoàn, hết dòng thì `409 REFUND_NOT_RETURNABLE`. Trạng thái `hasUnservedItems` báo cho quản lý lần hoàn có món chưa làm xong để quyết định. Báo cáo chênh lệch (M6-16) tính phần đã trừ của các lần hoàn không hoàn kho là hao hụt khi huỷ món |
 | Audit | `inventory.refund_return` (mã phiếu hoàn, giá trị, các dòng, ghi chú) ghi trong cùng transaction |
 
 | Endpoint | Quyền | Ghi chú |
 |---|---|---|
-| `GET /inventory/refund-returns?orderId` | `order.view` | Mỗi lần hoàn của đơn: đã hoàn kho chưa, ai, lúc nào, ghi chú, giá trị (chỉ với `inventory.view_cost`), `hasUnservedItems`, nguyên liệu sẽ trả lại theo từng dòng |
+| `GET /inventory/refund-returns?orderId` | `order.view` | Mỗi lần hoàn của đơn: quản lý đã hoàn kho chưa (`isReturned`), ai, lúc nào, ghi chú, giá trị (chỉ với `inventory.view_cost`); D-68: `isAutoReturned`, `autoReturnedAt`, `autoValue`, `autoReturnedItemIds`, `canReturn` (nút còn dòng để trả); `hasUnservedItems`, nguyên liệu sẽ trả lại theo từng dòng |
 | `POST /inventory/refund-returns` | `inventory.adjust` | `{ refundId, note }`; lần hoàn không có dòng món (chỉ phụ thu): `409 REFUND_NOT_RETURNABLE`; lần hoàn của chi nhánh khác: `404` |
 
 Nút "Hoàn kho" trên Admin (chi tiết đơn, khối "Hoàn tiền") làm ở phần B cùng M6-13/M6-15: bọc `<Can permission="inventory.adjust">`, `ConfirmDialog` nguy hiểm, ẩn khi `isReturned`.
@@ -321,7 +321,7 @@ Module `inventory` (`apps/api/src/modules/inventory/schema.ts`, migration `0025_
 | `stock_counts`, `stock_count_items` | Phiếu kiểm kê `KK`: phạm vi `group_ids` (null = tất cả), mỗi dòng giữ `book_quantity` lúc nhập số đếm và `counted_quantity` |
 | `sale_deductions` | Một dòng mỗi đơn đã trừ kho (khoá idempotent của INV-30), tổng giá vốn `total_cost`, các dòng đơn chưa có định lượng (INV-14) |
 | `sale_consumptions` | Nguyên liệu từng dòng đơn đã dùng, giá vốn lúc bán (INV-34) |
-| `refund_stock_returns` | Lần hoàn đã hoàn kho (D-59), khoá theo `refund_id` |
+| `refund_stock_returns` | Lần hoàn đã hoàn kho (D-59, D-68), khoá (`refund_id`, `is_automatic`): tối đa một lần tự hoàn theo lý do và một lần quản lý hoàn phần còn lại (migration `0027_refund-auto-return`) |
 
 Đơn vị và độ chính xác: số lượng luôn tính theo đơn vị cơ sở, `numeric(18,3)` (đọc ghi trong code là số, contract kiểm tra tối đa ba chữ số thập phân, `quantitySchema`); đơn giá vốn `numeric(18,4)`; giá trị một dòng sổ = số lượng × đơn giá làm tròn về đồng. Tiền trên phiếu nhập (đơn giá theo đơn vị mua, chiết khấu, thành tiền) là số nguyên VND.
 

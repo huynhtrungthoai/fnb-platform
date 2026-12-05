@@ -178,6 +178,8 @@ export class OrderSettlementService {
       approverUserId: refund.approverUserId,
       data: { refundId: refund.refundId, amount: refund.amount, ...refund.data },
     });
+    // D-68: the refund reason may give back to stock what the kitchen had not made.
+    await this.stock.refunded(tx, context, refund.refundId);
   }
 
   /**

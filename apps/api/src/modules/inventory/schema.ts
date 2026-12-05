@@ -567,20 +567,31 @@ export const saleConsumptions = pgTable(
 );
 
 /**
- * Refunds a manager gave back to stock on Admin (INV-31, D-59). One row per refund, so a second
- * click returns nothing more; `refunds` of the payments module is never changed.
+ * Refunds given back to stock (INV-31, D-59, D-68): automatically by the refund reason, and by a
+ * manager on Admin for what is left. One row of each kind per refund, so nothing is returned
+ * twice; `refunds` of the payments module is never changed.
  */
-export const refundStockReturns = pgTable('refund_stock_returns', {
-  refundId: uuid('refund_id')
-    .primaryKey()
-    .references(() => refunds.id),
-  branchId: branchId().references(() => branches.id),
-  orderId: uuid('order_id')
-    .notNull()
-    .references(() => orders.id),
-  /** Value put back, whole VND. */
-  value: moneyVnd('value').notNull().default(0),
-  note: text('note'),
-  returnedBy: uuid('returned_by').notNull(),
-  returnedAt: timestamptz('returned_at').notNull().defaultNow(),
-});
+export const refundStockReturns = pgTable(
+  'refund_stock_returns',
+  {
+    refundId: uuid('refund_id')
+      .notNull()
+      .references(() => refunds.id),
+    /**
+     * D-68: true for the return made by the server because of the refund reason (lines the
+     * kitchen had not made); false for the manager's "Hoàn kho" (the lines left). Each at most once.
+     */
+    isAutomatic: boolean('is_automatic').notNull().default(false),
+    branchId: branchId().references(() => branches.id),
+    orderId: uuid('order_id')
+      .notNull()
+      .references(() => orders.id),
+    /** Value put back, whole VND. */
+    value: moneyVnd('value').notNull().default(0),
+    note: text('note'),
+    /** Null for an automatic return. */
+    returnedBy: uuid('returned_by'),
+    returnedAt: timestamptz('returned_at').notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.refundId, table.isAutomatic] })],
+);

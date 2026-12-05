@@ -108,4 +108,23 @@ describe('OrderReasonsPage (POS-24, M3-40)', () => {
     expect(await screen.findByText('Khách đổi ý')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Thêm lý do' })).toBeNull();
   });
+
+  it('marks a refund reason that gives unmade items back to stock (D-68)', async () => {
+    const { requests } = renderWithApp(<OrderReasonsPage />, {
+      handler: apiFor(OWNER),
+      permissions: ['order.view', 'order.manage_reasons'],
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('radio', { name: 'Hoàn tiền' }));
+    await user.click(screen.getByRole('button', { name: 'Thêm lý do' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getAllByRole('textbox')[0] ?? document.body, 'Khách đổi ý');
+    await user.click(within(dialog).getByRole('switch', { name: /Tự hoàn kho món bếp chưa làm/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+    expect((await screen.findAllByText('Đã lưu lý do.')).length).toBeGreaterThan(0);
+    expect(requests.find((request) => request.method === 'POST')?.body).toMatchObject({
+      kind: 'refund',
+      returnsToStock: true,
+    });
+  });
 });

@@ -234,6 +234,7 @@ export class OrderAdjustmentsService {
       kind: row.kind,
       name: row.name,
       sortOrder: row.sortOrder,
+      returnsToStock: row.returnsToStock,
     }));
   }
 

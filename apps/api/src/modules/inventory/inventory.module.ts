@@ -73,16 +73,25 @@ export class InventoryModule implements OnModuleInit {
   constructor(
     private readonly relay: OrderStockRelay,
     private readonly deductions: SaleDeductionsService,
+    private readonly refundReturns: RefundStockReturnsService,
   ) {}
 
-  /** Paid orders queue their stock deduction through the relay (INV-30). */
+  /** Paid orders queue their deduction, refunds their automatic return, through the relay. */
   async onModuleInit(): Promise<void> {
     this.relay.register({
       paid: (_tx, context, orderId) => {
         this.deductions.onPaid(context, orderId);
         return Promise.resolve();
       },
+      // D-68: the refund reason may give stock back; decided by the queued job.
+      refunded: (_tx, context, refundId) => {
+        this.deductions.onRefunded(context, refundId);
+        return Promise.resolve();
+      },
     });
-    await this.deductions.start();
+    await this.deductions.start({
+      returnRefund: (refundId) => this.refundReturns.autoReturn(refundId),
+      pending: (since) => this.refundReturns.pendingAutoReturns(since),
+    });
   }
 }

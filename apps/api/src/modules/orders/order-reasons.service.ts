@@ -21,6 +21,7 @@ function toReason(row: ReasonRow): OrderReason {
     kind: row.kind,
     name: row.name,
     sortOrder: row.sortOrder,
+    returnsToStock: row.returnsToStock,
   };
 }
 
@@ -78,7 +79,13 @@ export class OrderReasonsService {
         .where(and(eq(orderReasons.kind, input.kind), isNull(orderReasons.deletedAt)));
       const [inserted] = await tx
         .insert(orderReasons)
-        .values({ ...input, sortOrder: (last?.value ?? -1) + 1, createdBy })
+        .values({
+          ...input,
+          // D-68: only a refund gives stock back.
+          returnsToStock: input.kind === 'refund' && input.returnsToStock,
+          sortOrder: (last?.value ?? -1) + 1,
+          createdBy,
+        })
         .returning();
       return inserted;
     });
@@ -100,7 +107,13 @@ export class OrderReasonsService {
     requireReach(access, before.branchId);
     const [row] = await this.db
       .update(orderReasons)
-      .set({ ...input, updatedAt: new Date() })
+      .set({
+        ...input,
+        ...(input.returnsToStock === undefined
+          ? {}
+          : { returnsToStock: before.kind === 'refund' && input.returnsToStock }),
+        updatedAt: new Date(),
+      })
       .where(eq(orderReasons.id, id))
       .returning();
     if (!row) {

@@ -21,6 +21,7 @@ import {
   PageHeader,
   SegmentedControl,
   Select,
+  Switch,
   toast,
 } from '@fnb/ui-web';
 
@@ -116,6 +117,22 @@ export function OrderReasonsPage() {
           </Badge>
         ),
     },
+    ...(kind === 'refund'
+      ? [
+          {
+            key: 'stock',
+            header: t('reasons.columns.stock'),
+            cell: (reason: OrderReason) =>
+              reason.returnsToStock ? (
+                <Badge tone="success" icon="restore">
+                  {t('reasons.returnsToStock')}
+                </Badge>
+              ) : (
+                <span className="text-text-muted text-sm">{t('reasons.keepsWaste')}</span>
+              ),
+          },
+        ]
+      : []),
     ...(canManage
       ? [
           {
@@ -263,6 +280,7 @@ function ReasonDialog({ kind, reason, workingBranchId, scopes, onClose }: Reason
   const create = useCreateOrderReason();
   const update = useUpdateOrderReason();
   const [name, setName] = useState<LocalizedText>(reason?.name ?? { vi: '' });
+  const [returnsToStock, setReturnsToStock] = useState(reason?.returnsToStock ?? false);
   const [scope, setScope] = useState<string>(
     scopes.find((option) => option.value === workingBranchId)?.value ?? scopes[0]?.value ?? '',
   );
@@ -293,12 +311,20 @@ function ReasonDialog({ kind, reason, workingBranchId, scopes, onClose }: Reason
             onClick={() => {
               if (reason) {
                 update.mutate(
-                  { id: reason.id, input: { name } },
+                  {
+                    id: reason.id,
+                    input: { name, ...(kind === 'refund' ? { returnsToStock } : {}) },
+                  },
                   { onSuccess: done, onError: failed },
                 );
               } else {
                 create.mutate(
-                  { kind, name, branchId: scope === SHARED ? null : scope },
+                  {
+                    kind,
+                    name,
+                    returnsToStock: kind === 'refund' && returnsToStock,
+                    branchId: scope === SHARED ? null : scope,
+                  },
                   { onSuccess: done, onError: failed },
                 );
               }
@@ -311,6 +337,14 @@ function ReasonDialog({ kind, reason, workingBranchId, scopes, onClose }: Reason
     >
       <div className="flex flex-col gap-4">
         <LocalizedInput label={t('reasons.columns.name')} value={name} onChange={setName} />
+        {kind === 'refund' ? (
+          <Switch
+            checked={returnsToStock}
+            onChange={setReturnsToStock}
+            label={t('reasons.returnsToStockLabel')}
+            description={t('reasons.returnsToStockHint')}
+          />
+        ) : null}
         {reason ? null : (
           <Select
             label={t('reasons.columns.scope')}

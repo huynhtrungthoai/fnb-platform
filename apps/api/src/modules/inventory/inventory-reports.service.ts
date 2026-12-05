@@ -211,11 +211,21 @@ export class InventoryReportsService {
       query.to,
     )) {
       for (const [ingredientId, entry] of refund.entries) {
-        const value = Math.round(fromMilli(entry.milli) * entry.unitCost);
-        add(refunded, ingredientId, entry.milli, value);
-        if (!refund.isReturned) {
-          add(refundWaste, ingredientId, entry.milli, value);
-        }
+        add(
+          refunded,
+          ingredientId,
+          entry.milli,
+          Math.round(fromMilli(entry.milli) * entry.unitCost),
+        );
+      }
+      // D-68: lines given back (automatically or by a manager) are not waste.
+      for (const [ingredientId, entry] of refund.wasteEntries) {
+        add(
+          refundWaste,
+          ingredientId,
+          entry.milli,
+          Math.round(fromMilli(entry.milli) * entry.unitCost),
+        );
       }
     }
 

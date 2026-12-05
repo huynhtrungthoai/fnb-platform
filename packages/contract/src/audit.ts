@@ -105,6 +105,7 @@ export const AUDIT_ACTIONS = [
   'stock_adjustment.create',
   'stock_adjustment.reverse',
   'inventory.refund_return',
+  'inventory.refund_return_auto',
   'stock_count.create',
   'stock_count.close',
   'stock_count.cancel',

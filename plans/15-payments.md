@@ -99,7 +99,7 @@ Hoàn tiền (M3-11):
 | Hạn mức | `max_refund_amount` so với tổng đã hoàn của đơn sau lần này; vượt thì `403 LIMIT_EXCEEDED` hoặc token duyệt (06 mục 5) |
 | Tiền | Tiền mặt từ két của ca đang mở trên máy (`409 CASH_SESSION_REQUIRED`), dòng sổ quỹ `refund` số âm (PAY-20). Hoàn chuyển khoản (PAY-21, quyền `payment.refund`) làm ở M5 |
 | Đơn | `refunded_amount`, `payment_status` (`partially_refunded`, `refunded`); dòng ghi `refunded_quantity`, `refunded_amount`; dòng hoàn hết khi chưa ra món chuyển `voided` để bếp dừng. Tổng tiền của đơn giữ như lúc bán. Theo đúng 12, đơn đã hoàn một phần không bao giờ thành `completed` |
-| Ghi nhận | `refunds`, `refund_items`, `order_events` (`refund`, người duyệt, lý do), audit `order.refund`; `return_to_stock` POS luôn gửi `false` (D-59): hoàn kho do quản lý quyết định trên Admin ở M6, ghi ở module `inventory` (16, INV-31) |
+| Ghi nhận | `refunds`, `refund_items`, `order_events` (`refund`, người duyệt, lý do), audit `order.refund`; `return_to_stock` POS luôn gửi `false` (D-59): hoàn kho do quản lý quyết định trên Admin ở M6, ghi ở module `inventory` (16, INV-31); lý do hoàn có cờ `returnsToStock` thì máy chủ tự hoàn kho các món bếp chưa làm (D-68, qua `OrderStockRelay.refunded`) |
 | POS web (M3-39, D-56) | Nút "Hoàn tiền" ở chi tiết đơn của máy; số hoàn tính bằng `planRefund` của `pos-core` (đúng cách server tính); lệnh `order.refund` qua outbox (chạy offline, idempotent theo id phiếu hoàn); chỉ tiền mặt từ két của ca đang mở. Chi tiết ở 12 mục "POS web", dòng "Hoàn tiền" |
 
 ## Mã quyền

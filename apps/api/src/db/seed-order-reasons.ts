@@ -6,7 +6,11 @@ import type { Database } from './database.js';
 import type { LocalizedText, ReasonKind } from '@fnb/contract';
 
 /** Reasons a new installation starts with (POS-24); the owner edits them on Admin (M3-29). */
-export const DEFAULT_ORDER_REASONS: readonly { kind: ReasonKind; name: LocalizedText }[] = [
+export const DEFAULT_ORDER_REASONS: readonly {
+  kind: ReasonKind;
+  name: LocalizedText;
+  returnsToStock?: boolean;
+}[] = [
   { kind: 'void', name: { vi: 'Khách đổi ý', en: 'Customer changed their mind' } },
   { kind: 'void', name: { vi: 'Nhập nhầm món', en: 'Entered by mistake' } },
   { kind: 'void', name: { vi: 'Hết nguyên liệu', en: 'Out of ingredients' } },
@@ -15,7 +19,12 @@ export const DEFAULT_ORDER_REASONS: readonly { kind: ReasonKind; name: Localized
   { kind: 'discount', name: { vi: 'Món làm chậm', en: 'Slow service' } },
   { kind: 'refund', name: { vi: 'Món không đạt', en: 'Item not up to standard' } },
   { kind: 'refund', name: { vi: 'Làm sai món', en: 'Wrong item made' } },
-  { kind: 'refund', name: { vi: 'Khách huỷ sau khi trả tiền', en: 'Cancelled after payment' } },
+  // D-68: the guest changed their mind, so what the kitchen had not made goes back to stock.
+  {
+    kind: 'refund',
+    name: { vi: 'Khách huỷ sau khi trả tiền', en: 'Cancelled after payment' },
+    returnsToStock: true,
+  },
 ];
 
 /** Adds the default reasons once: skipped as soon as the table has ever had a row. */

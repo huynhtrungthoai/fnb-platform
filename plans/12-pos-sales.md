@@ -91,8 +91,8 @@ Mockup: `ui-mockup/pos-sale.dc.html` (bấm được) và `pos-modifier.dc.html`
 | POS-20 | Huỷ món chưa gửi bếp: không cần quyền |
 | POS-21 | Huỷ món đã gửi bếp: cần quyền, bắt buộc lý do, in phiếu huỷ xuống bếp |
 | POS-22 | Huỷ cả đơn chưa thanh toán |
-| POS-23 | Hoàn tiền đơn đã thanh toán (toàn bộ hoặc một phần): cần quyền, ghi sổ quỹ. Thu ngân không chọn hoàn kho: POS gửi `returnToStock = false`, quản lý quyết định hoàn kho trên Admin từ M6 (D-59) |
-| POS-24 | Danh mục lý do huỷ/giảm giá cấu hình ở Admin |
+| POS-23 | Hoàn tiền đơn đã thanh toán (toàn bộ hoặc một phần): cần quyền, ghi sổ quỹ. Thu ngân không chọn hoàn kho: POS gửi `returnToStock = false`, quản lý quyết định hoàn kho trên Admin từ M6 (D-59); lý do hoàn có cờ `returnsToStock` thì máy chủ tự hoàn kho các món bếp chưa làm (D-68) |
+| POS-24 | Danh mục lý do huỷ/giảm giá/hoàn tiền cấu hình ở Admin; lý do hoàn tiền có cờ "Tự hoàn kho món bếp chưa làm" (`returnsToStock`, D-68) |
 
 ### Thanh toán (chi tiết ở tài liệu 15)
 

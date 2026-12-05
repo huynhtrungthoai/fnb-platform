@@ -28,7 +28,16 @@ export const SWEEP_EVERY_MS = 10 * 60 * 1000;
 /** How far back the sweep looks: longer than the 72-hour offline snapshot (04). */
 export const SWEEP_WINDOW_MS = 7 * 24 * 3600 * 1000;
 
-const jobSchema = z.object({ orderId: z.uuid().optional() });
+/** Job giving back to stock what a refund's unmade lines used, by its reason (D-68). */
+export const RETURN_REFUND_JOB = 'return-refund';
+
+const jobSchema = z.object({ orderId: z.uuid().optional(), refundId: z.uuid().optional() });
+
+/** What the refund-return jobs need from the refund side of the inventory module (D-68). */
+export interface RefundReturnJobs {
+  returnRefund: (refundId: string) => Promise<unknown>;
+  pending: (since: Date) => Promise<string[]>;
+}
 
 /** Outcome of deducting one order. */
 export type DeductionOutcome = 'deducted' | 'already' | 'skipped';
@@ -83,6 +92,7 @@ export function orderUses(
 @Injectable()
 export class SaleDeductionsService {
   private readonly logger = new Logger('SaleDeductions');
+  private refundJobs: RefundReturnJobs | null = null;
 
   constructor(
     @Inject(DB) private readonly db: Database,
@@ -94,10 +104,16 @@ export class SaleDeductionsService {
   ) {}
 
   /** Starts the worker and the sweep schedule; called by the module at start. */
-  async start(): Promise<void> {
+  async start(refundJobs: RefundReturnJobs | null = null): Promise<void> {
+    this.refundJobs = refundJobs;
     this.queues.register(INVENTORY_QUEUE, jobSchema, async (job) => {
       if (job.name === SWEEP_JOB) {
         return this.sweep();
+      }
+      if (job.name === RETURN_REFUND_JOB) {
+        return job.data.refundId && this.refundJobs
+          ? this.refundJobs.returnRefund(job.data.refundId)
+          : 'skipped';
       }
       return job.data.orderId ? this.deduct(job.data.orderId) : 'skipped';
     });
@@ -116,6 +132,28 @@ export class SaleDeductionsService {
     afterCommit(context, () => {
       void this.enqueue(orderId);
     });
+  }
+
+  /** D-68: queues the automatic return of a refund once its transaction is committed. */
+  onRefunded(context: Parameters<typeof afterCommit>[0], refundId: string): void {
+    afterCommit(context, () => {
+      void this.enqueueRefundReturn(refundId);
+    });
+  }
+
+  /** Queues the automatic return of a refund; one job per refund (`jobId`). */
+  async enqueueRefundReturn(refundId: string): Promise<void> {
+    try {
+      await this.queues.enqueue(
+        INVENTORY_QUEUE,
+        RETURN_REFUND_JOB,
+        { refundId },
+        { jobId: `return-refund-${refundId}` },
+      );
+    } catch (error) {
+      // The sweep picks the refund up later.
+      this.logger.error(`Could not queue the return of refund ${refundId}: ${String(error)}`);
+    }
   }
 
   /** Queues the deduction of an order; one queued job per order at a time (`jobId`). */
@@ -261,7 +299,12 @@ export class SaleDeductionsService {
     for (const row of rows) {
       await this.enqueue(row.id);
     }
-    return rows.length;
+    const refundIds =
+      (await this.refundJobs?.pending(new Date(Date.now() - SWEEP_WINDOW_MS))) ?? [];
+    for (const refundId of refundIds) {
+      await this.enqueueRefundReturn(refundId);
+    }
+    return rows.length + refundIds.length;
   }
 
   /** Paid orders of a branch not deducted yet (shown before a stock count, 16). */

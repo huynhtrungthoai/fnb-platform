@@ -25,11 +25,21 @@ export const refundStockStateSchema = z.object({
   refundId: z.uuid(),
   refundCode: z.string(),
   orderId: z.uuid(),
+  /** A manager gave the refund back to stock ("Hoàn kho"). */
   isReturned: z.boolean(),
   returnedAt: z.iso.datetime().nullable(),
   returnedBy: z.uuid().nullable(),
   note: z.string().nullable(),
   value: z.number().int().nullable(),
+  /** D-68: the server gave back the unmade lines because of the refund reason. */
+  isAutoReturned: z.boolean(),
+  autoReturnedAt: z.iso.datetime().nullable(),
+  /** Value given back automatically; null without `inventory.view_cost`. */
+  autoValue: z.number().int().nullable(),
+  /** Order lines given back automatically; "Hoàn kho" returns the other lines. */
+  autoReturnedItemIds: z.array(z.uuid()),
+  /** "Hoàn kho" still has lines to give back. */
+  canReturn: z.boolean(),
   /**
    * INV-32: the refund took back lines the kitchen had not finished (their kitchen tickets were
    * voided). Without a return to stock, what they used counts as waste.

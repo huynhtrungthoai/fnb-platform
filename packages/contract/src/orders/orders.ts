@@ -310,6 +310,11 @@ export const orderReasonSchema = z.object({
   kind: reasonKindSchema,
   name: localizedTextSchema,
   sortOrder: z.number().int(),
+  /**
+   * D-68, refund reasons only: a refund with this reason gives back to stock, automatically, what
+   * the kitchen had not made. Defaults to false (snapshots saved before it was added).
+   */
+  returnsToStock: z.boolean().default(false),
 });
 
 /** A configured reason. */
@@ -319,6 +324,8 @@ export type OrderReason = z.infer<typeof orderReasonSchema>;
 export const createOrderReasonSchema = z.object({
   kind: reasonKindSchema,
   name: localizedTextSchema,
+  /** D-68: refund reasons only; ignored (false) for other kinds. */
+  returnsToStock: z.boolean().default(false),
   /** Null: every branch. */
   branchId: z
     .uuid()
@@ -333,7 +340,12 @@ export type CreateOrderReasonInput = z.input<typeof createOrderReasonSchema>;
 
 /** Body of `PATCH /order-reasons/:id`. */
 export const updateOrderReasonSchema = z
-  .object({ name: localizedTextSchema, sortOrder: z.number().int().min(0).max(10_000) })
+  .object({
+    name: localizedTextSchema,
+    sortOrder: z.number().int().min(0).max(10_000),
+    /** D-68: refund reasons only. */
+    returnsToStock: z.boolean(),
+  })
   .partial();
 
 /** Body of `PATCH /order-reasons/:id`. */

@@ -16,7 +16,14 @@ import {
 } from '../../test/pos-helpers.js';
 import { createTestApp } from '../../test/test-app.js';
 import { auditLogs } from '../audit/schema.js';
-import { ingredients, saleDeductions, stockLevels, stockMovements } from './schema.js';
+import { orderReasons } from '../orders/schema.js';
+import {
+  ingredients,
+  refundStockReturns,
+  saleDeductions,
+  stockLevels,
+  stockMovements,
+} from './schema.js';
 import { StockLedgerService } from './stock-ledger.service.js';
 import { WarehousesService } from './warehouses.service.js';
 
@@ -122,7 +129,7 @@ async function paidOrder(quantity: number): Promise<Order> {
   return order;
 }
 
-async function refund(order: Order, quantity: number): Promise<string> {
+async function refund(order: Order, quantity: number, reasonId?: string): Promise<string> {
   const id = uuidv7();
   const response = await test.http
     .post(`/orders/${order.id}/refunds`)
@@ -131,10 +138,39 @@ async function refund(order: Order, quantity: number): Promise<string> {
       id,
       items: [{ itemId: order.lines[0]?.id, quantity }],
       reason: 'Khách đổi ý',
+      ...(reasonId ? { reasonId } : {}),
       returnToStock: false,
     });
   expect(response.status, JSON.stringify(response.body)).toBe(201);
   return id;
+}
+
+async function reason(returnsToStock: boolean): Promise<string> {
+  const [row] = await test.db
+    .insert(orderReasons)
+    .values({
+      kind: 'refund',
+      name: { vi: returnsToStock ? 'Khách huỷ sau khi trả tiền' : 'Món không đạt' },
+      returnsToStock,
+    })
+    .returning({ id: orderReasons.id });
+  return row?.id ?? '';
+}
+
+/** Waits for the queue to settle the refund: an automatic return row, or a quiet period. */
+async function autoReturned(refundId: string, attempts = 60) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const rows = await test.db
+      .select()
+      .from(refundStockReturns)
+      .where(eq(refundStockReturns.refundId, refundId));
+    const row = rows.find((candidate) => candidate.isAutomatic);
+    if (row) {
+      return row;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return undefined;
 }
 
 async function stock(ingredientId: string) {
@@ -235,5 +271,79 @@ describe('returning a refund to stock (INV-31, D-59)', () => {
       .set(manager.headers(branchId))
       .send({ refundId: uuidv7() })
       .expect(404);
+  });
+});
+
+describe('returning to stock by the refund reason (D-68)', () => {
+  it('gives back the unmade lines once when the reason says so, and the button only the rest', async () => {
+    const flagged = await reason(true);
+    const order = await paidOrder(1);
+    const refundId = await refund(order, 1, flagged);
+    const row = await autoReturned(refundId);
+    expect(row).toMatchObject({ isAutomatic: true, returnedBy: null, value: 2800 + 6120 });
+    expect(await stock(breadId)).toEqual({ quantity: 10, avgCost: 2800 });
+    const audits = await test.db
+      .select()
+      .from(auditLogs)
+      .where(eq(auditLogs.action, 'inventory.refund_return_auto'));
+    expect(audits).toHaveLength(1);
+    const [state] = statesBody.parse(
+      (
+        await test.http
+          .get(`/inventory/refund-returns?orderId=${order.id}`)
+          .set(manager.headers(branchId))
+          .expect(200)
+      ).body,
+    ).data;
+    expect(state).toMatchObject({
+      isAutoReturned: true,
+      isReturned: false,
+      canReturn: false,
+      autoReturnedItemIds: [order.lines[0]?.id],
+    });
+    // Running the job again, or the manager pressing "Hoàn kho", returns nothing more.
+    const { RefundStockReturnsService } = await import('./refund-returns.service.js');
+    expect(await test.app.get(RefundStockReturnsService).autoReturn(refundId)).toBe('already');
+    const pressed = await test.http
+      .post('/inventory/refund-returns')
+      .set(manager.headers(branchId))
+      .send({ refundId });
+    expect(pressed.body.error.code).toBe('REFUND_NOT_RETURNABLE');
+    expect(await stock(breadId)).toEqual({ quantity: 10, avgCost: 2800 });
+    const movements = await test.db
+      .select()
+      .from(stockMovements)
+      .where(eq(stockMovements.sourceId, refundId));
+    expect(movements).toHaveLength(2);
+  });
+
+  it('keeps served lines as waste and leaves them to the manager', async () => {
+    const flagged = await reason(true);
+    const order = await paidOrder(2);
+    // One of two refunded: the line is not voided, so nothing was left unmade.
+    const refundId = await refund(order, 1, flagged);
+    expect(await autoReturned(refundId, 16)).toBeUndefined();
+    expect(await stock(breadId)).toEqual({ quantity: 8, avgCost: 2800 });
+    const returned = stateBody.parse(
+      (
+        await test.http
+          .post('/inventory/refund-returns')
+          .set(manager.headers(branchId))
+          .send({ refundId })
+          .expect(200)
+      ).body,
+    ).data;
+    expect(returned).toMatchObject({ isReturned: true, isAutoReturned: false, canReturn: false });
+    expect(await stock(breadId)).toEqual({ quantity: 9, avgCost: 2800 });
+  });
+
+  it('returns nothing when the reason does not give stock back', async () => {
+    const plain = await reason(false);
+    const order = await paidOrder(1);
+    const refundId = await refund(order, 1, plain);
+    expect(await autoReturned(refundId, 16)).toBeUndefined();
+    const { RefundStockReturnsService } = await import('./refund-returns.service.js');
+    expect(await test.app.get(RefundStockReturnsService).autoReturn(refundId)).toBe('skipped');
+    expect(await stock(breadId)).toEqual({ quantity: 9, avgCost: 2800 });
   });
 });

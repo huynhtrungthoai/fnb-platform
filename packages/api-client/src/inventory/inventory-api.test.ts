@@ -59,6 +59,11 @@ const RETURN_STATE = {
   returnedBy: null,
   note: null,
   value: null,
+  isAutoReturned: false,
+  autoReturnedAt: null,
+  autoValue: null,
+  autoReturnedItemIds: [],
+  canReturn: false,
   hasUnservedItems: false,
   lines: [],
 };
