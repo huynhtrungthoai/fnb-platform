@@ -67,6 +67,7 @@ import type { OnModuleInit } from '@nestjs/common';
     RecipesService,
     StockIssuesService,
     SaleDeductionsService,
+    InventoryReportsService,
   ],
 })
 export class InventoryModule implements OnModuleInit {

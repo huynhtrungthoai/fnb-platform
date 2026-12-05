@@ -19,6 +19,7 @@ import {
 } from '@fnb/ui-web';
 
 import { Notice } from '../../shared-components/notice';
+import { ReportExportButton } from '../reports/report-export-button';
 
 import type { ConsumptionVarianceRow, StockMovementReportRow } from '@fnb/contract';
 import type { Column } from '@fnb/ui-web';
@@ -328,6 +329,16 @@ export function StockReportsPage({ filters, onFiltersChange }: StockReportsPageP
         breadcrumb={[{ label: t('crumb') }, { label: t('reports.title') }]}
         title={t('reports.title')}
         description={t('reports.description')}
+        actions={
+          <ReportExportButton
+            query={{
+              report: filters.tab === 'movements' ? 'stock-movements' : 'consumption-variance',
+              from: filters.from,
+              to: filters.to,
+              ...(filters.groupId ? { groupId: filters.groupId } : {}),
+            }}
+          />
+        }
       />
       <Tabs
         label={t('reports.tabsLabel')}

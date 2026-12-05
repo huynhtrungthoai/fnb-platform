@@ -152,6 +152,22 @@ Tab Món: thẻ số phần, doanh thu từ món, số món có bán, lãi gộp
 
 Tab Kiểm soát: năm thẻ (giảm giá, huỷ kèm phần sau gửi bếp, hoàn tiền, thiếu quỹ, cần xem lại) và năm bảng theo tab con; số hoá đơn mở chi tiết đơn. Nút "Xem chi tiết" của màn So sánh chi nhánh mở tab này cho ngày đang xem.
 
+### Bộ lọc chung và xuất Excel (M7-06)
+
+Bộ lọc chung RPT-50 (`ReportFilterBar` của Admin: kỳ ngày kinh doanh có phím tắt, loại đơn, phạm vi, so với kỳ trước, lưu trên URL) làm cùng màn đầu tiên ở M7-03 và dùng cho tab Doanh thu, Món, Kiểm soát.
+
+`GET /reports/export?report&from&to&date&scope&orderType&groupBy&groupId&lang` (RPT-51) trả file `.xlsx` (D-70: tạo ở API bằng `exceljs`). Cần `report.export` (guard) **và** quyền của chính báo cáo ở chi nhánh đang làm việc (service): `sales`, `branches` → `report.sales`; `products` → `report.products` (cột giá vốn, lãi gộp chỉ khi có `report.view_cost` ở mọi chi nhánh của phạm vi); `control` → `report.control`; `stock-movements`, `consumption-variance` → `report.inventory` (giá trị chỉ với `inventory.view_cost`). Mỗi báo cáo đọc đúng service của màn hình nên số trong file khớp số trên màn. Tiêu đề cột và tên sheet theo `lang` từ namespace `reports` của `@fnb/i18n`; tiền là số định dạng `#,##0`; dòng tiêu đề in đậm, cố định. Mỗi lần xuất ghi audit `report.export` (báo cáo, phạm vi, kỳ).
+
+| Báo cáo | Sheet |
+|---|---|
+| `sales` | Tách doanh thu (VAT chỉ khi khác 0), Theo kỳ, Theo chi nhánh, Theo loại đơn, Theo phương thức, Theo ca, Theo thu ngân, Theo giờ, Theo thứ |
+| `products` | Món, Nhóm món, Tuỳ chọn |
+| `control` | Giảm giá, Huỷ món/huỷ đơn, Hoàn tiền, Chênh lệch quỹ, Cần xem lại |
+| `branches` | So sánh chi nhánh của một ngày |
+| `stock-movements`, `consumption-variance` | Nhập xuất tồn, Chênh lệch tiêu hao của chi nhánh đang làm việc |
+
+Nút "Xuất Excel" (`report.export`) ở tab Doanh thu, Món, Kiểm soát, màn So sánh chi nhánh và Báo cáo kho; file mang ngôn ngữ đang dùng của Admin. Chưa có: xuất CSV (Excel đọc được file `.xlsx`; thêm khi có nơi cần CSV), xuất Excel ở màn Đơn hàng, Tồn kho, Thẻ kho và Nhật ký.
+
 ## Câu hỏi mở
 
 - Báo cáo cuối ngày gửi một kênh Discord chung hay mỗi chi nhánh một kênh? (mặc định: mỗi chi nhánh một kênh, cấu hình được)

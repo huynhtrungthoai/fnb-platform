@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
 
 import { BranchComparisonPage } from '../../../features/reports/branch-comparison-page';
+import { ReportExportButton } from '../../../features/reports/report-export-button';
 import { businessDateDaysAgo } from '../../../lib/date-input';
 import { PermissionGate } from '../../../shared-components/permission-gate';
 
@@ -28,6 +29,7 @@ function BranchComparisonRoute() {
         onOpenControl={() =>
           void navigate({ to: '/reports', search: { tab: 'control', from: date, to: date } })
         }
+        actions={<ReportExportButton query={{ report: 'branches', date }} />}
       />
     </PermissionGate>
   );

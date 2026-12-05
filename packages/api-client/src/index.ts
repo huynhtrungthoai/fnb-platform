@@ -54,6 +54,7 @@ export * from './query-keys';
 export * from './reports/control-report-api';
 export * from './reports/dashboard-api';
 export * from './reports/product-report-api';
+export * from './reports/report-export-api';
 export * from './reports/sales-report-api';
 export * from './reports/use-control-report';
 export * from './reports/use-dashboard';

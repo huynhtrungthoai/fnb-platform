@@ -4,11 +4,13 @@ import { Button, Card, EmptyState, PageHeader, Tabs, usePermission } from '@fnb/
 
 import { ControlTab } from './control-tab';
 import { ProductsTab } from './products-tab';
+import { ReportExportButton } from './report-export-button';
 import { ReportFilterBar } from './report-filter-bar';
 import { REPORT_TABS } from './report-filters';
 import { SalesTab } from './sales-tab';
 
 import type { ReportFilters, ReportTab } from './report-filters';
+import type { ReportExportKind } from '@fnb/contract';
 import type { TabItem } from '@fnb/ui-web';
 
 export interface ReportsPageProps {
@@ -19,6 +21,12 @@ export interface ReportsPageProps {
   /** Opens an order from the control tab. */
   onOpenOrder?: (orderId: string) => void;
 }
+
+const EXPORT_OF: Partial<Record<ReportTab, ReportExportKind>> = {
+  sales: 'sales',
+  products: 'products',
+  control: 'control',
+};
 
 /**
  * BC1 Reports (17): revenue, products, control and inventory tabs over business days, with the
@@ -89,6 +97,7 @@ export function ReportsPage({
       : []),
   ];
   const active = items.find((item) => item.value === filters.tab) ?? items[0];
+  const exportKind = active ? EXPORT_OF[active.value] : undefined;
   return (
     <>
       <PageHeader
@@ -100,6 +109,18 @@ export function ReportsPage({
               <Button icon="store" onClick={onOpenBranches}>
                 {t('branches.title')}
               </Button>
+            ) : null}
+            {exportKind ? (
+              <ReportExportButton
+                query={{
+                  report: exportKind,
+                  from: filters.from,
+                  to: filters.to,
+                  scope: filters.scope,
+                  groupBy: filters.groupBy,
+                  ...(filters.orderType ? { orderType: filters.orderType } : {}),
+                }}
+              />
             ) : null}
           </>
         }

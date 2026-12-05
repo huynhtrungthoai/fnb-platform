@@ -23,7 +23,7 @@ Cập nhật lần cuối: **2026-12-05**
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Xong | 9/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Xong | 18/18 |
-| GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Đang làm | 5/15 |
+| GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Đang làm | 6/15 |
 | GĐ 1.5 | M8 | POS Android | Chưa bắt đầu | 0/10 |
 | GĐ 2 | M9 | Nhân sự, chấm công, lương | Chưa bắt đầu | 0/9 |
 | GĐ 3 | M10 | Web khách hàng | Chưa bắt đầu | 0/11 |
@@ -271,7 +271,7 @@ Kết quả: chạy thử thật ở một chi nhánh.
 - [x] **M7-03** Báo cáo doanh thu — RPT-10 → 15 — *`GET /reports/sales`; màn Báo cáo `/reports` tab Doanh thu với bộ lọc chung (kỳ, loại đơn, phạm vi, so với kỳ trước); 17 mục "Báo cáo doanh thu"*
 - [x] **M7-04** Báo cáo món — RPT-20 → 23 — *`GET /reports/products`, `GET /reports/products/margins` (`report.view_cost`); tab Món; 17 mục "Báo cáo món"*
 - [x] **M7-05** Báo cáo kiểm soát — RPT-30 → 34 — *`GET /reports/control`; tab Kiểm soát; RPT-34 gồm đơn sai lệch tính tiền, lần hoàn gắn cờ (D-66) và lệnh đồng bộ gắn cờ; 17 mục "Báo cáo kiểm soát"*
-- [ ] **M7-06** Bộ lọc chung, xuất Excel — RPT-50, 51
+- [x] **M7-06** Bộ lọc chung, xuất Excel — RPT-50, 51 — *`GET /reports/export` (`report.export` + quyền của báo cáo), file tạo ở API bằng `exceljs` (D-70); nút "Xuất Excel" ở tab Doanh thu/Món/Kiểm soát, So sánh chi nhánh, Báo cáo kho; bộ lọc chung làm cùng M7-03; 17 mục "Xuất Excel"*
 - [ ] **M7-07** Module `notifications` + Discord webhook: báo cáo cuối ngày và cảnh báo vận hành — RPT-52, D-33
 - [ ] **M7-08** Playwright E2E toàn luồng: tạo món → mở ca → gọi món tại quầy → thanh toán → KDS → gọi số → kho giảm → báo cáo khớp
 - [ ] **M7-09** Rà soát quyền: mọi endpoint có guard, mọi nút có kiểm tra quyền, bảng 06 mục 4 khớp code và khớp cách quán vận hành
@@ -521,3 +521,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-05 | Xong M7-03: `GET /reports/sales` (RPT-10 → 15) và màn `/reports` tab Doanh thu theo mockup `admin-reports`, kèm bộ lọc chung (phím tắt kỳ, loại đơn, phạm vi, so với kỳ trước; lưu trên URL). Doanh thu thuần = gộp − giảm giá − hoàn; dòng VAT ẩn khi bằng 0 (D-28); tip ngoài doanh thu. Test `sales-report.int.test.ts`, `sales-tab.test.tsx`. |
 | 2026-12-05 | Xong M7-04: `GET /reports/products` (RPT-20 → 22: món bán chạy, bán chậm gồm món không bán được, nhóm món, tuỳ chọn) và `GET /reports/products/margins` (RPT-23, `report.view_cost`, giá vốn lúc bán từ sổ kho). Tab Món của `/reports`. Khai báo `report.products`, `report.view_cost`. Test `product-report.int.test.ts`, `products-tab.test.tsx`. |
 | 2026-12-05 | Xong M7-05: `GET /reports/control` (RPT-30 → 34) và tab Kiểm soát của `/reports`: giảm giá theo người làm, người duyệt, lý do (đánh dấu duyệt ngoại tuyến), huỷ món/huỷ đơn trước hay sau khi gửi bếp, hoàn tiền, chênh lệch quỹ theo ca, mục cần xem lại gồm đơn sai lệch tính tiền, lần hoàn gắn cờ D-66 (`refunds.flags`) và lệnh đồng bộ gắn cờ. Màn So sánh chi nhánh mở tab này cho ngày đang xem. Khai báo `report.control`. Test `control-report.int.test.ts`, `control-tab.test.tsx`. |
+| 2026-12-05 | Xong M7-06: `GET /reports/export` viết file `.xlsx` ở API bằng `exceljs` (D-70) cho báo cáo doanh thu, món, kiểm soát, so sánh chi nhánh, nhập–xuất–tồn và chênh lệch tiêu hao; cần `report.export` và quyền của báo cáo; tiêu đề cột theo ngôn ngữ của người tải; audit `report.export`. Nút "Xuất Excel" ở `/reports` (tab Doanh thu, Món, Kiểm soát), `/reports/branches`, `/stock-reports`. Bộ lọc chung RPT-50 đã làm cùng M7-03. Chưa có CSV và xuất ở các màn danh sách khác (ghi ở 17). Khai báo `report.export`. Test `report-export.int.test.ts` (đọc lại file bằng `exceljs`), `report-export-button.test.tsx`, `reports-api.test.ts`. |

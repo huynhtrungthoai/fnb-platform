@@ -30,6 +30,11 @@ export const reportPermissions = definePermissions('reports', {
     surfaces: ['admin'],
     defaultRoles: ['manager', 'accountant'],
   },
+  'report.export': {
+    scope: 'branch',
+    surfaces: ['admin'],
+    defaultRoles: ['manager', 'accountant'],
+  },
   'report.all_branches': {
     // Combining and comparing branches is a business-wide view (06 section 4.8).
     scope: 'business',

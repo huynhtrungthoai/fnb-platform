@@ -131,6 +131,31 @@ describe('default groups', () => {
     expect(early(defaultPermissionsOf('cashier'))).toEqual(['menu.view', 'menu.availability']);
   });
 
+  it('gives the report permissions to the groups of 06 section 4.8', () => {
+    const reports = (role: Parameters<typeof defaultPermissionsOf>[0]) =>
+      defaultPermissionsOf(role).filter((code) => code.startsWith('report.'));
+    expect(reports('manager')).toEqual([
+      'report.sales',
+      'report.products',
+      'report.control',
+      'report.inventory',
+      'report.view_cost',
+      'report.export',
+    ]);
+    expect(reports('accountant')).toEqual([
+      'report.sales',
+      'report.products',
+      'report.control',
+      'report.inventory',
+      'report.view_cost',
+      'report.export',
+      'report.all_branches',
+    ]);
+    expect(reports('stock_keeper')).toEqual(['report.inventory']);
+    expect(reports('cashier')).toEqual([]);
+    expect(getPermission('report.all_branches').scope).toBe('business');
+  });
+
   it('gives the sales permissions to the groups of 06 section 4.3', () => {
     const sales = (role: Parameters<typeof defaultPermissionsOf>[0]) =>
       defaultPermissionsOf(role).filter((code) => code.startsWith('order.'));
