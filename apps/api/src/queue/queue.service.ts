@@ -135,6 +135,16 @@ export class QueueService implements OnApplicationShutdown {
     this.workers.set(queueName, worker);
   }
 
+  /** Stops taking jobs in this process once the running ones end (tests reset data between). */
+  async pauseWorkers(): Promise<void> {
+    await Promise.all([...this.workers.values()].map((worker) => worker.pause()));
+  }
+
+  /** Takes jobs again after `pauseWorkers`. */
+  async resumeWorkers(): Promise<void> {
+    await Promise.all([...this.workers.values()].map((worker) => worker.resume()));
+  }
+
   /** Jobs that ran out of attempts, newest first. */
   async failed(queueName: string, limit = 50): Promise<FailedJob[]> {
     const jobs = await this.queue(queueName).getFailed(0, limit - 1);

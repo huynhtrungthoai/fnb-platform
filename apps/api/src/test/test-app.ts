@@ -5,6 +5,7 @@ import request from 'supertest';
 import { AppModule } from '../app.module.js';
 import { DB } from '../db/database.js';
 import { seedDefaultRoles, syncPermissionCatalog } from '../modules/rbac/rbac-sync.js';
+import { QueueService } from '../queue/queue.service.js';
 import { REDIS } from '../redis/redis.module.js';
 
 import type { Database } from '../db/database.js';
@@ -71,8 +72,13 @@ export async function createTestApp(
     db,
     redis,
     reset: async () => {
+      // Background jobs of the previous test (stock deduction, M6-08) must not run while the
+      // tables are emptied: they would deadlock with the truncate or write into the next test.
+      const queues = app.get(QueueService);
+      await queues.pauseWorkers();
       await truncateAllTables(db);
       await redis.flushdb();
+      await queues.resumeWorkers();
       // The permission catalog and the default groups are part of every installation.
       await syncPermissionCatalog(db);
       await seedDefaultRoles(db);
