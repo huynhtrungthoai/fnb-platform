@@ -4,7 +4,7 @@ import { and, asc, eq, sql } from 'drizzle-orm';
 import { uuidv7 } from '@fnb/utils';
 
 import { violation } from '../../common/commands/command-context.js';
-import { AppError } from '../../common/errors/app-error.js';
+import { AppError, notFound } from '../../common/errors/app-error.js';
 import { DB } from '../../db/database.js';
 import { DocumentNumbersService } from '../branches/document-numbers.service.js';
 import {
@@ -41,6 +41,10 @@ export const SYSTEM_CATEGORIES = {
   pay_in: { kind: 'income', name: { vi: 'Nộp tiền vào két', en: 'Cash in' } },
   pay_out: { kind: 'expense', name: { vi: 'Rút tiền khỏi két', en: 'Cash out' } },
   transfer: { kind: 'income', name: { vi: 'Chuyển quỹ', en: 'Transfer between funds' } },
+  supplier_payment: {
+    kind: 'expense',
+    name: { vi: 'Trả nhà cung cấp', en: 'Supplier payments' },
+  },
 } as const satisfies Record<string, { kind: CashCategoryKind; name: LocalizedText }>;
 
 /** Code of a system category. */
@@ -103,6 +107,65 @@ export class CashLedgerService {
       kind: voucher.kind,
       code,
       provisionalCode: voucher.provisionalCode,
+    });
+    return code;
+  }
+
+  /**
+   * Pays a supplier from a fund of the branch (INV-22, CASH-24): a payment voucher `PC-…` with one
+   * line in the `supplier_payment` category, in the caller's transaction. Only a safe or a bank
+   * account: drawers belong to cashier sessions. The voucher is voided like any other (CASH-26).
+   */
+  async paySupplier(
+    tx: Executor,
+    payment: {
+      voucherId: string;
+      branchId: string;
+      accountId: string;
+      amount: number;
+      sourceType: string;
+      sourceId: string;
+      counterparty: string | null;
+      note: string | null;
+      businessDate: string;
+      occurredAt: Date;
+      createdBy: string;
+    },
+  ): Promise<string> {
+    const account = await this.findAccount(payment.accountId, tx);
+    if (account?.branchId !== payment.branchId) {
+      throw notFound('cash_account', payment.accountId);
+    }
+    if (!account.isActive) {
+      throw new AppError('CASH_ACCOUNT_INACTIVE', `Fund ${account.id} is not in use`);
+    }
+    if (account.kind === 'drawer') {
+      throw new AppError('VALIDATION_FAILED', 'Suppliers are paid from a safe or a bank account', {
+        issues: [{ path: 'accountId', rule: 'drawer_not_allowed' }],
+      });
+    }
+    const code = await this.codeVoucher(tx, {
+      id: payment.voucherId,
+      branchId: payment.branchId,
+      kind: 'payment',
+      provisionalCode: null,
+    });
+    await this.post(tx, {
+      branchId: payment.branchId,
+      cashAccountId: account.id,
+      cashSessionId: null,
+      kind: 'payment',
+      systemCategory: 'supplier_payment',
+      amount: -payment.amount,
+      voucherId: payment.voucherId,
+      sourceType: payment.sourceType,
+      sourceId: payment.sourceId,
+      counterparty: payment.counterparty,
+      note: payment.note,
+      isOffline: false,
+      businessDate: payment.businessDate,
+      occurredAt: payment.occurredAt,
+      createdBy: payment.createdBy,
     });
     return code;
   }

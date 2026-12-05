@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 
 import { BranchesModule } from '../branches/branches.module.js';
+import { CashModule } from '../cash/cash.module.js';
+import { GoodsReceiptsController } from './goods-receipts.controller.js';
+import { GoodsReceiptsService } from './goods-receipts.service.js';
 import { IngredientsController } from './ingredients.controller.js';
 import { IngredientsService } from './ingredients.service.js';
 import { RecipesController } from './recipes.controller.js';
@@ -14,8 +17,14 @@ import { WarehousesService } from './warehouses.service.js';
 
 /** Ingredients, recipes, stock documents and the stock ledger (plans/16-inventory.md). */
 @Module({
-  imports: [BranchesModule],
-  controllers: [IngredientsController, SuppliersController, StockController, RecipesController],
+  imports: [BranchesModule, CashModule],
+  controllers: [
+    IngredientsController,
+    SuppliersController,
+    StockController,
+    RecipesController,
+    GoodsReceiptsController,
+  ],
   providers: [
     IngredientsService,
     SuppliersService,
@@ -23,6 +32,7 @@ import { WarehousesService } from './warehouses.service.js';
     StockLedgerService,
     StockService,
     RecipesService,
+    GoodsReceiptsService,
   ],
   exports: [
     IngredientsService,

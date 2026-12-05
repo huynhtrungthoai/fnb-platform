@@ -166,6 +166,21 @@ Tên nhà cung cấp là tên riêng nên lưu một chuỗi, không tách vi/en
 | `PUT /inventory/recipes` | `inventory.manage_recipes` | `{ targetType, targetId, items: [{ ingredientId, quantity, wastePercent }], note }`; đối tượng không tồn tại: `400 RECIPE_TARGET_INVALID`; nguyên liệu trùng: `400`; audit `recipe.update` (trước/sau) |
 | `GET /inventory/recipes/products/:productId/cost` | `inventory.view_cost` | INV-13 tại chi nhánh: giá vốn từng biến thể (hoặc món) theo giá bình quân hiện tại, giá bán chung, tỷ lệ giá vốn, lãi gộp; giá vốn thêm của từng tuỳ chọn; nguyên liệu chưa có giá vốn ở chi nhánh |
 
+## API phiếu nhập (M6-06)
+
+`GoodsReceiptsService`, chi nhánh theo `X-Branch-Id`, kho mặc định của chi nhánh.
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `POST /inventory/goods-receipts` | `inventory.receive` | Tạo nháp, `id` do client sinh (gửi lại trả phiếu đã có); cấp mã `PN-<chi nhánh>-<số>` ngay (D-61). `{ supplierId, supplierInvoiceNumber, invoiceMediaId, receivedAt, note, lines: [{ ingredientId, unitId (null = đơn vị cơ sở), quantity, unitPrice (theo đơn vị mua), discount }] }`; thành tiền dòng = làm tròn(số lượng × đơn giá) − chiết khấu (≥ 0), số lượng cơ sở = số lượng × hệ số |
+| `GET /inventory/goods-receipts/:id` | `inventory.view` | Tiền (đơn giá, chiết khấu, thành tiền, tổng) chỉ hiện với `inventory.receive` hoặc `inventory.view_cost`, còn lại `null` |
+| `PATCH /inventory/goods-receipts/:id`, `DELETE /:id` | `inventory.receive` | Chỉ phiếu nháp (`409 STOCK_DOCUMENT_NOT_DRAFT`); `lines` thay toàn bộ; xoá là xoá mềm, số đã cấp không dùng lại |
+| `POST /inventory/goods-receipts/:id/complete` | `inventory.receive` | INV-21: ghi sổ kho mỗi dòng loại `receipt` với đơn giá vốn = thành tiền ÷ số lượng cơ sở (bốn chữ số), thời điểm = `receivedAt`; phiếu rỗng `400 STOCK_DOCUMENT_EMPTY`. `{ payment: { accountId, note } \| null }`: trả ngay (INV-22) |
+| `POST /inventory/goods-receipts/:id/pay` | `inventory.receive` | INV-22 trả sau cho phiếu đã hoàn tất chưa trả (`409 GOODS_RECEIPT_ALREADY_PAID`, `409 STOCK_DOCUMENT_NOT_COMPLETED`) |
+| `POST /inventory/goods-receipts/:id/reverse` | `inventory.adjust` | INV-25 `{ reason }`: dòng `reversal` đúng đơn giá của phiếu, giá bình quân tính lại từ phần còn lại; phiếu `reversed`; đảo lần hai `409 STOCK_DOCUMENT_ALREADY_REVERSED` |
+
+Trả tiền nhà cung cấp (trả ngay hoặc trả sau) ghi sổ quỹ qua `CashLedgerService.paySupplier` của module `cash`: một phiếu chi `PC-<chi nhánh>-<số>` một dòng loại `payment`, loại thu chi hệ thống `supplier_payment` ("Trả nhà cung cấp"), từ quỹ `safe` hoặc `bank` của chi nhánh (không dùng két `drawer` của ca; quỹ ngừng dùng `409 CASH_ACCOUNT_INACTIVE`), nguồn = phiếu nhập. Vì ghi sổ quỹ nên người trả cần thêm `cashbook.create` ở chi nhánh (`403 PERMISSION_DENIED` nếu thiếu, kể cả khi hoàn tất kèm trả ngay); thủ kho mặc định chỉ hoàn tất phiếu "chưa trả". Đảo phiếu nhập đã trả không tự huỷ phiếu chi: quản lý huỷ phiếu chi ở sổ quỹ nếu nhà cung cấp trả lại tiền. Audit: `goods_receipt.create`, `update`, `delete`, `complete`, `pay`, `reverse`.
+
 ## Mã chứng từ kho (D-61)
 
 Phiếu kho dùng mã theo chi nhánh như chứng từ tiền (D-58, 12 mục "Mã chứng từ"): `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số, đếm riêng theo chi nhánh và loại trong `document_counters` (module `branches`, `DocumentNumbersService.next` trong transaction tạo phiếu). Không dùng dạng ngày + số (`PN-2611-03`).
