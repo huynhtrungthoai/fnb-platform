@@ -222,6 +222,7 @@ Khai báo trong code ở `packages/contract/src/permissions/payments.ts` (module
 Khai báo trong code ở `packages/contract/src/permissions/reports.ts` (module hiển thị `reports`), mỗi mã cùng endpoint đầu tiên dùng nó:
 
 - `report.sales`, `report.all_branches` (M7-02): `GET /reports/dashboard`, `GET /reports/branches` (`report.sales`); `GET /reports/dashboard/all-branches` (`report.all_branches`). `scope=all` của các báo cáo sau cũng cần `report.all_branches` và chỉ gồm chi nhánh người gọi có quyền của báo cáo đó.
+- `report.products`, `report.view_cost` (M7-04): `GET /reports/products`; lãi gộp là endpoint riêng `GET /reports/products/margins` (`report.view_cost`) để màn Món chỉ gọi khi người dùng có quyền.
 - `report.inventory` (M7-01): `GET /inventory/reports/stock-movements`, `.../consumption-variance`, màn Báo cáo kho (trước đó `inventory.view`).
 
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |

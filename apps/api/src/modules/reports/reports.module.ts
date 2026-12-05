@@ -5,6 +5,8 @@ import { ControlQueries } from './control-queries.js';
 import { DashboardController } from './dashboard.controller.js';
 import { DashboardService } from './dashboard.service.js';
 import { ProductQueries } from './product-queries.js';
+import { ProductReportController } from './product-report.controller.js';
+import { ProductReportService } from './product-report.service.js';
 import { ReportScopeService } from './report-scope.service.js';
 import { SalesQueries } from './sales-queries.js';
 import { SalesReportController } from './sales-report.controller.js';
@@ -16,7 +18,7 @@ import { SalesReportService } from './sales-report.service.js';
  */
 @Module({
   imports: [BranchesModule],
-  controllers: [DashboardController, SalesReportController],
+  controllers: [DashboardController, SalesReportController, ProductReportController],
   providers: [
     ReportScopeService,
     SalesQueries,
@@ -24,6 +26,7 @@ import { SalesReportService } from './sales-report.service.js';
     ControlQueries,
     DashboardService,
     SalesReportService,
+    ProductReportService,
   ],
 })
 export class ReportsModule {}

@@ -24,6 +24,7 @@ import { createOrdersApi } from './orders/orders-api';
 import { createPaymentMethodsApi } from './payments/payment-methods-api';
 import { createRealtimeClient } from './realtime/realtime-client';
 import { createDashboardApi } from './reports/dashboard-api';
+import { createProductReportApi } from './reports/product-report-api';
 import { createSalesReportApi } from './reports/sales-report-api';
 import { createRolesApi } from './roles/roles-api';
 import { createSyncApi } from './sync/sync-api';
@@ -55,6 +56,7 @@ import type { OrdersApi } from './orders/orders-api';
 import type { PaymentMethodsApi } from './payments/payment-methods-api';
 import type { RealtimeClient, SocketFactory } from './realtime/realtime-client';
 import type { DashboardApi } from './reports/dashboard-api';
+import type { ProductReportApi } from './reports/product-report-api';
 import type { SalesReportApi } from './reports/sales-report-api';
 import type { RolesApi } from './roles/roles-api';
 import type { SyncApi } from './sync/sync-api';
@@ -93,7 +95,7 @@ export interface ApiClient {
   /** Stock movement and consumption variance reports (INV-45, 46). */
   inventoryReports: InventoryReportsApi;
   /** Dashboard, revenue, product and control reports (M7). */
-  reports: DashboardApi & SalesReportApi;
+  reports: DashboardApi & SalesReportApi & ProductReportApi;
   /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
   realtime: RealtimeClient;
 }
@@ -138,6 +140,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     reports: {
       ...createDashboardApi(http),
       ...createSalesReportApi(http),
+      ...createProductReportApi(http),
     },
     realtime: createRealtimeClient({
       baseUrl: options.baseUrl,

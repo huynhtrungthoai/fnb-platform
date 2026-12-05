@@ -129,6 +129,15 @@ Màn hình: Tổng quan `/` (mockup `admin-dashboard`; người không có `repo
 
 Màn Báo cáo `/reports?tab&from&to&compare&type&scope&group` (mockup `admin-reports`, menu trái Báo cáo; cần `report.sales`): bộ lọc chung RPT-50 (phím tắt Hôm nay, 7 ngày, Tháng này, Tháng trước; hai ô ngày; loại đơn; phạm vi tất cả chi nhánh cho `report.all_branches`; "So với kỳ trước"); kỳ mặc định tháng này. Tab Doanh thu: bốn thẻ (so với kỳ trước khi bật), biểu đồ theo kỳ (thứ Bảy, Chủ nhật màu khác), thẻ tách doanh thu (không có dòng VAT khi VAT bằng 0, D-28; tip ở dòng riêng), phương thức, loại đơn, theo giờ, theo thứ, bảng theo chi nhánh, theo ca, theo thu ngân. Tab Kho mở màn Báo cáo kho.
 
+### Báo cáo món (M7-04)
+
+| Endpoint | Quyền | Nội dung |
+|---|---|---|
+| `GET /reports/products` | `report.products` | RPT-20 → 22: từ dòng món của đơn đã trả trong kỳ (bỏ dòng huỷ trước khi trả); doanh thu dòng = `line_total` − phần đã hoàn; tên món lấy từ snapshot trên dòng, nhóm món theo thực đơn hiện tại (món đã xoá vào "Món đã xoá"); món đang bán mà không bán được phần nào xếp cuối (bán chậm); tuỳ chọn đếm theo số lượng dòng × số lượng tuỳ chọn |
+| `GET /reports/products/margins` | `report.view_cost` (và `report.products`, ở mọi chi nhánh của phạm vi) | RPT-23: giá vốn từ `sale_consumptions` của kho (giá vốn lúc bán, INV-34). Chỉ tính dòng đã trừ kho: món chưa có định lượng hoặc job trừ kho chưa chạy thì `costedQuantity` nhỏ hơn số bán; lãi gộp và tỉ lệ chỉ trên phần đó |
+
+Tab Món: thẻ số phần, doanh thu từ món, số món có bán, lãi gộp (khi có quyền); bảng món sắp theo bán chạy, doanh thu, bán chậm; cột lãi gộp và tỉ lệ chỉ với `report.view_cost` ("Chưa có định lượng" khi không có dòng nào có giá vốn, dòng cảnh báo khi một phần chưa có giá vốn); bảng nhóm món và tuỳ chọn.
+
 ## Câu hỏi mở
 
 - Báo cáo cuối ngày gửi một kênh Discord chung hay mỗi chi nhánh một kênh? (mặc định: mỗi chi nhánh một kênh, cấu hình được)

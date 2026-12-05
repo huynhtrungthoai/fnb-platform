@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, Card, EmptyState, PageHeader, Tabs, usePermission } from '@fnb/ui-web';
 
+import { ProductsTab } from './products-tab';
 import { ReportFilterBar } from './report-filter-bar';
 import { REPORT_TABS } from './report-filters';
 import { SalesTab } from './sales-tab';
@@ -28,6 +29,7 @@ export function ReportsPage({
 }: ReportsPageProps) {
   const { t } = useTranslation('reports');
   const canSales = usePermission('report.sales');
+  const canProducts = usePermission('report.products');
   const canInventory = usePermission('report.inventory');
   const change = (patch: Partial<ReportFilters>) => {
     onFiltersChange({ ...filters, ...patch });
@@ -39,6 +41,15 @@ export function ReportsPage({
             value: 'sales' as const,
             label: t('tabs.sales'),
             content: <SalesTab filters={filters} onChange={change} />,
+          },
+        ]
+      : []),
+    ...(canProducts
+      ? [
+          {
+            value: 'products' as const,
+            label: t('tabs.products'),
+            content: <ProductsTab filters={filters} />,
           },
         ]
       : []),
