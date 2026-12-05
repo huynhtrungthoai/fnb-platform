@@ -94,6 +94,15 @@ Theo quyết định ngày 2026-12-02 (D-56), các khác biệt dưới đây ch
 | `kds-board` (M4-16) | Hoàn tác nằm ở màn "Phiếu đã xong", không có toast "Hoàn tác" ngay trên bảng; cột "Tổng món cần làm" gộp theo tên kèm tuỳ chọn; "Báo tạm hết món" mở hộp danh sách món của các trạm đang xem, có ô tìm |
 | `kds-history` | Khoảng giờ là 15 phút, 1 giờ, 24 giờ (thay "Cả ngày"); thẻ ghi giờ xong ở góc đầu phiếu và cờ "Xong · quá giờ"; thiếu `kitchen.update` thì không có nút "Hoàn tác" |
 
+### Kho M6 (M6-11 →): chỗ code khác mockup, chờ sửa trên canvas
+
+Theo quyết định của chủ quán (phần B của M6), các khác biệt dưới đây chỉ ghi ở đây, trong plan 16 và trong file của repo khi cần, **chưa vẽ lại trên canvas**.
+
+| Màn | Khác biệt |
+|---|---|
+| Menu trái nhóm Kho | Có thêm "Định lượng" (`/recipes`) và "Báo cáo kho" (`/stock-reports`) cạnh Nguyên liệu, Phiếu kho, Kiểm kê, Tồn kho; "Báo cáo" chung ở M7 |
+| `admin-ingredients` | Chưa có "Nhập từ Excel" (chờ thư viện Excel như M2-14); thêm nút "Nhóm nguyên liệu" mở hộp thêm/đổi tên/xoá nhóm; cột "Tồn" cộng các chi nhánh người dùng được xem, "Giá vốn BQ" là của chi nhánh đang làm việc; thao tác dòng gom vào menu "…" (Thẻ kho, Sửa, Ngừng dùng/Dùng lại); tab Nhà cung cấp là bảng (liên hệ, nguyên liệu thường mua, nhập gần nhất) kèm hộp "Giá gần nhất" thay cho các thẻ |
+
 ## Web · `@fnb/ui-web` (Admin + web khách)
 
 | File | Nội dung | Kích thước |

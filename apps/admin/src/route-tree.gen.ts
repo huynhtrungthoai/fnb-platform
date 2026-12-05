@@ -20,6 +20,7 @@ import { Route as AppCashBookRouteImport } from './routes/_app/cash-book'
 import { Route as AppCashSessionsRouteImport } from './routes/_app/cash-sessions'
 import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
+import { Route as AppIngredientsRouteImport } from './routes/_app/ingredients'
 import { Route as AppKitchenStationsRouteImport } from './routes/_app/kitchen-stations'
 import { Route as AppMenuPreviewRouteImport } from './routes/_app/menu-preview'
 import { Route as AppModifierGroupsRouteImport } from './routes/_app/modifier-groups'
@@ -92,6 +93,11 @@ const AppCategoriesRoute = AppCategoriesRouteImport.update({
 const AppDevicesRoute = AppDevicesRouteImport.update({
   id: '/devices',
   path: '/devices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIngredientsRoute = AppIngredientsRouteImport.update({
+  id: '/ingredients',
+  path: '/ingredients',
   getParentRoute: () => AppRoute,
 } as any)
 const AppKitchenStationsRoute = AppKitchenStationsRouteImport.update({
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/cash-sessions': typeof AppCashSessionsRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
+  '/ingredients': typeof AppIngredientsRoute
   '/kitchen-stations': typeof AppKitchenStationsRoute
   '/menu-preview': typeof AppMenuPreviewRoute
   '/modifier-groups': typeof AppModifierGroupsRoute
@@ -231,6 +238,7 @@ export interface FileRoutesByTo {
   '/cash-sessions': typeof AppCashSessionsRoute
   '/categories': typeof AppCategoriesRoute
   '/devices': typeof AppDevicesRoute
+  '/ingredients': typeof AppIngredientsRoute
   '/kitchen-stations': typeof AppKitchenStationsRoute
   '/menu-preview': typeof AppMenuPreviewRoute
   '/modifier-groups': typeof AppModifierGroupsRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/_app/cash-sessions': typeof AppCashSessionsRoute
   '/_app/categories': typeof AppCategoriesRoute
   '/_app/devices': typeof AppDevicesRoute
+  '/_app/ingredients': typeof AppIngredientsRoute
   '/_app/kitchen-stations': typeof AppKitchenStationsRoute
   '/_app/menu-preview': typeof AppMenuPreviewRoute
   '/_app/modifier-groups': typeof AppModifierGroupsRoute
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
     | '/cash-sessions'
     | '/categories'
     | '/devices'
+    | '/ingredients'
     | '/kitchen-stations'
     | '/menu-preview'
     | '/modifier-groups'
@@ -328,6 +338,7 @@ export interface FileRouteTypes {
     | '/cash-sessions'
     | '/categories'
     | '/devices'
+    | '/ingredients'
     | '/kitchen-stations'
     | '/menu-preview'
     | '/modifier-groups'
@@ -360,6 +371,7 @@ export interface FileRouteTypes {
     | '/_app/cash-sessions'
     | '/_app/categories'
     | '/_app/devices'
+    | '/_app/ingredients'
     | '/_app/kitchen-stations'
     | '/_app/menu-preview'
     | '/_app/modifier-groups'
@@ -466,6 +478,13 @@ declare module '@tanstack/react-router' {
       path: '/devices'
       fullPath: '/devices'
       preLoaderRoute: typeof AppDevicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/ingredients': {
+      id: '/_app/ingredients'
+      path: '/ingredients'
+      fullPath: '/ingredients'
+      preLoaderRoute: typeof AppIngredientsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/kitchen-stations': {
@@ -612,6 +631,7 @@ interface AppRouteChildren {
   AppCashSessionsRoute: typeof AppCashSessionsRoute
   AppCategoriesRoute: typeof AppCategoriesRoute
   AppDevicesRoute: typeof AppDevicesRoute
+  AppIngredientsRoute: typeof AppIngredientsRoute
   AppKitchenStationsRoute: typeof AppKitchenStationsRoute
   AppMenuPreviewRoute: typeof AppMenuPreviewRoute
   AppModifierGroupsRoute: typeof AppModifierGroupsRoute
@@ -641,6 +661,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCashSessionsRoute: AppCashSessionsRoute,
   AppCategoriesRoute: AppCategoriesRoute,
   AppDevicesRoute: AppDevicesRoute,
+  AppIngredientsRoute: AppIngredientsRoute,
   AppKitchenStationsRoute: AppKitchenStationsRoute,
   AppMenuPreviewRoute: AppMenuPreviewRoute,
   AppModifierGroupsRoute: AppModifierGroupsRoute,

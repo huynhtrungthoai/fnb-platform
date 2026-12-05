@@ -294,7 +294,11 @@ Module `inventory` (`apps/api/src/modules/inventory/schema.ts`, migration `0025_
 
 ## Màn hình Admin
 
-Nguyên liệu · Nhà cung cấp · Định lượng (theo món) · Phiếu nhập · Phiếu xuất huỷ · Kiểm kê · Tồn kho · Thẻ kho · Báo cáo kho.
+Nguyên liệu · Nhà cung cấp · Định lượng (theo món) · Phiếu nhập · Phiếu xuất huỷ · Kiểm kê · Tồn kho · Thẻ kho · Báo cáo kho. Menu trái có nhóm **Kho**; mỗi mục cần `inventory.view`.
+
+| Màn | Route | Mockup | Ghi chú |
+|---|---|---|---|
+| Nguyên liệu và nhà cung cấp (M6-11) | `/ingredients`, `?tab=suppliers` | `admin-ingredients` | Giá vốn bình quân là của chi nhánh đang làm việc, tồn cộng các chi nhánh được xem, trạng thái lấy chi nhánh xấu nhất. Thêm/sửa nguyên liệu, đơn vị mua, nhóm (`inventory.manage_items`); nhà cung cấp (`supplier.manage`); "Giá gần nhất" theo `GET /inventory/suppliers/:id/prices`. Chưa có "Nhập từ Excel" (chờ thư viện Excel như M2-14) |
 
 ## Câu hỏi mở
 
