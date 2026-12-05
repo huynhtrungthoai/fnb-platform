@@ -6,3 +6,4 @@ export * from './recipes.js';
 export * from './goods-receipts.js';
 export * from './stock-issues.js';
 export * from './sales.js';
+export * from './refund-returns.js';

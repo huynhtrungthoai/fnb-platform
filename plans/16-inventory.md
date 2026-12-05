@@ -213,6 +213,26 @@ Audit: `stock_issue.create`, `reverse`, `stock_adjustment.create`, `reverse`.
 
 Job thất bại hết số lần thử nằm trong danh sách lỗi của queue `inventory` (`pnpm --filter @fnb/api cli jobs-failed`); khi còn đó, cùng `jobId` không được xếp lại nên sweep không chạy lại đơn ấy cho tới khi thử lại bằng tay.
 
+## Hoàn kho và hao hụt khi huỷ món (M6-09)
+
+`RefundStockReturnsService` (module `inventory`); chỉ đọc `refunds`, `refund_items` của `payments` và `order_items` của `orders`.
+
+| Quy tắc | Chi tiết |
+|---|---|
+| Lượng trả lại | Theo `sale_consumptions` của dòng đơn (tức định lượng có hiệu lực lúc tạo đơn, cả tuỳ chọn và hao hụt) × số lượng hoàn ÷ số lượng bán, làm tròn ba chữ số |
+| Đơn giá | Giá vốn đã ghi lúc bán (INV-34); dòng sổ `refund_return` vào kho có đơn giá nên giá bình quân tính theo giá trị như phiếu nhập |
+| Chưa trừ kho | Nếu job trừ kho của đơn chưa chạy, hoàn kho gọi trừ kho trước (idempotent) rồi mới trả lại |
+| Một lần | `refund_stock_returns.refund_id` khoá chính; bấm lần hai trả kết quả cũ, không cộng thêm |
+| INV-32 (mặc định đang dùng) | Món hoàn tiền khi bếp chưa làm xong (dòng `voided`, đã có phiếu huỷ ở bếp) hay đã ra món đều **giữ nguyên lượng đã trừ lúc bán**, tức tính là hao hụt, trừ khi quản lý bấm "Hoàn kho". Không tự hoàn theo lý do huỷ và không ghi thêm dòng sổ nào lúc hoàn tiền. Trạng thái `hasUnservedItems` báo cho quản lý lần hoàn có món chưa làm xong để quyết định. Báo cáo chênh lệch (M6-16) tính phần đã trừ của các lần hoàn không hoàn kho là hao hụt khi huỷ món |
+| Audit | `inventory.refund_return` (mã phiếu hoàn, giá trị, các dòng, ghi chú) ghi trong cùng transaction |
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /inventory/refund-returns?orderId` | `order.view` | Mỗi lần hoàn của đơn: đã hoàn kho chưa, ai, lúc nào, ghi chú, giá trị (chỉ với `inventory.view_cost`), `hasUnservedItems`, nguyên liệu sẽ trả lại theo từng dòng |
+| `POST /inventory/refund-returns` | `inventory.adjust` | `{ refundId, note }`; lần hoàn không có dòng món (chỉ phụ thu): `409 REFUND_NOT_RETURNABLE`; lần hoàn của chi nhánh khác: `404` |
+
+Nút "Hoàn kho" trên Admin (chi tiết đơn, khối "Hoàn tiền") làm ở phần B cùng M6-13/M6-15: bọc `<Can permission="inventory.adjust">`, `ConfirmDialog` nguy hiểm, ẩn khi `isReturned`.
+
 ## Mã chứng từ kho (D-61)
 
 Phiếu kho dùng mã theo chi nhánh như chứng từ tiền (D-58, 12 mục "Mã chứng từ"): `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số, đếm riêng theo chi nhánh và loại trong `document_counters` (module `branches`, `DocumentNumbersService.next` trong transaction tạo phiếu). Không dùng dạng ngày + số (`PN-2611-03`).

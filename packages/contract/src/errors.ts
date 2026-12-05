@@ -93,6 +93,7 @@ export const ERROR_CODES = [
   'STOCK_DOCUMENT_EMPTY',
   'GOODS_RECEIPT_ALREADY_PAID',
   'INGREDIENT_UNIT_INVALID',
+  'REFUND_NOT_RETURNABLE',
 ] as const;
 
 /** Schema of a business error code. */
