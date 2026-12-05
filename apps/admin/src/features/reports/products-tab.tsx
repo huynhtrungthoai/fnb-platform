@@ -165,7 +165,7 @@ export function ProductsTab({ filters }: ProductsTabProps) {
             value={sold.length}
             note={t('products.unsold', { value: data.products.length - sold.length })}
           />
-          {isCostVisible ? (
+          {isCostVisible && (margins.data?.rows ?? []).some((row) => row.costedQuantity > 0) ? (
             <StatCard
               icon="chart"
               label={t('products.margin')}

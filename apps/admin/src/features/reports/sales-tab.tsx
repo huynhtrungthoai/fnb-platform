@@ -370,7 +370,8 @@ function BreakdownCard({ summary }: { summary: SalesBreakdown }) {
     options: { strong?: boolean; minus?: boolean } = {},
   ) => ({
     label,
-    amount: options.minus ? -amount : amount,
+    // A deduction of 0 stays 0, not "-0 ₫".
+    amount: options.minus && amount !== 0 ? -amount : amount,
     strong: options.strong ?? false,
   });
   const lines = [

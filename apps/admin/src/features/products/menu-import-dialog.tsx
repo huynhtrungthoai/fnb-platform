@@ -149,7 +149,7 @@ export function MenuImportDialog({ open, onClose }: MenuImportDialogProps) {
           <Button
             variant="primary"
             icon="upload"
-            disabled={preview === null || preview.errorCount > 0}
+            disabled={preview === null || preview.errorCount > 0 || preview.rows.length === 0}
             loading={importMenu.isPending && preview !== null}
             onClick={apply}
           >
