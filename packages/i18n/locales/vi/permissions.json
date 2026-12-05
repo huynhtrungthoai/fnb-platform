@@ -6,7 +6,8 @@
     "payments": "Thanh toán",
     "cash": "Ca thu ngân",
     "kitchen": "Bếp",
-    "inventory": "Kho"
+    "inventory": "Kho",
+    "reports": "Báo cáo"
   },
   "labels": {
     "sensitive": "Nhạy cảm",
@@ -85,6 +86,10 @@
       "availability": {
         "name": "Báo tạm hết",
         "description": "Đánh dấu món và tuỳ chọn tạm hết, mở bán lại."
+      },
+      "import_export": {
+        "name": "Nhập, xuất thực đơn",
+        "description": "Xuất thực đơn ra Excel và nhập món, biến thể từ file Excel."
       }
     },
     "order": {
@@ -245,6 +250,36 @@
       "manage": {
         "name": "Quản lý nhà cung cấp",
         "description": "Tạo, sửa, ngừng dùng nhà cung cấp và nguyên liệu thường mua."
+      }
+    },
+    "report": {
+      "sales": {
+        "name": "Báo cáo doanh thu",
+        "description": "Xem tổng quan, báo cáo doanh thu và so sánh chi nhánh của chi nhánh được gán."
+      },
+      "products": {
+        "name": "Báo cáo món",
+        "description": "Xem món bán chạy, bán chậm, nhóm món và tuỳ chọn được chọn."
+      },
+      "control": {
+        "name": "Báo cáo kiểm soát",
+        "description": "Xem giảm giá, huỷ món, hoàn tiền, chênh lệch quỹ và lệnh bị gắn cờ."
+      },
+      "inventory": {
+        "name": "Báo cáo kho",
+        "description": "Xem báo cáo nhập–xuất–tồn và chênh lệch tiêu hao."
+      },
+      "view_cost": {
+        "name": "Xem giá vốn trong báo cáo",
+        "description": "Xem giá vốn và lãi gộp theo món trong báo cáo."
+      },
+      "export": {
+        "name": "Xuất báo cáo",
+        "description": "Tải báo cáo ra file Excel."
+      },
+      "all_branches": {
+        "name": "Xem mọi chi nhánh",
+        "description": "Xem gộp và so sánh số liệu của mọi chi nhánh."
       }
     }
   }

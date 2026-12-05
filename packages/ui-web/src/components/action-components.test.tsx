@@ -8,6 +8,7 @@ import { Badge } from './badge';
 import { Card } from './card';
 import { ConfirmDialog } from './confirm-dialog';
 import { DangerButton } from './danger-button';
+import { FileButton } from './file-button';
 import { IconButton } from './icon-button';
 import { Tabs } from './tabs';
 
@@ -109,5 +110,16 @@ describe('ConfirmDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(handleClose).toHaveBeenCalled();
     expect(handleConfirm).not.toHaveBeenCalled();
+  });
+});
+
+describe('FileButton', () => {
+  it('opens the picker and hands over the chosen file', async () => {
+    const onSelect = vi.fn();
+    renderWithI18n(<FileButton label="Nhập từ Excel" accept=".xlsx" onSelect={onSelect} />);
+    const file = new File(['x'], 'menu.xlsx');
+    await userEvent.upload(screen.getByLabelText('Nhập từ Excel'), file);
+    expect(onSelect).toHaveBeenCalledWith(file);
+    expect(screen.getByRole('button', { name: 'Nhập từ Excel' })).toBeTruthy();
   });
 });

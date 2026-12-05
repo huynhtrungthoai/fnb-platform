@@ -55,6 +55,40 @@ export function formatDate(
   return new Intl.DateTimeFormat(DATE_LOCALES[locale], options).format(toDate(value));
 }
 
+/** Day, month and year fields of a `YYYY-MM-DD` date, read as a calendar day. */
+function calendarParts(value: string, locale: Locale, options: Intl.DateTimeFormatOptions) {
+  const parts = new Intl.DateTimeFormat(DATE_LOCALES[locale], {
+    ...options,
+    timeZone: 'UTC',
+  }).formatToParts(toDate(`${value.slice(0, 10)}T00:00:00Z`));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((entry) => entry.type === type)?.value ?? '';
+  return { day: part('day'), month: part('month'), year: part('year') };
+}
+
+/**
+ * Formats a business day without the year, for chart labels: `26/11` in Vietnamese, `26 Nov` in
+ * English. `YYYY-MM-DD` strings are read as calendar days, not instants.
+ */
+export function formatShortDate(value: string, locale: Locale): string {
+  if (locale === 'vi') {
+    const { day, month } = calendarParts(value, locale, { day: '2-digit', month: '2-digit' });
+    return `${day}/${month}`;
+  }
+  const { day, month } = calendarParts(value, locale, { day: 'numeric', month: 'short' });
+  return `${day} ${month}`;
+}
+
+/** Formats a month of a `YYYY-MM-DD` date: `11/2026` in Vietnamese, `Nov 2026` in English. */
+export function formatMonth(value: string, locale: Locale): string {
+  if (locale === 'vi') {
+    const { month, year } = calendarParts(value, locale, { month: '2-digit', year: 'numeric' });
+    return `${month}/${year}`;
+  }
+  const { month, year } = calendarParts(value, locale, { month: 'short', year: 'numeric' });
+  return `${month} ${year}`;
+}
+
 /** Formats a time of day on the 24-hour clock in both languages: `14:30`. */
 export function formatTime(
   value: DateInput,

@@ -78,3 +78,13 @@ export { StatCard } from './components/stat-card';
 export type { StatCardProps } from './components/stat-card';
 export { ReceiptPreview } from './components/receipt-preview';
 export type { ReceiptPreviewProps } from './components/receipt-preview';
+export { Chart } from './components/chart';
+export type { ChartPoint, ChartProps, ChartTone } from './components/chart';
+export { DateRangePicker } from './components/date-range-picker';
+export type {
+  DateRange,
+  DateRangePickerProps,
+  DateRangePreset,
+} from './components/date-range-picker';
+export { FileButton } from './components/file-button';
+export type { FileButtonProps } from './components/file-button';

@@ -91,5 +91,7 @@
   "STOCK_COUNT_EMPTY": "Chưa đếm dòng nào nên chưa chốt được.",
   "STOCK_COUNT_ITEM_INVALID": "Nguyên liệu này không nằm trong phiếu kiểm kê.",
   "RECIPE_TARGET_INVALID": "Món, biến thể hoặc tuỳ chọn không tồn tại hoặc không thuộc món này.",
-  "REFUND_NOT_RETURNABLE": "Lần hoàn này không có món nào để hoàn kho."
+  "REFUND_NOT_RETURNABLE": "Lần hoàn này không có món nào để hoàn kho.",
+  "IMPORT_FILE_INVALID": "File không đọc được. Chọn file Excel .xlsx theo mẫu của nút Xuất Excel.",
+  "IMPORT_FILE_TOO_LARGE": "File quá lớn (tối đa {{maxBytes}} byte)."
 }

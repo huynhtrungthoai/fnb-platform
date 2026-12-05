@@ -41,6 +41,8 @@ catalog:
   drizzle-kit: ^0.31.11
   drizzle-orm: ^0.45.4
   eslint: ^10.15.0
+  # Excel read and write on the API: report exports and menu import/export (D-70).
+  exceljs: ^4.4.0
   eslint-config-prettier: ^10.1.8
   eslint-import-resolver-typescript: ^4.4.5
   eslint-plugin-i18next: ^6.1.5

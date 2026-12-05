@@ -6,7 +6,8 @@
     "payments": "Payments",
     "cash": "Cashier sessions",
     "kitchen": "Kitchen",
-    "inventory": "Inventory"
+    "inventory": "Inventory",
+    "reports": "Reports"
   },
   "labels": {
     "sensitive": "Sensitive",
@@ -85,6 +86,10 @@
       "availability": {
         "name": "Mark sold out",
         "description": "Mark products and options sold out, and sell them again."
+      },
+      "import_export": {
+        "name": "Import and export the menu",
+        "description": "Export the menu to Excel and import products and variants from an Excel file."
       }
     },
     "order": {
@@ -245,6 +250,36 @@
       "manage": {
         "name": "Manage suppliers",
         "description": "Create, edit and stop suppliers and the ingredients they usually supply."
+      }
+    },
+    "report": {
+      "sales": {
+        "name": "Revenue reports",
+        "description": "See the overview, revenue reports and branch comparison of the assigned branches."
+      },
+      "products": {
+        "name": "Product reports",
+        "description": "See best and slow sellers, categories and picked options."
+      },
+      "control": {
+        "name": "Control reports",
+        "description": "See discounts, voids, refunds, cash differences and flagged commands."
+      },
+      "inventory": {
+        "name": "Inventory reports",
+        "description": "See the stock movement and consumption variance reports."
+      },
+      "view_cost": {
+        "name": "See cost in reports",
+        "description": "See cost and gross margin by product in reports."
+      },
+      "export": {
+        "name": "Export reports",
+        "description": "Download reports as Excel files."
+      },
+      "all_branches": {
+        "name": "See every branch",
+        "description": "Combine and compare the figures of every branch."
       }
     }
   }

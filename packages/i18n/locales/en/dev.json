@@ -117,7 +117,18 @@
     "statOrdersNote": "174 POS · 12 customer channels",
     "statDrawer": "Drawer POS-Q1-01",
     "statSafe": "Main safe",
-    "receiptSample": "BANHKEPCHONONG\nRECEIPT\n--------------------------------\nCheese hotdog\n  2 x 55,000             110,000\n--------------------------------\nTOTAL                    110,000"
+    "receiptSample": "BANHKEPCHONONG\nRECEIPT\n--------------------------------\nCheese hotdog\n  2 x 55,000             110,000\n--------------------------------\nTOTAL                    110,000",
+    "period": "Report period",
+    "from": "From",
+    "to": "To",
+    "today": "Today",
+    "month": "This month",
+    "chartBar": "Bar chart",
+    "chartLine": "Line chart",
+    "chartHorizontal": "Horizontal bars",
+    "chartHour": "Hour",
+    "chartValue": "Value",
+    "pickFile": "Choose an Excel file"
   },
   "pos": {
     "title": "Sale components (M3)",

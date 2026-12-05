@@ -47,7 +47,9 @@
     "stock_issue": "Write-offs",
     "stock_adjustment": "Stock adjustments",
     "stock_count": "Stock counts",
-    "inventory": "Inventory"
+    "inventory": "Inventory",
+    "report": "Reports",
+    "menu": "Menu"
   },
   "columns": {
     "time": "Time",
@@ -246,6 +248,13 @@
     "inventory": {
       "refund_return": "Return a refund to stock",
       "refund_return_auto": "Automatic return to stock by refund reason"
+    },
+    "report": {
+      "export": "Export a report to Excel"
+    },
+    "menu": {
+      "export": "Export the menu to Excel",
+      "import": "Import the menu from Excel"
     }
   },
   "staffTab": "Activity",

@@ -5,9 +5,11 @@ import {
   formatDate,
   formatDateTime,
   formatMoney,
+  formatMonth,
   formatNumber,
   formatPercent,
   formatQuantity,
+  formatShortDate,
   formatTime,
   formatUnitCost,
   localize,
@@ -139,5 +141,12 @@ describe('inventory formats (M6)', () => {
   it('shows a percentage', () => {
     expect(formatPercent(12.5, 'vi')).toMatch(/^12,5\s?%$/);
     expect(formatPercent(30, 'en')).toBe('30%');
+  });
+
+  it('shows a business day without the year and a month, for charts', () => {
+    expect(formatShortDate('2026-11-26', 'vi')).toBe('26/11');
+    expect(formatShortDate('2026-11-26', 'en')).toBe('26 Nov');
+    expect(formatMonth('2026-11-01', 'vi')).toBe('11/2026');
+    expect(formatMonth('2026-11-01', 'en')).toBe('Nov 2026');
   });
 });

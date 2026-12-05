@@ -72,7 +72,8 @@
     "stockDocuments": "Stock documents",
     "stocktakes": "Stock counts",
     "stock": "Stock on hand",
-    "stockReports": "Inventory reports"
+    "stockReports": "Inventory reports",
+    "reports": "Reports"
   },
   "home": {
     "title": "Overview",

@@ -386,5 +386,62 @@
       "deleted": "Đã xoá ghi chú {{name}}.",
       "reordered": "Đã lưu thứ tự ghi chú."
     }
+  },
+  "excel": {
+    "export": "Xuất Excel",
+    "sheet": "Món",
+    "columns": {
+      "sku": "Mã món",
+      "nameVi": "Tên (tiếng Việt)",
+      "nameEn": "Tên (tiếng Anh)",
+      "category": "Nhóm món",
+      "kind": "Loại (standard, open_price, addon)",
+      "unit": "Đơn vị tính",
+      "price": "Giá",
+      "taxRatePercent": "Thuế suất riêng (%)",
+      "isActive": "Đang bán (1/0)",
+      "variantNameVi": "Biến thể (tiếng Việt)",
+      "variantNameEn": "Biến thể (tiếng Anh)",
+      "variantSku": "Mã biến thể",
+      "variantPrice": "Giá biến thể",
+      "variantIsDefault": "Biến thể mặc định (1/0)",
+      "row": "Dòng"
+    },
+    "import": {
+      "open": "Nhập từ Excel",
+      "title": "Nhập thực đơn từ Excel",
+      "description": "Dùng file theo mẫu của nút Xuất Excel: mỗi dòng một món, món có biến thể thì mỗi biến thể một dòng. Món trùng mã (hoặc trùng tên tiếng Việt khi không có mã) được cập nhật, món mới được thêm.",
+      "pick": "Chọn file Excel",
+      "pickAnother": "Chọn file khác",
+      "hint": "Chọn file .xlsx để xem trước. Chưa ghi gì vào thực đơn cho tới khi bấm Nhập vào thực đơn.",
+      "apply": "Nhập vào thực đơn",
+      "creates": "Món thêm mới",
+      "updates": "Món cập nhật",
+      "errors": "Món có lỗi",
+      "hasErrors": "Sửa các dòng lỗi trong file rồi chọn lại; khi còn lỗi thì không nhập món nào.",
+      "newCategories": "Sẽ tạo nhóm món mới: {{names}}",
+      "tableLabel": "Xem trước các món trong file",
+      "empty": "File không có dòng món nào.",
+      "done": "Đã nhập: thêm {{created}} món, cập nhật {{updated}} món.",
+      "issue": "{{column}}: {{rule}}",
+      "columns": {
+        "row": "Dòng",
+        "product": "Món",
+        "action": "Sẽ làm",
+        "variants": "Biến thể",
+        "issues": "Lỗi"
+      },
+      "actions": {
+        "create": "Thêm mới",
+        "update": "Cập nhật",
+        "error": "Có lỗi"
+      },
+      "rules": {
+        "required": "bắt buộc",
+        "invalid": "không hợp lệ",
+        "open_price": "món giá lúc bán không có giá và biến thể",
+        "one_default": "chỉ một biến thể mặc định"
+      }
+    }
   }
 }

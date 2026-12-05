@@ -49,6 +49,8 @@ export interface RequestOptions {
   auth?: boolean;
   /** Overrides `getBranchId` for this request; `null` sends no branch. */
   branchId?: string | null;
+  /** Reads a successful body as a file (`getBlob`); errors are still JSON. */
+  asBlob?: boolean;
 }
 
 /** Options of a request that sends a body: JSON, `FormData`, or a `Blob` sent raw. */
@@ -88,6 +90,8 @@ export interface HttpClient {
     schema: S,
     options?: BodyRequestOptions,
   ): Promise<z.output<S>>;
+  /** A file endpoint (Excel export): the body as a `Blob`, with the same auth and refresh. */
+  getBlob(path: string, options?: RequestOptions): Promise<Blob>;
   /** Calls `listener` when the session ends for good (refresh refused); returns an unsubscribe. */
   onSessionExpired(listener: () => void): () => void;
   /**
@@ -163,6 +167,17 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
     }
 
     const requestId = response.headers.get('x-request-id') ?? undefined;
+    if (request.asBlob && response.ok) {
+      try {
+        return {
+          status: response.status,
+          body: await response.blob(),
+          ...(requestId ? { requestId } : {}),
+        };
+      } catch (error) {
+        throw new ApiError('NETWORK_ERROR', 0, {}, [], requestId, { cause: error });
+      }
+    }
     let text: string;
     try {
       text = await response.text();
@@ -294,6 +309,13 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
         throw invalidResponse(response, parsed.error);
       }
       return parsed.data;
+    },
+    getBlob: async (path, request = {}) => {
+      const response = await call('GET', path, { ...request, asBlob: true });
+      if (!(response.body instanceof Blob)) {
+        throw invalidResponse(response, new Error('Expected a file'));
+      }
+      return response.body;
     },
     post: (path, schema, request) => data('POST', path, schema, request),
     put: (path, schema, request) => data('PUT', path, schema, request),

@@ -91,5 +91,7 @@
   "STOCK_COUNT_EMPTY": "No line was counted yet, so the count cannot be closed.",
   "STOCK_COUNT_ITEM_INVALID": "This ingredient is not part of the stock count.",
   "RECIPE_TARGET_INVALID": "The product, variant or option does not exist or does not belong to this product.",
-  "REFUND_NOT_RETURNABLE": "This refund has no item to return to stock."
+  "REFUND_NOT_RETURNABLE": "This refund has no item to return to stock.",
+  "IMPORT_FILE_INVALID": "The file cannot be read. Choose an .xlsx Excel file in the layout of Export to Excel.",
+  "IMPORT_FILE_TOO_LARGE": "The file is too large (at most {{maxBytes}} bytes)."
 }

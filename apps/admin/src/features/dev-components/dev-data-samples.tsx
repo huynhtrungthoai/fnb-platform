@@ -4,8 +4,11 @@ import { useTranslation } from 'react-i18next';
 import {
   Badge,
   Card,
+  Chart,
   Checkbox,
   DataTable,
+  DateRangePicker,
+  FileButton,
   FilterBar,
   ImageUpload,
   LocalizedInput,
@@ -33,11 +36,19 @@ const ROWS: SampleRow[] = [
   { id: 'minh', name: 'Trần Minh', isLocked: true },
 ];
 
+const CHART_POINTS = [
+  { key: '10', label: '10h', value: 420, valueLabel: '420' },
+  { key: '12', label: '12h', value: 1580, valueLabel: '1.580' },
+  { key: '13', label: '13h', value: 2240, valueLabel: '2.240' },
+  { key: '18', label: '18h', value: 1010, valueLabel: '1.010', tone: 'muted' as const },
+];
+
 /** Samples of the list pattern: filter bar, table states, paging, tick boxes, two-language names. */
 export function DevDataSamples() {
   const { t } = useTranslation('dev');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
+  const [period, setPeriod] = useState({ from: '2026-12-01', to: '2026-12-03' });
   const [page, setPage] = useState(1);
   const [isTicked, setTicked] = useState(true);
   const [name, setName] = useState<LocalizedText>({ vi: t('data.nameVi') });
@@ -195,6 +206,51 @@ export function DevDataSamples() {
           />
         </div>
         <ReceiptPreview paper="k57" caption="K57" text={t('data.receiptSample')} />
+        <DateRangePicker
+          label={t('data.period')}
+          value={period}
+          onChange={setPeriod}
+          fromLabel={t('data.from')}
+          toLabel={t('data.to')}
+          presets={[
+            {
+              key: 'today',
+              label: t('data.today'),
+              range: { from: '2026-12-03', to: '2026-12-03' },
+            },
+            {
+              key: 'month',
+              label: t('data.month'),
+              range: { from: '2026-12-01', to: '2026-12-03' },
+            },
+          ]}
+        />
+        <div className="grid gap-4 md:grid-cols-3">
+          <Chart
+            label={t('data.chartBar')}
+            labelHeader={t('data.chartHour')}
+            valueHeader={t('data.chartValue')}
+            showValues
+            points={CHART_POINTS}
+          />
+          <Chart
+            label={t('data.chartLine')}
+            type="line"
+            labelHeader={t('data.chartHour')}
+            valueHeader={t('data.chartValue')}
+            points={CHART_POINTS}
+          />
+          <Chart
+            label={t('data.chartHorizontal')}
+            orientation="horizontal"
+            labelHeader={t('data.chartHour')}
+            valueHeader={t('data.chartValue')}
+            points={CHART_POINTS.map((point) => ({ ...point, tone: 'secondary' as const }))}
+          />
+        </div>
+        <div>
+          <FileButton label={t('data.pickFile')} accept=".xlsx" onSelect={() => undefined} />
+        </div>
       </div>
     </Card>
   );

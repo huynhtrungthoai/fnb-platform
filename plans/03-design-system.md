@@ -190,7 +190,7 @@ Component làm cùng một việc thì mang **cùng tên** ở mọi nền tản
 | | `PosShell`, `KdsShell`, `ActionBar` | POS |
 | | `TabBar`, `Sheet` | Mobile |
 | Hành động | `Button`, `DangerButton`, `IconButton`, `Link`, `Menu` | Cả ba |
-| Nhập liệu | `Input`, `Textarea`, `Select`, `Combobox`, `Checkbox`, `Radio`, `Switch`, `DatePicker`, `DateRangePicker`, `ImageUpload`, `LocalizedInput` | Web |
+| Nhập liệu | `Input`, `Textarea`, `Select`, `Combobox`, `Checkbox`, `Radio`, `Switch`, `DatePicker`, `DateRangePicker`, `ImageUpload`, `FileButton` (chọn file nhập Excel), `LocalizedInput` | Web |
 | | `MoneyInput`, `QuantityStepper`, `NumPad`, `PinInput`, `CashCountInput` | POS (`QuantityStepper`, `PinInput` cả ở Web và Mobile) |
 | Form | `Form`, `FormField`, `FormSection`, `FormActions` | Web, Mobile |
 | Dữ liệu | `DataTable`, `FilterBar`, `Pagination`, `SortableList`, `StatCard`, `Chart`, `ReceiptPreview` (xem trước mẫu in, 18) | Web |
@@ -266,7 +266,7 @@ Mọi nền tảng hiển thị các trạng thái sau bằng component cùng t�
 - [ ] M3 (`ui-pos`): `PosShell`, `ActionBar`, `ProductTile`, `CategoryTabs`, `CartLine`, `ModifierGroupPicker`, `NumPad`, `PinInput`, `ApprovalDialog`, `OfflineBanner`, `SyncStatus`, `PaymentMethodTile`, `Money`, `ConfirmDialog`, `Can`, `CashCountInput`, `PrinterStatus`, `ReceiptPreview`.
 - [x] M4 (`ui-pos`): theme `kds` (mặc định tối, chữ `lg`, điều khiển 56 px), `KdsShell`, `TicketCard`, `ItemTotals`, `Badge` tone `accent` (`TableTile` hoãn theo D-26). Màu trạng thái phiếu dùng thẳng màu vai trò (`warning` chờ, `accent` đang làm, `danger` quá giờ, `success` xong) thay cho nhóm token `status.ticket.*` dự kiến, vì không theme nào cần đổi ánh xạ này.
 - [ ] M5 (`ui-pos`): `QrDisplay`.
-- [ ] M7 (`ui-web`): `Chart`, `DateRangePicker`. *`StatCard` và `ReceiptPreview` (web) làm sớm ở M3 cho màn Đơn hàng, Sổ quỹ, Mẫu in; `ChipGroup` (POS) cho ghi chú mẫu.*
+- [x] M7 (`ui-web`): `Chart`, `DateRangePicker`. *`StatCard` và `ReceiptPreview` (web) làm sớm ở M3 cho màn Đơn hàng, Sổ quỹ, Mẫu in; `ChipGroup` (POS) cho ghi chú mẫu. M7 (commit dùng chung của M7-01 → M2-14): `Chart` vẽ SVG không thư viện (D-71, chờ xác nhận) với `type: 'bar' \| 'line'`, `orientation`, một chuỗi số `points` (chưa có nhiều chuỗi như mockup `spec-web` ghi `series: Series[]`); `DateRangePicker` hai ô ngày kinh doanh kèm phím tắt kỳ (`presets`); thêm `FileButton` (chọn file nhập thực đơn) và icon `download`, `upload`, `trending-up`, `trending-down`.*
 - [ ] M8 (pos-mobile): bản native của các component nền tảng POS, cùng tên với `ui-pos`, bố cục tablet và máy cầm tay (D-03, D-35).
 - [ ] M10 (`ui-web`): theme `customer`, `CustomerShell`, `BottomBar`, `ProductCard`, `CategoryChips`, `VoucherCard`, `OrderTracker`, hoạ tiết sóng.
 - [ ] M11 (app khách): vỏ WebView, không có bộ component riêng (D-42).

@@ -386,5 +386,62 @@
       "deleted": "Note {{name}} deleted.",
       "reordered": "Note order saved."
     }
+  },
+  "excel": {
+    "export": "Export to Excel",
+    "sheet": "Products",
+    "columns": {
+      "sku": "Product code",
+      "nameVi": "Name (Vietnamese)",
+      "nameEn": "Name (English)",
+      "category": "Category",
+      "kind": "Kind (standard, open_price, addon)",
+      "unit": "Unit",
+      "price": "Price",
+      "taxRatePercent": "Own tax rate (%)",
+      "isActive": "On sale (1/0)",
+      "variantNameVi": "Variant (Vietnamese)",
+      "variantNameEn": "Variant (English)",
+      "variantSku": "Variant code",
+      "variantPrice": "Variant price",
+      "variantIsDefault": "Default variant (1/0)",
+      "row": "Row"
+    },
+    "import": {
+      "open": "Import from Excel",
+      "title": "Import the menu from Excel",
+      "description": "Use a file in the layout of Export to Excel: one row per product, one row per variant for products with variants. A product with the same code (or the same Vietnamese name when it has no code) is updated; new products are added.",
+      "pick": "Choose an Excel file",
+      "pickAnother": "Choose another file",
+      "hint": "Choose an .xlsx file to preview it. Nothing is written to the menu until you press Import into the menu.",
+      "apply": "Import into the menu",
+      "creates": "New products",
+      "updates": "Updated products",
+      "errors": "Products with errors",
+      "hasErrors": "Fix the rows with errors in the file and choose it again; nothing is imported while errors remain.",
+      "newCategories": "New categories will be created: {{names}}",
+      "tableLabel": "Preview of the products in the file",
+      "empty": "The file has no product row.",
+      "done": "Imported: {{created}} products added, {{updated}} updated.",
+      "issue": "{{column}}: {{rule}}",
+      "columns": {
+        "row": "Row",
+        "product": "Product",
+        "action": "Will",
+        "variants": "Variants",
+        "issues": "Errors"
+      },
+      "actions": {
+        "create": "Add",
+        "update": "Update",
+        "error": "Error"
+      },
+      "rules": {
+        "required": "required",
+        "invalid": "not valid",
+        "open_price": "an open-price product has no price and no variants",
+        "one_default": "only one default variant"
+      }
+    }
   }
 }

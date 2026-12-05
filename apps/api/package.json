@@ -16,6 +16,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
     "@fnb/contract": "workspace:*",
+    "@fnb/i18n": "workspace:*",
     "@fnb/pos-core": "workspace:*",
     "@fnb/utils": "workspace:*",
     "@nestjs/common": "catalog:",
@@ -25,6 +26,7 @@
     "@socket.io/redis-adapter": "catalog:",
     "bullmq": "catalog:",
     "drizzle-orm": "catalog:",
+    "exceljs": "catalog:",
     "express": "catalog:",
     "ioredis": "catalog:",
     "jose": "catalog:",

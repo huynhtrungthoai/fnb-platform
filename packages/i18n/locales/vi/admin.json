@@ -72,7 +72,8 @@
     "stockDocuments": "Phiếu kho",
     "stocktakes": "Kiểm kê",
     "stock": "Tồn kho",
-    "stockReports": "Báo cáo kho"
+    "stockReports": "Báo cáo kho",
+    "reports": "Báo cáo"
   },
   "home": {
     "title": "Tổng quan",

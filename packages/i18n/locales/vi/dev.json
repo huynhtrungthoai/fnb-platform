@@ -117,7 +117,18 @@
     "statOrdersNote": "174 POS · 12 kênh khách",
     "statDrawer": "Két POS-Q1-01",
     "statSafe": "Két chính",
-    "receiptSample": "BANHKEPCHONONG\nHOÁ ĐƠN THANH TOÁN\n--------------------------------\nHotdog phô mai\n  2 x 55.000             110.000\n--------------------------------\nTỔNG                     110.000"
+    "receiptSample": "BANHKEPCHONONG\nHOÁ ĐƠN THANH TOÁN\n--------------------------------\nHotdog phô mai\n  2 x 55.000             110.000\n--------------------------------\nTỔNG                     110.000",
+    "period": "Kỳ báo cáo",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "today": "Hôm nay",
+    "month": "Tháng này",
+    "chartBar": "Biểu đồ cột",
+    "chartLine": "Biểu đồ đường",
+    "chartHorizontal": "Cột ngang",
+    "chartHour": "Giờ",
+    "chartValue": "Giá trị",
+    "pickFile": "Chọn file Excel"
   },
   "pos": {
     "title": "Component bán hàng (M3)",

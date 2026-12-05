@@ -47,7 +47,9 @@
     "stock_issue": "Phiếu xuất huỷ",
     "stock_adjustment": "Phiếu điều chỉnh",
     "stock_count": "Kiểm kê",
-    "inventory": "Kho"
+    "inventory": "Kho",
+    "report": "Báo cáo",
+    "menu": "Thực đơn"
   },
   "columns": {
     "time": "Thời gian",
@@ -246,6 +248,13 @@
     "inventory": {
       "refund_return": "Hoàn kho một lần hoàn tiền",
       "refund_return_auto": "Tự hoàn kho theo lý do hoàn tiền"
+    },
+    "report": {
+      "export": "Xuất báo cáo ra Excel"
+    },
+    "menu": {
+      "export": "Xuất thực đơn ra Excel",
+      "import": "Nhập thực đơn từ Excel"
     }
   },
   "staffTab": "Nhật ký",
