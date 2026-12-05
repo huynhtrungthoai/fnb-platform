@@ -7,6 +7,7 @@ import { ENV, loadEnv } from '../../config/env.js';
 import { createBranch } from '../../test/auth-helpers.js';
 import { createReportShop, refundOrder, sell } from '../../test/report-helpers.js';
 import { createTestApp } from '../../test/test-app.js';
+import { RefundAlertsService } from '../payments/refund-alerts.service.js';
 import { DailyReportService } from '../reports/daily-report.service.js';
 import { users } from '../users/schema.js';
 import { UserCredentialsService } from '../users/user-credentials.service.js';
@@ -157,6 +158,32 @@ describe('operational alerts', () => {
     const [message] = await posted(1);
     expect(message?.message.content).toContain('Lệnh đồng bộ cần xem lại');
     expect(message?.message.content).toContain('(2)');
+  });
+});
+
+describe('flagged refunds (D-66, M7-15)', () => {
+  it('posts a flagged refund to the branch channel once, beside the realtime alert', async () => {
+    const alerts = test.app.get(RefundAlertsService);
+    const payload = {
+      id: uuidv7(),
+      code: 'HT-Q1-0002',
+      orderId: uuidv7(),
+      invoiceNumber: 'Q1-P01-0007',
+      amount: 45_000,
+      cashSessionId: shop.sessionId,
+      flags: ['REFUND_AFTER_REJECT'],
+      branchId: shop.branchId,
+    };
+    await alerts.flagged(payload);
+    await alerts.flagged(payload);
+    const [message] = await posted(1);
+    expect(message?.webhookUrl).toBe(Q1_WEBHOOK);
+    expect(message?.message.content).toContain('Lần hoàn tiền cần kiểm tra');
+    expect(message?.message.content).toContain('HT-Q1-0002');
+    expect(message?.message.content).toContain('Q1-P01-0007');
+    expect(message?.message.content).toContain('Máy chủ đã từ chối lần hoàn này');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(transport.sent).toHaveLength(1);
   });
 });
 

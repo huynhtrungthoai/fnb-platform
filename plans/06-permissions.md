@@ -189,7 +189,7 @@ Khai báo trong code ở `packages/contract/src/permissions/cash.ts` (module hi�
 | `cashbook.void` | Huỷ phiếu thu, chi | | | | | | ● | N |
 | `cashbook.manage_accounts` | Quản lý quỹ và loại thu chi | | | | | | ● | DN |
 
-Người có `cash.approve_session` ở chi nhánh nhận cảnh báo realtime `refund.flagged` khi một lần hoàn bị gắn cờ (D-66); không thêm mã quyền mới.
+Người có `cash.approve_session` ở chi nhánh nhận cảnh báo realtime `refund.flagged` khi một lần hoàn bị gắn cờ (D-66); không thêm mã quyền mới. Tin Discord của lần hoàn đó (M7-15) vào kênh của chi nhánh, không lọc theo quyền: ai đọc được kênh do quán quyết định trên Discord.
 
 ### 4.6 Thanh toán (15)
 
