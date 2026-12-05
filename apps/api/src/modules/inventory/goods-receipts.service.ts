@@ -9,6 +9,7 @@ import { DB } from '../../db/database.js';
 import { AuditService } from '../audit/audit.service.js';
 import { DocumentNumbersService } from '../branches/document-numbers.service.js';
 import { CashLedgerService } from '../cash/cash-ledger.service.js';
+import { MediaService } from '../media/media.service.js';
 import { IngredientsService } from './ingredients.service.js';
 import { holdsAt } from './inventory-access.js';
 import { goodsReceiptItems, goodsReceipts, suppliers } from './schema.js';
@@ -45,6 +46,7 @@ export class GoodsReceiptsService {
     private readonly ledger: StockLedgerService,
     private readonly cash: CashLedgerService,
     private readonly numbers: DocumentNumbersService,
+    private readonly media: MediaService,
   ) {}
 
   async get(auth: AuthContext, branchId: string, id: string): Promise<GoodsReceipt> {
@@ -69,6 +71,7 @@ export class GoodsReceiptsService {
       return this.toReceipt(existing, true);
     }
     await this.requireSupplier(input.supplierId);
+    await this.requireInvoiceImage(input.invoiceMediaId);
     const lines = await this.buildLines(branchId, input.id, input.lines);
     await this.db.transaction(async (tx) => {
       const warehouse = await this.warehouses.defaultFor(branchId, tx);
@@ -106,6 +109,7 @@ export class GoodsReceiptsService {
     if (input.supplierId) {
       await this.requireSupplier(input.supplierId);
     }
+    await this.requireInvoiceImage(input.invoiceMediaId ?? null);
     const lines = input.lines ? await this.buildLines(branchId, id, input.lines) : null;
     await this.db.transaction(async (tx) => {
       const row = await this.lockDraft(tx, branchId, id);
@@ -363,6 +367,15 @@ export class GoodsReceiptsService {
     }
     if (!row.isActive) {
       throw new AppError('SUPPLIER_INACTIVE', `Supplier ${id} is stopped`);
+    }
+  }
+
+  /** INV-20: the invoice photo must be an image uploaded for a goods receipt (`stock_invoice`). */
+  private async requireInvoiceImage(id: string | null): Promise<void> {
+    if (id !== null && !(await this.media.isOfPurpose(id, 'stock_invoice'))) {
+      throw new AppError('VALIDATION_FAILED', 'Not a stock invoice image', {
+        issues: [{ path: 'invoiceMediaId', rule: 'not_found' }],
+      });
     }
   }
 

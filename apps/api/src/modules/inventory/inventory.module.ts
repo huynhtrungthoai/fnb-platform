@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { BranchesModule } from '../branches/branches.module.js';
 import { CashModule } from '../cash/cash.module.js';
+import { MediaModule } from '../media/media.module.js';
 import { OrderStockRelay } from '../orders/order-stock-relay.js';
 import { OrdersModule } from '../orders/orders.module.js';
 import { GoodsReceiptsController } from './goods-receipts.controller.js';
@@ -29,7 +30,7 @@ import type { OnModuleInit } from '@nestjs/common';
 
 /** Ingredients, recipes, stock documents and the stock ledger (plans/16-inventory.md). */
 @Module({
-  imports: [BranchesModule, CashModule, OrdersModule],
+  imports: [BranchesModule, CashModule, MediaModule, OrdersModule],
   controllers: [
     IngredientsController,
     SuppliersController,

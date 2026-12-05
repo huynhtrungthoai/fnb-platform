@@ -41,6 +41,9 @@ import { Route as AppRolesCompareRouteImport } from './routes/_app/roles/compare
 import { Route as AppRolesNewRouteImport } from './routes/_app/roles/new'
 import { Route as AppStaffIndexRouteImport } from './routes/_app/staff/index'
 import { Route as AppStaffIdRouteImport } from './routes/_app/staff/$id'
+import { Route as AppStockDocumentsIndexRouteImport } from './routes/_app/stock-documents/index'
+import { Route as AppStockDocumentsReceiptsIdRouteImport } from './routes/_app/stock-documents/receipts/$id'
+import { Route as AppStockDocumentsReceiptsNewRouteImport } from './routes/_app/stock-documents/receipts/new'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -201,6 +204,23 @@ const AppStaffIdRoute = AppStaffIdRouteImport.update({
   path: '/staff/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppStockDocumentsIndexRoute = AppStockDocumentsIndexRouteImport.update({
+  id: '/stock-documents/',
+  path: '/stock-documents/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStockDocumentsReceiptsIdRoute =
+  AppStockDocumentsReceiptsIdRouteImport.update({
+    id: '/stock-documents/receipts/$id',
+    path: '/stock-documents/receipts/$id',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppStockDocumentsReceiptsNewRoute =
+  AppStockDocumentsReceiptsNewRouteImport.update({
+    id: '/stock-documents/receipts/new',
+    path: '/stock-documents/receipts/new',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -234,6 +254,9 @@ export interface FileRoutesByFullPath {
   '/products/': typeof AppProductsIndexRoute
   '/roles/': typeof AppRolesIndexRoute
   '/staff/': typeof AppStaffIndexRoute
+  '/stock-documents/': typeof AppStockDocumentsIndexRoute
+  '/stock-documents/receipts/$id': typeof AppStockDocumentsReceiptsIdRoute
+  '/stock-documents/receipts/new': typeof AppStockDocumentsReceiptsNewRoute
 }
 export interface FileRoutesByTo {
   '/change-pin': typeof ChangePinRoute
@@ -267,6 +290,9 @@ export interface FileRoutesByTo {
   '/products': typeof AppProductsIndexRoute
   '/roles': typeof AppRolesIndexRoute
   '/staff': typeof AppStaffIndexRoute
+  '/stock-documents': typeof AppStockDocumentsIndexRoute
+  '/stock-documents/receipts/$id': typeof AppStockDocumentsReceiptsIdRoute
+  '/stock-documents/receipts/new': typeof AppStockDocumentsReceiptsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -302,6 +328,9 @@ export interface FileRoutesById {
   '/_app/products/': typeof AppProductsIndexRoute
   '/_app/roles/': typeof AppRolesIndexRoute
   '/_app/staff/': typeof AppStaffIndexRoute
+  '/_app/stock-documents/': typeof AppStockDocumentsIndexRoute
+  '/_app/stock-documents/receipts/$id': typeof AppStockDocumentsReceiptsIdRoute
+  '/_app/stock-documents/receipts/new': typeof AppStockDocumentsReceiptsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -337,6 +366,9 @@ export interface FileRouteTypes {
     | '/products/'
     | '/roles/'
     | '/staff/'
+    | '/stock-documents/'
+    | '/stock-documents/receipts/$id'
+    | '/stock-documents/receipts/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/change-pin'
@@ -370,6 +402,9 @@ export interface FileRouteTypes {
     | '/products'
     | '/roles'
     | '/staff'
+    | '/stock-documents'
+    | '/stock-documents/receipts/$id'
+    | '/stock-documents/receipts/new'
   id:
     | '__root__'
     | '/_app'
@@ -404,6 +439,9 @@ export interface FileRouteTypes {
     | '/_app/products/'
     | '/_app/roles/'
     | '/_app/staff/'
+    | '/_app/stock-documents/'
+    | '/_app/stock-documents/receipts/$id'
+    | '/_app/stock-documents/receipts/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -639,6 +677,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStaffIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/stock-documents/': {
+      id: '/_app/stock-documents/'
+      path: '/stock-documents'
+      fullPath: '/stock-documents/'
+      preLoaderRoute: typeof AppStockDocumentsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/stock-documents/receipts/$id': {
+      id: '/_app/stock-documents/receipts/$id'
+      path: '/stock-documents/receipts/$id'
+      fullPath: '/stock-documents/receipts/$id'
+      preLoaderRoute: typeof AppStockDocumentsReceiptsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/stock-documents/receipts/new': {
+      id: '/_app/stock-documents/receipts/new'
+      path: '/stock-documents/receipts/new'
+      fullPath: '/stock-documents/receipts/new'
+      preLoaderRoute: typeof AppStockDocumentsReceiptsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -671,6 +730,9 @@ interface AppRouteChildren {
   AppProductsIndexRoute: typeof AppProductsIndexRoute
   AppRolesIndexRoute: typeof AppRolesIndexRoute
   AppStaffIndexRoute: typeof AppStaffIndexRoute
+  AppStockDocumentsIndexRoute: typeof AppStockDocumentsIndexRoute
+  AppStockDocumentsReceiptsIdRoute: typeof AppStockDocumentsReceiptsIdRoute
+  AppStockDocumentsReceiptsNewRoute: typeof AppStockDocumentsReceiptsNewRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -702,6 +764,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppProductsIndexRoute: AppProductsIndexRoute,
   AppRolesIndexRoute: AppRolesIndexRoute,
   AppStaffIndexRoute: AppStaffIndexRoute,
+  AppStockDocumentsIndexRoute: AppStockDocumentsIndexRoute,
+  AppStockDocumentsReceiptsIdRoute: AppStockDocumentsReceiptsIdRoute,
+  AppStockDocumentsReceiptsNewRoute: AppStockDocumentsReceiptsNewRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

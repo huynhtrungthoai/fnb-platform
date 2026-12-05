@@ -22,6 +22,7 @@ import type { Media, MediaPurpose, PermissionCode } from '@fnb/contract';
 export const UPLOAD_PERMISSION: Record<MediaPurpose, PermissionCode> = {
   user_avatar: 'user.manage',
   menu_image: 'menu.manage',
+  stock_invoice: 'inventory.receive',
 };
 
 type MediaRow = typeof media.$inferSelect;

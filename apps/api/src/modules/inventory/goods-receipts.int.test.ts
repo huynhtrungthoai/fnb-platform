@@ -7,6 +7,7 @@ import { uuidv7 } from '@fnb/utils';
 import { createBranch, signInAs } from '../../test/auth-helpers.js';
 import { createTestApp } from '../../test/test-app.js';
 import { cashAccountBalances, cashAccounts, cashEntries } from '../cash/schema.js';
+import { media } from '../media/schema.js';
 import { ingredients, ingredientUnits, stockLevels, stockMovements } from './schema.js';
 
 import type { TestSession } from '../../test/auth-helpers.js';
@@ -226,5 +227,35 @@ describe('goods receipts (INV-20 → 22, 25)', () => {
     expect(foreign.body.error.code).toBe('INGREDIENT_UNIT_INVALID');
     const next = await draft([]);
     expect(next.code).toBe('PN-Q1-0002');
+  });
+
+  it('keeps an invoice photo only when it was uploaded for a goods receipt (M6-13)', async () => {
+    const image = (purpose: 'menu_image' | 'stock_invoice') => ({
+      purpose,
+      storageKey: `media/${purpose}`,
+      thumbKey: `media/${purpose}-thumb`,
+      contentType: 'image/webp',
+      width: 10,
+      height: 10,
+      sizeBytes: 100,
+      originalBytes: 100,
+    });
+    const [menuImage, invoice] = await test.db
+      .insert(media)
+      .values([image('menu_image'), image('stock_invoice')])
+      .returning({ id: media.id });
+    const wrong = await test.http
+      .post('/inventory/goods-receipts')
+      .set(manager.headers(branchId))
+      .send({ id: uuidv7(), invoiceMediaId: menuImage?.id });
+    expect(wrong.status).toBe(400);
+    expect(wrong.body.error.issues).toEqual([{ path: 'invoiceMediaId', rule: 'not_found' }]);
+    const receipt = await draft([]);
+    const patched = await test.http
+      .patch(`/inventory/goods-receipts/${receipt.id}`)
+      .set(manager.headers(branchId))
+      .send({ invoiceMediaId: invoice?.id });
+    expect(patched.status, JSON.stringify(patched.body)).toBe(200);
+    expect(receiptBody.parse(patched.body).data.invoiceMediaId).toBe(invoice?.id);
   });
 });
