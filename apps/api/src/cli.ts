@@ -1,6 +1,14 @@
 import 'reflect-metadata';
 
+import { getBusinessDate } from '@fnb/utils';
+
 import { loadEnv } from './config/env.js';
+import {
+  assertBenchDatabase,
+  parseBenchOptions,
+  runReportBench,
+  seedBenchData,
+} from './db/bench-reports.js';
 import { createDatabase, createPool } from './db/database.js';
 import { runMigrations } from './db/migrate.js';
 import { runSeed, seedSteps } from './db/seed.js';
@@ -52,6 +60,25 @@ const COMMANDS: Record<string, Command> = {
         print(`New password (shown once): ${password}`);
       }
     }),
+  /**
+   * `bench-reports [--seed] [--branches=3 --days=365 --orders-per-day=250]`: M7-01 timings of the
+   * report queries on a large generated data set, in a database named `*_bench` only.
+   */
+  'bench-reports': async (env, args) => {
+    assertBenchDatabase(env.DATABASE_URL);
+    const pool = createPool(env.DATABASE_URL, 2);
+    try {
+      const db = createDatabase(pool);
+      await runMigrations(db);
+      const today = getBusinessDate(new Date());
+      if (args.includes('--seed')) {
+        await seedBenchData(db, parseBenchOptions(args), today, print);
+      }
+      await runReportBench(db, today, print);
+    } finally {
+      await pool.end();
+    }
+  },
   /** `jobs-failed <queue>`: jobs that ran out of attempts. */
   'jobs-failed': async (env, [queueName = '']) => {
     const queues = new QueueService({ ...env, QUEUE_WORKERS: false });

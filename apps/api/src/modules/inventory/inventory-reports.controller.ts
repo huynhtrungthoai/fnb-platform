@@ -18,12 +18,12 @@ import { canSeeCost } from './stock.service.js';
 import type { AuthContext } from '../../common/decorators/access.decorators.js';
 import type { ConsumptionVariance, InventoryReportQuery, StockMovementReport } from '@fnb/contract';
 
-/** Inventory reports of the branch (INV-45, 46, M6-16). */
+/** Inventory reports of the branch (INV-45, 46, M6-16); `report.inventory` since M7-01. */
 @Controller('inventory/reports')
 export class InventoryReportsController {
   constructor(private readonly reports: InventoryReportsService) {}
 
-  @RequirePermission('inventory.view')
+  @RequirePermission('report.inventory')
   @ZResponse(stockMovementReportSchema, {
     summary: 'Opening, in, out and closing stock per ingredient over a period (INV-45)',
   })
@@ -36,7 +36,7 @@ export class InventoryReportsController {
     return this.reports.stockMovements(branchId, query, canSeeCost(auth, branchId));
   }
 
-  @RequirePermission('inventory.view')
+  @RequirePermission('report.inventory')
   @ZResponse(consumptionVarianceSchema, {
     summary: 'Recipe consumption against stock counts over a period (INV-46)',
   })

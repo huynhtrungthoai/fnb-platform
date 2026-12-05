@@ -281,5 +281,11 @@ describe('inventory reports (INV-45, 46)', () => {
       .get(`/inventory/reports/stock-movements?from=${today}&to=${today}`)
       .set(cashier.headers(branchId))
       .expect(403);
+    // M7-01: the reports need report.inventory, which the kitchen does not hold.
+    const kitchen = await signInAs(test, 'kitchen', branchId);
+    await test.http
+      .get(`/inventory/reports/stock-movements?from=${today}&to=${today}`)
+      .set(kitchen.headers(branchId))
+      .expect(403);
   });
 });

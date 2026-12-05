@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
 
+import { usePermission } from '@fnb/ui-web';
+
 import { StockPage } from '../../../features/stock/stock-page';
 import { PermissionGate } from '../../../shared-components/permission-gate';
 
@@ -12,6 +14,7 @@ const searchSchema = z.object({
 function StockRoute() {
   const search = Route.useSearch();
   const navigate = useNavigate();
+  const canSeeReports = usePermission('report.inventory');
   return (
     <PermissionGate permission="inventory.view">
       <StockPage
@@ -28,7 +31,7 @@ function StockRoute() {
         }
         onOpenCard={(ingredient) => void navigate({ to: '/stock/card', search: { ingredient } })}
         onOpenStocktakes={() => void navigate({ to: '/stocktakes' })}
-        onOpenReport={() => void navigate({ to: '/stock-reports' })}
+        {...(canSeeReports ? { onOpenReport: () => void navigate({ to: '/stock-reports' }) } : {})}
       />
     </PermissionGate>
   );

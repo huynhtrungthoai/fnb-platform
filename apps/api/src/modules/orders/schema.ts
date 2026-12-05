@@ -104,6 +104,11 @@ export const orders = pgTable(
     /** Codes of what went wrong on an offline command; non-empty means "to review" (RPT-34). */
     flags: jsonb('flags').$type<string[]>().notNull().default([]),
     paidAt: timestamptz('paid_at'),
+    /**
+     * Business day of the payment that settled the order in full: the day its revenue counts
+     * (17, "Doanh thu ghi nhận tại thời điểm thanh toán"); reports group by it (M7-01).
+     */
+    paidBusinessDate: date('paid_business_date', { mode: 'string' }),
     voidedAt: timestamptz('voided_at'),
     voidedBy: uuid('voided_by'),
     voidReason: text('void_reason'),
@@ -111,6 +116,9 @@ export const orders = pgTable(
   (table) => [
     uniqueIndex('orders_invoice_number_unique').on(table.invoiceNumber),
     index('orders_branch_date_idx').on(table.branchId, table.businessDate),
+    index('orders_branch_paid_date_idx')
+      .on(table.branchId, table.paidBusinessDate)
+      .where(sql`${table.paidBusinessDate} is not null`),
     index('orders_session_idx').on(table.cashSessionId),
     index('orders_device_idx').on(table.deviceId, table.status),
     uniqueIndex('orders_queue_number_unique')
@@ -244,7 +252,11 @@ export const orderEvents = pgTable(
     occurredAt: timestamptz('occurred_at').notNull(),
     createdAt: timestamptz('created_at').notNull().defaultNow(),
   },
-  (table) => [index('order_events_order_idx').on(table.orderId, table.occurredAt)],
+  (table) => [
+    index('order_events_order_idx').on(table.orderId, table.occurredAt),
+    // Control reports read discounts and voids of a branch by type (RPT-30, 31).
+    index('order_events_branch_type_idx').on(table.branchId, table.type, table.occurredAt),
+  ],
 );
 
 /**

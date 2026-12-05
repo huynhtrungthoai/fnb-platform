@@ -21,6 +21,8 @@ export interface PaymentApplied {
   /** Cash rounding of the payment (POS-15); kept apart from the total. */
   roundingAmount: number;
   cashSessionId: string | null;
+  /** Business day of the payment at the branch; the order's revenue day once paid (M7-01). */
+  businessDate: string;
   /** Call number the device gave offline (POS-09); null: the server gives one. */
   deviceQueueNumber?: number | null;
   /** Kitchen tickets the paying POS printed (D-63); null: the server splits the order. */
@@ -90,7 +92,9 @@ export class OrderSettlementService {
       roundingAmount: order.roundingAmount + payment.roundingAmount,
       ...(isVoided ? {} : { paymentStatus }),
       cashSessionId: order.cashSessionId ?? payment.cashSessionId,
-      ...(paymentStatus === 'paid' && order.paidAt === null ? { paidAt: context.occurredAt } : {}),
+      ...(paymentStatus === 'paid' && order.paidAt === null
+        ? { paidAt: context.occurredAt, paidBusinessDate: payment.businessDate }
+        : {}),
       ...(sent?.ok ? { status: sent.state.status } : {}),
       ...this.orders.mergeFlags(context, order),
     });

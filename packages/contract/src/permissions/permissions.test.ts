@@ -103,6 +103,7 @@ describe('default groups', () => {
       'kitchen.',
       'inventory.',
       'supplier.',
+      'report.',
     ];
     const early = (codes: PermissionCode[]) =>
       codes.filter((code) => !LATER.some((prefix) => code.startsWith(prefix)));

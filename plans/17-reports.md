@@ -86,6 +86,33 @@ Nguồn: `orders`, `order_items`, `payments`, `cash_sessions`, `stock_movements`
 - GĐ 3: khách mới/quay lại, hiệu quả voucher, tỷ lệ đặt bàn không đến.
 - GĐ 6: lãi lỗ theo chi nhánh (doanh thu − giá vốn − lương − chi phí).
 
+## Cách làm (M7)
+
+### Lớp truy vấn theo ngày kinh doanh (M7-01)
+
+| Việc | Cách làm |
+|---|---|
+| Ngày ghi nhận doanh thu | Cột mới `orders.paid_business_date` (migration `0028_report-query-layer`): ngày kinh doanh của lần thanh toán làm đơn đủ tiền, ghi cùng `paid_at` trong `OrderSettlementService.applyPayment` (lấy `business_date` của phiếu thu). Đơn cũ lấy ngày lớn nhất trong các phiếu thu khi chạy migration. Đơn đã trả không bao giờ bị huỷ (POS-22), nên báo cáo doanh thu đọc đơn có `paid_business_date` trong kỳ và `status <> 'voided'` |
+| Ngày của từng nguồn | Đơn: `paid_business_date`; tiền thu theo phương thức, theo ca, theo thu ngân: `payments.business_date`; hoàn tiền: `refunds.business_date` (ngày hoàn, không sửa ngày bán); ca: `cash_sessions.business_date`; huỷ món, huỷ đơn: `orders.business_date` (đơn bị huỷ không có ngày doanh thu); lệnh đồng bộ không có ngày kinh doanh nên đọc `occurred_at` trong khoảng giờ UTC của các ngày kinh doanh của từng chi nhánh (`getBusinessDayRange`) |
+| Chỉ mục | `orders (branch_id, paid_business_date)` (chỉ dòng có ngày), `payments (branch_id, business_date)`, `refunds (branch_id, business_date)`, `order_events (branch_id, type, occurred_at)`, `sync_commands (branch_id, occurred_at)` chỉ dòng `flagged`; đã có `orders (branch_id, business_date)`, `cash_sessions (branch_id, business_date)` |
+| Code | Module `reports` (chỉ đọc, không ghi bảng nào): `SalesQueries` (tách doanh thu, chuỗi theo ngày/tuần/tháng, theo chi nhánh, loại đơn, phương thức, ca, thu ngân, giờ, thứ, món bán chạy, đếm huỷ món sau gửi bếp), `ProductQueries` (món, nhóm món, tuỳ chọn, lãi gộp từ `sale_consumptions` của kho), `ControlQueries` (giảm giá, huỷ, hoàn, chênh lệch quỹ, mục bị gắn cờ), `ReportScopeService` (chi nhánh của báo cáo). Đọc bảng của module khác bằng truy vấn chỉ đọc; tên người lấy từ `users.full_name` như nhật ký |
+| Doanh thu thuần | `gross` = `items_gross` (giá bán món và tuỳ chọn trước giảm giá); giảm giá = giảm món + giảm đơn + khuyến mãi; thuần = gộp − giảm giá − hoàn. Phí dịch vụ, phụ thu, VAT, làm tròn, tip, tổng khách trả tách riêng |
+| Quyền báo cáo kho | Câu hỏi của 16 đã có câu trả lời vì 06 khai báo `report.inventory`: hai endpoint `/inventory/reports/*` và màn Báo cáo kho chuyển từ `inventory.view` sang `report.inventory` (Quản lý, Kho, Kế toán); giá trị vẫn cần `inventory.view_cost` |
+
+**Đo tốc độ** (lệnh `pnpm --filter @fnb/api cli bench-reports --seed` với `DATABASE_URL` trỏ tới CSDL tên `*_bench`, mặc định `fnb_bench` trên Postgres của compose; lệnh từ chối CSDL khác tên nên không đụng dữ liệu dev và test). Dữ liệu sinh: 3 chi nhánh × 365 ngày × 250 đơn = 273.750 đơn, 547.500 dòng món, 273.750 phiếu thu, 1.095 lần hoàn, 9.855 sự kiện giảm giá/huỷ món. Máy dev (MacBook, Postgres 17 trong Docker), trung vị 3 lần chạy sau một lần làm nóng, ngày 2026-12-05:
+
+| Truy vấn | Thời gian |
+|---|---|
+| Tổng quan hôm nay một chi nhánh / theo giờ / món bán chạy, mọi chi nhánh | 1 ms / 2 ms / 4 ms |
+| Tách doanh thu 30 ngày một chi nhánh / 365 ngày mọi chi nhánh | 6 ms / 29 ms |
+| Chuỗi theo ngày / theo tháng, 365 ngày mọi chi nhánh | 58 ms / 56 ms |
+| Theo chi nhánh, phương thức, thu ngân, giờ, thứ (365 ngày) | 32 – 73 ms |
+| Theo ca 30 ngày mọi chi nhánh | 18 ms |
+| Món 30 ngày một chi nhánh / 365 ngày mọi chi nhánh | 41 ms / 327 ms |
+| Giảm giá, huỷ 30 ngày; hoàn, chênh lệch quỹ, gắn cờ 365 ngày | 5 – 50 ms |
+
+Chậm nhất là báo cáo món cả năm mọi chi nhánh (327 ms), xa dưới ngưỡng 2 giây: **chưa làm bảng tổng hợp**. Báo cáo kỳ dài vẫn quét cả bảng đơn (một năm là gần hết bảng), nên khi dữ liệu thật lớn hơn nhiều thì chạy lại lệnh này trước khi quyết định.
+
 ## Câu hỏi mở
 
 - Báo cáo cuối ngày gửi một kênh Discord chung hay mỗi chi nhánh một kênh? (mặc định: mỗi chi nhánh một kênh, cấu hình được)

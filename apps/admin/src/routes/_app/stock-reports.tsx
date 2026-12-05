@@ -21,7 +21,7 @@ function StockReportsRoute() {
   const today = businessDateDaysAgo(0);
   const start = businessDateDaysAgo(DEFAULT_DAYS);
   return (
-    <PermissionGate permission="inventory.view">
+    <PermissionGate permission="report.inventory">
       <StockReportsPage
         filters={{
           tab: search.tab ?? 'movements',

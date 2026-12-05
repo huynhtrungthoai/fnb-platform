@@ -72,6 +72,7 @@ export const payments = pgTable(
   (table) => [
     index('payments_order_idx').on(table.orderId),
     index('payments_session_idx').on(table.cashSessionId),
+    index('payments_branch_date_idx').on(table.branchId, table.businessDate),
     check(
       'payments_method',
       sql`${table.method} in ('cash', 'qr', 'bank_transfer', 'card', 'ewallet', 'other')`,
@@ -120,6 +121,7 @@ export const refunds = pgTable(
   },
   (table) => [
     index('refunds_order_idx').on(table.orderId),
+    index('refunds_branch_date_idx').on(table.branchId, table.businessDate),
     check('refunds_amount_positive', sql`${table.amount} > 0`),
   ],
 );

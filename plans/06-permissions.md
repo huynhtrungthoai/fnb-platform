@@ -219,6 +219,10 @@ Khai báo trong code ở `packages/contract/src/permissions/payments.ts` (module
 
 ### 4.8 Báo cáo (17)
 
+Khai báo trong code ở `packages/contract/src/permissions/reports.ts` (module hiển thị `reports`), mỗi mã cùng endpoint đầu tiên dùng nó:
+
+- `report.inventory` (M7-01): `GET /inventory/reports/stock-movements`, `.../consumption-variance`, màn Báo cáo kho (trước đó `inventory.view`).
+
 | Mã quyền | Cho phép | QL | TN | NV | Bếp | Kho | KT | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
 | `report.sales` | Báo cáo doanh thu | ● | | | | | ● | |

@@ -157,6 +157,7 @@ export class PaymentsService {
         tipAmount: input.tipAmount,
         roundingAmount,
         cashSessionId: session?.id ?? null,
+        businessDate,
         deviceQueueNumber: options.queueNumber ?? null,
         kitchenTickets: input.kitchenTickets,
       });

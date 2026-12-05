@@ -6,6 +6,7 @@ import { inventoryPermissions } from './inventory.js';
 import { kitchenPermissions } from './kitchen.js';
 import { menuPermissions } from './menu.js';
 import { paymentPermissions } from './payments.js';
+import { reportPermissions } from './reports.js';
 import { salesPermissions } from './sales.js';
 
 import type {
@@ -30,6 +31,7 @@ export const PERMISSIONS = {
   ...cashPermissions,
   ...kitchenPermissions,
   ...inventoryPermissions,
+  ...reportPermissions,
 } as const;
 
 /** A permission code. A misspelled code is a type error wherever this type is required. */

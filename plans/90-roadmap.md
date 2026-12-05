@@ -23,7 +23,7 @@ Cập nhật lần cuối: **2026-12-05**
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Xong | 9/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Xong | 18/18 |
-| GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/15 |
+| GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Đang làm | 1/15 |
 | GĐ 1.5 | M8 | POS Android | Chưa bắt đầu | 0/10 |
 | GĐ 2 | M9 | Nhân sự, chấm công, lương | Chưa bắt đầu | 0/9 |
 | GĐ 3 | M10 | Web khách hàng | Chưa bắt đầu | 0/11 |
@@ -266,7 +266,7 @@ Kết quả: bán một món thì nguyên liệu tự giảm đúng định lư�
 
 Kết quả: chạy thử thật ở một chi nhánh.
 
-- [ ] **M7-01** Lớp truy vấn báo cáo theo `business_date` và chỉ mục; đo tốc độ trên dữ liệu mẫu lớn (bảng tổng hợp chỉ làm nếu chậm quá 2 giây, 17)
+- [x] **M7-01** Lớp truy vấn báo cáo theo `business_date` và chỉ mục; đo tốc độ trên dữ liệu mẫu lớn (bảng tổng hợp chỉ làm nếu chậm quá 2 giây, 17) — *`orders.paid_business_date` và chỉ mục (migration `0028`); module `reports` chỉ đọc; lệnh `bench-reports` trên CSDL `*_bench`: chậm nhất 327 ms với 273.750 đơn, chưa cần bảng tổng hợp; báo cáo kho chuyển sang `report.inventory`; 17 mục "Cách làm (M7)"*
 - [ ] **M7-02** Dashboard, chế độ "tất cả chi nhánh" — RPT-01 → 04, CORE-04
 - [ ] **M7-03** Báo cáo doanh thu — RPT-10 → 15
 - [ ] **M7-04** Báo cáo món — RPT-20 → 23
@@ -516,3 +516,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-05 | Xong M6-17, **xong M6**: `inventory-flow.int.test.ts` chạy một vòng qua endpoint thật: hai phiếu nhập hai giá (giá bình quân 110 ₫/ml), bán cà phê size L kèm thêm shot qua đơn và thanh toán thật, job trừ kho chạy đồng thời và lặp lại nhưng chỉ trừ một lần, kiểm kê chốt thành một phiếu `DC-Q1-0001`, thẻ kho khớp báo cáo nhập–xuất–tồn. Cùng với test int của từng phần (`sale-deductions`, `stock-ledger`, `stock-counts`, `refund-returns` gồm tự hoàn theo lý do, `inventory-reports`) và test màn Admin của M6-09, M6-11 → M6-16, M6-18. |
 | 2026-12-05 | Chủ quán trả lời câu hỏi quyền đặt mức tồn tối thiểu riêng của M6-15 (D-69): cả `inventory.receive` ở chi nhánh lẫn `inventory.manage_items` đều đặt được. `PUT /inventory/stock/min-stock` khai báo `inventory.view`, service kiểm tra một trong hai (thiếu cả hai: `403`); Admin `/stock` hiện nút sửa mức khi có một trong hai. Sửa 05, 06, 16; bỏ câu hỏi khỏi "Việc đang chờ bạn". Test `stock-ledger.int.test.ts` (nhóm chỉ có `inventory.manage_items` đặt được), `stock.test.tsx`. |
 | 2026-12-05 | Chủ quán chốt thư viện Excel `exceljs` cho M7-06 và M2-14 (D-70; file tạo và đọc ở API), xác nhận M7-10 chờ tài khoản Vercel/Neon/S3 (thêm vào "Việc đang chờ bạn"). Commit dùng chung của M7-01 → M2-14: `exceljs` trong catalog và `apps/api` (cùng `@fnb/i18n` để API viết tiêu đề cột theo ngôn ngữ), `ui-web` thêm `Chart` (SVG, không thư viện, D-71 chờ xác nhận), `DateRangePicker`, `FileButton`, icon `download`/`upload`/`trending-*`; `i18n` thêm namespace `reports`, chuỗi nhập/xuất thực đơn (`menu:excel`), tên quyền `report.*` và `menu.import_export`, mã lỗi `IMPORT_FILE_*`, hành động audit `report.export`/`menu.*`, hàm `formatShortDate`, `formatMonth`; `api-client` thêm `getBlob` cho file tải về; trang mẫu `/dev/components` có biểu đồ, kỳ ngày, nút chọn file. |
+| 2026-12-05 | Xong M7-01: doanh thu ghi nhận theo ngày kinh doanh của lần thanh toán làm đơn đủ tiền, cột mới `orders.paid_business_date` ghi cùng `paid_at` (migration `0028_report-query-layer`, đơn cũ lấy từ phiếu thu); chỉ mục `(branch_id, business_date)` cho `payments`, `refunds`, `(branch_id, paid_business_date)` cho `orders`, `(branch_id, type, occurred_at)` cho `order_events`, lệnh `flagged` của `sync_commands`. Module `reports` chỉ đọc: `SalesQueries`, `ProductQueries`, `ControlQueries`, `ReportScopeService`. Lệnh `bench-reports` (chỉ chạy trên CSDL tên `*_bench`) sinh 273.750 đơn của 3 chi nhánh trong 365 ngày: chậm nhất 327 ms (món cả năm mọi chi nhánh), chưa làm bảng tổng hợp; số đo ở 17. Báo cáo kho chuyển sang quyền `report.inventory` (sửa 06, 16; menu Kho → Báo cáo kho và nút ở màn Tồn kho theo quyền mới). Test `revenue-day.int.test.ts`, `inventory-reports.int.test.ts` (bếp không còn xem được). Đã chạy `pnpm db:migrate` trên CSDL dev; CSDL `fnb_bench` giữ lại để đo lần sau. |

@@ -21,6 +21,7 @@ export * from './payments.js';
 export * from './print-templates.js';
 export * from './printers.js';
 export * from './realtime.js';
+export * from './reports/index.js';
 export * from './permissions/index.js';
 export * from './roles.js';
 export * from './sync.js';

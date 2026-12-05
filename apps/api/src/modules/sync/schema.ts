@@ -50,6 +50,10 @@ export const syncCommands = pgTable(
   (table) => [
     uniqueIndex('sync_commands_device_seq_unique').on(table.deviceId, table.seq),
     index('sync_commands_aggregate_idx').on(table.aggregateId),
+    // RPT-34 lists the flagged commands of a branch.
+    index('sync_commands_flagged_idx')
+      .on(table.branchId, table.occurredAt)
+      .where(sql`${table.outcome} = 'flagged'`),
     check(
       'sync_commands_outcome',
       sql`${table.outcome} in ('accepted', 'flagged', 'rejected', 'retry')`,
