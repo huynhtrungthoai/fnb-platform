@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithApp } from '../../test/render-app';
@@ -189,5 +190,92 @@ describe('Admin orders (M3-27)', () => {
     });
     expect(await screen.findByText('Cần kiểm tra')).toBeTruthy();
     expect(screen.getByText('Số hoàn lớn hơn số tiền còn lại đã thu của đơn.')).toBeTruthy();
+  });
+
+  it('gives a refund back to stock once, after a danger confirmation (M6-09, D-59)', async () => {
+    const state = {
+      refundId: '01930000-0000-7000-8000-0000000000f1',
+      refundCode: 'HT-Q1-0003',
+      orderId: ORDER.id,
+      isReturned: false,
+      returnedAt: null,
+      returnedBy: null,
+      note: null,
+      value: null,
+      isAutoReturned: false,
+      autoReturnedAt: null,
+      autoValue: null,
+      autoReturnedItemIds: [],
+      canReturn: true,
+      hasUnservedItems: true,
+      lines: [],
+    };
+    const { requests } = renderWithApp(<OrderDetailPage orderId={ORDER.id} onBack={vi.fn()} />, {
+      handler: (request) => {
+        if (request.path.startsWith('/inventory/refund-returns')) {
+          return request.method === 'POST'
+            ? {
+                status: 200,
+                body: {
+                  data: {
+                    ...state,
+                    isReturned: true,
+                    canReturn: false,
+                    returnedAt: '2026-12-02T13:00:00.000Z',
+                  },
+                },
+              }
+            : { status: 200, body: { data: [state] } };
+        }
+        return api(request);
+      },
+      permissions: ['order.view', 'inventory.adjust'],
+    });
+    expect(await screen.findByText(/Có món bếp chưa làm xong/)).toBeTruthy();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Hoàn kho' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Hoàn kho lần hoàn HT-Q1-0003?' });
+    await user.type(within(dialog).getByLabelText('Ghi chú'), 'Món chưa làm');
+    await user.click(within(dialog).getByRole('button', { name: 'Hoàn kho' }));
+    expect((await screen.findAllByText('Đã hoàn kho lần hoàn HT-Q1-0003.')).length).toBeGreaterThan(
+      0,
+    );
+    const posted = requests.find((request) => request.method === 'POST');
+    expect(posted?.body).toEqual({ refundId: state.refundId, note: 'Món chưa làm' });
+  });
+
+  it('shows an automatic return and hides the action without inventory.adjust (D-68)', async () => {
+    renderWithApp(<OrderDetailPage orderId={ORDER.id} onBack={vi.fn()} />, {
+      handler: (request) =>
+        request.path.startsWith('/inventory/refund-returns')
+          ? {
+              status: 200,
+              body: {
+                data: [
+                  {
+                    refundId: '01930000-0000-7000-8000-0000000000f1',
+                    refundCode: 'HT-Q1-0003',
+                    orderId: ORDER.id,
+                    isReturned: false,
+                    returnedAt: null,
+                    returnedBy: null,
+                    note: null,
+                    value: null,
+                    isAutoReturned: true,
+                    autoReturnedAt: '2026-12-02T12:31:00.000Z',
+                    autoValue: null,
+                    autoReturnedItemIds: [],
+                    canReturn: true,
+                    hasUnservedItems: true,
+                    lines: [],
+                  },
+                ],
+              },
+            }
+          : api(request),
+      permissions: ['order.view'],
+    });
+    expect(await screen.findByText('Đã tự hoàn kho (món bếp chưa làm)')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Hoàn kho' })).toBeNull();
   });
 });

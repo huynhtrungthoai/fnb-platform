@@ -75,7 +75,7 @@ Code POS web làm theo các màn trên; những điểm dưới đây khác mock
 | Lý do huỷ, giảm giá, hoàn (`/order-reasons`, M3-29, M3-40) | Chưa có artboard; tab Hoàn tiền có cột "Hoàn kho" và công tắc "Tự hoàn kho món bếp chưa làm" trong hộp thêm/sửa (D-68, M6-18); màn theo mẫu danh sách chuẩn: lọc loại, lọc phạm vi "Tất cả"/"Mọi chi nhánh"/"Riêng chi nhánh" (M3-40), cột phạm vi, hộp thêm có ô chọn phạm vi (mọi chi nhánh với người có bản gán tất cả chi nhánh, các chi nhánh người dùng quản lý), sửa tên vi/en, xoá có xác nhận; nút sửa/xoá chỉ trên lý do người dùng được quản lý (D-57) |
 | `admin-branches` | Mục "Thuế và phí" có thêm ô "Bước làm tròn tiền mặt" (D-46, M3-29) |
 | `admin-print-templates` | Áp dụng cho chi nhánh đang làm việc (chọn ở thanh trên, không có nút "Áp dụng cho" riêng); chỉ "Bill thanh toán và tạm tính" sửa được, các mẫu khác ghi "Có ở M4" hoặc "Bố cục cố định"; thêm ô wifi, chọn cỡ chữ, số bản, ngôn ngữ dạng nút; xem trước dạng chữ nên không có logo |
-| `admin-order-detail` | Chỉ xem: không có nút "Hoàn tiền" và "In lại bill" (hoàn tiền mặt cần két của ca trên POS, hoàn chuyển khoản ở M5, in lại trên POS); chưa có khối "Phiếu chế biến" (M4); thêm khối "Hoàn tiền" và cột người duyệt trong lịch sử |
+| `admin-order-detail` | Chỉ xem: không có nút "Hoàn tiền" và "In lại bill" (hoàn tiền mặt cần két của ca trên POS, hoàn chuyển khoản ở M5, in lại trên POS); chưa có khối "Phiếu chế biến" (M4); thêm khối "Hoàn tiền" và cột người duyệt trong lịch sử. M6-09 (D-59, D-68): mỗi lần hoàn có trạng thái kho ("Đã tự hoàn kho", "Đã hoàn kho") hoặc nút "Hoàn kho" (`inventory.adjust`, `ConfirmDialog` nguy hiểm) thay cho ô "Hoàn kho nguyên liệu" trong hộp hoàn tiền của mockup |
 
 ### Bếp M4 (M4-11 →): chỗ code khác mockup, chờ sửa trên canvas
 

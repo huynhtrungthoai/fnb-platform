@@ -238,7 +238,7 @@ Job thất bại hết số lần thử nằm trong danh sách lỗi của queue
 | `GET /inventory/refund-returns?orderId` | `order.view` | Mỗi lần hoàn của đơn: quản lý đã hoàn kho chưa (`isReturned`), ai, lúc nào, ghi chú, giá trị (chỉ với `inventory.view_cost`); D-68: `isAutoReturned`, `autoReturnedAt`, `autoValue`, `autoReturnedItemIds`, `canReturn` (nút còn dòng để trả); `hasUnservedItems`, nguyên liệu sẽ trả lại theo từng dòng |
 | `POST /inventory/refund-returns` | `inventory.adjust` | `{ refundId, note }`; lần hoàn không có dòng món (chỉ phụ thu): `409 REFUND_NOT_RETURNABLE`; lần hoàn của chi nhánh khác: `404` |
 
-Nút "Hoàn kho" trên Admin (chi tiết đơn, khối "Hoàn tiền") làm ở phần B cùng M6-13/M6-15: bọc `<Can permission="inventory.adjust">`, `ConfirmDialog` nguy hiểm, ẩn khi `isReturned`.
+Nút "Hoàn kho" trên Admin (chi tiết đơn `/orders/$id`, khối "Hoàn tiền", M6-09 phần B): mỗi lần hoàn có dòng trạng thái kho: "Đã tự hoàn kho (món bếp chưa làm)" khi `isAutoReturned` (D-68), "Đã hoàn kho <giờ>" khi `isReturned`, giá trị khi có `inventory.view_cost`; khi `canReturn` thì gợi ý hao hụt (có món bếp chưa làm, `hasUnservedItems`) và nút "Hoàn kho" bọc `<Can permission="inventory.adjust">`, qua `ConfirmDialog` nguy hiểm có ô ghi chú.
 
 ## API kiểm kê (M6-10)
 

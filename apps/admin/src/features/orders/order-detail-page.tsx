@@ -6,6 +6,7 @@ import {
   useOrderEvents,
   useOrderPayments,
   useOrderRefunds,
+  useRefundStockReturns,
 } from '@fnb/api-client';
 import { formatDate, formatDateTime, localize, resolveLocale } from '@fnb/i18n';
 import {
@@ -20,6 +21,7 @@ import {
 } from '@fnb/ui-web';
 
 import { OrderStatusBadge, PaymentStatusBadge, formatQueue } from './order-badges';
+import { RefundStockAction } from './refund-stock-action';
 
 import type { Order, OrderEvent } from '@fnb/contract';
 import type { ReactNode } from 'react';
@@ -40,8 +42,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 /**
  * BH2 Order detail (POS-41 on Admin): lines as sold, money, payments, refunds and the history
- * with who did and who approved what. Read-only: refunds and reprints are done on the POS
- * (D-53), transfer refunds come with M5 (PAY-21).
+ * with who did and who approved what. Refunds and reprints are done on the POS (D-53), transfer
+ * refunds come with M5 (PAY-21); the only action here is giving a refund back to stock (D-59).
  */
 export function OrderDetailPage({ orderId, onBack }: OrderDetailPageProps) {
   const { t, i18n } = useTranslation(['sales', 'common', 'errors']);
@@ -49,6 +51,7 @@ export function OrderDetailPage({ orderId, onBack }: OrderDetailPageProps) {
   const order = useOrder(orderId);
   const payments = useOrderPayments(orderId);
   const refunds = useOrderRefunds(orderId);
+  const stockStates = useRefundStockReturns((refunds.data ?? []).length > 0 ? orderId : null);
   const events = useOrderEvents(orderId);
 
   if (order.isPending) {
@@ -335,6 +338,9 @@ export function OrderDetailPage({ orderId, onBack }: OrderDetailPageProps) {
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
+                    <RefundStockAction
+                      state={(stockStates.data ?? []).find((row) => row.refundId === refund.id)}
+                    />
                   </li>
                 ))}
               </ul>
