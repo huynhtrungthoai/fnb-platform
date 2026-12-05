@@ -8,6 +8,7 @@ import enErrors from '../locales/en/errors.json' with { type: 'json' };
 import enInventory from '../locales/en/inventory.json' with { type: 'json' };
 import enKitchen from '../locales/en/kitchen.json' with { type: 'json' };
 import enMenu from '../locales/en/menu.json' with { type: 'json' };
+import enNotifications from '../locales/en/notifications.json' with { type: 'json' };
 import enPermissions from '../locales/en/permissions.json' with { type: 'json' };
 import enPos from '../locales/en/pos.json' with { type: 'json' };
 import enPrint from '../locales/en/print.json' with { type: 'json' };
@@ -25,6 +26,7 @@ import viErrors from '../locales/vi/errors.json' with { type: 'json' };
 import viInventory from '../locales/vi/inventory.json' with { type: 'json' };
 import viKitchen from '../locales/vi/kitchen.json' with { type: 'json' };
 import viMenu from '../locales/vi/menu.json' with { type: 'json' };
+import viNotifications from '../locales/vi/notifications.json' with { type: 'json' };
 import viPermissions from '../locales/vi/permissions.json' with { type: 'json' };
 import viPos from '../locales/vi/pos.json' with { type: 'json' };
 import viPrint from '../locales/vi/print.json' with { type: 'json' };
@@ -50,6 +52,7 @@ export const NAMESPACES = [
   'inventory',
   'kitchen',
   'menu',
+  'notifications',
   'permissions',
   'pos',
   'print',
@@ -75,6 +78,7 @@ export const resources = {
   // `inventory` holds the Admin inventory screens: ingredients, recipes, stock documents, counts, stock, reports (M6).
   // `kitchen` holds the kitchen stations screen of Admin and the kitchen screens of the POS (M4).
   // `reports` holds the dashboard, report screens and the Excel export headers of the API (M7).
+  // `notifications` holds the text of the messages the API posts to Discord and push (M7-07).
   // `errors` has one key per error code of `@fnb/contract`, plus `generic` and `network`.
   vi: {
     admin: viAdmin,
@@ -87,6 +91,7 @@ export const resources = {
     inventory: viInventory,
     kitchen: viKitchen,
     menu: viMenu,
+    notifications: viNotifications,
     permissions: viPermissions,
     pos: viPos,
     print: viPrint,
@@ -106,6 +111,7 @@ export const resources = {
     inventory: enInventory,
     kitchen: enKitchen,
     menu: enMenu,
+    notifications: enNotifications,
     permissions: enPermissions,
     pos: enPos,
     print: enPrint,

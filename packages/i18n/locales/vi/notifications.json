@@ -1,0 +1,57 @@
+{
+  "dailyReport": {
+    "title": "Báo cáo cuối ngày {{date}} · {{branch}}",
+    "noSales": "Không có đơn nào trong ngày.",
+    "orders": "Số đơn: {{count}} · trung bình {{average}}/đơn",
+    "gross": "Doanh thu gộp: {{amount}}",
+    "discount": "Giảm giá: {{amount}}",
+    "refund": "Hoàn tiền: {{amount}}",
+    "net": "Doanh thu thuần: {{amount}}",
+    "paymentsTitle": "Theo phương thức thanh toán",
+    "payment": "{{method}}: {{amount}}",
+    "paymentWithRefund": "{{method}}: {{amount}} (hoàn {{refund}})",
+    "voided": "Huỷ món, huỷ đơn: {{amount}} (sau khi gửi bếp: {{afterKitchen}})",
+    "sessionsTitle": "Chênh lệch quỹ theo ca (tổng {{total}})",
+    "session": "{{code}} · {{cashier}}: {{difference}}",
+    "openSessions": "Ca chưa đóng hoặc chưa duyệt: {{count}}",
+    "flagged": "Mục cần xem lại trong báo cáo kiểm soát: {{count}}",
+    "lowStockTitle": "Nguyên liệu dưới mức tối thiểu: {{count}}",
+    "lowStockItem": "{{name}}: {{status}}",
+    "lowStockMore": "… và {{count}} nguyên liệu khác"
+  },
+  "cashDifference": {
+    "title": "Ca có chênh lệch quỹ · {{branch}}",
+    "session": "Ca {{code}} của {{cashier}}, ngày {{date}}",
+    "amounts": "Dự kiến {{expected}} · đếm được {{counted}} · chênh lệch {{difference}}",
+    "note": "Ghi chú: {{note}}"
+  },
+  "accountLocked": {
+    "title": "Tài khoản bị khoá do nhập sai PIN",
+    "user": "{{name}} ({{username}}), sau {{attempts}} lần sai",
+    "until": "Tự mở lúc {{time}}",
+    "manual": "Cần quản lý mở khoá trên Admin (Nhân viên)."
+  },
+  "syncFlagged": {
+    "title": "Lệnh đồng bộ cần xem lại · {{branch}}",
+    "device": "Máy {{device}} gửi {{count}} lệnh có vấn đề",
+    "code": "{{text}} ({{count}})",
+    "hint": "Xem ở Báo cáo → Kiểm soát → Cần xem lại."
+  },
+  "jobFailed": {
+    "title": "Lỗi hệ thống: việc chạy nền hỏng hẳn",
+    "job": "Hàng đợi {{queue}}, việc {{job}} #{{id}} sau {{attempts}} lần thử",
+    "reason": "Lỗi: {{reason}}",
+    "hint": "Xem và chạy lại bằng lệnh jobs-failed / jobs-retry của API."
+  },
+  "refundFlagged": {
+    "title": "Lần hoàn tiền cần kiểm tra · {{branch}}",
+    "refund": "{{code}} · hoá đơn {{invoice}} · {{amount}}",
+    "flag": "{{text}}",
+    "hint": "Kiểm tra trước khi duyệt ca ở Admin → Ca thu ngân."
+  },
+  "test": {
+    "title": "Tin thử của FNB Platform · {{branch}}",
+    "body": "Kênh này đã nhận được thông báo của hệ thống."
+  },
+  "systemChannel": "Toàn hệ thống"
+}

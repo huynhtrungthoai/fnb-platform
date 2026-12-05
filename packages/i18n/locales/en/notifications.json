@@ -1,0 +1,57 @@
+{
+  "dailyReport": {
+    "title": "End-of-day report {{date}} · {{branch}}",
+    "noSales": "No orders this day.",
+    "orders": "Orders: {{count}} · {{average}} per order on average",
+    "gross": "Gross sales: {{amount}}",
+    "discount": "Discounts: {{amount}}",
+    "refund": "Refunds: {{amount}}",
+    "net": "Net sales: {{amount}}",
+    "paymentsTitle": "By payment method",
+    "payment": "{{method}}: {{amount}}",
+    "paymentWithRefund": "{{method}}: {{amount}} ({{refund}} refunded)",
+    "voided": "Voided items and orders: {{amount}} (after sending to the kitchen: {{afterKitchen}})",
+    "sessionsTitle": "Cash differences by session (total {{total}})",
+    "session": "{{code}} · {{cashier}}: {{difference}}",
+    "openSessions": "Sessions not closed or not approved: {{count}}",
+    "flagged": "Records to review in the control report: {{count}}",
+    "lowStockTitle": "Ingredients below minimum: {{count}}",
+    "lowStockItem": "{{name}}: {{status}}",
+    "lowStockMore": "… and {{count}} more ingredients"
+  },
+  "cashDifference": {
+    "title": "Session with a cash difference · {{branch}}",
+    "session": "Session {{code}} of {{cashier}}, business day {{date}}",
+    "amounts": "Expected {{expected}} · counted {{counted}} · difference {{difference}}",
+    "note": "Note: {{note}}"
+  },
+  "accountLocked": {
+    "title": "Account locked after wrong PINs",
+    "user": "{{name}} ({{username}}), after {{attempts}} wrong attempts",
+    "until": "Unlocks by itself at {{time}}",
+    "manual": "A manager must unlock it in Admin (Staff)."
+  },
+  "syncFlagged": {
+    "title": "Synced commands to review · {{branch}}",
+    "device": "Device {{device}} sent {{count}} commands with problems",
+    "code": "{{text}} ({{count}})",
+    "hint": "See Reports → Control → To review."
+  },
+  "jobFailed": {
+    "title": "System error: a background job failed for good",
+    "job": "Queue {{queue}}, job {{job}} #{{id}} after {{attempts}} attempts",
+    "reason": "Error: {{reason}}",
+    "hint": "Inspect and retry it with the API commands jobs-failed / jobs-retry."
+  },
+  "refundFlagged": {
+    "title": "Refund to check · {{branch}}",
+    "refund": "{{code}} · invoice {{invoice}} · {{amount}}",
+    "flag": "{{text}}",
+    "hint": "Check it before approving the session in Admin → Cashier sessions."
+  },
+  "test": {
+    "title": "Test message from FNB Platform · {{branch}}",
+    "body": "This channel receives the system's notifications."
+  },
+  "systemChannel": "Whole system"
+}
