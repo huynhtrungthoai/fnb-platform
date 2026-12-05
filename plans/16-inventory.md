@@ -233,6 +233,25 @@ Job thất bại hết số lần thử nằm trong danh sách lỗi của queue
 
 Nút "Hoàn kho" trên Admin (chi tiết đơn, khối "Hoàn tiền") làm ở phần B cùng M6-13/M6-15: bọc `<Can permission="inventory.adjust">`, `ConfirmDialog` nguy hiểm, ẩn khi `isReturned`.
 
+## API kiểm kê (M6-10)
+
+`StockCountsService`, quyền `inventory.count`.
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `POST /inventory/stock-counts` | `inventory.count` | INV-40 `{ id, groupIds (null = mọi nguyên liệu đang dùng), note }`; cấp mã `KK-<chi nhánh>-<số>`; gửi lại cùng id trả phiếu đã có |
+| `GET /inventory/stock-counts?status&page&pageSize` | `inventory.view` | Danh sách, số dòng và số dòng đã đếm, mã `DC` khi đã chốt |
+| `GET /inventory/stock-counts/:id` | `inventory.view` | Từng dòng: tồn sổ sách lúc đếm, số đếm, chênh lệch, giá trị (chênh lệch × giá bình quân hiện tại, chỉ với `inventory.view_cost`), tồn hiện tại; `pendingDeductionCount` = số đơn đã trả trong 7 ngày chưa trừ kho (cảnh báo "còn dữ liệu chưa xử lý" trước khi chốt) |
+| `POST /inventory/stock-counts/:id/counts` | `inventory.count` | `{ items: [{ ingredientId, countedQuantity \| null }] }`; mỗi lần nhập lưu tồn sổ sách đúng lúc đó; `null` xoá số đếm; nguyên liệu ngoài phiếu `400 STOCK_COUNT_ITEM_INVALID` |
+| `POST /inventory/stock-counts/:id/close` | `inventory.count` | INV-41 `{ note }`: một phiếu `DC` (`stock_count_id` = phiếu kiểm kê) với `số đếm − tồn lúc đếm` của các dòng đã đếm có chênh lệch, theo giá bình quân; không chênh lệch thì không tạo `DC`; dòng chưa đếm giữ nguyên; chưa đếm dòng nào `400 STOCK_COUNT_EMPTY` |
+| `POST /inventory/stock-counts/:id/cancel` | `inventory.count` | Huỷ phiếu đang mở |
+
+Phiếu đã chốt hoặc huỷ: `409 STOCK_COUNT_CLOSED`. Muốn sửa kết quả đã chốt thì đảo phiếu `DC` (M6-07). Cảnh báo thiết bị chưa đồng bộ: server không biết outbox của máy, nên màn kiểm kê dùng `pendingDeductionCount` và hướng dẫn kiểm kê ngoài giờ bán sau khi mọi POS đồng bộ. Audit: `stock_count.create`, `close`, `cancel`.
+
+## Việc cho phần B (Admin)
+
+API phía server cho M6-11 → M6-16 đã có ở các mục trên; client `@fnb/api-client` (hàm gọi và hook Query) của các endpoint kho chưa làm, làm cùng màn hình ở phần B. Báo cáo nhập–xuất–tồn và chênh lệch tiêu hao (INV-45, 46, M6-16) chưa có endpoint: đọc `stock_movements` theo `business_date` (tồn đầu, nhập `receipt`/`refund_return`, xuất `sale`/`issue`, điều chỉnh, đảo) và `sale_consumptions` (tiêu hao lý thuyết) so với phiếu `DC` của kiểm kê.
+
 ## Mã chứng từ kho (D-61)
 
 Phiếu kho dùng mã theo chi nhánh như chứng từ tiền (D-58, 12 mục "Mã chứng từ"): `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số, đếm riêng theo chi nhánh và loại trong `document_counters` (module `branches`, `DocumentNumbersService.next` trong transaction tạo phiếu). Không dùng dạng ngày + số (`PN-2611-03`).

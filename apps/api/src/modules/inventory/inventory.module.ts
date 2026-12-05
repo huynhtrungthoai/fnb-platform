@@ -14,6 +14,8 @@ import { RefundReturnsController } from './refund-returns.controller.js';
 import { RefundStockReturnsService } from './refund-returns.service.js';
 import { SaleDeductionsService } from './sale-deductions.service.js';
 import { SalesController } from './sales.controller.js';
+import { StockCountsController } from './stock-counts.controller.js';
+import { StockCountsService } from './stock-counts.service.js';
 import { StockIssuesController } from './stock-issues.controller.js';
 import { StockIssuesService } from './stock-issues.service.js';
 import { StockLedgerService } from './stock-ledger.service.js';
@@ -37,6 +39,7 @@ import type { OnModuleInit } from '@nestjs/common';
     StockIssuesController,
     SalesController,
     RefundReturnsController,
+    StockCountsController,
   ],
   providers: [
     IngredientsService,
@@ -49,6 +52,7 @@ import type { OnModuleInit } from '@nestjs/common';
     StockIssuesService,
     SaleDeductionsService,
     RefundStockReturnsService,
+    StockCountsService,
   ],
   exports: [
     IngredientsService,

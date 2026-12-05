@@ -93,6 +93,9 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   GOODS_RECEIPT_ALREADY_PAID: 409,
   INGREDIENT_UNIT_INVALID: 400,
   REFUND_NOT_RETURNABLE: 409,
+  STOCK_COUNT_CLOSED: 409,
+  STOCK_COUNT_EMPTY: 400,
+  STOCK_COUNT_ITEM_INVALID: 400,
 };
 
 /** Extra facts of an error. `params` reaches the client; `cause` only reaches the log. */

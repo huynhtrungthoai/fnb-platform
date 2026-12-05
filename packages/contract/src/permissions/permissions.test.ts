@@ -193,6 +193,7 @@ describe('default groups', () => {
       'inventory.receive',
       'inventory.issue',
       'inventory.adjust',
+      'inventory.count',
       'inventory.view_cost',
     ]);
     expect(inventory('kitchen')).toEqual(['inventory.view', 'inventory.issue']);
@@ -200,6 +201,7 @@ describe('default groups', () => {
       'inventory.view',
       'inventory.receive',
       'inventory.issue',
+      'inventory.count',
     ]);
     expect(inventory('accountant')).toEqual(['inventory.view', 'inventory.view_cost']);
     expect(inventory('cashier')).toEqual([]);

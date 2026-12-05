@@ -22,7 +22,7 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 40/44 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Xong | 9/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
-| GĐ 1 | M6 | Kho cơ bản | Đang làm | 8/17 |
+| GĐ 1 | M6 | Kho cơ bản | Đang làm | 9/17 |
 | GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/15 |
 | GĐ 1.5 | M8 | POS Android | Chưa bắt đầu | 0/10 |
 | GĐ 2 | M9 | Nhân sự, chấm công, lương | Chưa bắt đầu | 0/9 |
@@ -252,7 +252,7 @@ Kết quả: bán một món thì nguyên liệu tự giảm đúng định lư�
 - [x] **M6-07** Phiếu xuất huỷ, điều chỉnh, đảo phiếu — INV-23, 24, 25 — *mã `XH`, `DC` theo D-61; 16 mục "API phiếu xuất huỷ, điều chỉnh và danh sách phiếu"*
 - [x] **M6-08** Job trừ kho khi đơn thanh toán (hàng đợi từ M1-25), idempotent, định lượng theo ngày hiệu lực — INV-30, 33, 34 — *16 mục "Trừ kho khi bán"*
 - [~] **M6-09** Hoàn kho khi hoàn tiền do quản lý quyết định trên Admin (nút "Hoàn kho" trên lần hoàn ở chi tiết đơn, D-59; POS giữ `returnToStock = false`); hao hụt khi huỷ món — INV-31, 32 — *phần API xong (16 mục "Hoàn kho và hao hụt khi huỷ món"); nút "Hoàn kho" trên Admin làm ở phần B*
-- [ ] **M6-10** Kiểm kê — INV-40, 41 — *mã `KK`, chốt tạo phiếu `DC` theo D-61*
+- [x] **M6-10** Kiểm kê — INV-40, 41 — *mã `KK`, chốt tạo phiếu `DC` theo D-61; 16 mục "API kiểm kê"*
 - [ ] **M6-11** Admin: Nguyên liệu, nhà cung cấp
 - [ ] **M6-12** Admin: Định lượng trong form món
 - [ ] **M6-13** Admin: Phiếu nhập, phiếu xuất huỷ
@@ -502,3 +502,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-05 | Xong M6-07: phiếu xuất huỷ `XH` (`inventory.issue`, lý do hỏng/hết hạn/đổ vỡ/khác) và phiếu điều chỉnh `DC` (`inventory.adjust`, có dấu) ghi sổ ngay theo giá bình quân, gửi lại cùng id không ghi hai lần; đảo phiếu đúng đơn giá đã ghi; danh sách mọi phiếu kho của chi nhánh `GET /inventory/documents` (lọc loại, trạng thái, chưa trả, ngày kinh doanh). Quyền mới `inventory.issue`. Test `stock-issues.int.test.ts`. |
 | 2026-12-05 | Xong M6-08: đơn lần đầu trả đủ (online hay qua `/sync/push`) báo `OrderStockRelay` trong transaction thanh toán; module `inventory` xếp job `deduct-sale` lên BullMQ sau khi commit, kèm job lặp `sweep-sales` mỗi 10 phút làm lưới an toàn. Job trừ theo định lượng có hiệu lực lúc tạo đơn (biến thể, món, tuỳ chọn, hao hụt), giá bình quân lúc chạy, idempotent bằng dòng `sale_deductions` theo đơn; ghi giá vốn từng dòng đơn (INV-34, `GET /inventory/sale-costs/:orderId`), dòng thiếu định lượng, cho tồn âm. Test `sale-deductions.int.test.ts` (trả từng phần, không trừ hai lần kể cả chạy đồng thời, định lượng theo lúc tạo đơn, đơn offline, tồn âm). |
 | 2026-12-05 | M6-09 phần API (giữ `[~]`, nút Admin ở phần B): `POST /inventory/refund-returns` (`inventory.adjust`) trả lại kho đúng lượng các dòng hoàn đã dùng lúc bán, theo giá vốn lúc bán, một lần mỗi lần hoàn (`refund_stock_returns`), audit `inventory.refund_return`; `GET /inventory/refund-returns?orderId` (`order.view`) cho chi tiết đơn. INV-32 mặc định: món huỷ sau khi gửi bếp giữ lượng đã trừ (hao hụt) trừ khi quản lý hoàn kho; thêm câu hỏi vào "Việc đang chờ bạn" cùng câu hỏi quyền trả tiền nhà cung cấp của M6-06. Test `refund-returns.int.test.ts`. |
+| 2026-12-05 | Xong M6-10 và phần A của M6 (API): kiểm kê `KK-<chi nhánh>-<số>` theo toàn bộ hoặc nhóm nguyên liệu (`inventory.count`), mỗi số đếm lưu tồn sổ sách lúc nhập, chốt tạo một phiếu `DC` của chênh lệch (đơn bán sau lúc đếm vẫn cộng trừ bình thường), cảnh báo số đơn chưa trừ kho. Phần B còn: màn Admin M6-11 → M6-16 kèm client `api-client`, báo cáo M6-16, nút "Hoàn kho" của M6-09, M6-17. Test `stock-counts.int.test.ts`. Kèm sửa cô lập test của M6-08 (commit riêng): `reset()` của test API tạm dừng worker BullMQ khi xoá dữ liệu, tránh job trừ kho của test trước deadlock với `truncate`. |
