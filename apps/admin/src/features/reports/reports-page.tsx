@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, Card, EmptyState, PageHeader, Tabs, usePermission } from '@fnb/ui-web';
 
+import { ControlTab } from './control-tab';
 import { ProductsTab } from './products-tab';
 import { ReportFilterBar } from './report-filter-bar';
 import { REPORT_TABS } from './report-filters';
@@ -15,6 +16,8 @@ export interface ReportsPageProps {
   onFiltersChange: (filters: ReportFilters) => void;
   onOpenBranches: () => void;
   onOpenStockReports: () => void;
+  /** Opens an order from the control tab. */
+  onOpenOrder?: (orderId: string) => void;
 }
 
 /**
@@ -26,10 +29,12 @@ export function ReportsPage({
   onFiltersChange,
   onOpenBranches,
   onOpenStockReports,
+  onOpenOrder,
 }: ReportsPageProps) {
   const { t } = useTranslation('reports');
   const canSales = usePermission('report.sales');
   const canProducts = usePermission('report.products');
+  const canControl = usePermission('report.control');
   const canInventory = usePermission('report.inventory');
   const change = (patch: Partial<ReportFilters>) => {
     onFiltersChange({ ...filters, ...patch });
@@ -50,6 +55,15 @@ export function ReportsPage({
             value: 'products' as const,
             label: t('tabs.products'),
             content: <ProductsTab filters={filters} />,
+          },
+        ]
+      : []),
+    ...(canControl
+      ? [
+          {
+            value: 'control' as const,
+            label: t('tabs.control'),
+            content: <ControlTab filters={filters} {...(onOpenOrder ? { onOpenOrder } : {})} />,
           },
         ]
       : []),

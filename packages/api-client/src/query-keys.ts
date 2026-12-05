@@ -135,6 +135,7 @@ export const queryKeys = {
     sales: (query: SalesReportParams | null) => ['reports', 'sales', query] as const,
     products: (query: ReportPeriodInput | null) => ['reports', 'products', query] as const,
     margins: (query: ReportPeriodInput | null) => ['reports', 'margins', query] as const,
+    control: (query: ReportPeriodInput | null) => ['reports', 'control', query] as const,
   },
   audit: {
     all: ['audit'] as const,

@@ -23,7 +23,7 @@ Cập nhật lần cuối: **2026-12-05**
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Xong | 9/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
 | GĐ 1 | M6 | Kho cơ bản | Xong | 18/18 |
-| GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Đang làm | 4/15 |
+| GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Đang làm | 5/15 |
 | GĐ 1.5 | M8 | POS Android | Chưa bắt đầu | 0/10 |
 | GĐ 2 | M9 | Nhân sự, chấm công, lương | Chưa bắt đầu | 0/9 |
 | GĐ 3 | M10 | Web khách hàng | Chưa bắt đầu | 0/11 |
@@ -270,7 +270,7 @@ Kết quả: chạy thử thật ở một chi nhánh.
 - [x] **M7-02** Dashboard, chế độ "tất cả chi nhánh" — RPT-01 → 04, CORE-04 — *`GET /reports/dashboard`, `/reports/dashboard/all-branches` (`report.all_branches`), `GET /reports/branches`; màn Tổng quan `/` và So sánh chi nhánh `/reports/branches`; bàn đang có khách hoãn theo D-26; 17 mục "Tổng quan và so sánh chi nhánh"*
 - [x] **M7-03** Báo cáo doanh thu — RPT-10 → 15 — *`GET /reports/sales`; màn Báo cáo `/reports` tab Doanh thu với bộ lọc chung (kỳ, loại đơn, phạm vi, so với kỳ trước); 17 mục "Báo cáo doanh thu"*
 - [x] **M7-04** Báo cáo món — RPT-20 → 23 — *`GET /reports/products`, `GET /reports/products/margins` (`report.view_cost`); tab Món; 17 mục "Báo cáo món"*
-- [ ] **M7-05** Báo cáo kiểm soát — RPT-30 → 34
+- [x] **M7-05** Báo cáo kiểm soát — RPT-30 → 34 — *`GET /reports/control`; tab Kiểm soát; RPT-34 gồm đơn sai lệch tính tiền, lần hoàn gắn cờ (D-66) và lệnh đồng bộ gắn cờ; 17 mục "Báo cáo kiểm soát"*
 - [ ] **M7-06** Bộ lọc chung, xuất Excel — RPT-50, 51
 - [ ] **M7-07** Module `notifications` + Discord webhook: báo cáo cuối ngày và cảnh báo vận hành — RPT-52, D-33
 - [ ] **M7-08** Playwright E2E toàn luồng: tạo món → mở ca → gọi món tại quầy → thanh toán → KDS → gọi số → kho giảm → báo cáo khớp
@@ -520,3 +520,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-05 | Xong M7-02: `GET /reports/dashboard` (`report.sales`), `GET /reports/dashboard/all-branches` (`report.all_branches`, CORE-04) và `GET /reports/branches?date` (RPT-03; không có `report.all_branches` thì chỉ chi nhánh đang làm việc). Màn Tổng quan `/` theo mockup `admin-dashboard`: bốn thẻ so với cùng thứ tuần trước, biểu đồ doanh thu theo giờ, món bán chạy, bảng ca đang mở (tiền mặt dự kiến theo `cash.view_expected`, trạng thái đồng bộ), công tắc tất cả chi nhánh; màn So sánh chi nhánh `/reports/branches` theo mockup `admin-report-branches` (thẻ, bảng có dòng tổng, trạng thái ngày). Khai báo `report.sales`, `report.all_branches`; menu trái thêm mục Báo cáo. `shared-components` thêm `Trend`. Mockup: khác biệt ghi ở `ui-mockup/README.md`. Bàn đang có khách (RPT-04) hoãn theo D-26. Test `dashboard.int.test.ts`, `dashboard-page.test.tsx`, `branch-comparison-page.test.tsx`. |
 | 2026-12-05 | Xong M7-03: `GET /reports/sales` (RPT-10 → 15) và màn `/reports` tab Doanh thu theo mockup `admin-reports`, kèm bộ lọc chung (phím tắt kỳ, loại đơn, phạm vi, so với kỳ trước; lưu trên URL). Doanh thu thuần = gộp − giảm giá − hoàn; dòng VAT ẩn khi bằng 0 (D-28); tip ngoài doanh thu. Test `sales-report.int.test.ts`, `sales-tab.test.tsx`. |
 | 2026-12-05 | Xong M7-04: `GET /reports/products` (RPT-20 → 22: món bán chạy, bán chậm gồm món không bán được, nhóm món, tuỳ chọn) và `GET /reports/products/margins` (RPT-23, `report.view_cost`, giá vốn lúc bán từ sổ kho). Tab Món của `/reports`. Khai báo `report.products`, `report.view_cost`. Test `product-report.int.test.ts`, `products-tab.test.tsx`. |
+| 2026-12-05 | Xong M7-05: `GET /reports/control` (RPT-30 → 34) và tab Kiểm soát của `/reports`: giảm giá theo người làm, người duyệt, lý do (đánh dấu duyệt ngoại tuyến), huỷ món/huỷ đơn trước hay sau khi gửi bếp, hoàn tiền, chênh lệch quỹ theo ca, mục cần xem lại gồm đơn sai lệch tính tiền, lần hoàn gắn cờ D-66 (`refunds.flags`) và lệnh đồng bộ gắn cờ. Màn So sánh chi nhánh mở tab này cho ngày đang xem. Khai báo `report.control`. Test `control-report.int.test.ts`, `control-tab.test.tsx`. |

@@ -138,6 +138,20 @@ Màn Báo cáo `/reports?tab&from&to&compare&type&scope&group` (mockup `admin-re
 
 Tab Món: thẻ số phần, doanh thu từ món, số món có bán, lãi gộp (khi có quyền); bảng món sắp theo bán chạy, doanh thu, bán chậm; cột lãi gộp và tỉ lệ chỉ với `report.view_cost` ("Chưa có định lượng" khi không có dòng nào có giá vốn, dòng cảnh báo khi một phần chưa có giá vốn); bảng nhóm món và tuỳ chọn.
 
+### Báo cáo kiểm soát (M7-05)
+
+`GET /reports/control?from&to&scope&orderType` (`report.control`):
+
+| Mục | Nguồn |
+|---|---|
+| RPT-30 giảm giá | Sự kiện `discount_item`, `discount_order` của đơn đã trả trong kỳ, lần cuối trên mỗi dòng và mỗi đơn còn giảm (giảm rồi bỏ thì không hiện); số tiền là giảm giá đang áp trên dòng/đơn; người làm, người duyệt, lý do; lượt duyệt ngoại tuyến đánh dấu riêng (06 mục 6) |
+| RPT-31 huỷ | `void_item` (luôn sau khi gửi bếp, POS-21) và `voided` của đơn tạo trong kỳ; huỷ cả đơn là "sau khi gửi bếp" khi đơn đã có sự kiện `sent_to_kitchen` trước đó; giá trị theo giá bán |
+| RPT-32 hoàn tiền | Lần hoàn theo ngày hoàn: mã `HT-…`, số hoá đơn, số tiền, người làm, người duyệt, lý do, cờ |
+| RPT-33 chênh lệch quỹ | Ca đã đóng có số đếm trong kỳ: dự kiến, đếm được, chênh lệch, người duyệt, ghi chú; tổng thiếu quỹ chỉ cộng các ca đếm thiếu |
+| RPT-34 cần xem lại | Đơn có cờ (sai lệch tính tiền giữa POS và máy chủ, lệnh offline trái quyền…), lần hoàn có cờ D-66 (`refunds.flags`), lệnh `/sync/push` kết quả `flagged`; lệnh của đơn hay lần hoàn đã liệt kê thì không lặp lại. Cờ hiển thị bằng câu của mã lỗi tương ứng |
+
+Tab Kiểm soát: năm thẻ (giảm giá, huỷ kèm phần sau gửi bếp, hoàn tiền, thiếu quỹ, cần xem lại) và năm bảng theo tab con; số hoá đơn mở chi tiết đơn. Nút "Xem chi tiết" của màn So sánh chi nhánh mở tab này cho ngày đang xem.
+
 ## Câu hỏi mở
 
 - Báo cáo cuối ngày gửi một kênh Discord chung hay mỗi chi nhánh một kênh? (mặc định: mỗi chi nhánh một kênh, cấu hình được)

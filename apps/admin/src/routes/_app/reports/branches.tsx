@@ -25,6 +25,9 @@ function BranchComparisonRoute() {
             replace: true,
           })
         }
+        onOpenControl={() =>
+          void navigate({ to: '/reports', search: { tab: 'control', from: date, to: date } })
+        }
       />
     </PermissionGate>
   );

@@ -15,6 +15,11 @@ export const reportPermissions = definePermissions('reports', {
     surfaces: ['admin'],
     defaultRoles: ['manager', 'accountant'],
   },
+  'report.control': {
+    scope: 'branch',
+    surfaces: ['admin'],
+    defaultRoles: ['manager', 'accountant'],
+  },
   'report.inventory': {
     scope: 'branch',
     surfaces: ['admin'],

@@ -57,6 +57,7 @@ function ReportsRoute() {
         }
         onOpenBranches={() => void navigate({ to: '/reports/branches' })}
         onOpenStockReports={() => void navigate({ to: '/stock-reports' })}
+        onOpenOrder={(id) => void navigate({ to: '/orders/$id', params: { id } })}
       />
     </PermissionGate>
   );
