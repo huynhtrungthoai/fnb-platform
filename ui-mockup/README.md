@@ -102,6 +102,8 @@ Theo quyết định của chủ quán (phần B của M6), các khác biệt d�
 |---|---|
 | Menu trái nhóm Kho | Có thêm "Định lượng" (`/recipes`) và "Báo cáo kho" (`/stock-reports`) cạnh Nguyên liệu, Phiếu kho, Kiểm kê, Tồn kho; "Báo cáo" chung ở M7 |
 | `admin-ingredients` | Chưa có "Nhập từ Excel" (chờ thư viện Excel như M2-14); thêm nút "Nhóm nguyên liệu" mở hộp thêm/đổi tên/xoá nhóm; cột "Tồn" cộng các chi nhánh người dùng được xem, "Giá vốn BQ" là của chi nhánh đang làm việc; thao tác dòng gom vào menu "…" (Thẻ kho, Sửa, Ngừng dùng/Dùng lại); tab Nhà cung cấp là bảng (liên hệ, nguyên liệu thường mua, nhập gần nhất) kèm hộp "Giá gần nhất" thay cho các thẻ |
+| `admin-recipes` | Ô "Định lượng cho" là danh sách chọn (món, từng biến thể, từng tuỳ chọn) thay cho hai chip biến thể; nút "Xem lịch sử phiên bản" nằm cạnh ô đó và "Lưu định lượng" ở cuối bảng nguyên liệu (không ở đầu trang); có ô "Ghi chú phiên bản"; bảng tuỳ chọn có nút "Sửa định lượng" chuyển ô chọn sang tuỳ chọn đó; khối giá vốn là bảng theo món/biến thể (giá bán, giá vốn, tỉ lệ, lãi gộp) cùng giá vốn ước tính của bản đang sửa; danh sách trái là bảng có lọc "Chỉ món thiếu định lượng" và tìm theo tên hoặc mã |
+| `admin-menu-edit` | Thêm khối "Định lượng" cuối form món (M6-12, đã thêm vào file của repo): cùng trình sửa như `admin-recipes`, lưu riêng bằng "Lưu định lượng"; chỉ hiện với món đã lưu và người có `inventory.view` |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)
 

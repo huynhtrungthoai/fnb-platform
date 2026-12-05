@@ -299,6 +299,7 @@ Nguyên liệu · Nhà cung cấp · Định lượng (theo món) · Phiếu nh�
 | Màn | Route | Mockup | Ghi chú |
 |---|---|---|---|
 | Nguyên liệu và nhà cung cấp (M6-11) | `/ingredients`, `?tab=suppliers` | `admin-ingredients` | Giá vốn bình quân là của chi nhánh đang làm việc, tồn cộng các chi nhánh được xem, trạng thái lấy chi nhánh xấu nhất. Thêm/sửa nguyên liệu, đơn vị mua, nhóm (`inventory.manage_items`); nhà cung cấp (`supplier.manage`); "Giá gần nhất" theo `GET /inventory/suppliers/:id/prices`. Chưa có "Nhập từ Excel" (chờ thư viện Excel như M2-14) |
+| Định lượng (M6-12) | `/recipes?product=&missing=`; khối "Định lượng" cuối form món `/products/$id` | `admin-recipes`, `admin-menu-edit` | Danh sách món kèm trạng thái INV-14 (Đủ, Thiếu một phần, Chưa có), lọc "Chỉ món thiếu định lượng"; trình sửa chung cho món, biến thể, tuỳ chọn: dòng nguyên liệu, số lượng theo đơn vị cơ sở, hao hụt %, giá vốn bình quân và thành tiền ước tính (chỉ `inventory.view_cost`), ghi chú phiên bản, lịch sử phiên bản; bảng giá vốn và lãi gộp từ `GET .../cost`. Lưu cần `inventory.manage_recipes`, thiếu thì chỉ xem |
 
 ## Câu hỏi mở
 

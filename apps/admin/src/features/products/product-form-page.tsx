@@ -18,6 +18,7 @@ import { localize, resolveLocale } from '@fnb/i18n';
 import {
   Badge,
   Button,
+  Can,
   Card,
   ConfirmDialog,
   DangerButton,
@@ -35,6 +36,7 @@ import {
 } from '@fnb/ui-web';
 
 import { useApiErrorMessage, useFieldErrorMessage } from '../../lib/form-errors';
+import { RecipeEditor } from '../recipes/recipe-editor';
 import { productFormSchema, productFormValues, productInput } from './product-form';
 import { ProductModifierGroupsSection } from './product-modifier-groups-section';
 import { ProductVariantsSection } from './product-variants-section';
@@ -107,7 +109,7 @@ const API_FIELDS = {
 } as const;
 
 function ProductForm({ product, categories, groups, onDone }: ProductFormProps) {
-  const { t, i18n } = useTranslation(['menu', 'common']);
+  const { t, i18n } = useTranslation(['menu', 'common', 'inventory']);
   const locale = resolveLocale(i18n.language);
   const apiErrorMessage = useApiErrorMessage();
   const fieldError = useFieldErrorMessage();
@@ -238,245 +240,254 @@ function ProductForm({ product, categories, groups, onDone }: ProductFormProps) 
         : t('productForm.priceHint');
 
   return (
-    <form
-      noValidate
-      aria-label={title}
-      onSubmit={(event) => void submit(event)}
-      className="flex flex-col gap-4"
-    >
-      <PageHeader
-        breadcrumb={[
-          { label: t('categories.crumb') },
-          { label: t('products.title'), onSelect: onDone },
-          { label: name },
-        ]}
-        title={title}
-        description={
-          <span className="flex flex-wrap items-center gap-2">
-            {product ? (
-              product.isActive ? (
-                <Badge tone="success" icon="check">
-                  {t('products.status.available')}
-                </Badge>
-              ) : (
-                <Badge icon="ban">{t('products.status.inactive')}</Badge>
-              )
-            ) : null}
-            {isDirty ? <span>{t('productForm.unsaved')}</span> : null}
-            {canManage ? null : <span>{t('productForm.readOnly')}</span>}
-          </span>
-        }
-      />
-      <fieldset disabled={!canManage} className="flex min-w-0 flex-col gap-4">
-        <Card title={t('productForm.sections.info')}>
-          <div className="flex flex-col gap-6 lg:flex-row">
-            <div className="flex min-w-0 grow flex-col gap-4">
-              <Controller
-                control={form.control}
-                name="name"
-                render={({ field, fieldState }) => (
-                  <LocalizedInput
-                    label={t('productForm.name')}
-                    value={field.value}
-                    onChange={field.onChange}
-                    error={fieldError(fieldState.error)}
-                  />
-                )}
-              />
-              <Controller
-                control={form.control}
-                name="description"
-                render={({ field }) => (
-                  <LocalizedInput
-                    label={t('productForm.description')}
-                    value={field.value}
-                    onChange={field.onChange}
-                    multiline
-                  />
-                )}
-              />
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <div className="flex flex-col gap-4">
+      <form
+        noValidate
+        aria-label={title}
+        onSubmit={(event) => void submit(event)}
+        className="flex flex-col gap-4"
+      >
+        <PageHeader
+          breadcrumb={[
+            { label: t('categories.crumb') },
+            { label: t('products.title'), onSelect: onDone },
+            { label: name },
+          ]}
+          title={title}
+          description={
+            <span className="flex flex-wrap items-center gap-2">
+              {product ? (
+                product.isActive ? (
+                  <Badge tone="success" icon="check">
+                    {t('products.status.available')}
+                  </Badge>
+                ) : (
+                  <Badge icon="ban">{t('products.status.inactive')}</Badge>
+                )
+              ) : null}
+              {isDirty ? <span>{t('productForm.unsaved')}</span> : null}
+              {canManage ? null : <span>{t('productForm.readOnly')}</span>}
+            </span>
+          }
+        />
+        <fieldset disabled={!canManage} className="flex min-w-0 flex-col gap-4">
+          <Card title={t('productForm.sections.info')}>
+            <div className="flex flex-col gap-6 lg:flex-row">
+              <div className="flex min-w-0 grow flex-col gap-4">
                 <Controller
                   control={form.control}
-                  name="sku"
+                  name="name"
                   render={({ field, fieldState }) => (
-                    <Input
-                      label={t('productForm.sku')}
+                    <LocalizedInput
+                      label={t('productForm.name')}
                       value={field.value}
                       onChange={field.onChange}
-                      hint={t('productForm.skuHint')}
-                      error={fieldError(fieldState.error, customErrors)}
+                      error={fieldError(fieldState.error)}
                     />
                   )}
                 />
                 <Controller
                   control={form.control}
-                  name="categoryId"
-                  render={({ field, fieldState }) => (
-                    <Select
-                      label={t('productForm.category')}
-                      options={categoryOptions}
-                      value={field.value}
-                      onChange={field.onChange}
-                      placeholder={t('productForm.categoryPlaceholder')}
-                      error={fieldError(fieldState.error, customErrors)}
-                      disabled={!canManage}
-                    />
-                  )}
-                />
-                <Controller
-                  control={form.control}
-                  name="kind"
+                  name="description"
                   render={({ field }) => (
-                    <Select
-                      label={t('productForm.kindLabel')}
-                      options={kindOptions}
+                    <LocalizedInput
+                      label={t('productForm.description')}
                       value={field.value}
                       onChange={field.onChange}
-                      hint={t(`productForm.kindHint.${field.value}`)}
-                      disabled={!canManage}
+                      multiline
                     />
                   )}
                 />
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  <Controller
+                    control={form.control}
+                    name="sku"
+                    render={({ field, fieldState }) => (
+                      <Input
+                        label={t('productForm.sku')}
+                        value={field.value}
+                        onChange={field.onChange}
+                        hint={t('productForm.skuHint')}
+                        error={fieldError(fieldState.error, customErrors)}
+                      />
+                    )}
+                  />
+                  <Controller
+                    control={form.control}
+                    name="categoryId"
+                    render={({ field, fieldState }) => (
+                      <Select
+                        label={t('productForm.category')}
+                        options={categoryOptions}
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder={t('productForm.categoryPlaceholder')}
+                        error={fieldError(fieldState.error, customErrors)}
+                        disabled={!canManage}
+                      />
+                    )}
+                  />
+                  <Controller
+                    control={form.control}
+                    name="kind"
+                    render={({ field }) => (
+                      <Select
+                        label={t('productForm.kindLabel')}
+                        options={kindOptions}
+                        value={field.value}
+                        onChange={field.onChange}
+                        hint={t(`productForm.kindHint.${field.value}`)}
+                        disabled={!canManage}
+                      />
+                    )}
+                  />
+                  <Controller
+                    control={form.control}
+                    name="price"
+                    render={({ field, fieldState }) => (
+                      <MoneyInput
+                        label={t('productForm.price')}
+                        value={kind === 'open_price' || variantCount > 0 ? null : field.value}
+                        onChange={field.onChange}
+                        disabled={kind === 'open_price' || variantCount > 0}
+                        hint={priceHint}
+                        error={fieldError(fieldState.error, customErrors)}
+                      />
+                    )}
+                  />
+                  <Controller
+                    control={form.control}
+                    name="taxRate"
+                    render={({ field, fieldState }) => (
+                      <Input
+                        label={t('productForm.taxRate')}
+                        value={field.value}
+                        onChange={field.onChange}
+                        inputMode="decimal"
+                        suffix="%"
+                        hint={t('productForm.taxRateHint')}
+                        error={fieldError(fieldState.error, customErrors)}
+                      />
+                    )}
+                  />
+                </div>
                 <Controller
                   control={form.control}
-                  name="price"
-                  render={({ field, fieldState }) => (
-                    <MoneyInput
-                      label={t('productForm.price')}
-                      value={kind === 'open_price' || variantCount > 0 ? null : field.value}
-                      onChange={field.onChange}
-                      disabled={kind === 'open_price' || variantCount > 0}
-                      hint={priceHint}
-                      error={fieldError(fieldState.error, customErrors)}
-                    />
-                  )}
-                />
-                <Controller
-                  control={form.control}
-                  name="taxRate"
-                  render={({ field, fieldState }) => (
-                    <Input
-                      label={t('productForm.taxRate')}
+                  name="unit"
+                  render={({ field }) => (
+                    <LocalizedInput
+                      label={t('productForm.unit')}
                       value={field.value}
                       onChange={field.onChange}
-                      inputMode="decimal"
-                      suffix="%"
-                      hint={t('productForm.taxRateHint')}
-                      error={fieldError(fieldState.error, customErrors)}
                     />
                   )}
                 />
               </div>
               <Controller
                 control={form.control}
-                name="unit"
-                render={({ field }) => (
-                  <LocalizedInput
-                    label={t('productForm.unit')}
-                    value={field.value}
-                    onChange={field.onChange}
+                name="imageMediaId"
+                render={({ fieldState }) => (
+                  <ImageUpload
+                    className="w-full shrink-0 lg:w-60"
+                    label={t('productForm.image')}
+                    src={imageUrl}
+                    onSelect={pickImage}
+                    onRemove={() => {
+                      form.setValue('imageMediaId', null, { shouldDirty: true });
+                    }}
+                    uploading={upload.isPending}
+                    disabled={!canManage}
+                    hint={t('productForm.imageHint', {
+                      size: Math.round(MAX_UPLOAD_BYTES / 1024 / 1024),
+                    })}
+                    error={fieldError(fieldState.error, customErrors)}
                   />
                 )}
               />
             </div>
-            <Controller
-              control={form.control}
-              name="imageMediaId"
-              render={({ fieldState }) => (
-                <ImageUpload
-                  className="w-full shrink-0 lg:w-60"
-                  label={t('productForm.image')}
-                  src={imageUrl}
-                  onSelect={pickImage}
-                  onRemove={() => {
-                    form.setValue('imageMediaId', null, { shouldDirty: true });
-                  }}
-                  uploading={upload.isPending}
-                  disabled={!canManage}
-                  hint={t('productForm.imageHint', {
-                    size: Math.round(MAX_UPLOAD_BYTES / 1024 / 1024),
-                  })}
-                  error={fieldError(fieldState.error, customErrors)}
-                />
-              )}
-            />
-          </div>
-        </Card>
-        {kind === 'open_price' && variantCount === 0 ? null : (
-          <Card title={t('productForm.sections.variants')}>
-            <ProductVariantsSection
-              control={form.control}
-              setValue={form.setValue}
-              listError={fieldError(variantsListError, customErrors)}
+          </Card>
+          {kind === 'open_price' && variantCount === 0 ? null : (
+            <Card title={t('productForm.sections.variants')}>
+              <ProductVariantsSection
+                control={form.control}
+                setValue={form.setValue}
+                listError={fieldError(variantsListError, customErrors)}
+              />
+            </Card>
+          )}
+          <Card title={t('productForm.sections.groups')}>
+            <ProductModifierGroupsSection
+              groups={groups}
+              value={groupIds}
+              onChange={setGroupIds}
+              disabled={!canManage}
             />
           </Card>
-        )}
-        <Card title={t('productForm.sections.groups')}>
-          <ProductModifierGroupsSection
-            groups={groups}
-            value={groupIds}
-            onChange={setGroupIds}
-            disabled={!canManage}
+        </fieldset>
+        {canManage ? (
+          <FormActions
+            danger={
+              product ? (
+                product.isActive ? (
+                  <DangerButton
+                    type="button"
+                    icon="ban"
+                    onClick={() => {
+                      setStopOpen(true);
+                    }}
+                  >
+                    {t('products.actions.deactivate')}
+                  </DangerButton>
+                ) : (
+                  <Button
+                    icon="restore"
+                    loading={setActive.isPending}
+                    onClick={() => {
+                      changeActive(true);
+                    }}
+                  >
+                    {t('products.actions.activate')}
+                  </Button>
+                )
+              ) : undefined
+            }
+            secondary={<Button onClick={onDone}>{t('common:actions.cancel')}</Button>}
+            primary={
+              <Button type="submit" variant="primary" loading={save.isPending}>
+                {t('productForm.save')}
+              </Button>
+            }
           />
-        </Card>
-      </fieldset>
-      {canManage ? (
-        <FormActions
-          danger={
-            product ? (
-              product.isActive ? (
-                <DangerButton
-                  type="button"
-                  icon="ban"
-                  onClick={() => {
-                    setStopOpen(true);
-                  }}
-                >
-                  {t('products.actions.deactivate')}
-                </DangerButton>
-              ) : (
-                <Button
-                  icon="restore"
-                  loading={setActive.isPending}
-                  onClick={() => {
-                    changeActive(true);
-                  }}
-                >
-                  {t('products.actions.activate')}
-                </Button>
-              )
-            ) : undefined
-          }
-          secondary={<Button onClick={onDone}>{t('common:actions.cancel')}</Button>}
-          primary={
-            <Button type="submit" variant="primary" loading={save.isPending}>
-              {t('productForm.save')}
-            </Button>
-          }
-        />
-      ) : (
-        <div>
-          <Button onClick={onDone}>{t('common:actions.back')}</Button>
-        </div>
-      )}
+        ) : (
+          <div>
+            <Button onClick={onDone}>{t('common:actions.back')}</Button>
+          </div>
+        )}
+        {product ? (
+          <ConfirmDialog
+            open={isStopOpen}
+            onClose={() => {
+              setStopOpen(false);
+            }}
+            onConfirm={() => {
+              changeActive(false);
+            }}
+            tone="danger"
+            title={t('products.confirmDeactivate.title', { name })}
+            description={t('products.confirmDeactivate.body')}
+            confirmLabel={t('products.confirmDeactivate.confirm')}
+            confirmIcon="ban"
+            loading={setActive.isPending}
+          />
+        ) : null}
+      </form>
       {product ? (
-        <ConfirmDialog
-          open={isStopOpen}
-          onClose={() => {
-            setStopOpen(false);
-          }}
-          onConfirm={() => {
-            changeActive(false);
-          }}
-          tone="danger"
-          title={t('products.confirmDeactivate.title', { name })}
-          description={t('products.confirmDeactivate.body')}
-          confirmLabel={t('products.confirmDeactivate.confirm')}
-          confirmIcon="ban"
-          loading={setActive.isPending}
-        />
+        <Can permission="inventory.view">
+          <Card title={t('inventory:recipes.sectionTitle')}>
+            <RecipeEditor product={product} groups={groups} />
+          </Card>
+        </Can>
       ) : null}
-    </form>
+    </div>
   );
 }

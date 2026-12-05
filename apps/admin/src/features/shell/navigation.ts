@@ -118,6 +118,13 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
           href: '/ingredients',
           permission: 'inventory.view',
         },
+        {
+          key: 'recipes',
+          label: t('admin:nav.recipes'),
+          icon: 'list',
+          href: '/recipes',
+          permission: 'inventory.view',
+        },
       ],
     },
     {
