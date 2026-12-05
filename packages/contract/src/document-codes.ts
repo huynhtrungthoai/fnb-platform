@@ -13,6 +13,8 @@ export const documentKindSchema = z.enum([
   'cash_session',
   'refund',
   'goods_receipt',
+  'stock_issue',
+  'stock_adjustment',
 ]);
 
 /** A document that gets a human code. */
@@ -36,6 +38,10 @@ export const DOCUMENT_CODE_PREFIXES = {
   refund: 'HT',
   /** Phiếu nhập kho (D-61). */
   goods_receipt: 'PN',
+  /** Phiếu xuất huỷ (D-61). */
+  stock_issue: 'XH',
+  /** Phiếu điều chỉnh tồn (D-61). */
+  stock_adjustment: 'DC',
 } as const satisfies Record<DocumentKind, string>;
 
 /** Digits a running number is padded to; larger numbers just get longer. */

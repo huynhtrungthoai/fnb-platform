@@ -181,6 +181,21 @@ Tên nhà cung cấp là tên riêng nên lưu một chuỗi, không tách vi/en
 
 Trả tiền nhà cung cấp (trả ngay hoặc trả sau) ghi sổ quỹ qua `CashLedgerService.paySupplier` của module `cash`: một phiếu chi `PC-<chi nhánh>-<số>` một dòng loại `payment`, loại thu chi hệ thống `supplier_payment` ("Trả nhà cung cấp"), từ quỹ `safe` hoặc `bank` của chi nhánh (không dùng két `drawer` của ca; quỹ ngừng dùng `409 CASH_ACCOUNT_INACTIVE`), nguồn = phiếu nhập. Vì ghi sổ quỹ nên người trả cần thêm `cashbook.create` ở chi nhánh (`403 PERMISSION_DENIED` nếu thiếu, kể cả khi hoàn tất kèm trả ngay); thủ kho mặc định chỉ hoàn tất phiếu "chưa trả". Đảo phiếu nhập đã trả không tự huỷ phiếu chi: quản lý huỷ phiếu chi ở sổ quỹ nếu nhà cung cấp trả lại tiền. Audit: `goods_receipt.create`, `update`, `delete`, `complete`, `pay`, `reverse`.
 
+## API phiếu xuất huỷ, điều chỉnh và danh sách phiếu (M6-07)
+
+`StockIssuesService`. Phiếu xuất huỷ (`XH`) và điều chỉnh (`DC`) không có nháp: tạo là ghi sổ ngay theo giá bình quân hiện tại, `id` do client sinh (gửi lại trả phiếu đã có, không ghi hai lần).
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `POST /inventory/stock-issues` | `inventory.issue` | INV-23 `{ id, reason: damaged \| expired \| broken \| other, note, lines: [{ ingredientId, quantity > 0, note }] }`; dòng sổ `issue` âm |
+| `POST /inventory/stock-adjustments` | `inventory.adjust` | INV-24 `{ id, note (bắt buộc), lines: [{ ingredientId, quantity ≠ 0 (có dấu), note }] }`; dòng sổ `adjustment`, tăng hay giảm đều theo giá bình quân (không đổi giá bình quân) |
+| `GET /inventory/stock-issues/:id`, `GET /inventory/stock-adjustments/:id` | `inventory.view` | Giá trị chỉ hiện với `inventory.view_cost` |
+| `POST /inventory/stock-issues/:id/reverse` | `inventory.issue` | INV-25 `{ reason }` |
+| `POST /inventory/stock-adjustments/:id/reverse` | `inventory.adjust` | INV-25 `{ reason }`, kể cả phiếu `DC` sinh từ kiểm kê |
+| `GET /inventory/documents?type&status&unpaidOnly&from&to&page&pageSize` | `inventory.view` | Mockup "Phiếu kho": phiếu nhập (trừ nháp đã xoá), xuất huỷ, điều chỉnh của chi nhánh, mới trước; `from`/`to` là ngày kinh doanh; `unpaidOnly` = phiếu nhập hoàn tất chưa trả; kèm tên người lập, nhà cung cấp, trạng thái trả tiền; `value` là tổng phiếu nhập (với `receive`/`view_cost`) hoặc giá trị có dấu của phiếu xuất/điều chỉnh (với `view_cost`) |
+
+Audit: `stock_issue.create`, `reverse`, `stock_adjustment.create`, `reverse`.
+
 ## Mã chứng từ kho (D-61)
 
 Phiếu kho dùng mã theo chi nhánh như chứng từ tiền (D-58, 12 mục "Mã chứng từ"): `<tiền tố>-<mã chi nhánh>-<số>`, số đệm tối thiểu 4 chữ số, đếm riêng theo chi nhánh và loại trong `document_counters` (module `branches`, `DocumentNumbersService.next` trong transaction tạo phiếu). Không dùng dạng ngày + số (`PN-2611-03`).

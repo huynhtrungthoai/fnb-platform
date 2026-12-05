@@ -99,6 +99,10 @@ export const AUDIT_ACTIONS = [
   'goods_receipt.complete',
   'goods_receipt.pay',
   'goods_receipt.reverse',
+  'stock_issue.create',
+  'stock_issue.reverse',
+  'stock_adjustment.create',
+  'stock_adjustment.reverse',
 ] as const satisfies readonly string[];
 
 /** An action written to the audit log. */

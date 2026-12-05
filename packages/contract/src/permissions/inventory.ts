@@ -30,6 +30,13 @@ export const inventoryPermissions = definePermissions('inventory', {
     requires: ['inventory.view'],
     defaultRoles: ['manager', 'stock_keeper'],
   },
+  'inventory.issue': {
+    scope: 'branch',
+    surfaces: ['admin'],
+    sensitive: true,
+    requires: ['inventory.view'],
+    defaultRoles: ['manager', 'kitchen', 'stock_keeper'],
+  },
   'inventory.adjust': {
     scope: 'branch',
     surfaces: ['admin'],

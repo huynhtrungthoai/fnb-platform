@@ -22,7 +22,7 @@ Cập nhật lần cuối: **2026-12-04**
 | GĐ 1 | M3 | POS bán hàng, ca, sổ quỹ, máy in và mẫu in, offline | Đang làm | 40/44 |
 | GĐ 1 | M4 | Bếp (phần bàn hoãn, D-26) | Xong | 9/9 (6 hoãn) |
 | GĐ 1 | M5 | Thanh toán QR | Chưa bắt đầu | 0/10 |
-| GĐ 1 | M6 | Kho cơ bản | Đang làm | 6/17 |
+| GĐ 1 | M6 | Kho cơ bản | Đang làm | 7/17 |
 | GĐ 1 | M7 | Báo cáo, E2E, chạy thử | Chưa bắt đầu | 0/15 |
 | GĐ 1.5 | M8 | POS Android | Chưa bắt đầu | 0/10 |
 | GĐ 2 | M9 | Nhân sự, chấm công, lương | Chưa bắt đầu | 0/9 |
@@ -249,7 +249,7 @@ Kết quả: bán một món thì nguyên liệu tự giảm đúng định lư�
 - [x] **M6-04** Lõi sổ kho: ghi biến động + cập nhật tồn + giá vốn bình quân trong một transaction; quy tắc khi tồn âm và khi đảo phiếu (16) — *16 mục "Lõi sổ kho và màn tồn kho"; API đọc tồn, giá trị tồn, thẻ kho cho M6-15*
 - [x] **M6-05** Định lượng món, biến thể, tuỳ chọn; giá vốn món — INV-10 → 14 — *16 mục "API định lượng"*
 - [x] **M6-06** Phiếu nhập, thanh toán phiếu nhập — INV-20, 21, 22 — *mã `PN-<chi nhánh>-<số>` theo D-61; 16 mục "API phiếu nhập"*
-- [ ] **M6-07** Phiếu xuất huỷ, điều chỉnh, đảo phiếu — INV-23, 24, 25 — *mã `XH`, `DC` theo D-61*
+- [x] **M6-07** Phiếu xuất huỷ, điều chỉnh, đảo phiếu — INV-23, 24, 25 — *mã `XH`, `DC` theo D-61; 16 mục "API phiếu xuất huỷ, điều chỉnh và danh sách phiếu"*
 - [ ] **M6-08** Job trừ kho khi đơn thanh toán (hàng đợi từ M1-25), idempotent, định lượng theo ngày hiệu lực — INV-30, 33, 34
 - [ ] **M6-09** Hoàn kho khi hoàn tiền do quản lý quyết định trên Admin (nút "Hoàn kho" trên lần hoàn ở chi tiết đơn, D-59; POS giữ `returnToStock = false`); hao hụt khi huỷ món — INV-31, 32
 - [ ] **M6-10** Kiểm kê — INV-40, 41 — *mã `KK`, chốt tạo phiếu `DC` theo D-61*
@@ -497,3 +497,4 @@ Danh sách ứng viên ở [29-extensions.md](29-extensions.md). Chọn và lên
 | 2026-12-04 | Xong M6-04: `StockLedgerService` ghi dòng sổ kho, tồn và giá vốn bình quân trong transaction của phiếu, khoá tồn theo thứ tự nguyên liệu; tồn âm được phép và đánh dấu; đảo chứng từ bằng dòng `reversal` đúng đơn giá đã ghi, phiếu nhập bị đảo tính lại giá bình quân từ phần còn lại. API đọc `GET /inventory/stock` (tồn theo các chi nhánh được xem), `GET /inventory/stock/value` (quyền mới `inventory.view_cost`), `GET /inventory/stock-card`. Test `stock-ledger.test.ts`, `stock-ledger.int.test.ts` (bình quân, tồn âm, đảo, chạy song song, thẻ kho, ẩn giá vốn). |
 | 2026-12-04 | Xong M6-05: định lượng theo phiên bản cho món, biến thể và tuỳ chọn (`PUT /inventory/recipes`, hiệu lực từ lúc lưu, lưu trùng không tạo phiên bản), hao hụt theo dòng, danh sách trạng thái định lượng (INV-14), lịch sử phiên bản, giá vốn và lãi gộp món tại chi nhánh (INV-13, `inventory.view_cost`); quyền `inventory.manage_recipes` (DN). Test `recipes.int.test.ts`. |
 | 2026-12-05 | Xong M6-06: phiếu nhập `PN-<chi nhánh>-<số>` (nháp → hoàn tất ghi sổ kho theo đơn giá vốn cơ sở, cập nhật giá bình quân; xoá nháp giữ số), trả nhà cung cấp ngay hoặc trả sau bằng phiếu chi `PC` từ quỹ `safe`/`bank` (loại hệ thống `supplier_payment`, cần thêm `cashbook.create`), đảo phiếu nhập (`inventory.adjust`) đúng đơn giá của phiếu. Quyền mới `inventory.receive`, `inventory.adjust`; tiền trên phiếu ẩn với người không có `receive`/`view_cost`. Test `goods-receipts.int.test.ts`. |
+| 2026-12-05 | Xong M6-07: phiếu xuất huỷ `XH` (`inventory.issue`, lý do hỏng/hết hạn/đổ vỡ/khác) và phiếu điều chỉnh `DC` (`inventory.adjust`, có dấu) ghi sổ ngay theo giá bình quân, gửi lại cùng id không ghi hai lần; đảo phiếu đúng đơn giá đã ghi; danh sách mọi phiếu kho của chi nhánh `GET /inventory/documents` (lọc loại, trạng thái, chưa trả, ngày kinh doanh). Quyền mới `inventory.issue`. Test `stock-issues.int.test.ts`. |

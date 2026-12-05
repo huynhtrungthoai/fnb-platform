@@ -8,6 +8,8 @@ import { IngredientsController } from './ingredients.controller.js';
 import { IngredientsService } from './ingredients.service.js';
 import { RecipesController } from './recipes.controller.js';
 import { RecipesService } from './recipes.service.js';
+import { StockIssuesController } from './stock-issues.controller.js';
+import { StockIssuesService } from './stock-issues.service.js';
 import { StockLedgerService } from './stock-ledger.service.js';
 import { StockController } from './stock.controller.js';
 import { StockService } from './stock.service.js';
@@ -24,6 +26,7 @@ import { WarehousesService } from './warehouses.service.js';
     StockController,
     RecipesController,
     GoodsReceiptsController,
+    StockIssuesController,
   ],
   providers: [
     IngredientsService,
@@ -33,6 +36,7 @@ import { WarehousesService } from './warehouses.service.js';
     StockService,
     RecipesService,
     GoodsReceiptsService,
+    StockIssuesService,
   ],
   exports: [
     IngredientsService,
@@ -40,6 +44,7 @@ import { WarehousesService } from './warehouses.service.js';
     WarehousesService,
     StockLedgerService,
     RecipesService,
+    StockIssuesService,
   ],
 })
 export class InventoryModule {}
