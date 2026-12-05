@@ -7,6 +7,7 @@ import { Dialog } from './dialog';
 import { Input } from './input';
 
 import type { IconName } from './icon';
+import type { ReactNode } from 'react';
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -25,6 +26,8 @@ export interface ConfirmDialogProps {
   reasonLabel?: string;
   /** The action is running: the buttons are blocked. */
   loading?: boolean;
+  /** What the action will do in detail (counts, an optional note field), above the reason. */
+  children?: ReactNode;
 }
 
 /** Asks before an action runs. The danger tone fills its confirm button. */
@@ -40,6 +43,7 @@ export function ConfirmDialog({
   reasonRequired = false,
   reasonLabel,
   loading = false,
+  children,
 }: ConfirmDialogProps) {
   const { t } = useTranslation('common');
   const [reason, setReason] = useState('');
@@ -84,6 +88,7 @@ export function ConfirmDialog({
         </>
       }
     >
+      {children}
       {reasonRequired ? (
         <Input
           id={reasonId}

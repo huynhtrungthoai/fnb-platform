@@ -4,8 +4,14 @@ import type {
   CashBookQuery,
   CashSessionListQuery,
   DeviceListQuery,
+  IngredientListQuery,
   OrderListQuery,
   ProductListQuery,
+  RecipeHistoryQuery,
+  StockCardQuery,
+  StockCountListQuery,
+  StockDocumentListQuery,
+  StockQuery,
   UserListQuery,
 } from '@fnb/contract';
 
@@ -85,6 +91,33 @@ export const queryKeys = {
     routing: ['kitchen', 'routing'] as const,
     tickets: (query: object) => ['kitchen', 'tickets', query] as const,
     pickup: ['kitchen', 'pickup'] as const,
+  },
+  inventory: {
+    all: ['inventory'] as const,
+    groups: ['inventory', 'groups'] as const,
+    ingredients: (query: Partial<IngredientListQuery>) =>
+      ['inventory', 'ingredients', query] as const,
+    ingredient: (id: string) => ['inventory', 'ingredient', id] as const,
+    suppliers: (query: object) => ['inventory', 'suppliers', query] as const,
+    supplierPrices: (id: string) => ['inventory', 'supplier-prices', id] as const,
+    warehouses: ['inventory', 'warehouses'] as const,
+    recipes: ['inventory', 'recipes'] as const,
+    productRecipes: (productId: string) => ['inventory', 'product-recipes', productId] as const,
+    recipeHistory: (query: RecipeHistoryQuery | null) =>
+      ['inventory', 'recipe-history', query] as const,
+    productCost: (productId: string) => ['inventory', 'product-cost', productId] as const,
+    stock: (query: Partial<StockQuery>) => ['inventory', 'stock', query] as const,
+    stockValue: ['inventory', 'stock-value'] as const,
+    stockCard: (query: StockCardQuery | null) => ['inventory', 'stock-card', query] as const,
+    documents: (query: Partial<StockDocumentListQuery>) =>
+      ['inventory', 'documents', query] as const,
+    receipt: (id: string) => ['inventory', 'receipt', id] as const,
+    issue: (id: string) => ['inventory', 'issue', id] as const,
+    adjustment: (id: string) => ['inventory', 'adjustment', id] as const,
+    counts: (query: Partial<StockCountListQuery>) => ['inventory', 'counts', query] as const,
+    count: (id: string) => ['inventory', 'count', id] as const,
+    refundReturns: (orderId: string) => ['inventory', 'refund-returns', orderId] as const,
+    saleCost: (orderId: string) => ['inventory', 'sale-cost', orderId] as const,
   },
   audit: {
     all: ['audit'] as const,

@@ -90,7 +90,7 @@ describe('ConfirmDialog', () => {
     expect(handleConfirm).toHaveBeenCalledWith('Trùng nhóm');
   });
 
-  it('cancels without running the action', async () => {
+  it('shows extra content and cancels without running the action', async () => {
     const handleConfirm = vi.fn();
     const handleClose = vi.fn();
     renderWithI18n(
@@ -100,9 +100,12 @@ describe('ConfirmDialog', () => {
         onConfirm={handleConfirm}
         title="Lưu?"
         confirmLabel="Lưu"
-      />,
+      >
+        <p>3 dòng chênh lệch</p>
+      </ConfirmDialog>,
       'en',
     );
+    expect(screen.getByText('3 dòng chênh lệch')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(handleClose).toHaveBeenCalled();
     expect(handleConfirm).not.toHaveBeenCalled();

@@ -5,6 +5,7 @@ import enCommon from '../locales/en/common.json' with { type: 'json' };
 import enDev from '../locales/en/dev.json' with { type: 'json' };
 import enDevices from '../locales/en/devices.json' with { type: 'json' };
 import enErrors from '../locales/en/errors.json' with { type: 'json' };
+import enInventory from '../locales/en/inventory.json' with { type: 'json' };
 import enKitchen from '../locales/en/kitchen.json' with { type: 'json' };
 import enMenu from '../locales/en/menu.json' with { type: 'json' };
 import enPermissions from '../locales/en/permissions.json' with { type: 'json' };
@@ -20,6 +21,7 @@ import viCommon from '../locales/vi/common.json' with { type: 'json' };
 import viDev from '../locales/vi/dev.json' with { type: 'json' };
 import viDevices from '../locales/vi/devices.json' with { type: 'json' };
 import viErrors from '../locales/vi/errors.json' with { type: 'json' };
+import viInventory from '../locales/vi/inventory.json' with { type: 'json' };
 import viKitchen from '../locales/vi/kitchen.json' with { type: 'json' };
 import viMenu from '../locales/vi/menu.json' with { type: 'json' };
 import viPermissions from '../locales/vi/permissions.json' with { type: 'json' };
@@ -43,6 +45,7 @@ export const NAMESPACES = [
   'dev',
   'devices',
   'errors',
+  'inventory',
   'kitchen',
   'menu',
   'permissions',
@@ -66,6 +69,7 @@ export const resources = {
   // `permissions` has `codes.<module>.<action>.name|description` for every permission code (06 section 3.1).
   // `sales` holds the Admin sales screens: orders, cashier sessions, cash book, payments (M3-27 → 29).
   // `pos` holds the screens of the POS app; `print` the text printed on receipts and slips (M3-26).
+  // `inventory` holds the Admin inventory screens: ingredients, recipes, stock documents, counts, stock, reports (M6).
   // `kitchen` holds the kitchen stations screen of Admin and the kitchen screens of the POS (M4).
   // `errors` has one key per error code of `@fnb/contract`, plus `generic` and `network`.
   vi: {
@@ -76,6 +80,7 @@ export const resources = {
     dev: viDev,
     devices: viDevices,
     errors: viErrors,
+    inventory: viInventory,
     kitchen: viKitchen,
     menu: viMenu,
     permissions: viPermissions,
@@ -93,6 +98,7 @@ export const resources = {
     dev: enDev,
     devices: enDevices,
     errors: enErrors,
+    inventory: enInventory,
     kitchen: enKitchen,
     menu: enMenu,
     permissions: enPermissions,

@@ -207,7 +207,8 @@
     },
     "ingredient": {
       "create": "Thêm nguyên liệu",
-      "update": "Sửa nguyên liệu"
+      "update": "Sửa nguyên liệu",
+      "branch_min_stock": "Đặt tồn tối thiểu theo chi nhánh"
     },
     "ingredient_group": {
       "create": "Thêm nhóm nguyên liệu",
@@ -243,7 +244,8 @@
       "cancel": "Huỷ phiếu kiểm kê"
     },
     "inventory": {
-      "refund_return": "Hoàn kho một lần hoàn tiền"
+      "refund_return": "Hoàn kho một lần hoàn tiền",
+      "refund_return_auto": "Tự hoàn kho theo lý do hoàn tiền"
     }
   },
   "staffTab": "Nhật ký",

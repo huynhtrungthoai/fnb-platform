@@ -45,7 +45,8 @@
       "people": "Nhân sự",
       "system": "Hệ thống",
       "menu": "Thực đơn",
-      "sales": "Bán hàng"
+      "sales": "Bán hàng",
+      "inventory": "Kho"
     },
     "home": "Tổng quan",
     "staff": "Nhân viên",
@@ -65,7 +66,13 @@
     "payments": "Thanh toán",
     "orderReasons": "Lý do",
     "printTemplates": "Mẫu in",
-    "kitchenStations": "Trạm chế biến"
+    "kitchenStations": "Trạm chế biến",
+    "ingredients": "Nguyên liệu",
+    "recipes": "Định lượng",
+    "stockDocuments": "Phiếu kho",
+    "stocktakes": "Kiểm kê",
+    "stock": "Tồn kho",
+    "stockReports": "Báo cáo kho"
   },
   "home": {
     "title": "Tổng quan",

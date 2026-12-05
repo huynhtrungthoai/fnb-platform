@@ -124,7 +124,18 @@
       "full": "Full refund",
       "partial": "Partial refund",
       "toStock": "Back to stock",
-      "provisional": "provisional number on the device {{code}}"
+      "provisional": "provisional number on the device {{code}}",
+      "stock": {
+        "auto": "Returned to stock automatically (unmade items)",
+        "returned": "Returned to stock {{time}}",
+        "unservedHint": "Some items were not made: until returned, their ingredients count as waste.",
+        "wasteHint": "Items were served: until returned, their ingredients count as waste.",
+        "action": "Return to stock",
+        "confirmTitle": "Return refund {{code}} to stock?",
+        "confirmBody": "Gives back the ingredients of the remaining items of this refund, at the recipe and cost of the sale. Done once; it cannot be undone.",
+        "note": "Note",
+        "done": "Refund {{code}} returned to stock."
+      }
     },
     "history": {
       "title": "History",
@@ -402,7 +413,8 @@
     "columns": {
       "name": "Reason",
       "scope": "Applies to",
-      "actions": "Actions"
+      "actions": "Actions",
+      "stock": "Stock"
     },
     "everyBranch": "Every branch",
     "thisBranch": "Only {{branch}}",
@@ -421,6 +433,10 @@
     "scopes": {
       "all": "All"
     },
-    "otherBranchHint": "Another branch's reasons show once you switch to work in that branch."
+    "otherBranchHint": "Another branch's reasons show once you switch to work in that branch.",
+    "returnsToStock": "Returns to stock",
+    "keepsWaste": "Counted as waste",
+    "returnsToStockLabel": "Return unmade items to stock automatically",
+    "returnsToStockHint": "A refund with this reason gives back to stock what the items the kitchen had not finished used (D-68). Served items stay as waste unless a manager presses \"Return to stock\"."
   }
 }

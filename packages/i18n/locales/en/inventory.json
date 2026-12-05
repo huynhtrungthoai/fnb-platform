@@ -1,0 +1,645 @@
+{
+  "crumb": "Inventory",
+  "stockStatus": {
+    "ok": "In stock",
+    "low": "Low stock",
+    "out": "Out of stock",
+    "negative": "Negative stock",
+    "inactive": "Stopped"
+  },
+  "ingredients": {
+    "crumb": "Ingredients",
+    "title": "Ingredients and suppliers",
+    "summary": "{{ingredients}} ingredients · {{suppliers}} suppliers · stock in base units, weighted average cost",
+    "add": "Add ingredient",
+    "tabsLabel": "Ingredients or suppliers",
+    "tabs": {
+      "ingredients": "Ingredients · {{count}}",
+      "suppliers": "Suppliers · {{count}}"
+    },
+    "alert": {
+      "text": "{{low}} ingredients are below their minimum at one branch or more; {{negative}} have negative stock to check.",
+      "open": "View stock"
+    },
+    "searchLabel": "Search ingredients",
+    "searchPlaceholder": "Ingredient name or code",
+    "filters": {
+      "group": "Group",
+      "allGroups": "Group: All",
+      "supplier": "Supplier",
+      "allSuppliers": "Supplier: All",
+      "lowOnly": "Low stock only"
+    },
+    "listLabel": "Ingredient list",
+    "columns": {
+      "name": "Ingredient",
+      "code": "Code",
+      "group": "Group",
+      "unit": "Base unit · conversions",
+      "avgCost": "Avg. cost",
+      "minStock": "Minimum stock",
+      "stock": "Stock (branches)",
+      "status": "Status",
+      "suppliers": "Suppliers",
+      "actions": "Actions"
+    },
+    "actions": {
+      "menu": "Actions for {{name}}",
+      "stockCard": "Stock card",
+      "stop": "Stop using",
+      "resume": "Use again"
+    },
+    "empty": "No ingredients yet.",
+    "emptyFiltered": "No ingredients match the filters.",
+    "costHidden": "Costs only show with the view cost permission (inventory.view_cost).",
+    "noGroup": "No group",
+    "dialog": {
+      "createTitle": "Add ingredient",
+      "editTitle": "Edit ingredient",
+      "description": "Shared by every branch. Stock and recipes use the base unit; purchase units convert to it."
+    },
+    "fields": {
+      "code": "Ingredient code",
+      "codeHint": "Capital letters, digits and dashes, for example NL-001",
+      "group": "Group",
+      "name": "Ingredient name",
+      "baseUnit": "Base unit",
+      "minStock": "Default minimum stock",
+      "minStockHint": "Each branch sets its own level on the Stock screen",
+      "units": "Purchase units and conversions",
+      "unitsHint": "For example: case = 50 pc. Purchase units are used on goods receipts.",
+      "unitName": "Purchase unit {{index}}",
+      "factor": "Equals",
+      "removeUnit": "Remove purchase unit {{index}}",
+      "addUnit": "Add purchase unit",
+      "note": "Note"
+    },
+    "errors": {
+      "code": "Enter a code of capital letters, digits and dashes (up to 20 characters).",
+      "name": "Enter the Vietnamese name.",
+      "baseUnit": "Enter the base unit.",
+      "quantity": "Enter a number of zero or more, with up to three decimals.",
+      "unitName": "Enter the purchase unit name.",
+      "factor": "Enter a number above 0."
+    },
+    "toast": {
+      "created": "{{name}} added.",
+      "updated": "{{name}} saved.",
+      "stopped": "{{name}} stopped.",
+      "resumed": "{{name}} in use again."
+    }
+  },
+  "groups": {
+    "open": "Ingredient groups",
+    "title": "Ingredient groups",
+    "description": "Groups filter lists and scope stock counts.",
+    "columns": {
+      "name": "Group name",
+      "count": "Ingredients",
+      "actions": "Actions"
+    },
+    "edit": "Edit group {{name}}",
+    "delete": "Delete group {{name}}",
+    "empty": "No groups yet.",
+    "add": "Add group",
+    "newName": "New group name",
+    "rename": "Group name",
+    "saved": "Group saved.",
+    "deleted": "Group deleted.",
+    "confirmDelete": {
+      "title": "Delete group {{name}}?",
+      "body": "A group that still has ingredients cannot be deleted; move them to another group first.",
+      "confirm": "Delete group"
+    }
+  },
+  "suppliers": {
+    "add": "Add supplier",
+    "listLabel": "Supplier list",
+    "columns": {
+      "name": "Supplier",
+      "contact": "Contact",
+      "ingredients": "Usual ingredients",
+      "lastReceipt": "Last receipt",
+      "actions": "Actions"
+    },
+    "actions": {
+      "menu": "Actions for {{name}}",
+      "prices": "Last prices",
+      "stop": "Stop using",
+      "resume": "Use again"
+    },
+    "empty": "No suppliers yet.",
+    "noIngredients": "No ingredients to choose yet.",
+    "dialog": {
+      "createTitle": "Add supplier",
+      "editTitle": "Edit supplier"
+    },
+    "fields": {
+      "name": "Supplier name",
+      "contactName": "Contact person",
+      "phone": "Phone",
+      "email": "Email",
+      "taxCode": "Tax code",
+      "address": "Address",
+      "ingredients": "Usual ingredients",
+      "note": "Note"
+    },
+    "errors": {
+      "name": "Enter the supplier name."
+    },
+    "prices": {
+      "title": "Last prices from {{name}}",
+      "description": "From the latest completed goods receipt of each ingredient, at any branch.",
+      "ingredient": "Ingredient",
+      "unit": "Purchase unit",
+      "price": "Unit price",
+      "receipt": "Goods receipt",
+      "empty": "No completed goods receipts from this supplier yet."
+    },
+    "toast": {
+      "created": "{{name}} added.",
+      "updated": "{{name}} saved.",
+      "stopped": "{{name}} stopped.",
+      "resumed": "{{name}} in use again."
+    }
+  },
+  "recipes": {
+    "crumb": "Recipes",
+    "title": "Recipes by product",
+    "summary": "{{missing}} products have no recipe (sold without deducting stock) · {{partial}} miss a recipe for some variants",
+    "sectionTitle": "Recipe",
+    "rule": "A sale deducts stock by the recipe in force when it was sold. A change only applies to orders after it is saved.",
+    "versionNumber": "Version {{version}}",
+    "versionMeta": "Version {{version}}, in force since {{time}}",
+    "neverSaved": "No recipe yet.",
+    "historyAction": "Version history",
+    "saved": "Recipe of {{name}} saved, version {{version}}.",
+    "pickIngredient": "Choose an ingredient",
+    "removeLine": "Remove line {{name}}",
+    "linesLabel": "Ingredients of {{name}}",
+    "emptyLines": "No ingredients yet.",
+    "variantFallback": "A variant without its own recipe uses the product recipe.",
+    "noDeduction": "Without a recipe, sales deduct no stock.",
+    "draftCost": "Estimated cost of this draft:",
+    "errors": {
+      "lines": "Each line needs a different ingredient, a quantity above 0 and a waste rate from 0 to 100%."
+    },
+    "addLine": "Add ingredient",
+    "note": "Version note",
+    "noteHint": "For example: switched to 25 g cheese slices",
+    "clearWarning": "Saving an empty list stops deducting stock from now on.",
+    "save": "Save recipe",
+    "pickProduct": "Choose a product",
+    "pickProductHint": "Choose a product in the list to view and edit its recipe.",
+    "target": {
+      "label": "Recipe of",
+      "product": "Product",
+      "productShared": "Product (used by variants without their own recipe)",
+      "variant": "Variant {{name}}",
+      "option": "Option {{name}} ({{group}})"
+    },
+    "columns": {
+      "ingredient": "Ingredient",
+      "quantity": "Quantity",
+      "waste": "Waste",
+      "avgCost": "Avg. cost",
+      "lineCost": "Line cost",
+      "remove": "Remove line"
+    },
+    "history": {
+      "title": "Recipe history of {{name}}",
+      "description": "Each save is a version; a sale uses the version in force when it was sold.",
+      "version": "Version",
+      "effectiveFrom": "In force since",
+      "items": "Ingredients",
+      "noItems": "No deduction",
+      "note": "Note",
+      "empty": "No versions yet."
+    },
+    "options": {
+      "title": "Option recipes (added when the guest picks them)",
+      "option": "Option",
+      "items": "Ingredients",
+      "none": "None",
+      "cost": "Extra cost",
+      "edit": "Edit",
+      "editAction": "Edit recipe",
+      "viewAction": "View recipe"
+    },
+    "cost": {
+      "title": "Cost and gross margin at the working branch",
+      "variant": "Product / variant",
+      "price": "Price",
+      "cost": "Cost",
+      "noRecipe": "No recipe",
+      "percent": "Cost ratio",
+      "margin": "Gross margin",
+      "uncosted": "No cost at this branch yet (counted as 0): {{names}}.",
+      "hint": "From the saved recipe and the current average cost; prices include tax (D-28)."
+    },
+    "list": {
+      "product": "Product",
+      "status": "Recipe",
+      "search": "Search products",
+      "missingOnly": "Missing recipes only",
+      "label": "Products and recipe status",
+      "empty": "No products match the filters."
+    },
+    "status": {
+      "complete": "Complete",
+      "partial": "Partly missing",
+      "missing": "None"
+    }
+  },
+  "documents": {
+    "title": "Stock documents",
+    "description": "A document is booked into the stock only when completed. A mistake is reversed with opposite lines; a completed document is never edited.",
+    "newIssue": "New write-off",
+    "newAdjustment": "New adjustment",
+    "newReceipt": "New goods receipt",
+    "tabsLabel": "Document type",
+    "tabs": {
+      "all": "All",
+      "goods_receipt": "Goods receipts",
+      "issue": "Write-offs",
+      "adjustment": "Adjustments",
+      "transfer": "Transfers · phase 6"
+    },
+    "types": {
+      "goods_receipt": "Goods receipt",
+      "issue": "Write-off",
+      "adjustment": "Adjustment"
+    },
+    "status": {
+      "draft": "Draft",
+      "completed": "Completed",
+      "reversed": "Reversed"
+    },
+    "statusFilter": "Status",
+    "statusOptions": {
+      "all": "Status: All",
+      "draft": "Draft",
+      "completed": "Completed",
+      "reversed": "Reversed"
+    },
+    "unpaidOnly": "Supplier not paid",
+    "from": "From",
+    "to": "To",
+    "listLabel": "Stock document list",
+    "columns": {
+      "code": "Number",
+      "type": "Type",
+      "party": "Supplier / reason",
+      "value": "Value",
+      "payment": "Payment",
+      "status": "Status",
+      "by": "Created by",
+      "date": "Date"
+    },
+    "payment": {
+      "paid": "Paid",
+      "unpaid": "Not paid"
+    },
+    "noSupplier": "No supplier",
+    "empty": "No documents in this period.",
+    "reverse": {
+      "action": "Reverse",
+      "title": "Reverse {{code}}?",
+      "body": "Opposite lines are booked at the document cost; the original stays and becomes Reversed. This cannot be undone.",
+      "reasonLabel": "Reason",
+      "confirm": "Reverse",
+      "done": "{{code}} reversed.",
+      "reason": "Reversed because: {{reason}}"
+    }
+  },
+  "issues": {
+    "newIssueTitle": "Write-off",
+    "newAdjustmentTitle": "Stock adjustment",
+    "newIssueDescription": "Booked at the average cost as soon as it is saved. Reverse it if it is wrong.",
+    "newAdjustmentDescription": "Positive adds, negative takes out; booked at the average cost at once. Reverse it if it is wrong.",
+    "book": "Save and book",
+    "reason": "Reason",
+    "reasons": {
+      "damaged": "Damaged",
+      "expired": "Expired",
+      "broken": "Broken",
+      "other": "Other"
+    },
+    "note": "Note",
+    "adjustmentNote": "Reason for the adjustment (required)",
+    "lines": "Ingredients",
+    "signedHint": "For example: -18 when 18 pieces are missing, 2 when there are 2 extra.",
+    "ingredient": "Ingredient {{index}}",
+    "quantity": "Quantity",
+    "lineNote": "Line note",
+    "removeLine": "Remove line {{index}}",
+    "saved": "{{code}} saved and booked.",
+    "errors": {
+      "note": "Enter the reason for the adjustment.",
+      "issueLines": "Each line needs an ingredient and a quantity above 0.",
+      "adjustmentLines": "Each line needs an ingredient and a quantity other than 0 (negative takes out)."
+    },
+    "linesLabel": "Document lines",
+    "noLines": "The document has no lines.",
+    "columns": {
+      "ingredient": "Ingredient",
+      "quantity": "Quantity",
+      "unitCost": "Unit cost",
+      "value": "Value",
+      "note": "Note"
+    }
+  },
+  "receipts": {
+    "title": "Goods receipt {{code}}",
+    "newTitle": "New goods receipt",
+    "statusHint": {
+      "draft": "not booked yet",
+      "completed": "booked into the stock",
+      "reversed": "reversed with opposite lines"
+    },
+    "sections": {
+      "info": "Receipt details",
+      "lines": "Ingredients received",
+      "payment": "Supplier payment"
+    },
+    "fields": {
+      "supplier": "Supplier",
+      "warehouse": "Receiving warehouse",
+      "receivedAt": "Received at",
+      "invoiceNumber": "Supplier invoice number",
+      "invoiceImage": "Invoice photo",
+      "invoiceImageHint": "JPG, PNG, WebP · up to {{size}} MB",
+      "payment": "Payment",
+      "note": "Note"
+    },
+    "noSupplier": "No supplier",
+    "columns": {
+      "ingredient": "Ingredient",
+      "unit": "Purchase unit",
+      "quantity": "Quantity",
+      "base": "In base unit",
+      "price": "Unit price",
+      "discount": "Discount",
+      "total": "Line total",
+      "remove": "Remove line"
+    },
+    "linesLabel": "Goods receipt ingredients",
+    "noLines": "No ingredients yet.",
+    "avgHint": "The average cost is updated when the receipt is completed.",
+    "total": "Total",
+    "payLater": "Not paid (pay later)",
+    "payNow": {
+      "safe": "Pay now in cash from {{fund}} (cash book)",
+      "bank": "Pay now by transfer from {{fund}} (cash book)"
+    },
+    "payHint": "Paying now writes a payment voucher in the branch cash book.",
+    "payNeedsCashbook": "Paying a supplier also needs the cash voucher permission (cashbook.create); the receipt will be marked Not paid.",
+    "completeHint": "Only completing books the stock. After that it cannot be edited, only reversed with opposite lines.",
+    "delete": "Delete draft",
+    "saveDraft": "Save draft",
+    "complete": "Complete and book",
+    "confirmComplete": {
+      "title": "Complete goods receipt {{code}}?",
+      "titleNew": "Complete the new goods receipt?",
+      "body": "{{count}} lines are booked into the stock and the average cost is updated. After that the receipt cannot be edited, only reversed."
+    },
+    "confirmDelete": {
+      "title": "Delete draft {{code}}?",
+      "body": "Its number is not used again."
+    },
+    "errors": {
+      "receivedAt": "Choose when the goods came in.",
+      "lines": "Each line needs an ingredient, a quantity above 0 and a unit price."
+    },
+    "toast": {
+      "saved": "Draft {{code}} saved.",
+      "completed": "{{code}} completed and booked.",
+      "deleted": "Draft deleted."
+    },
+    "reversedNote": "Reversed at {{time}}. Reason: {{reason}}",
+    "openInvoice": "Open the invoice photo",
+    "reversePaidBody": "Opposite lines are booked at the receipt cost. The payment voucher to the supplier is not voided: if the supplier pays back, void it in the cash book. This cannot be undone.",
+    "pay": {
+      "action": "Pay supplier",
+      "title": "Pay receipt {{code}}",
+      "description": "Writes a payment voucher in the branch cash book.",
+      "amount": "Amount:",
+      "fund": "Pay from fund",
+      "pickFund": "Choose a fund",
+      "confirm": "Write payment voucher",
+      "done": "Supplier paid, voucher {{voucher}}."
+    }
+  },
+  "counts": {
+    "title": "Stock counts",
+    "description": "Count what is really in stock against the books; closing books one DC adjustment for the lines that differ.",
+    "create": "New stock count",
+    "statusFilter": "Status",
+    "statusOptions": {
+      "all": "Status: All",
+      "open": "Counting",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
+    },
+    "status": {
+      "open": "Counting",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
+    },
+    "listLabel": "Stock count list",
+    "columns": {
+      "code": "Number",
+      "status": "Status",
+      "progress": "Counted",
+      "adjustment": "Adjustment",
+      "created": "Started",
+      "closed": "Closed at",
+      "ingredient": "Ingredient",
+      "book": "Book stock when counted",
+      "counted": "Counted",
+      "difference": "Difference",
+      "value": "Value",
+      "result": "Result",
+      "at": "Counted at"
+    },
+    "progress": "{{counted}} / {{total}} lines",
+    "empty": "No stock counts yet.",
+    "emptyHint": "Count outside opening hours, after every POS has synced.",
+    "createTitle": "New stock count",
+    "createDescription": "The count covers every ingredient in use, or only the groups you choose.",
+    "syncFirst": "Count outside opening hours and after every POS has synced, so sales not yet deducted do not skew the numbers.",
+    "scope": "Scope",
+    "scopeAll": "All ingredients",
+    "scopeGroups": "By group",
+    "groups": "Groups to count",
+    "note": "Note",
+    "start": "Start counting",
+    "created": "Stock count {{code}} created.",
+    "detailTitle": "Stock count {{code}}",
+    "meta": "Scope: {{scope}} · started {{time}}",
+    "adjustment": "Adjustment {{code}}",
+    "cancel": "Cancel count",
+    "close": "Close count",
+    "stats": {
+      "counted": "Counted",
+      "differences": "Lines that differ",
+      "shortOver": "{{short}} short · {{over}} over",
+      "value": "Value of differences",
+      "valueNote": "At the current average cost"
+    },
+    "pending": "{{count}} orders paid in the last 7 days are not deducted yet (a POS has not synced or they are being processed). Wait for them before closing so the differences are right.",
+    "rule": "Each line keeps the book stock at the moment its count is typed. Sales go on while counting; sales after a count are added or taken out as usual and do not skew the difference.",
+    "countOf": "Count of {{name}}",
+    "result": {
+      "match": "Matches",
+      "short": "Short",
+      "over": "Over",
+      "todo": "Not counted"
+    },
+    "linesLabel": "Stock count lines",
+    "noItems": "The count has no ingredients.",
+    "unsaved": "{{count}} counts not saved",
+    "saveCounts": "Save counts",
+    "savedCounts": "{{count}} counts saved.",
+    "confirmClose": {
+      "title": "Close stock count {{code}}?",
+      "body": "One adjustment with {{lines}} lines that differ is booked into the stock. {{skipped}} lines not counted are skipped (stock unchanged). Counts cannot be changed after closing; reverse the adjustment to correct it.",
+      "value": "Value of differences:",
+      "note": "Adjustment note",
+      "confirm": "Close and book"
+    },
+    "closedWith": "Closed; adjustment {{code}} booked.",
+    "closedNoDiff": "Closed; nothing differed, so no adjustment was booked.",
+    "confirmCancel": {
+      "title": "Cancel stock count {{code}}?",
+      "body": "The counts typed are dropped and the stock stays as it is. It cannot be reopened."
+    },
+    "cancelled": "Stock count {{code}} cancelled."
+  },
+  "stock": {
+    "crumb": "Stock on hand",
+    "title": "Stock by branch",
+    "description": "Stock is deducted when an order is paid · negative stock is allowed and flagged for checking",
+    "descriptionAt": "Updated {{time}} · stock is deducted when an order is paid · negative stock is allowed and flagged for checking",
+    "report": "Stock movement report",
+    "minimum": "minimum {{quantity}}",
+    "openCard": "Stock card of {{name}}",
+    "alertsOnly": "With warnings",
+    "listLabel": "Stock by ingredient",
+    "columns": {
+      "ingredient": "Ingredient",
+      "unit": "Unit",
+      "avgCost": "Avg. cost",
+      "value": "Stock value",
+      "card": "Stock card"
+    },
+    "stats": {
+      "value": "Stock value ({{count}} branches)",
+      "low": "Below minimum",
+      "lowNote": "To restock",
+      "negative": "Negative stock",
+      "negativeNote": "{{name}}: check receipts and counts",
+      "noRecipe": "Products without recipes",
+      "noRecipeNote": "Sold without deducting stock",
+      "ingredients": "{{count}} ingredients",
+      "products": "{{count}} products"
+    },
+    "empty": "No ingredients yet.",
+    "emptyAlerts": "No ingredients need attention.",
+    "footer": "Average cost and stock value are those of the working branch and only show with the view cost permission. Someone with access to one branch only sees that branch (D-40).",
+    "min": {
+      "title": "Minimum stock of {{name}} at {{branch}}",
+      "description": "Below this level the stock shows as low. The ingredient default: {{quantity}}.",
+      "field": "Minimum stock at the branch",
+      "ownHint": "The branch uses its own level.",
+      "defaultHint": "The branch uses the default; save to set its own level.",
+      "useDefault": "Use the default",
+      "saved": "Minimum stock of {{name}} at {{branch}} saved."
+    }
+  },
+  "card": {
+    "crumb": "Stock card",
+    "title": "Stock card · {{name}}",
+    "description": "{{code}} · {{branch}} warehouse · base unit: {{unit}} · append-only ledger, each line has its source document",
+    "ingredient": "Ingredient",
+    "pick": "Choose an ingredient",
+    "pickHint": "Choose an ingredient to see its movements in the period.",
+    "groupSales": "Group sales by day",
+    "kinds": {
+      "receipt": "Receipt",
+      "sale": "Sale",
+      "issue": "Write-off",
+      "adjustment": "Adjustment",
+      "refund_return": "Refund return",
+      "reversal": "Reversal"
+    },
+    "columns": {
+      "at": "Time",
+      "kind": "Type",
+      "doc": "Document",
+      "desc": "Description",
+      "in": "In",
+      "out": "Out",
+      "balance": "Balance",
+      "unitCost": "Unit cost",
+      "value": "Value"
+    },
+    "saleDay": "Sales {{date}}",
+    "groupedSales": "{{count}} orders · deducted by recipe",
+    "stats": {
+      "opening": "Opening stock",
+      "in": "In",
+      "sales": "Sales (by recipe)",
+      "others": "Write-offs, reversals, adjustments",
+      "closing": "Closing stock",
+      "avgNow": "Current avg. cost {{cost}}"
+    },
+    "listLabel": "Stock card lines",
+    "empty": "No movements in the period.",
+    "footer": "\"Sale\" lines are what paid orders used by recipe, at the payment time; an offline order synced late still sits on its sale day. \"Reversal\" lines undo a wrong document; the original stays."
+  },
+  "reports": {
+    "title": "Inventory reports",
+    "description": "By business day of the working branch. Values only show with the view cost permission.",
+    "tabsLabel": "Report",
+    "tabs": {
+      "movements": "Stock movements",
+      "variance": "Consumption variance"
+    },
+    "columns": {
+      "ingredient": "Ingredient",
+      "opening": "Opening",
+      "receipt": "Received",
+      "refundReturn": "Refund returns",
+      "sale": "Sold",
+      "issue": "Written off",
+      "adjustment": "Adjusted, reversed",
+      "in": "Total in",
+      "out": "Total out",
+      "closing": "Closing",
+      "closingValue": "Closing value",
+      "theoretical": "Theoretical (recipes)",
+      "refundWaste": "Refund waste",
+      "writeOff": "Written off",
+      "countDifference": "Count difference",
+      "actual": "Actual",
+      "variance": "Variance",
+      "varianceValue": "Variance value"
+    },
+    "totals": {
+      "opening": "Opening value",
+      "in": "Value in",
+      "out": "Value out",
+      "closing": "Closing value",
+      "theoretical": "Theoretical consumption value",
+      "variance": "Variance value"
+    },
+    "movementsLabel": "Stock movements by ingredient",
+    "varianceLabel": "Consumption variance by ingredient",
+    "empty": "No figures in the period.",
+    "movementsFooter": "Closing = opening + total in − total out. Sold is what paid orders used by recipe.",
+    "varianceFooter": "Actual = theoretical + refund waste + written off − count difference. A positive variance means more was used than the recipes say.",
+    "counts": "Stock counts closed in the period: {{codes}}.",
+    "noCounts": "No stock count was closed in the period: there are no counts to compare the actual use with."
+  }
+}

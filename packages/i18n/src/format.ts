@@ -1,6 +1,8 @@
 import { assertVndAmount, DEFAULT_TIME_ZONE } from '@fnb/utils';
 
-import type { Locale } from '@fnb/contract';
+import { localize } from './localize.js';
+
+import type { LocalizedText, Locale } from '@fnb/contract';
 
 /**
  * Display formatting (plans/40-i18n-copy.md section 8). Apps never build these strings by hand:
@@ -74,4 +76,52 @@ export function formatDateTime(
   timeZone: string = DEFAULT_TIME_ZONE,
 ): string {
   return `${formatTime(value, locale, timeZone)} ${formatDate(value, locale, timeZone)}`;
+}
+
+/** Unit of a quantity: a catalog name in both languages, or plain text. */
+type UnitText = LocalizedText | string;
+
+function unitLabel(unit: UnitText, locale: Locale): string {
+  return typeof unit === 'string' ? unit : localize(unit, locale);
+}
+
+/**
+ * Formats a stock quantity with its unit (16: three decimals at most): `1.240 cái`, `2,5 kg`.
+ * `signed` puts `+` before positive values, for movements.
+ */
+export function formatQuantity(
+  value: number,
+  unit: UnitText,
+  locale: Locale,
+  options: { signed?: boolean } = {},
+): string {
+  const number = new Intl.NumberFormat(NUMBER_LOCALES[locale], {
+    maximumFractionDigits: 3,
+    signDisplay: options.signed ? 'exceptZero' : 'auto',
+  }).format(value);
+  const label = unitLabel(unit, locale);
+  return label.length > 0 ? `${number} ${label}` : number;
+}
+
+/**
+ * Formats an average cost per base unit, which keeps decimals (16: `numeric(18,4)`), shown with
+ * at most two: `2.797,5 ₫ / cái`.
+ */
+export function formatUnitCost(value: number, unit: UnitText, locale: Locale): string {
+  const money = new Intl.NumberFormat(NUMBER_LOCALES[locale], {
+    style: 'currency',
+    currency: 'VND',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(value);
+  const label = unitLabel(unit, locale);
+  return label.length > 0 ? `${money} / ${label}` : money;
+}
+
+/** Formats a percentage given in percent (`12.5` → `12,5%`), one decimal at most. */
+export function formatPercent(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(NUMBER_LOCALES[locale], {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  }).format(value / 100);
 }

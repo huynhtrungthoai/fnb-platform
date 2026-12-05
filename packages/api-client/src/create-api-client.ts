@@ -13,6 +13,10 @@ import { createPosDeviceApi } from './devices/pos-device-api';
 import { createPrintTemplatesApi } from './devices/print-templates-api';
 import { createPrintersApi } from './devices/printers-api';
 import { createHttpClient } from './http-client';
+import { createIngredientsApi } from './inventory/ingredients-api';
+import { createRecipesApi } from './inventory/recipes-api';
+import { createStockApi } from './inventory/stock-api';
+import { createStockDocumentsApi } from './inventory/stock-documents-api';
 import { createKitchenApi } from './kitchen/kitchen-api';
 import { createMediaApi } from './media/media-api';
 import { createOrdersApi } from './orders/orders-api';
@@ -37,6 +41,10 @@ import type { PosDeviceApi } from './devices/pos-device-api';
 import type { PrintTemplatesApi } from './devices/print-templates-api';
 import type { PrintersApi } from './devices/printers-api';
 import type { HttpClient, HttpClientOptions } from './http-client';
+import type { IngredientsApi } from './inventory/ingredients-api';
+import type { RecipesApi } from './inventory/recipes-api';
+import type { StockApi } from './inventory/stock-api';
+import type { StockDocumentsApi } from './inventory/stock-documents-api';
 import type { KitchenApi } from './kitchen/kitchen-api';
 import type { MediaApi } from './media/media-api';
 import type { OrdersApi } from './orders/orders-api';
@@ -71,6 +79,11 @@ export interface ApiClient {
   printers: PrintersApi;
   printTemplates: PrintTemplatesApi;
   kitchen: KitchenApi;
+  /** Ingredients, groups, suppliers and warehouses (M6). */
+  ingredients: IngredientsApi;
+  recipes: RecipesApi;
+  stock: StockApi;
+  stockDocuments: StockDocumentsApi;
   /** The socket to the API (M1-26); opened by `useRealtimeConnection`. */
   realtime: RealtimeClient;
 }
@@ -107,6 +120,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     printers: createPrintersApi(http),
     printTemplates: createPrintTemplatesApi(http),
     kitchen: createKitchenApi(http),
+    ingredients: createIngredientsApi(http),
+    recipes: createRecipesApi(http),
+    stock: createStockApi(http),
+    stockDocuments: createStockDocumentsApi(http),
     realtime: createRealtimeClient({
       baseUrl: options.baseUrl,
       http,

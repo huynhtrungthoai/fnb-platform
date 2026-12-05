@@ -1,0 +1,645 @@
+{
+  "crumb": "Kho",
+  "stockStatus": {
+    "ok": "Đủ hàng",
+    "low": "Tồn thấp",
+    "out": "Hết hàng",
+    "negative": "Tồn âm",
+    "inactive": "Ngừng dùng"
+  },
+  "ingredients": {
+    "crumb": "Nguyên liệu",
+    "title": "Nguyên liệu và nhà cung cấp",
+    "summary": "{{ingredients}} nguyên liệu · {{suppliers}} nhà cung cấp · tồn tính theo đơn vị cơ sở, giá vốn bình quân gia quyền",
+    "add": "Thêm nguyên liệu",
+    "tabsLabel": "Nguyên liệu hoặc nhà cung cấp",
+    "tabs": {
+      "ingredients": "Nguyên liệu · {{count}}",
+      "suppliers": "Nhà cung cấp · {{count}}"
+    },
+    "alert": {
+      "text": "{{low}} nguyên liệu dưới mức tối thiểu ở ít nhất một chi nhánh; {{negative}} nguyên liệu đang tồn âm cần kiểm tra.",
+      "open": "Xem tồn kho"
+    },
+    "searchLabel": "Tìm nguyên liệu",
+    "searchPlaceholder": "Tên hoặc mã nguyên liệu",
+    "filters": {
+      "group": "Nhóm",
+      "allGroups": "Nhóm: Tất cả",
+      "supplier": "Nhà cung cấp",
+      "allSuppliers": "Nhà cung cấp: Tất cả",
+      "lowOnly": "Chỉ tồn thấp"
+    },
+    "listLabel": "Danh sách nguyên liệu",
+    "columns": {
+      "name": "Nguyên liệu",
+      "code": "Mã",
+      "group": "Nhóm",
+      "unit": "Đơn vị cơ sở · quy đổi",
+      "avgCost": "Giá vốn BQ",
+      "minStock": "Tồn tối thiểu",
+      "stock": "Tồn (các chi nhánh)",
+      "status": "Trạng thái",
+      "suppliers": "Nhà cung cấp",
+      "actions": "Thao tác"
+    },
+    "actions": {
+      "menu": "Thao tác với {{name}}",
+      "stockCard": "Thẻ kho",
+      "stop": "Ngừng dùng",
+      "resume": "Dùng lại"
+    },
+    "empty": "Chưa có nguyên liệu nào.",
+    "emptyFiltered": "Không có nguyên liệu khớp bộ lọc.",
+    "costHidden": "Giá vốn chỉ hiện với quyền xem giá vốn (inventory.view_cost).",
+    "noGroup": "Chưa xếp nhóm",
+    "dialog": {
+      "createTitle": "Thêm nguyên liệu",
+      "editTitle": "Sửa nguyên liệu",
+      "description": "Dùng chung mọi chi nhánh. Tồn và định lượng tính theo đơn vị cơ sở; đơn vị mua quy đổi về đơn vị cơ sở."
+    },
+    "fields": {
+      "code": "Mã nguyên liệu",
+      "codeHint": "Chữ in hoa, số và dấu gạch, ví dụ NL-001",
+      "group": "Nhóm",
+      "name": "Tên nguyên liệu",
+      "baseUnit": "Đơn vị cơ sở",
+      "minStock": "Tồn tối thiểu mặc định",
+      "minStockHint": "Từng chi nhánh đặt mức riêng ở màn Tồn kho",
+      "units": "Đơn vị mua và quy đổi",
+      "unitsHint": "Ví dụ: thùng = 50 cái. Đơn vị mua dùng khi lập phiếu nhập.",
+      "unitName": "Đơn vị mua {{index}}",
+      "factor": "Bằng",
+      "removeUnit": "Bỏ đơn vị mua {{index}}",
+      "addUnit": "Thêm đơn vị mua",
+      "note": "Ghi chú"
+    },
+    "errors": {
+      "code": "Nhập mã gồm chữ in hoa, số và dấu gạch (tối đa 20 ký tự).",
+      "name": "Nhập tên tiếng Việt.",
+      "baseUnit": "Nhập đơn vị cơ sở.",
+      "quantity": "Nhập số không âm, tối đa ba chữ số thập phân.",
+      "unitName": "Nhập tên đơn vị mua.",
+      "factor": "Nhập số lớn hơn 0."
+    },
+    "toast": {
+      "created": "Đã thêm {{name}}.",
+      "updated": "Đã lưu {{name}}.",
+      "stopped": "Đã ngừng dùng {{name}}.",
+      "resumed": "Đã dùng lại {{name}}."
+    }
+  },
+  "groups": {
+    "open": "Nhóm nguyên liệu",
+    "title": "Nhóm nguyên liệu",
+    "description": "Nhóm dùng để lọc và để kiểm kê theo nhóm.",
+    "columns": {
+      "name": "Tên nhóm",
+      "count": "Nguyên liệu",
+      "actions": "Thao tác"
+    },
+    "edit": "Sửa nhóm {{name}}",
+    "delete": "Xoá nhóm {{name}}",
+    "empty": "Chưa có nhóm nào.",
+    "add": "Thêm nhóm",
+    "newName": "Tên nhóm mới",
+    "rename": "Tên nhóm",
+    "saved": "Đã lưu nhóm.",
+    "deleted": "Đã xoá nhóm.",
+    "confirmDelete": {
+      "title": "Xoá nhóm {{name}}?",
+      "body": "Nhóm còn nguyên liệu thì không xoá được; chuyển nguyên liệu sang nhóm khác trước.",
+      "confirm": "Xoá nhóm"
+    }
+  },
+  "suppliers": {
+    "add": "Thêm nhà cung cấp",
+    "listLabel": "Danh sách nhà cung cấp",
+    "columns": {
+      "name": "Nhà cung cấp",
+      "contact": "Liên hệ",
+      "ingredients": "Nguyên liệu thường mua",
+      "lastReceipt": "Nhập gần nhất",
+      "actions": "Thao tác"
+    },
+    "actions": {
+      "menu": "Thao tác với {{name}}",
+      "prices": "Giá gần nhất",
+      "stop": "Ngừng dùng",
+      "resume": "Dùng lại"
+    },
+    "empty": "Chưa có nhà cung cấp nào.",
+    "noIngredients": "Chưa có nguyên liệu nào để chọn.",
+    "dialog": {
+      "createTitle": "Thêm nhà cung cấp",
+      "editTitle": "Sửa nhà cung cấp"
+    },
+    "fields": {
+      "name": "Tên nhà cung cấp",
+      "contactName": "Người liên hệ",
+      "phone": "Số điện thoại",
+      "email": "Email",
+      "taxCode": "Mã số thuế",
+      "address": "Địa chỉ",
+      "ingredients": "Nguyên liệu thường mua",
+      "note": "Ghi chú"
+    },
+    "errors": {
+      "name": "Nhập tên nhà cung cấp."
+    },
+    "prices": {
+      "title": "Giá gần nhất của {{name}}",
+      "description": "Theo phiếu nhập hoàn tất mới nhất của từng nguyên liệu, ở mọi chi nhánh.",
+      "ingredient": "Nguyên liệu",
+      "unit": "Đơn vị mua",
+      "price": "Đơn giá",
+      "receipt": "Phiếu nhập",
+      "empty": "Chưa có phiếu nhập hoàn tất nào từ nhà cung cấp này."
+    },
+    "toast": {
+      "created": "Đã thêm {{name}}.",
+      "updated": "Đã lưu {{name}}.",
+      "stopped": "Đã ngừng dùng {{name}}.",
+      "resumed": "Đã dùng lại {{name}}."
+    }
+  },
+  "recipes": {
+    "crumb": "Định lượng",
+    "title": "Định lượng theo món",
+    "summary": "{{missing}} món chưa có định lượng (bán không trừ kho) · {{partial}} món thiếu định lượng ở một số biến thể",
+    "sectionTitle": "Định lượng",
+    "rule": "Bán xong thì trừ kho theo định lượng có hiệu lực tại lúc bán. Sửa định lượng chỉ áp dụng cho đơn sau thời điểm lưu.",
+    "versionNumber": "Phiên bản {{version}}",
+    "versionMeta": "Phiên bản {{version}}, hiệu lực từ {{time}}",
+    "neverSaved": "Chưa có định lượng.",
+    "historyAction": "Xem lịch sử phiên bản",
+    "saved": "Đã lưu định lượng {{name}}, phiên bản {{version}}.",
+    "pickIngredient": "Chọn nguyên liệu",
+    "removeLine": "Xoá dòng {{name}}",
+    "linesLabel": "Nguyên liệu của {{name}}",
+    "emptyLines": "Chưa có nguyên liệu nào.",
+    "variantFallback": "Biến thể chưa có định lượng riêng thì dùng định lượng của món.",
+    "noDeduction": "Không có định lượng thì bán không trừ kho.",
+    "draftCost": "Giá vốn ước tính của bản đang sửa:",
+    "errors": {
+      "lines": "Mỗi dòng cần một nguyên liệu khác nhau, số lượng lớn hơn 0 và hao hụt từ 0 tới 100%."
+    },
+    "addLine": "Thêm nguyên liệu",
+    "note": "Ghi chú phiên bản",
+    "noteHint": "Ví dụ: đổi sang phô mai lát 25 g",
+    "clearWarning": "Lưu danh sách trống thì từ nay bán không trừ kho.",
+    "save": "Lưu định lượng",
+    "pickProduct": "Chọn một món",
+    "pickProductHint": "Chọn món ở danh sách bên trái để xem và sửa định lượng.",
+    "target": {
+      "label": "Định lượng cho",
+      "product": "Món",
+      "productShared": "Món (dùng cho biến thể chưa có định lượng riêng)",
+      "variant": "Biến thể {{name}}",
+      "option": "Tuỳ chọn {{name}} ({{group}})"
+    },
+    "columns": {
+      "ingredient": "Nguyên liệu",
+      "quantity": "Số lượng",
+      "waste": "Hao hụt",
+      "avgCost": "Giá vốn BQ",
+      "lineCost": "Thành tiền",
+      "remove": "Xoá dòng"
+    },
+    "history": {
+      "title": "Lịch sử định lượng của {{name}}",
+      "description": "Mỗi lần lưu là một phiên bản; đơn bán dùng phiên bản có hiệu lực tại lúc bán.",
+      "version": "Phiên bản",
+      "effectiveFrom": "Hiệu lực từ",
+      "items": "Nguyên liệu",
+      "noItems": "Không trừ kho",
+      "note": "Ghi chú",
+      "empty": "Chưa có phiên bản nào."
+    },
+    "options": {
+      "title": "Định lượng của tuỳ chọn (cộng thêm khi khách chọn)",
+      "option": "Tuỳ chọn",
+      "items": "Nguyên liệu",
+      "none": "Chưa có",
+      "cost": "Giá vốn thêm",
+      "edit": "Sửa",
+      "editAction": "Sửa định lượng",
+      "viewAction": "Xem định lượng"
+    },
+    "cost": {
+      "title": "Giá vốn và lãi gộp ở chi nhánh đang làm việc",
+      "variant": "Món / biến thể",
+      "price": "Giá bán",
+      "cost": "Giá vốn",
+      "noRecipe": "Chưa có định lượng",
+      "percent": "Tỉ lệ giá vốn",
+      "margin": "Lãi gộp",
+      "uncosted": "Chưa có giá vốn ở chi nhánh này (tính là 0): {{names}}.",
+      "hint": "Theo định lượng đã lưu và giá vốn bình quân hiện tại; giá bán đã gồm thuế (D-28)."
+    },
+    "list": {
+      "product": "Món",
+      "status": "Định lượng",
+      "search": "Tìm món",
+      "missingOnly": "Chỉ món thiếu định lượng",
+      "label": "Món và trạng thái định lượng",
+      "empty": "Không có món nào khớp bộ lọc."
+    },
+    "status": {
+      "complete": "Đủ",
+      "partial": "Thiếu một phần",
+      "missing": "Chưa có"
+    }
+  },
+  "documents": {
+    "title": "Phiếu kho",
+    "description": "Phiếu chỉ ghi sổ kho khi hoàn tất. Sai thì đảo bằng bút toán ngược, không sửa phiếu đã hoàn tất.",
+    "newIssue": "Tạo phiếu xuất huỷ",
+    "newAdjustment": "Tạo phiếu điều chỉnh",
+    "newReceipt": "Tạo phiếu nhập",
+    "tabsLabel": "Loại phiếu",
+    "tabs": {
+      "all": "Tất cả",
+      "goods_receipt": "Phiếu nhập",
+      "issue": "Xuất huỷ",
+      "adjustment": "Điều chỉnh",
+      "transfer": "Chuyển kho · GĐ 6"
+    },
+    "types": {
+      "goods_receipt": "Phiếu nhập",
+      "issue": "Xuất huỷ",
+      "adjustment": "Điều chỉnh"
+    },
+    "status": {
+      "draft": "Nháp",
+      "completed": "Hoàn tất",
+      "reversed": "Đã đảo"
+    },
+    "statusFilter": "Trạng thái",
+    "statusOptions": {
+      "all": "Trạng thái: Tất cả",
+      "draft": "Nháp",
+      "completed": "Hoàn tất",
+      "reversed": "Đã đảo"
+    },
+    "unpaidOnly": "Chưa trả nhà cung cấp",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "listLabel": "Danh sách phiếu kho",
+    "columns": {
+      "code": "Số phiếu",
+      "type": "Loại",
+      "party": "Nhà cung cấp / lý do",
+      "value": "Giá trị",
+      "payment": "Thanh toán",
+      "status": "Trạng thái",
+      "by": "Người lập",
+      "date": "Ngày"
+    },
+    "payment": {
+      "paid": "Đã trả",
+      "unpaid": "Chưa trả"
+    },
+    "noSupplier": "Không ghi nhà cung cấp",
+    "empty": "Không có phiếu nào trong khoảng này.",
+    "reverse": {
+      "action": "Đảo phiếu",
+      "title": "Đảo phiếu {{code}}?",
+      "body": "Ghi bút toán ngược đúng đơn giá của phiếu, phiếu gốc giữ nguyên và chuyển sang Đã đảo. Không hoàn tác được.",
+      "reasonLabel": "Lý do đảo",
+      "confirm": "Đảo phiếu",
+      "done": "Đã đảo phiếu {{code}}.",
+      "reason": "Lý do đảo: {{reason}}"
+    }
+  },
+  "issues": {
+    "newIssueTitle": "Phiếu xuất huỷ",
+    "newAdjustmentTitle": "Phiếu điều chỉnh tồn",
+    "newIssueDescription": "Ghi sổ ngay theo giá vốn bình quân khi lưu. Sai thì đảo phiếu.",
+    "newAdjustmentDescription": "Số dương là tăng, số âm là giảm; ghi sổ ngay theo giá vốn bình quân. Sai thì đảo phiếu.",
+    "book": "Lưu và ghi sổ",
+    "reason": "Lý do huỷ",
+    "reasons": {
+      "damaged": "Hỏng",
+      "expired": "Hết hạn",
+      "broken": "Đổ vỡ",
+      "other": "Khác"
+    },
+    "note": "Ghi chú",
+    "adjustmentNote": "Lý do điều chỉnh (bắt buộc)",
+    "lines": "Nguyên liệu",
+    "signedHint": "Ví dụ: -18 khi đếm thiếu 18 cái, 2 khi dư 2 cái.",
+    "ingredient": "Nguyên liệu {{index}}",
+    "quantity": "Số lượng",
+    "lineNote": "Ghi chú dòng",
+    "removeLine": "Bỏ dòng {{index}}",
+    "saved": "Đã lưu và ghi sổ phiếu {{code}}.",
+    "errors": {
+      "note": "Nhập lý do điều chỉnh.",
+      "issueLines": "Mỗi dòng cần một nguyên liệu và số lượng lớn hơn 0.",
+      "adjustmentLines": "Mỗi dòng cần một nguyên liệu và số lượng khác 0 (âm là giảm)."
+    },
+    "linesLabel": "Các dòng của phiếu",
+    "noLines": "Phiếu không có dòng nào.",
+    "columns": {
+      "ingredient": "Nguyên liệu",
+      "quantity": "Số lượng",
+      "unitCost": "Đơn giá vốn",
+      "value": "Giá trị",
+      "note": "Ghi chú"
+    }
+  },
+  "receipts": {
+    "title": "Phiếu nhập {{code}}",
+    "newTitle": "Phiếu nhập mới",
+    "statusHint": {
+      "draft": "chưa ghi sổ kho",
+      "completed": "đã ghi sổ kho",
+      "reversed": "đã đảo bằng bút toán ngược"
+    },
+    "sections": {
+      "info": "Thông tin phiếu",
+      "lines": "Nguyên liệu nhập",
+      "payment": "Thanh toán cho nhà cung cấp"
+    },
+    "fields": {
+      "supplier": "Nhà cung cấp",
+      "warehouse": "Kho nhận",
+      "receivedAt": "Ngày nhập",
+      "invoiceNumber": "Số hoá đơn nhà cung cấp",
+      "invoiceImage": "Ảnh hoá đơn",
+      "invoiceImageHint": "JPG, PNG, WebP · tối đa {{size}} MB",
+      "payment": "Thanh toán",
+      "note": "Ghi chú"
+    },
+    "noSupplier": "Không ghi nhà cung cấp",
+    "columns": {
+      "ingredient": "Nguyên liệu",
+      "unit": "Đơn vị mua",
+      "quantity": "Số lượng",
+      "base": "Quy đổi",
+      "price": "Đơn giá",
+      "discount": "Chiết khấu",
+      "total": "Thành tiền",
+      "remove": "Xoá dòng"
+    },
+    "linesLabel": "Nguyên liệu của phiếu nhập",
+    "noLines": "Chưa có nguyên liệu nào.",
+    "avgHint": "Giá vốn bình quân cập nhật khi hoàn tất phiếu.",
+    "total": "Tổng cộng",
+    "payLater": "Chưa trả (ghi nhận trả sau)",
+    "payNow": {
+      "safe": "Trả ngay bằng tiền mặt từ {{fund}} (ghi sổ quỹ)",
+      "bank": "Trả ngay bằng chuyển khoản từ {{fund}} (ghi sổ quỹ)"
+    },
+    "payHint": "Trả ngay tạo phiếu chi trong sổ quỹ của chi nhánh.",
+    "payNeedsCashbook": "Trả tiền nhà cung cấp cần thêm quyền lập phiếu thu chi (cashbook.create); phiếu sẽ ghi Chưa trả.",
+    "completeHint": "Hoàn tất mới ghi sổ kho. Sau đó không sửa được, chỉ đảo bằng bút toán ngược.",
+    "delete": "Xoá nháp",
+    "saveDraft": "Lưu nháp",
+    "complete": "Hoàn tất và ghi sổ",
+    "confirmComplete": {
+      "title": "Hoàn tất phiếu nhập {{code}}?",
+      "titleNew": "Hoàn tất phiếu nhập mới?",
+      "body": "Ghi {{count}} dòng vào sổ kho và cập nhật giá vốn bình quân. Sau đó phiếu không sửa được, chỉ đảo."
+    },
+    "confirmDelete": {
+      "title": "Xoá phiếu nháp {{code}}?",
+      "body": "Số phiếu đã cấp không dùng lại."
+    },
+    "errors": {
+      "receivedAt": "Chọn ngày giờ nhập.",
+      "lines": "Mỗi dòng cần nguyên liệu, số lượng lớn hơn 0 và đơn giá."
+    },
+    "toast": {
+      "saved": "Đã lưu nháp {{code}}.",
+      "completed": "Đã hoàn tất và ghi sổ {{code}}.",
+      "deleted": "Đã xoá phiếu nháp."
+    },
+    "reversedNote": "Phiếu đã đảo lúc {{time}}. Lý do: {{reason}}",
+    "openInvoice": "Mở ảnh hoá đơn",
+    "reversePaidBody": "Ghi bút toán ngược đúng đơn giá của phiếu. Phiếu chi đã trả nhà cung cấp không tự huỷ: nếu nhà cung cấp trả lại tiền, huỷ phiếu chi ở sổ quỹ. Không hoàn tác được.",
+    "pay": {
+      "action": "Trả nhà cung cấp",
+      "title": "Trả tiền phiếu {{code}}",
+      "description": "Tạo phiếu chi trong sổ quỹ của chi nhánh.",
+      "amount": "Số tiền:",
+      "fund": "Trả từ quỹ",
+      "pickFund": "Chọn quỹ",
+      "confirm": "Ghi phiếu chi",
+      "done": "Đã trả nhà cung cấp, phiếu chi {{voucher}}."
+    }
+  },
+  "counts": {
+    "title": "Kiểm kê",
+    "description": "Đếm tồn thực tế, so với sổ sách; chốt tạo một phiếu điều chỉnh DC cho các dòng chênh lệch.",
+    "create": "Tạo phiếu kiểm kê",
+    "statusFilter": "Trạng thái",
+    "statusOptions": {
+      "all": "Trạng thái: Tất cả",
+      "open": "Đang đếm",
+      "closed": "Đã chốt",
+      "cancelled": "Đã huỷ"
+    },
+    "status": {
+      "open": "Đang đếm",
+      "closed": "Đã chốt",
+      "cancelled": "Đã huỷ"
+    },
+    "listLabel": "Danh sách phiếu kiểm kê",
+    "columns": {
+      "code": "Số phiếu",
+      "status": "Trạng thái",
+      "progress": "Đã đếm",
+      "adjustment": "Phiếu điều chỉnh",
+      "created": "Bắt đầu",
+      "closed": "Chốt lúc",
+      "ingredient": "Nguyên liệu",
+      "book": "Tồn sổ sách lúc đếm",
+      "counted": "Số đếm thực tế",
+      "difference": "Chênh lệch",
+      "value": "Giá trị",
+      "result": "Kết quả",
+      "at": "Đếm lúc"
+    },
+    "progress": "{{counted}} / {{total}} dòng",
+    "empty": "Chưa có phiếu kiểm kê nào.",
+    "emptyHint": "Nên kiểm kê ngoài giờ bán, sau khi mọi máy POS đã đồng bộ.",
+    "createTitle": "Tạo phiếu kiểm kê",
+    "createDescription": "Phiếu gồm mọi nguyên liệu đang dùng, hoặc chỉ các nhóm bạn chọn.",
+    "syncFirst": "Nên kiểm kê ngoài giờ bán và sau khi mọi máy POS đã đồng bộ, để đơn bán chưa trừ kho không làm lệch số.",
+    "scope": "Phạm vi",
+    "scopeAll": "Toàn bộ nguyên liệu",
+    "scopeGroups": "Theo nhóm",
+    "groups": "Nhóm cần đếm",
+    "note": "Ghi chú",
+    "start": "Bắt đầu kiểm kê",
+    "created": "Đã tạo phiếu kiểm kê {{code}}.",
+    "detailTitle": "Kiểm kê {{code}}",
+    "meta": "Phạm vi: {{scope}} · bắt đầu {{time}}",
+    "adjustment": "Phiếu điều chỉnh {{code}}",
+    "cancel": "Huỷ phiếu",
+    "close": "Chốt kiểm kê",
+    "stats": {
+      "counted": "Đã đếm",
+      "differences": "Dòng có chênh lệch",
+      "shortOver": "{{short}} thiếu · {{over}} dư",
+      "value": "Giá trị chênh lệch",
+      "valueNote": "Theo giá vốn bình quân hiện tại"
+    },
+    "pending": "Còn {{count}} đơn đã thanh toán trong 7 ngày chưa trừ kho (máy POS chưa đồng bộ hoặc đang xử lý). Chờ xử lý xong rồi hãy chốt để chênh lệch không bị sai.",
+    "rule": "Mỗi dòng lưu tồn sổ sách tại lúc nhập số đếm. Quán vẫn bán trong lúc đếm; đơn bán sau thời điểm đếm được cộng trừ bình thường, không làm sai chênh lệch.",
+    "countOf": "Số đếm của {{name}}",
+    "result": {
+      "match": "Khớp",
+      "short": "Thiếu",
+      "over": "Dư",
+      "todo": "Chưa đếm"
+    },
+    "linesLabel": "Các dòng kiểm kê",
+    "noItems": "Phiếu không có nguyên liệu nào.",
+    "unsaved": "{{count}} số đếm chưa lưu",
+    "saveCounts": "Lưu số đếm",
+    "savedCounts": "Đã lưu {{count}} số đếm.",
+    "confirmClose": {
+      "title": "Chốt kiểm kê {{code}}?",
+      "body": "Sẽ tạo một phiếu điều chỉnh với {{lines}} dòng chênh lệch và ghi vào sổ kho. Còn {{skipped}} dòng chưa đếm sẽ được bỏ qua (giữ nguyên tồn). Sau khi chốt không sửa được số đếm; muốn sửa thì đảo phiếu điều chỉnh.",
+      "value": "Giá trị chênh lệch:",
+      "note": "Ghi chú điều chỉnh",
+      "confirm": "Chốt và ghi sổ"
+    },
+    "closedWith": "Đã chốt, tạo phiếu điều chỉnh {{code}}.",
+    "closedNoDiff": "Đã chốt, không có chênh lệch nên không tạo phiếu điều chỉnh.",
+    "confirmCancel": {
+      "title": "Huỷ phiếu kiểm kê {{code}}?",
+      "body": "Số đếm đã nhập bị bỏ, tồn kho giữ nguyên. Không mở lại được."
+    },
+    "cancelled": "Đã huỷ phiếu kiểm kê {{code}}."
+  },
+  "stock": {
+    "crumb": "Tồn kho",
+    "title": "Tồn kho theo chi nhánh",
+    "description": "Tồn trừ tự động khi đơn thanh toán xong · cho phép tồn âm, đánh dấu để kiểm tra",
+    "descriptionAt": "Cập nhật {{time}} · tồn trừ tự động khi đơn thanh toán xong · cho phép tồn âm, đánh dấu để kiểm tra",
+    "report": "Báo cáo nhập–xuất–tồn",
+    "minimum": "tối thiểu {{quantity}}",
+    "openCard": "Thẻ kho của {{name}}",
+    "alertsOnly": "Có cảnh báo",
+    "listLabel": "Tồn kho theo nguyên liệu",
+    "columns": {
+      "ingredient": "Nguyên liệu",
+      "unit": "Đơn vị",
+      "avgCost": "Giá vốn BQ",
+      "value": "Giá trị tồn",
+      "card": "Thẻ kho"
+    },
+    "stats": {
+      "value": "Giá trị tồn ({{count}} chi nhánh)",
+      "low": "Dưới mức tối thiểu",
+      "lowNote": "Cần nhập thêm",
+      "negative": "Tồn âm",
+      "negativeNote": "{{name}}: kiểm tra phiếu nhập và kiểm kê",
+      "noRecipe": "Món chưa có định lượng",
+      "noRecipeNote": "Không trừ kho khi bán",
+      "ingredients": "{{count}} nguyên liệu",
+      "products": "{{count}} món"
+    },
+    "empty": "Chưa có nguyên liệu nào.",
+    "emptyAlerts": "Không có nguyên liệu nào cần cảnh báo.",
+    "footer": "Giá vốn và giá trị tồn là của chi nhánh đang làm việc và chỉ hiện với quyền xem giá vốn. Người chỉ có quyền ở một chi nhánh chỉ thấy cột chi nhánh đó (D-40).",
+    "min": {
+      "title": "Tồn tối thiểu của {{name}} ở {{branch}}",
+      "description": "Dưới mức này thì báo tồn thấp. Mức mặc định của nguyên liệu: {{quantity}}.",
+      "field": "Tồn tối thiểu ở chi nhánh",
+      "ownHint": "Chi nhánh đang dùng mức riêng.",
+      "defaultHint": "Chi nhánh đang dùng mức mặc định; lưu để đặt mức riêng.",
+      "useDefault": "Dùng mức mặc định",
+      "saved": "Đã lưu tồn tối thiểu của {{name}} ở {{branch}}."
+    }
+  },
+  "card": {
+    "crumb": "Thẻ kho",
+    "title": "Thẻ kho · {{name}}",
+    "description": "{{code}} · kho {{branch}} · đơn vị cơ sở: {{unit}} · sổ chỉ ghi thêm, mỗi dòng có chứng từ gốc",
+    "ingredient": "Nguyên liệu",
+    "pick": "Chọn một nguyên liệu",
+    "pickHint": "Chọn nguyên liệu để xem các biến động trong kỳ.",
+    "groupSales": "Gộp dòng bán theo ngày",
+    "kinds": {
+      "receipt": "Nhập",
+      "sale": "Bán",
+      "issue": "Xuất huỷ",
+      "adjustment": "Điều chỉnh",
+      "refund_return": "Hoàn kho",
+      "reversal": "Đảo"
+    },
+    "columns": {
+      "at": "Thời gian",
+      "kind": "Loại",
+      "doc": "Chứng từ",
+      "desc": "Diễn giải",
+      "in": "Nhập",
+      "out": "Xuất",
+      "balance": "Số dư",
+      "unitCost": "Đơn giá",
+      "value": "Giá trị"
+    },
+    "saleDay": "Bán {{date}}",
+    "groupedSales": "{{count}} đơn · trừ theo định lượng",
+    "stats": {
+      "opening": "Tồn đầu kỳ",
+      "in": "Nhập",
+      "sales": "Bán (theo định lượng)",
+      "others": "Huỷ, đảo, điều chỉnh",
+      "closing": "Tồn cuối kỳ",
+      "avgNow": "Giá vốn BQ hiện tại {{cost}}"
+    },
+    "listLabel": "Các dòng thẻ kho",
+    "empty": "Không có biến động nào trong kỳ.",
+    "footer": "Dòng \"Bán\" là tiêu hao theo định lượng của các đơn đã thanh toán, ghi theo giờ thanh toán; đơn offline về muộn vẫn ghi đúng ngày bán. Dòng \"Đảo\" là bút toán ngược của phiếu sai, phiếu gốc giữ nguyên."
+  },
+  "reports": {
+    "title": "Báo cáo kho",
+    "description": "Theo ngày kinh doanh của chi nhánh đang làm việc. Giá trị chỉ hiện với quyền xem giá vốn.",
+    "tabsLabel": "Loại báo cáo",
+    "tabs": {
+      "movements": "Nhập–xuất–tồn",
+      "variance": "Chênh lệch tiêu hao"
+    },
+    "columns": {
+      "ingredient": "Nguyên liệu",
+      "opening": "Tồn đầu",
+      "receipt": "Nhập",
+      "refundReturn": "Hoàn kho",
+      "sale": "Bán",
+      "issue": "Xuất huỷ",
+      "adjustment": "Điều chỉnh, đảo",
+      "in": "Tổng vào",
+      "out": "Tổng ra",
+      "closing": "Tồn cuối",
+      "closingValue": "Giá trị cuối",
+      "theoretical": "Lý thuyết (định lượng)",
+      "refundWaste": "Hao hụt do hoàn",
+      "writeOff": "Xuất huỷ",
+      "countDifference": "Chênh lệch kiểm kê",
+      "actual": "Thực tế",
+      "variance": "Chênh lệch",
+      "varianceValue": "Giá trị chênh lệch"
+    },
+    "totals": {
+      "opening": "Giá trị tồn đầu",
+      "in": "Giá trị vào",
+      "out": "Giá trị ra",
+      "closing": "Giá trị tồn cuối",
+      "theoretical": "Giá trị tiêu hao lý thuyết",
+      "variance": "Giá trị chênh lệch"
+    },
+    "movementsLabel": "Nhập–xuất–tồn theo nguyên liệu",
+    "varianceLabel": "Chênh lệch tiêu hao theo nguyên liệu",
+    "empty": "Không có số liệu trong kỳ.",
+    "movementsFooter": "Tồn cuối = tồn đầu + tổng vào − tổng ra. Bán là tiêu hao theo định lượng của đơn đã thanh toán.",
+    "varianceFooter": "Thực tế = lý thuyết + hao hụt do hoàn + xuất huỷ − chênh lệch kiểm kê. Chênh lệch dương là dùng nhiều hơn định lượng.",
+    "counts": "Kiểm kê chốt trong kỳ: {{codes}}.",
+    "noCounts": "Chưa có phiếu kiểm kê nào chốt trong kỳ: phần thực tế chưa có số đếm để so."
+  }
+}

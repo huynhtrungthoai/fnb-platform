@@ -6,7 +6,10 @@ import {
   formatDateTime,
   formatMoney,
   formatNumber,
+  formatPercent,
+  formatQuantity,
   formatTime,
+  formatUnitCost,
   localize,
   resolveLocale,
   resources,
@@ -116,5 +119,25 @@ describe('localize', () => {
   it('returns an empty string for a missing value', () => {
     expect(localize(undefined, 'vi')).toBe('');
     expect(localize(null, 'en')).toBe('');
+  });
+});
+
+describe('inventory formats (M6)', () => {
+  it('shows a quantity with its unit, signed for movements', () => {
+    expect(formatQuantity(1240, { vi: 'cái', en: 'pc' }, 'vi')).toBe('1.240 cái');
+    expect(formatQuantity(1240.5, { vi: 'cái', en: 'pc' }, 'en')).toBe('1,240.5 pc');
+    expect(formatQuantity(300, 'g', 'vi', { signed: true })).toBe('+300 g');
+    expect(formatQuantity(-18, 'g', 'vi', { signed: true })).toBe('-18 g');
+    expect(formatQuantity(0.1234, '', 'vi')).toBe('0,123');
+  });
+
+  it('shows an average cost per unit with at most two decimals', () => {
+    expect(normalizeSpaces(formatUnitCost(2797.5, 'cái', 'vi'))).toBe('2.797,5 ₫ / cái');
+    expect(formatUnitCost(6200, { vi: 'cái', en: 'pc' }, 'en')).toBe('₫6,200 / pc');
+  });
+
+  it('shows a percentage', () => {
+    expect(formatPercent(12.5, 'vi')).toMatch(/^12,5\s?%$/);
+    expect(formatPercent(30, 'en')).toBe('30%');
   });
 });

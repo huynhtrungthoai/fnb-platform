@@ -207,7 +207,8 @@
     },
     "ingredient": {
       "create": "Add ingredient",
-      "update": "Edit ingredient"
+      "update": "Edit ingredient",
+      "branch_min_stock": "Set branch minimum stock"
     },
     "ingredient_group": {
       "create": "Add ingredient group",
@@ -243,7 +244,8 @@
       "cancel": "Cancel stock count"
     },
     "inventory": {
-      "refund_return": "Return a refund to stock"
+      "refund_return": "Return a refund to stock",
+      "refund_return_auto": "Automatic return to stock by refund reason"
     }
   },
   "staffTab": "Activity",

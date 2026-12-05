@@ -124,7 +124,18 @@
       "full": "Hoàn toàn bộ",
       "partial": "Hoàn một phần",
       "toStock": "Hoàn kho",
-      "provisional": "số tạm trên máy {{code}}"
+      "provisional": "số tạm trên máy {{code}}",
+      "stock": {
+        "auto": "Đã tự hoàn kho (món bếp chưa làm)",
+        "returned": "Đã hoàn kho {{time}}",
+        "unservedHint": "Có món bếp chưa làm xong: chưa hoàn kho thì nguyên liệu tính hao hụt.",
+        "wasteHint": "Món đã ra: chưa hoàn kho thì nguyên liệu tính hao hụt.",
+        "action": "Hoàn kho",
+        "confirmTitle": "Hoàn kho lần hoàn {{code}}?",
+        "confirmBody": "Trả lại kho nguyên liệu của các món còn lại trong lần hoàn, theo định lượng và giá vốn lúc bán. Chỉ làm một lần, không hoàn tác được.",
+        "note": "Ghi chú",
+        "done": "Đã hoàn kho lần hoàn {{code}}."
+      }
     },
     "history": {
       "title": "Lịch sử",
@@ -401,7 +412,8 @@
     "columns": {
       "name": "Lý do",
       "scope": "Áp dụng",
-      "actions": "Thao tác"
+      "actions": "Thao tác",
+      "stock": "Hoàn kho"
     },
     "everyBranch": "Mọi chi nhánh",
     "thisBranch": "Riêng {{branch}}",
@@ -420,6 +432,10 @@
     "scopes": {
       "all": "Tất cả"
     },
-    "otherBranchHint": "Lý do của chi nhánh khác hiện khi bạn chuyển sang làm việc ở chi nhánh đó."
+    "otherBranchHint": "Lý do của chi nhánh khác hiện khi bạn chuyển sang làm việc ở chi nhánh đó.",
+    "returnsToStock": "Tự hoàn kho",
+    "keepsWaste": "Tính hao hụt",
+    "returnsToStockLabel": "Tự hoàn kho món bếp chưa làm",
+    "returnsToStockHint": "Hoàn tiền với lý do này thì máy chủ tự trả lại kho nguyên liệu của các món bếp chưa làm xong (D-68). Món đã ra vẫn tính hao hụt trừ khi quản lý bấm \"Hoàn kho\"."
   }
 }

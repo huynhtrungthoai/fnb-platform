@@ -45,7 +45,8 @@
       "people": "People",
       "system": "System",
       "menu": "Menu",
-      "sales": "Sales"
+      "sales": "Sales",
+      "inventory": "Inventory"
     },
     "home": "Overview",
     "staff": "Staff",
@@ -65,7 +66,13 @@
     "payments": "Payments",
     "orderReasons": "Reasons",
     "printTemplates": "Print templates",
-    "kitchenStations": "Kitchen stations"
+    "kitchenStations": "Kitchen stations",
+    "ingredients": "Ingredients",
+    "recipes": "Recipes",
+    "stockDocuments": "Stock documents",
+    "stocktakes": "Stock counts",
+    "stock": "Stock on hand",
+    "stockReports": "Inventory reports"
   },
   "home": {
     "title": "Overview",
