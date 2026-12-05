@@ -175,7 +175,7 @@ export function buildNavigation(t: TFunction<['admin', 'common']>): NavGroup[] {
           key: 'reports',
           label: t('admin:nav.reports'),
           icon: 'chart',
-          href: '/reports/branches',
+          href: '/reports',
           permission: 'report.sales',
         },
       ],

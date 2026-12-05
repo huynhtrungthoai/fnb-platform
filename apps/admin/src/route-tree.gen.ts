@@ -36,6 +36,7 @@ import { Route as AppOrdersIdRouteImport } from './routes/_app/orders/$id'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products/index'
 import { Route as AppProductsIdRouteImport } from './routes/_app/products/$id'
 import { Route as AppProductsNewRouteImport } from './routes/_app/products/new'
+import { Route as AppReportsIndexRouteImport } from './routes/_app/reports/index'
 import { Route as AppReportsBranchesRouteImport } from './routes/_app/reports/branches'
 import { Route as AppRolesIndexRouteImport } from './routes/_app/roles/index'
 import { Route as AppRolesIdRouteImport } from './routes/_app/roles/$id'
@@ -185,6 +186,11 @@ const AppProductsNewRoute = AppProductsNewRouteImport.update({
   path: '/products/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppReportsIndexRoute = AppReportsIndexRouteImport.update({
+  id: '/reports/',
+  path: '/reports/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppReportsBranchesRoute = AppReportsBranchesRouteImport.update({
   id: '/reports/branches',
   path: '/reports/branches',
@@ -292,6 +298,7 @@ export interface FileRoutesByFullPath {
   '/stocktakes/$id': typeof AppStocktakesIdRoute
   '/orders/': typeof AppOrdersIndexRoute
   '/products/': typeof AppProductsIndexRoute
+  '/reports/': typeof AppReportsIndexRoute
   '/roles/': typeof AppRolesIndexRoute
   '/staff/': typeof AppStaffIndexRoute
   '/stock-documents/': typeof AppStockDocumentsIndexRoute
@@ -334,6 +341,7 @@ export interface FileRoutesByTo {
   '/stocktakes/$id': typeof AppStocktakesIdRoute
   '/orders': typeof AppOrdersIndexRoute
   '/products': typeof AppProductsIndexRoute
+  '/reports': typeof AppReportsIndexRoute
   '/roles': typeof AppRolesIndexRoute
   '/staff': typeof AppStaffIndexRoute
   '/stock-documents': typeof AppStockDocumentsIndexRoute
@@ -378,6 +386,7 @@ export interface FileRoutesById {
   '/_app/stocktakes/$id': typeof AppStocktakesIdRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
   '/_app/products/': typeof AppProductsIndexRoute
+  '/_app/reports/': typeof AppReportsIndexRoute
   '/_app/roles/': typeof AppRolesIndexRoute
   '/_app/staff/': typeof AppStaffIndexRoute
   '/_app/stock-documents/': typeof AppStockDocumentsIndexRoute
@@ -422,6 +431,7 @@ export interface FileRouteTypes {
     | '/stocktakes/$id'
     | '/orders/'
     | '/products/'
+    | '/reports/'
     | '/roles/'
     | '/staff/'
     | '/stock-documents/'
@@ -464,6 +474,7 @@ export interface FileRouteTypes {
     | '/stocktakes/$id'
     | '/orders'
     | '/products'
+    | '/reports'
     | '/roles'
     | '/staff'
     | '/stock-documents'
@@ -507,6 +518,7 @@ export interface FileRouteTypes {
     | '/_app/stocktakes/$id'
     | '/_app/orders/'
     | '/_app/products/'
+    | '/_app/reports/'
     | '/_app/roles/'
     | '/_app/staff/'
     | '/_app/stock-documents/'
@@ -714,6 +726,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProductsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/reports/': {
+      id: '/_app/reports/'
+      path: '/reports'
+      fullPath: '/reports/'
+      preLoaderRoute: typeof AppReportsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/reports/branches': {
       id: '/_app/reports/branches'
       path: '/reports/branches'
@@ -846,6 +865,7 @@ interface AppRouteChildren {
   AppStocktakesIdRoute: typeof AppStocktakesIdRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
   AppProductsIndexRoute: typeof AppProductsIndexRoute
+  AppReportsIndexRoute: typeof AppReportsIndexRoute
   AppRolesIndexRoute: typeof AppRolesIndexRoute
   AppStaffIndexRoute: typeof AppStaffIndexRoute
   AppStockDocumentsIndexRoute: typeof AppStockDocumentsIndexRoute
@@ -886,6 +906,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStocktakesIdRoute: AppStocktakesIdRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,
   AppProductsIndexRoute: AppProductsIndexRoute,
+  AppReportsIndexRoute: AppReportsIndexRoute,
   AppRolesIndexRoute: AppRolesIndexRoute,
   AppStaffIndexRoute: AppStaffIndexRoute,
   AppStockDocumentsIndexRoute: AppStockDocumentsIndexRoute,

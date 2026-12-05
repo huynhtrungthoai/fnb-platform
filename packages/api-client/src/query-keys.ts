@@ -1,3 +1,4 @@
+import type { SalesReportParams } from './reports/sales-report-api';
 import type {
   AuditLogQuery,
   BranchListQuery,
@@ -130,6 +131,7 @@ export const queryKeys = {
     all: ['reports'] as const,
     dashboard: (scope: ReportScope | null) => ['reports', 'dashboard', scope] as const,
     branches: (date: string | null) => ['reports', 'branches', date] as const,
+    sales: (query: SalesReportParams | null) => ['reports', 'sales', query] as const,
   },
   audit: {
     all: ['audit'] as const,

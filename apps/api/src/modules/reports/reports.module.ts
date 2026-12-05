@@ -7,6 +7,8 @@ import { DashboardService } from './dashboard.service.js';
 import { ProductQueries } from './product-queries.js';
 import { ReportScopeService } from './report-scope.service.js';
 import { SalesQueries } from './sales-queries.js';
+import { SalesReportController } from './sales-report.controller.js';
+import { SalesReportService } from './sales-report.service.js';
 
 /**
  * Reports (plans/17-reports.md): read-only queries over the tables of orders, payments, cash and
@@ -14,7 +16,14 @@ import { SalesQueries } from './sales-queries.js';
  */
 @Module({
   imports: [BranchesModule],
-  controllers: [DashboardController],
-  providers: [ReportScopeService, SalesQueries, ProductQueries, ControlQueries, DashboardService],
+  controllers: [DashboardController, SalesReportController],
+  providers: [
+    ReportScopeService,
+    SalesQueries,
+    ProductQueries,
+    ControlQueries,
+    DashboardService,
+    SalesReportService,
+  ],
 })
 export class ReportsModule {}

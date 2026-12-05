@@ -123,6 +123,12 @@ Chậm nhất là báo cáo món cả năm mọi chi nhánh (327 ms), xa dưới
 
 Màn hình: Tổng quan `/` (mockup `admin-dashboard`; người không có `report.sales` vẫn thấy lời chào cũ) có công tắc "Chi nhánh đang làm việc / Tất cả chi nhánh" cho người có `report.all_branches`, tự tải lại mỗi phút. So sánh chi nhánh `/reports/branches?date` (mockup `admin-report-branches`) có thẻ từng chi nhánh, bảng chỉ số kèm dòng tổng, dòng cảnh báo đơn bị gắn cờ. RPT-04 "bàn đang có khách" chưa làm vì phần bàn hoãn (D-26). Khung "Cần xem lại trong ngày" và "Báo cáo cuối ngày tự động" của mockup: phần đầu nằm ở tab Kiểm soát (M7-05), phần sau ở M7-07.
 
+### Báo cáo doanh thu (M7-03)
+
+`GET /reports/sales?from&to&scope&orderType&groupBy&compare` (`report.sales`; kỳ tối đa 366 ngày, `from > to` hay dài hơn: `400`): tách doanh thu RPT-15 (thêm kỳ trước cùng độ dài khi `compare=true`), chuỗi doanh thu thuần theo ngày/tuần (từ thứ Hai)/tháng (RPT-10), theo chi nhánh, theo loại đơn (RPT-11; mọi đơn GĐ 1 đến từ POS nên chưa có cột kênh), theo phương thức với tiền hoàn theo phương thức (RPT-12), theo ca và theo người thu (RPT-13; lần hoàn tính cho người làm hoàn), theo giờ thanh toán và theo thứ, trung bình mỗi ngày (RPT-14). Lọc loại đơn áp cho cả tiền thu và tiền hoàn của đơn loại đó.
+
+Màn Báo cáo `/reports?tab&from&to&compare&type&scope&group` (mockup `admin-reports`, menu trái Báo cáo; cần `report.sales`): bộ lọc chung RPT-50 (phím tắt Hôm nay, 7 ngày, Tháng này, Tháng trước; hai ô ngày; loại đơn; phạm vi tất cả chi nhánh cho `report.all_branches`; "So với kỳ trước"); kỳ mặc định tháng này. Tab Doanh thu: bốn thẻ (so với kỳ trước khi bật), biểu đồ theo kỳ (thứ Bảy, Chủ nhật màu khác), thẻ tách doanh thu (không có dòng VAT khi VAT bằng 0, D-28; tip ở dòng riêng), phương thức, loại đơn, theo giờ, theo thứ, bảng theo chi nhánh, theo ca, theo thu ngân. Tab Kho mở màn Báo cáo kho.
+
 ## Câu hỏi mở
 
 - Báo cáo cuối ngày gửi một kênh Discord chung hay mỗi chi nhánh một kênh? (mặc định: mỗi chi nhánh một kênh, cấu hình được)

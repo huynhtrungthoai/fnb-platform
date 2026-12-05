@@ -116,6 +116,7 @@ Theo quyết định của chủ quán (phần B của M6), các khác biệt d�
 | Màn | Khác biệt |
 |---|---|
 | `admin-dashboard` | Phạm vi chọn bằng công tắc "Chi nhánh đang làm việc / Tất cả chi nhánh" ở đầu trang (chỉ với `report.all_branches`) thay cho ô chi nhánh của thanh trên; thêm nút "So sánh chi nhánh"; chế độ tất cả chi nhánh có thêm bảng hôm nay theo chi nhánh; cột "Đồng bộ POS" ghi lần đẩy lệnh gần nhất và số lệnh bị từ chối (máy chủ không biết số lệnh còn nằm trên máy); dòng số đơn chưa thanh toán và đang ở bếp ở đầu bảng ca; không có bàn đang có khách (D-26) |
+| `admin-reports` | Các tab là Doanh thu, Món, Kiểm soát, Kho (Kho mở màn Báo cáo kho); bộ lọc có thêm ô phạm vi (tất cả chi nhánh) và hai ô ngày bên cạnh phím tắt; biểu đồ theo kỳ chọn được ngày/tuần/tháng; bảng tách doanh thu có thêm phí dịch vụ và dòng tip; thêm biểu đồ theo thứ và bảng theo ca, theo thu ngân; lãi gộp nằm ở tab Món (không ở tab Doanh thu) |
 | `admin-report-branches` | Chọn ngày bằng ô ngày kinh doanh; chưa có khung "Cần xem lại trong ngày" (xem ở tab Kiểm soát, nút "Xem chi tiết" của dòng cảnh báo) và "Báo cáo cuối ngày tự động" (M7-07) |
 
 ## Web · `@fnb/ui-web` (Admin + web khách)
